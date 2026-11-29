@@ -33,6 +33,7 @@ for (const level of games.cross) {
   }
 }
 const schema = readFileSync(new URL('../db/migrations/001_civic_directory.sql', import.meta.url), 'utf8');
+const appSource = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
 for (const table of ['directory_profiles', 'directory_private_locations', 'directory_services', 'directory_reports', 'directory_admins']) {
   assert.ok(schema.includes(`alter table public.${table} enable row level security`), `${table} must have RLS enabled`);
 }
@@ -149,7 +150,6 @@ assert.ok(sw.includes('asma-v41'), 'Offline cache must refresh after adding the 
 assert.ok(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8').includes("duaTab === 'morning' || duaTab === 'evening'"), 'Both morning and evening tabs must render the adhkar collection');
 
 
-const appSource = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
 const civicSource = readFileSync(new URL('../web/civic.js', import.meta.url), 'utf8');
 const civicConfig = readFileSync(new URL('../netlify/functions/civic-config.js', import.meta.url), 'utf8');
 const civicImageUpload = readFileSync(new URL('../netlify/functions/civic-image-upload.js', import.meta.url), 'utf8');
