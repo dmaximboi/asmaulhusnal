@@ -267,8 +267,8 @@
       const key=item.profile_id || item.service_id;
       if (!grouped.has(key)) grouped.set(key,{...item,services:[]});
       grouped.get(key).services.push({
-        service_id:item.service_id,service_title:item.service_title,service_category:item.service_category,
-        service_description:item.service_description,price_type:item.price_type,price_min:item.price_min,
+        service_id:item.service_id,service_title:item.service_title,service_category:item.category,
+        service_description:item.description,price_type:item.price_type,price_min:item.price_min,
         price_max:item.price_max,currency_code:item.currency_code
       });
     });
