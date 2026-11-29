@@ -14,7 +14,7 @@
   },
   "devDependencies": {
     "electron": "22.3.27",
-    "electron-builder": "26.18.0"
+    "electron-builder": "26.18.1"
   },
   "build": {
     "appId": "online.digital26.asmaisland",
