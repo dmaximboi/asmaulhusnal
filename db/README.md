@@ -30,3 +30,41 @@ The Civic client and Netlify endpoints are implemented. The migration and end-to
 4. Sign out and back in (or reopen Civic). The moderator queue will then appear for that account.
 
 Never expose `DATABASE_URL`, a service-role credential, or an ImageKit private key in web, Android or Windows assets.
+
+
+## Netlify Civic environment variables
+
+Set these in the Netlify site environment for the production context and any deploy-preview context you intend to test. Do not commit their values:
+
+| Variable | Required | Where it comes from |
+|---|---|---|
+| `NEON_AUTH_BASE_URL` | Yes | Copy the branch's Managed Neon Auth URL from the Neon Console. It is the SDK auth URL and is also used as the expected JWT issuer origin. |
+| `NEON_AUTH_JWKS_URL` | Yes for photo uploads | Copy the JWKS endpoint supplied for the same Neon Auth branch. It must be HTTPS. |
+| `NEON_DATA_API_URL` | Yes | The branch's Neon Data API REST endpoint, including its `/rest/v1` path. |
+| `IMAGEKIT_PRIVATE_KEY` | Optional; required for profile photos | ImageKit Dashboard → Developer options / API keys. Keep this server-side only. |
+| `IMAGEKIT_URL_ENDPOINT` | Optional; required for profile photos | ImageKit URL endpoint from the ImageKit Dashboard. |
+
+Civic registration, sign-in and search need the first three settings and Google OAuth enabled in Neon Auth. Profile-picture upload additionally needs both ImageKit settings and the JWKS URL. The public config endpoint reports photo upload as unavailable unless all four upload-verification/storage settings are present.
+
+### Google OAuth setup
+
+Configure Google as a social provider in the same Neon Auth branch. In Google Cloud Console, add the Neon Auth callback URL as an authorised redirect URI:
+
+`<NEON_AUTH_BASE_URL>/callback/google`
+
+In Neon Auth, add the app's actual web origin as a trusted domain (for example, `https://asmaulhusnal.netlify.app`). The app's `callbackURL` is the post-login return page; it is not the Google OAuth redirect URI. Add each preview origin only if you intend to test sign-in on that preview.
+
+### GitHub Actions Android signing secrets
+
+The Android workflow also requires these GitHub Actions repository secrets to create a signed APK:
+
+- `ANDROID_KEYSTORE_BASE64`
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
+
+Keep the keystore and passwords in GitHub Actions secrets, never in the repository or Netlify. Back up the signing keystore securely; losing it can prevent updates to existing installations.
+
+### Not an environment variable
+
+The first Civic moderator is bootstrapped by inserting the moderator's authenticated Neon user ID into `public.directory_admins`, as described above. Google OAuth credentials are configured in Neon Auth's provider settings, not in the Netlify browser-visible config endpoint.
