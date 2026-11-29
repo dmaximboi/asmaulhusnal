@@ -246,7 +246,7 @@
       leaflet=mod.default || mod;
       map=leaflet.map('civic-map',{scrollWheelZoom:false}).setView([5.35,-4.0],11);
       leaflet.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-      map.on('click',e=>{selectedLat=e.latlng.lat;selectedLon=e.latlng.lng;setPin(selectedLat,selectedLon);});
+      map.on('click',e=>{selectedLat=e.latlng.lat;selectedLon=e.latlng.lng;searchLat=selectedLat;searchLon=selectedLon;setPin(selectedLat,selectedLon);});
       mapReady=true;
       setTimeout(()=>map && map.invalidateSize(),100);
     } catch (err) {
@@ -292,6 +292,9 @@
       cleaning:['housekeeping','housemaid','domestic help','bush clearing'],
       housemaid:['cleaning','housekeeping','domestic help'],
       errands:['runner','delivery','shopping','pickup'],
+      'errand runner':['errands','delivery','shopping','pickup'],
+      'house maid':['housekeeping','cleaning','domestic help'],
+      'bush clearing':['yard work','cleaning','land clearing'],
       plumber:['plumbing','pipe repair','water repair'],
       electrician:['electrical repair','wiring','electricity'],
       tailor:['sewing','fashion','clothing repair'],
@@ -346,6 +349,7 @@
       const form=$('#civic-form');
       if (profile && form) {
         Object.keys(profile).forEach(key=>{const input=form.elements.namedItem(key);if(input && profile[key]!=null) input.value=profile[key];});
+        const otherInput=form.elements.namedItem('other_services'); if(otherInput) otherInput.value=existingServices.slice(1).map(service=>service.title).join(', ');
         if (existingServices[0]) { const service=existingServices[0]; ['title','category','description','price_type','price_min','price_max','currency_code'].forEach(key=>{const input=form.elements.namedItem(key);if(input && service[key]!=null) input.value=service[key];}); }
         const toggle=form.elements.namedItem('contact_visibility'); if(toggle) toggle.checked=profile.contact_visibility==='public';
         imageUrl=profile.avatar_url||'';
