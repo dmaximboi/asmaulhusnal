@@ -28,7 +28,6 @@
     "tr": "Allahu laa ilaaha illaa Huwal-Hayyul-Qayyoom. Laa ta’khudhuhu sinatun wa laa nawm. Lahu maa fis-samaawaati wa maa fil-ard. Man dhal-ladhee yashfa‘u ‘indahu illaa bi-idhnih. Ya‘lamu maa bayna aydeehim wa maa khalfahum. Wa laa yuheetoona bishay’im-min ‘ilmihi illaa bimaa shaa’. Wasi‘a kursiyyuhus-samaawaati wal-ard. Wa laa ya’ooduhu hifdhuhumaa wa Huwal-‘Aliyyul-‘Adheem.",
     "en": "Allah alone is worthy of worship. He is ever-living and sustains all creation; neither drowsiness nor sleep overtakes Him. Everything belongs to Him, His knowledge encompasses all things, and preserving the heavens and earth does not tire Him.",
     "ref": "Qur’an 2:255",
-    "count": "1",
     "note": "Hisn al-Muslim 75 records its morning and evening use; the cited protection report is graded authentic by al-Albani."
   },
   {
@@ -118,9 +117,8 @@
       "tr": "Amsayna wa amsal-mulku lillah, wal-hamdu lillah, laa ilaaha illallaahu wahdahu laa shareeka lah, lahul-mulku wa lahul-hamd wa huwa ‘alaa kulli shay’in qadeer. Rabbi as’aluka khayra maa fee haadhihil-laylah wa khayra maa ba‘dahaa, wa a‘oodhu bika min sharri maa fee haadhihil-laylah wa sharri maa ba‘dahaa. Rabbi a‘oodhu bika minal-kasali wa soo’il-kibar, wa a‘oodhu bika min ‘adhaabin fin-naari wa ‘adhaabin fil-qabr."
     },
     "en": "We begin or end the day acknowledging that all dominion and praise belong to Allah. We ask for the good of the day or night and seek refuge from its evil, laziness, decrepit old age and the punishment of the Fire and grave.",
-    "ref": "Jami‘ at-Tirmidhi 3390; Hisn al-Muslim 77",
-    "count": "1",
-    "note": "The evening wording changes to amsayna, ‘this night’ and the feminine forms shown above. Do not simply replace one word and leave the daytime wording unchanged."
+    "ref": "Sahih Muslim 2723; Hisn al-Muslim 77",
+    "note": "The evening form changes asbahna to amsayna and changes ‘this day’ to ‘this night’ (hadhihil-laylah), including the corresponding feminine pronouns. This is the wording in Hisn al-Muslim 77, sourced to Sahih Muslim 2723."
   },
   {
     "id": 13,
@@ -134,8 +132,7 @@
       "tr": "Amsayna ‘ala fitratil-Islam, wa ‘ala kalimatil-ikhlaas, wa ‘ala deeni nabiyyinaa Muhammad, wa ‘ala millati abeenaa Ibraaheema haneefan musliman wa maa kaana minal-mushrikeen."
     },
     "en": "We begin/end the day upon the natural way of Islam, the sincere declaration of faith, the religion of Prophet Muhammad and the upright way of Ibrahim, who was not among the polytheists.",
-    "ref": "Ahmad 3/406–407; an-Nasa’i, ‘Amal al-Yawm wa’l-Laylah 34; Hisn al-Muslim 90",
-    "count": "1"
+    "ref": "Ahmad 3/406–407; an-Nasa’i, ‘Amal al-Yawm wa’l-Laylah 34; Hisn al-Muslim 90"
   },
   {
     "id": 14,
@@ -150,8 +147,7 @@
     },
     "en": "O Allah, by You we enter the morning/evening, by You we live and die, and to You is the resurrection and final return.",
     "ref": "Jami‘ at-Tirmidhi 3391; Hisn al-Muslim 78",
-    "count": "1",
-    "note": "Jami‘ at-Tirmidhi 3391 gives the morning ending as ilaykal-maseer and the evening ending as ilaykan-nushoor. Hisn al-Muslim 78 prints a variant with these final phrases reversed; this app follows the wording in the hadith text."
+    "note": "Jami‘ at-Tirmidhi 3391 (graded hasan) gives the morning ending as ilaykal-maseer and the evening ending as ilaykan-nushoor. Hisn al-Muslim 78 prints these final phrases in the opposite order; this app follows the direct wording of the Tirmidhi narration."
   },
   {
     "id": 15,
@@ -198,8 +194,7 @@
     "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي وَآمِنْ رَوْعَاتِي، وَاحْفَظْنِي مِنْ بَيْنِ يَدَيَّ وَمِنْ خَلْفِي وَعَنْ يَمِينِي وَعَنْ شِمَالِي وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي",
     "tr": "Allahumma inni as’alukal-‘afwa wal-‘aafiyata fid-dunya wal-aakhirah. Allahumma inni as’alukal-‘afwa wal-‘aafiyata fee deenee wa dunyaaya wa ahlee wa maalee. Allahummastur ‘awraatee wa aamin raw‘aatee. Wahfadhnee min bayni yadayya wa min khalfee, wa ‘an yameenee wa ‘an shimaalee wa min fawqee, wa a‘oodhu bi‘azamatika an ughtaala min tahtee.",
     "en": "O Allah, I ask You for pardon and well-being in this world and the Hereafter, in my religion, worldly life, family and wealth. Conceal my faults, calm my fears and protect me from every direction.",
-    "ref": "Sunan Abi Dawud 5074; Ibn Majah 3871; Hisn al-Muslim 84",
-    "count": "1"
+    "ref": "Sunan Abi Dawud 5074; Ibn Majah 3871; Hisn al-Muslim 84"
   },
   {
     "id": 19,
@@ -207,8 +202,7 @@
     "ar": "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَىٰ نَفْسِي طَرْفَةَ عَيْنٍ",
     "tr": "Yaa Hayyu yaa Qayyoom, bi-rahmatika astagheeth. Aslih lee sha’nee kullah, wa laa takilnee ilaa nafsee tarfata ‘ayn.",
     "en": "O Ever-Living, O Sustainer, I seek help through Your mercy. Set all my affairs right and do not leave me to myself even for the blink of an eye.",
-    "ref": "Al-Hakim 1/545; authenticated in Sahih al-Targhib 1/273; Hisn al-Muslim 88",
-    "count": "1"
+    "ref": "Al-Hakim 1/545; authenticated in Sahih al-Targhib 1/273; Hisn al-Muslim 88"
   },
   {
     "id": 20,
@@ -216,8 +210,7 @@
     "ar": "اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَىٰ نَفْسِي سُوءًا أَوْ أَجُرَّهُ إِلَىٰ مُسْلِمٍ",
     "tr": "Allahumma ‘aalimal-ghaybi wash-shahaadah, faatiras-samaawaati wal-ard, rabba kulli shay’in wa maleekah. Ash-hadu an laa ilaaha illaa ant. A‘oodhu bika min sharri nafsee wa min sharri-sh-shaytaani wa shirkih, wa an aqtarifa ‘alaa nafsee soo’an aw ajurrahu ilaa muslim.",
     "en": "O Allah, Knower of the unseen and seen, Creator of the heavens and earth, Lord and Master of everything: I seek refuge in You from the evil of my soul and Satan, and from harming myself or another Muslim.",
-    "ref": "Jami‘ at-Tirmidhi 3392 (hasan sahih); Abu Dawud; Hisn al-Muslim 85",
-    "count": "1"
+    "ref": "Jami‘ at-Tirmidhi 3392 (hasan sahih); Abu Dawud; Hisn al-Muslim 85"
   },
   {
     "id": 21,
@@ -256,7 +249,6 @@
     "tr": "Allahumma anta rabbee laa ilaaha illaa ant, khalaqtanee wa ana ‘abduk, wa ana ‘alaa ‘ahdika wa wa‘dika mastata‘t. A‘oodhu bika min sharri maa sana‘t. Aboo’u laka bini‘matika ‘alayya wa aboo’u bidhanbee, faghfir lee fa-innahuu laa yaghfirudh-dhunooba illaa ant.",
     "en": "O Allah, You are my Lord. You created me and I am Your servant. I keep my covenant with You as best I can. I seek refuge from the evil I have done, acknowledge Your blessings and my sins, and ask You alone to forgive me.",
     "ref": "Sahih al-Bukhari 6306; Hisn al-Muslim 79",
-    "count": "1",
     "note": "Recite with conviction in the morning and evening; the hadith mentions the virtue of dying during that day or night."
   },
   {
@@ -280,7 +272,7 @@
     "ar": "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَٰهَ إِلَّا أَنْتَ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَٰهَ إِلَّا أَنْتَ",
     "tr": "Allahumma ‘aafinee fee badanee. Allahumma ‘aafinee fee sam‘ee. Allahumma ‘aafinee fee basaree. Laa ilaaha illaa ant. Allahumma inni a‘oodhu bika minal-kufri wal-faqr, wa a‘oodhu bika min ‘adhaabil-qabr. Laa ilaaha illaa ant.",
     "en": "O Allah, grant me well-being in my body, hearing and sight. I seek refuge in You from disbelief, poverty and the punishment of the grave.",
-    "ref": "Sunan Abi Dawud 5090; Al-Adab al-Mufrad 701",
+    "ref": "Hisn al-Muslim 82; Sunan Abi Dawud; Ahmad; an-Nasa’i",
     "count": "3"
   },
   {
@@ -310,7 +302,7 @@
     "ar": "حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
     "tr": "Hasbiyallaahu laa ilaaha illaa Huwa, ‘alayhi tawakkaltu wa Huwa Rabbul-‘arshil-‘adheem.",
     "en": "Allah is sufficient for me. None is worthy of worship but Him. I place my trust in Him; He is Lord of the Mighty Throne.",
-    "ref": "Qur’an 9:129; Abu Dawud 5081; Ibn al-Sunni 71; Hisn al-Muslim 82",
+    "ref": "Qur’an 9:129; Abu Dawud 5081; Ibn al-Sunni 71; Hisn al-Muslim 83",
     "count": "7",
     "note": "The verse is Qur’anic. The specific seven-times morning/evening virtue is reported separately; grading and attribution should be treated with care."
   },
@@ -326,9 +318,8 @@
       "tr": "Amsayna wa amsal-mulku lillaahi Rabbil-‘aalameen. Allahumma inni as’aluka khayra haadhihil-laylah, fathahaa wa nasrahaa wa noorahaa wa barakatahaa wa hudaahaa, wa a‘oodhu bika min sharri maa feehaa wa sharri maa ba‘dahaa."
     },
     "en": "We have entered the morning/evening with all dominion belonging to Allah, Lord of the worlds. We ask for the good, opening, victory, light, blessing and guidance of this day/night, and seek refuge from its evil.",
-    "ref": "Sunan Abi Dawud 5084",
-    "count": "1",
-    "note": "Important authenticity note: al-Albani graded this report da‘if (weak). It is retained because you supplied it, but must be clearly labelled weak rather than presented as an authenticated Sunnah."
+    "ref": "Hisn al-Muslim 89; Sunan Abi Dawud 5084",
+    "note": "This wording is in Hisn al-Muslim 89. The grading is disputed: Sunnah.com lists Abu Dawud 5084 as da‘if (al-Albani), while the Hisn compilation records a hasan assessment attributed to Ibn Baz. The app preserves the report but clearly discloses the disagreement."
   },
   {
     "id": 31,
@@ -351,9 +342,9 @@
       "tr": "Amsaytu uthnee ‘alayka hamdan wa ash-hadu an laa ilaaha illallaah."
     },
     "en": "I have entered the morning/evening praising You, and I bear witness that none is worthy of worship but Allah.",
-    "ref": "Sunan an-Nasa’i al-Kubra 9956",
+    "ref": "Sunan an-Nasa’i al-Kubra 10406 (also numbered 10331 in some references); graded hasan by al-Wadi‘i",
     "count": "3",
-    "note": "The report is located in an-Nasa’i al-Kubra. The source page gives the report but does not display a grading; it should not be labelled sahih without a separate grading check."
+    "note": "The report explicitly says to recite it three times in the morning and likewise in the evening. The chain was graded hasan by al-Wadi‘i; other reference databases use a different numbering for the same report."
   },
   {
     "id": 33,
