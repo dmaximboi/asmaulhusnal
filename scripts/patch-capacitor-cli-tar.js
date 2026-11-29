@@ -21,9 +21,14 @@ if (!fs.existsSync(target)) {
 
 let source = fs.readFileSync(target, 'utf8');
 if (source.includes('tar_1.default.extract')) {
-  const importPattern = /const tar_1 = __importDefault\(require\((?:"tar"|'tar')\)\);/;
-  if (!importPattern.test(source)) {
+  const importLine = source.split('\n').find(line => /const tar_1 = .*require\(["']tar["']\)/.test(line));
+  if (!importLine) {
     throw new Error('Capacitor CLI tar import changed; refusing to apply an unsafe compatibility patch.');
+  }
+  if (importLine.includes('__importDefault')) {
+    source = source.replace(importLine, 'const tar_1 = require("tar");');
+  }
+  source = source.replace(/tar_1\.default\.extract/g, 'tar_1.extract');
   }
   source = source.replace(importPattern, 'const tar_1 = require("tar");');
   source = source.replace(/tar_1\.default\.extract/g, 'tar_1.extract');
