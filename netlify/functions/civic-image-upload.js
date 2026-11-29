@@ -41,6 +41,7 @@ async function verifyUserToken(event) {
     !payload.sub ||
     payload.role !== 'authenticated' ||
     payload.iss !== issuer ||
+    payload.aud !== issuer ||
     !Number.isFinite(payload.exp) ||
     payload.exp <= now ||
     (payload.nbf != null && (!Number.isFinite(payload.nbf) || payload.nbf > now))
