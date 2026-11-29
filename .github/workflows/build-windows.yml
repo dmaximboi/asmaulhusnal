@@ -8,6 +8,10 @@ on:
       - "web/**"
       - "tests/**"
       - "db/**"
+      - "netlify/**"
+      - "netlify.toml"
+      - "package.json"
+      - "package-lock.json"
       - ".github/workflows/build-windows.yml"
 
 permissions:
