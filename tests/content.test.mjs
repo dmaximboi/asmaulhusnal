@@ -193,6 +193,9 @@ assert.ok(civicSource.includes('limit_count:100'), 'Civic must fetch a broad res
 assert.ok(civicSource.includes('private_address') && civicSource.includes('distance_band'), 'Civic must store the private address and show only approximate distance');
 assert.ok(civicSource.includes("contact_visibility:fd.get('contact_visibility')==='public'?'public':'private'"), 'Civic phone visibility must be opt-in');
 assert.ok(civicConfig.includes('NEON_DATA_API_URL') && !civicConfig.includes('DATABASE_URL'), 'The public config endpoint must expose only the Data API URL, never database credentials');
+assert.ok(civicConfig.includes('NEON_AUTH_JWKS_URL') && civicConfig.includes('IMAGEKIT_URL_ENDPOINT'), 'Photo-upload readiness must require all server-side ImageKit and Neon JWT verification settings');
+assert.ok(civicImageUpload.includes("payload.iss !== issuer") && civicImageUpload.includes("tokenHeader.alg !== 'EdDSA'"), 'Image uploads must verify the Neon Auth issuer and supported signing algorithm');
+assert.ok(civicImageUpload.includes("key.kty === 'OKP'") && civicImageUpload.includes("key.crv === 'Ed25519'"), 'Image uploads must reject signing keys with an unexpected key type or curve');
 assert.ok(civicImageUpload.includes('verifyUserToken') && civicImageUpload.includes('NEON_AUTH_JWKS_URL'), 'Image uploads must require a verified Neon Auth JWT');
 assert.ok(civicImageUpload.includes('4 * 1024 * 1024') && civicImageUpload.includes('upload.imagekit.io'), 'Image uploads must be size-limited and sent server-side to ImageKit');
 assert.ok(civicImageUpload.includes("Buffer.from(privateKey + ':').toString('base64')"), 'ImageKit private credentials must remain server-side');
