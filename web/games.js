@@ -191,6 +191,8 @@
 
   function crossHtml() {
     const lv = levelOf('cross', level);
+    const lang = readS().lang || 'en';
+    const traceHint = lang === 'fr' ? 'Faites glisser votre doigt sur les lettres pour former chaque mot.' : lang === 'ar' ? 'اسحب إصبعك فوق الحروف لتكوين كل كلمة.' : 'Drag across the letters to trace each word.';
     const w = lv.w || 6, h = lv.h || 6;
     const map = {};
     (lv.words || []).forEach(p => {
@@ -203,7 +205,7 @@
       }
     });
     let s = barHtml();
-    s += '<p class="note">' + esc(t('gameCrossPlay')) + ' · Drag across the letters to trace each word.</p>';
+    s += '<p class="note">' + esc(t('gameCrossPlay')) + ' · ' + esc(traceHint) + '</p>';
     s += '<div class="game-grid game-trace-grid" role="group" aria-label="Trace the Arabic words" style="grid-template-columns:repeat(' + w + ',minmax(0,1fr))">';
     for (let r = 0; r < h; r++) {
       for (let c = 0; c < w; c++) {
