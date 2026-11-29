@@ -227,8 +227,8 @@
       });
     }
     let s = barHtml();
-    s += '<p class="note">' + esc(t('gameCrossPlay')) + ' · ' + esc(traceHint) + '</p>';
-    s += '<div class="game-grid game-trace-grid" role="group" aria-label="Trace the Arabic words" style="grid-template-columns:repeat(' + w + ',minmax(0,1fr))">';
+    s += '<p class="note">' + esc(t('gameCrossPlay')) + ' · ' + esc(traceHint) + (lv.grid ? ' · ' + nA(found.length) + ' / ' + nA(lv.words.length) + ' words' : '') + '</p>';
+    s += '<div class="game-grid game-trace-grid' + (lv.grid ? ' word-search' : '') + '" role="group" aria-label="Trace the Arabic words" style="grid-template-columns:repeat(' + w + ',minmax(0,1fr))">';
     for (let r = 0; r < h; r++) {
       for (let c = 0; c < w; c++) {
         const key = r + ',' + c;
