@@ -360,10 +360,6 @@
         if (twice >= dy) { error += dy; x0 += sx; }
         if (twice <= dx) { error += dx; y0 += sy; }
         const next = y0 + ',' + x0;
-        if (Math.max(Math.abs(y0 - r0), Math.abs(x0 - c0)) > 1 && crossGesture.indexOf(next) < 0) {
-          // Do not bridge a long diagonal jump through cells the finger did not cross.
-          return;
-        }
         append(next);
       }
     } else append(key);
