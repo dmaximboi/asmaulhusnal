@@ -261,9 +261,23 @@
       const el=$('#civic-map'); if(el) el.innerHTML='<p class="note">'+esc(t('mapUnavailable'))+'</p>';
     }
   }
+  function groupResults(items) {
+    const grouped=new Map();
+    (items||[]).forEach(item=>{
+      const key=item.profile_id || item.service_id;
+      if (!grouped.has(key)) grouped.set(key,{...item,services:[]});
+      grouped.get(key).services.push({
+        service_id:item.service_id,service_title:item.service_title,service_category:item.service_category,
+        service_description:item.service_description,price_type:item.price_type,price_min:item.price_min,
+        price_max:item.price_max,currency_code:item.currency_code
+      });
+    });
+    return Array.from(grouped.values());
+  }
   async function renderResultsMap(items) {
     const el=$('#civic-results-map'); if(!el) return;
-    const points=(items||[]).filter(item=>item.map_latitude!=null && item.map_longitude!=null && Number.isFinite(Number(item.map_latitude)) && Number.isFinite(Number(item.map_longitude)));
+    const profiles=groupResults(items);
+    const points=profiles.filter(item=>item.map_latitude!=null && item.map_longitude!=null && Number.isFinite(Number(item.map_latitude)) && Number.isFinite(Number(item.map_longitude)));
     if (!points.length) { el.style.display='none'; return; }
     el.style.display='block';
     try {
@@ -280,7 +294,8 @@
       }
       points.forEach(item=>{
         const pin=leaflet.circleMarker([Number(item.map_latitude),Number(item.map_longitude)],{radius:7,color:'#d6df8c',fillColor:'#d6df8c',fillOpacity:.85}).addTo(resultsMap);
-        pin.bindPopup('<strong>'+esc(item.service_title)+'</strong><br>'+esc(item.display_name)+'<br>'+esc(item.distance_band||'Approximate area'));
+        const titles=item.services.map(service=>esc(service.service_title)).join(', ');
+        pin.bindPopup('<strong>'+esc(item.display_name)+'</strong><br>'+titles+'<br>'+esc(item.distance_band||'Approximate area'));
         resultsMarkers.push(pin);
       });
       const bounds=leaflet.latLngBounds(resultsMarkers.map(item=>item.getLatLng()));
@@ -288,6 +303,29 @@
       else resultsMap.setView(bounds.getCenter(),12);
       setTimeout(()=>resultsMap && resultsMap.invalidateSize(),100);
     } catch (err) { el.style.display='none'; }
+  }
+  function renderResults(items) {
+    const out=$('#civic-results'); if(!out) return;
+    const profiles=groupResults(items);
+    if (!profiles.length) { out.innerHTML='<p class="note">'+esc(t('empty'))+'</p>'; return; }
+    out.innerHTML=profiles.map(item=>{
+      const social=safeLink(item.social_url);
+      const phone=String(item.contact_phone||'').replace(/[^+0-9]/g,'');
+      const whatsapp=String(item.whatsapp_phone||'').replace(/[^0-9]/g,'');
+      const avatar=safeLink(item.avatar_url);
+      const services=item.services.map(service=>{
+        const price=service.price_type==='negotiable' ? t('negotiablePrice') :
+          (Number(service.price_min||0).toLocaleString()+(service.price_type==='range'?' – '+Number(service.price_max||0).toLocaleString():'')+' '+esc(service.currency_code||'XOF'));
+        return '<div class="civic-service-item"><strong>'+esc(service.service_title)+'</strong><span class="civic-service-price">'+price+'</span>'+
+          (service.service_category?'<div class="note">'+esc(service.service_category)+'</div>':'')+
+          (service.service_description?'<p>'+esc(service.service_description)+'</p>':'')+'</div>';
+      }).join('');
+      return '<article class="civic-result">'+(avatar?'<img class="civic-avatar" src="'+esc(avatar)+'" alt="">':'<div class="civic-avatar civic-avatar-empty">C</div>')+
+        '<div class="civic-result-main"><div class="civic-result-person">'+esc(item.display_name)+(item.is_verified?' · '+esc(t('verified')):'')+'</div>'+
+        '<div class="civic-result-meta">'+esc(item.neighbourhood||item.service_area||item.city||'')+(item.distance_band?' · '+esc(item.distance_band):'')+'</div>'+
+        '<div class="civic-service-list">'+services+'</div>'+
+        '<div class="civic-actions">'+(phone?'<a class="btn" href="tel:'+esc(phone)+'">Call</a>':'')+(whatsapp?'<a class="btn" href="https://wa.me/'+esc(whatsapp)+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'')+(social?'<a class="btn" href="'+esc(social)+'" target="_blank" rel="noopener noreferrer">'+esc(item.social_platform||'Social')+'</a>':'')+'</div></div></article>';
+    }).join('');
   }
   function setPin(lat,lon) {
     if (!map || !leaflet) return;
