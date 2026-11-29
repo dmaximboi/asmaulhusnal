@@ -107,6 +107,37 @@ create index if not exists directory_services_search_terms_idx
 create index if not exists directory_reports_pending_idx
   on public.directory_reports (moderation_status, created_at desc);
 
+-- RLS helper functions keep ownership checks inside a narrowly scoped
+-- SECURITY DEFINER function, so users do not need broad SELECT on profiles.
+create or replace function public.directory_owns_profile(target_profile_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $
+  select exists (
+    select 1 from public.directory_profiles p
+    where p.id = target_profile_id
+      and p.user_id = (select auth.user_id())
+  );
+$;
+
+create or replace function public.directory_profile_is_approved(target_profile_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $
+  select exists (
+    select 1 from public.directory_profiles p
+    where p.id = target_profile_id
+      and p.moderation_status = 'approved'
+      and p.is_active = true
+  );
+$;
+
 create or replace function public.directory_set_updated_at()
 returns trigger
 language plpgsql
@@ -223,20 +254,14 @@ to authenticated
 using (
   (
     user_id = (select auth.user_id())
-    and exists (
-      select 1 from public.directory_profiles p
-      where p.id = profile_id and p.user_id = (select auth.user_id())
-    )
+    and public.directory_owns_profile(profile_id)
   )
   or (select public.is_directory_admin())
 )
 with check (
   (
     user_id = (select auth.user_id())
-    and exists (
-      select 1 from public.directory_profiles p
-      where p.id = profile_id and p.user_id = (select auth.user_id())
-    )
+    and public.directory_owns_profile(profile_id)
   )
   or (select public.is_directory_admin())
 );
@@ -249,17 +274,9 @@ using (
   (
     moderation_status = 'approved'
     and is_active
-    and exists (
-      select 1 from public.directory_profiles p
-      where p.id = profile_id
-        and p.moderation_status = 'approved'
-        and p.is_active = true
-    )
+    and public.directory_profile_is_approved(profile_id)
   )
-  or exists (
-    select 1 from public.directory_profiles p
-    where p.id = profile_id and p.user_id = (select auth.user_id())
-  )
+  or public.directory_owns_profile(profile_id)
   or (select public.is_directory_admin())
 );
 
@@ -269,10 +286,7 @@ on public.directory_services for insert
 to authenticated
 with check (
   moderation_status = 'pending'
-  and exists (
-    select 1 from public.directory_profiles p
-    where p.id = profile_id and p.user_id = (select auth.user_id())
-  )
+  and public.directory_owns_profile(profile_id)
 );
 
 drop policy if exists directory_services_update_owner on public.directory_services;
@@ -280,10 +294,7 @@ create policy directory_services_update_owner
 on public.directory_services for update
 to authenticated
 using (
-  exists (
-    select 1 from public.directory_profiles p
-    where p.id = profile_id and p.user_id = (select auth.user_id())
-  )
+  public.directory_owns_profile(profile_id)
   or (select public.is_directory_admin())
 )
 with check (
