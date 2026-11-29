@@ -294,3 +294,5 @@ select{min-width:140px}
 @media(max-width:380px){.nav button{font-size:9px}.nav svg{width:20px;height:20px}.civic-auth{align-items:flex-start;flex-direction:column}.civic-search-row .btn{padding:0 9px}}
 
 .civic-results-map{height:190px;margin-top:12px}
+
+.civic-admin{margin:14px 0;padding:14px;border:1px solid var(--acc)}.civic-admin-item{padding:13px 0;border-top:1px solid var(--line)}.civic-admin-services{padding-left:18px;font-size:12px}.civic-admin-services li{margin:7px 0}.civic-admin-note{display:block;margin-top:10px;font-size:11px;color:var(--mut)}.civic-admin-note textarea{display:block;width:100%;margin-top:5px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:9px;color:var(--fg)}
