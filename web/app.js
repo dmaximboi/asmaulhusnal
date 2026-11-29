@@ -593,11 +593,14 @@ function renderDuas() {
     s += '<p class="note">' + nA(items.length) + ' / 37</p>';
     items.forEach(d => {
       const v = d[duaTab] || d;
+      const repeatCount = duaTab === 'morning'
+        ? (Object.prototype.hasOwnProperty.call(d, 'morningCount') ? d.morningCount : d.count)
+        : (Object.prototype.hasOwnProperty.call(d, 'eveningCount') ? d.eveningCount : d.count);
       s += '<article class="card dua adhkar-card"><div class="tt">' + nA(d.id) + '. ' + esc(d.title) + '</div>' +
         '<div class="a" lang="ar" dir="rtl">' + esc(v.ar) + '</div>' +
         (v.tr ? '<div class="tl">' + esc(v.tr) + '</div>' : '') +
         '<div class="tx">' + esc(d.en) + '</div>' +
-        (d.count ? '<div class="adhkar-count">' + esc(t('adhkarCount')) + ': ' + esc(String(d.count)) + '</div>' : '') +
+        (repeatCount ? '<div class="adhkar-count">' + esc(t('adhkarCount')) + ': ' + esc(String(repeatCount)) + '</div>' : '') +
         '<div class="sr">' + esc(t('source')) + ': ' + esc(d.ref || 'Reference not supplied') + '</div>' +
         (d.note ? '<div class="nt">' + esc(d.note) + '</div>' : '') + '</article>';
     });
