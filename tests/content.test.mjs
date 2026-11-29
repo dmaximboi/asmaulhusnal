@@ -116,6 +116,7 @@ assert.ok(gameSource.includes('Math.min(50, 32 + Math.floor((n - 1) / 10) * 2)')
 
 assert.ok(gameSource.includes('lv.grid'), 'Word Cross should render a full letter-search grid');
 assert.ok(gameSource.includes('Math.max(Math.abs(r1 - r2), Math.abs(c1 - c2)) !== 1'), 'Word tracing should support diagonal neighbouring letters');
+assert.ok(gameSource.includes('const twice = 2 * error') && gameSource.includes('Pointer events can skip cells'), 'Fast finger movement must interpolate skipped Word Cross cells');
 assert.ok(gameSource.includes("k === 'cross' ? 9999"), 'Word Cross should continue beyond the original fixed level pack');
 assert.ok(islandSource.includes("t('stopAdhan')"), 'The Island must expose an explicit Stop Adhan action');
 assert.ok(islandSource.includes('function finishIslandGesture'), 'Island swipe navigation must have a shared pointer completion handler');
