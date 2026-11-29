@@ -137,6 +137,10 @@ assert.ok(adhkar.find(item => item.id === 12).evening.ar.includes('أَمْسَ�
 assert.ok(adhkar.find(item => item.id === 14).evening.tr.includes('amsayna'), 'The bika dhikr must use the reported evening variant');
 assert.ok(adhkar.find(item => item.id === 25).evening.tr.includes('amsaytu'), 'The witness dhikr must use its evening form');
 assert.ok(adhkar.find(item => item.id === 15).evening.tr.includes('amsaytu'), 'The disputed blessing report must use its evening wording');
+assert.equal(adhkar.find(item => item.id === 15).count, 3, 'The disputed report itself specifies three repetitions');
+assert.ok(adhkar.find(item => item.id === 30).note.includes('disputed'), 'The Abu Dawud 5084 grading disagreement must be disclosed');
+assert.ok(!adhkar.find(item => item.id === 27).tr.includes('wa rasoolaa'), 'The contentment dhikr must match the cited nabiyyan wording');
+assert.equal(adhkar.find(item => item.id === 35).count, 100, 'The general istighfar report specifies 100 repetitions during the day');
 assert.match(adhkar.find(item => item.id === 30).note, /da.if|weak/i, 'The weak Abu Dawud 5084 report must be clearly labelled');
 assert.match(adhkar.find(item => item.id === 15).note, /fabricated|weak/i, 'Unverified wording must not be presented as authenticated');
 assert.ok(html.includes('<script src="adhkar.js"></script>'), 'The app must load the adhkar collection');
