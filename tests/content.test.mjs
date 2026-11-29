@@ -43,7 +43,7 @@ const publicViews = schema.slice(schema.indexOf('create or replace view public.d
 assert.ok(!/latitude|longitude/i.test(publicViews), 'Public views must not expose precise coordinates');
 assert.ok(publicViews.includes("case when contact_visibility = 'public'"), 'Phone details must be opt-in public');
 assert.ok(publicViews.includes("case when p.contact_visibility = 'public'"), 'Service cards must respect contact visibility');
-assert.ok(!/grant select on public\\.directory_profiles, public\\.directory_services to anonymous/i.test(schema), 'Anonymous users must not read base tables');
+assert.ok(!/grant select on public\.directory_profiles, public\.directory_services to anonymous/i.test(schema), 'Anonymous users must not read base tables');
 const html = readFileSync(new URL('../web/app.html', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../web/sw.js', import.meta.url), 'utf8');
 assert.ok(html.includes('<script src="rabbana.js"></script>'), 'The app must load Rabbana data');
