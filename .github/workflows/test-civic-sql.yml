@@ -1,0 +1,63 @@
+name: Civic PostgreSQL migration
+
+on:
+  push:
+    branches:
+      - main
+      - feat/arabic-cross-tracing
+    paths:
+      - "db/migrations/**"
+      - "db/tests/**"
+      - ".github/workflows/test-civic-sql.yml"
+  pull_request:
+    paths:
+      - "db/migrations/**"
+      - "db/tests/**"
+      - ".github/workflows/test-civic-sql.yml"
+
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: asma_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d asma_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PGPASSWORD: postgres
+      PGHOST: localhost
+      PGUSER: postgres
+      PGDATABASE: asma_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Create Neon Auth test shim and roles
+        run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE anonymous NOLOGIN;
+          CREATE ROLE authenticated NOLOGIN;
+          CREATE SCHEMA auth;
+          CREATE FUNCTION auth.user_id()
+          RETURNS text
+          LANGUAGE sql
+          STABLE
+          AS $$
+            SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')
+          $$;
+          GRANT USAGE ON SCHEMA auth TO anonymous, authenticated;
+          GRANT USAGE ON SCHEMA public TO anonymous, authenticated;
+          GRANT EXECUTE ON FUNCTION auth.user_id() TO anonymous, authenticated;
+          SQL
+      - name: Apply Civic migration to disposable PostgreSQL
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/001_civic_directory.sql
+      - name: Exercise registration, moderation, public search and privacy
+        run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_migration_smoke.sql

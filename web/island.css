@@ -6,7 +6,7 @@ html,body{width:100%;height:100%;background:transparent;overflow:hidden;font-fam
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #stage{position:relative;width:100%;height:100%}
 
-.isl{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:var(--isl-bg);border:1px solid var(--line);overflow:hidden;
+.isl{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:var(--isl-bg);border:1px solid var(--line);overflow:hidden;touch-action:none;
   transition:width .38s cubic-bezier(.2,.85,.25,1),height .38s cubic-bezier(.2,.85,.25,1),border-radius .38s cubic-bezier(.2,.85,.25,1);
   box-shadow:0 8px 28px rgba(0,0,0,.55)}
 .isl.c{width:168px;height:38px;border-radius:19px}
@@ -102,7 +102,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .alert{padding:16px 30px 14px 24px}
 .al-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .al-t{font-size:12px;color:var(--acc);letter-spacing:.1em;text-transform:uppercase;font-family:var(--mono)}
-.al-n{font-size:30px;font-weight:600;margin-top:2px}
+.al-n{font-size:30px;font-weight:600;margin-top:2px}.al-h .stop-adhan{min-width:112px;min-height:42px;font-size:13px;font-weight:700;letter-spacing:.01em;box-shadow:0 0 0 1px rgba(214,223,140,.22),0 4px 16px rgba(0,0,0,.22)}
 .al-d{font-family:var(--ar);font-size:22px;direction:rtl;line-height:1.5;margin-top:4px;max-height:66px;overflow:hidden;color:#e8e8e4}
 
 @media (max-width: 440px){

@@ -8,14 +8,23 @@ const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* extra strings */
+Object.assign(D.T.en, { tabCivic: 'Civic', sourceCredits: 'Content sources and references', sourceQuran: 'Qur’anic supplications are identified by surah and verse on each card.', sourceHadith: 'Hadith-based adhkar display their collection and reference on each card. Please report any wording or reference error for review.', sourceQuranLink: 'Qur’an text and verse lookup', sourceHadithLink: 'Hadith references', sourceHisnLink: 'Hisn al-Muslim (Fortress of the Muslim)', sourceDorarLink: 'Hadith grading and authenticity references', sourceDuaApp: 'Additional reference: Dua & Adhkar App (Dua & Azkar by Ahsanul Haque)', sourceDuaAppNote: 'A reference app for daily adhkar and the 40 Rabbana collection. Primary Qur’an and Hadith references remain shown on individual entries.', aboutTitle: 'About Asma Clock', aboutBody: 'Asma Clock brings prayer times, Adhan reminders, daily morning and evening adhkar, Qur’anic supplications, the 40 Rabbana collection, the 99 Names of Allah, Arabic learning games and a community services directory into one app. Selected features and saved content are available offline; location, prayer-time calculation method and device settings can affect results. Always verify prayer times with a trusted local mosque when needed.' });
+Object.assign(D.T.fr, { tabCivic: 'Civic', sourceCredits: 'Sources et références', sourceQuran: 'Les invocations coraniques indiquent la sourate et le verset sur chaque fiche.', sourceHadith: 'Les adhkar fondés sur les hadiths affichent leur recueil et leur référence. Signalez toute erreur de texte ou de référence pour vérification.', sourceQuranLink: 'Texte du Coran et recherche de versets', sourceHadithLink: 'Références des hadiths', sourceHisnLink: 'Hisn al-Muslim (La citadelle du musulman)', sourceDorarLink: 'Références de classement et d’authenticité des hadiths', sourceDuaApp: 'Référence complémentaire : application Dua & Adhkar (Dua & Azkar de Ahsanul Haque)', sourceDuaAppNote: 'Application de référence pour les adhkar quotidiens et les 40 Rabbana. Les références primaires du Coran et des hadiths restent indiquées sur chaque fiche.', aboutTitle: 'À propos d’Asma Clock', aboutBody: 'Asma Clock réunit les horaires de prière, les rappels de l’adhan, les adhkar du matin et du soir, les invocations coraniques, les 40 Rabbana, les 99 Noms d’Allah, des jeux pour apprendre l’arabe et un annuaire communautaire de services. Certaines fonctions et données enregistrées sont disponibles hors ligne. La localisation, la méthode de calcul et les réglages de l’appareil peuvent influencer les horaires. En cas de doute, vérifiez auprès d’une mosquée locale fiable.' });
+Object.assign(D.T.ar, { tabCivic: 'مجتمع', sourceCredits: 'مصادر المحتوى والمراجع', sourceQuran: 'تظهر السورة ورقم الآية في كل دعاء قرآني.', sourceHadith: 'تظهر مجموعة الحديث ورقمه في الأذكار النبوية. يرجى الإبلاغ عن أي خطأ في النص أو المرجع لمراجعته.', sourceQuranLink: 'نص القرآن والبحث عن الآيات', sourceHadithLink: 'مراجع الأحاديث', sourceHisnLink: 'حصن المسلم', sourceDorarLink: 'مراجع تخريج الأحاديث ودرجتها', sourceDuaApp: 'مرجع إضافي: تطبيق الأذكار والأدعية Dua & Azkar لأحسن الحق', sourceDuaAppNote: 'تطبيق مرجعي للأذكار اليومية وأدعية ربنا الأربعين، مع إبقاء مراجع القرآن والحديث الأصلية ظاهرة في كل بطاقة.', aboutTitle: 'حول تطبيق أذكار الساعة', aboutBody: 'يجمع تطبيق أذكار الساعة مواقيت الصلاة وتنبيهات الأذان وأذكار الصباح والمساء والأدعية القرآنية وأدعية ربنا الأربعين وأسماء الله الحسنى التسعة والتسعين وألعاب تعلم العربية ودليلًا مجتمعيًا للخدمات. تتوفر بعض الميزات والمحتويات المحفوظة دون اتصال. وقد يؤثر الموقع وطريقة حساب المواقيت وإعدادات الجهاز في النتائج. عند الحاجة، يُرجى التحقق من المواقيت لدى مسجد محلي موثوق.' });
+
+Object.assign(D.T.en, { rabbanaTab: '40 Rabbana', rabbanaSearch: 'Search Arabic, transliteration, meaning or Qur’an reference', rabbanaCount: 'Qur’anic supplications with their verse references.', rabbanaHint: 'Transliteration is a reading aid; the Arabic is the original text.', rabbanaEmpty: 'No supplications match your search.' });
+Object.assign(D.T.fr, { rabbanaTab: '40 Rabbana', rabbanaSearch: 'Rechercher en arabe, translittération, sens ou référence coranique', rabbanaCount: 'Invocations coraniques avec leurs références de versets.', rabbanaHint: 'La translittération aide à la lecture ; le texte arabe est l’original.', rabbanaEmpty: 'Aucune invocation ne correspond à votre recherche.' });
+Object.assign(D.T.ar, { rabbanaTab: 'أدعية ربنا الأربعون', rabbanaSearch: 'ابحث بالعربية أو النقل الصوتي أو المعنى أو مرجع الآية', rabbanaCount: 'دعاءً قرآنياً مع مراجع الآيات.', rabbanaHint: 'النقل الصوتي للمساعدة على القراءة، والنص العربي هو الأصل.', rabbanaEmpty: 'لا توجد أدعية تطابق بحثك.', morningAdhkarTab: 'أذكار الصباح', eveningAdhkarTab: 'أذكار المساء', adhkarSearch: 'ابحث في الأذكار', adhkarHint: 'اقرأ النص العربي. النقل الصوتي للمساعدة، والمراجع والتنبيهات ظاهرة لكل ذكر.', adhkarCount: 'العدد', adhkarSourceNote: 'ملاحظة المصدر' });
+Object.assign(D.T.en, { morningAdhkarTab: 'Morning Adhkar', eveningAdhkarTab: 'Evening Adhkar', adhkarSearch: 'Search the adhkar', adhkarHint: 'Read the Arabic text. Transliteration is a reading aid; sources and authenticity notes are shown for each entry.', adhkarCount: 'Repeat', adhkarSourceNote: 'Source note' });
+Object.assign(D.T.fr, { morningAdhkarTab: 'Adhkar du matin', eveningAdhkarTab: 'Adhkar du soir', adhkarSearch: 'Rechercher dans les adhkar', adhkarHint: 'Lisez le texte arabe. La translittération aide à la lecture ; les sources et les notes d’authenticité sont indiquées.', adhkarCount: 'Répéter', adhkarSourceNote: 'Note sur la source' });
 Object.assign(D.T.en, { secLbl: '(Seconds)', secUp: 'SECONDS', minName: 'Name of the minute', handName: 'Name under the hand', panelMode: 'Name shown below the dial', routineSub: 'Alerts play while the app is open', fastTag: 'Fasting day', jumuah: "Jumu'ah", family: 'Prayer' });
 Object.assign(D.T.fr, { secLbl: '(Secondes)', secUp: 'SECONDES', minName: 'Nom de la minute', handName: "Nom sous l'aiguille", panelMode: 'Nom affiché sous le cadran', routineSub: "Les alertes sonnent quand l'application est ouverte", fastTag: 'Jour de jeûne', jumuah: 'Joumou’a', family: 'Prière' });
 Object.assign(D.T.ar, { secLbl: '(الثواني)', secUp: 'الثواني', minName: 'اسم الدقيقة', handName: 'الاسم تحت العقرب', panelMode: 'الاسم المعروض تحت الساعة', routineSub: 'التنبيهات تعمل أثناء فتح التطبيق', fastTag: 'يوم صيام', jumuah: 'الجمعة', family: 'الصلاة' });
 
 /* ---------- state ---------- */
 const SKEY = 'asma.v1';
-const APP_BUILD = 13;
-const APP_NAME = '1.9';
+const APP_BUILD = 14;
+const APP_NAME = '1.10';
 const SITE_URL = 'https://asmaulhusnal.netlify.app/';
 const UPDATE_URLS = [
   'https://raw.githubusercontent.com/dmaximboi/asmaulhusnal/main/web/version.json',
@@ -143,7 +152,7 @@ let lastIdx = -1, lastSec = -1, lastMinKey = '', lastDay = dkey(new Date());
 let cal = null;
 
 function renderNavLabels() {
-  const keys = ['tabClock', 'tabPrayer', 'tabCalendar', 'tabRoutine', 'tabDuas', 'tabLearn', 'tabGames'];
+  const keys = ['tabClock', 'tabPrayer', 'tabCalendar', 'tabRoutine', 'tabDuas', 'tabLearn', 'tabGames', 'tabCivic'];
   $$('#nav button').forEach((b, i) => { $('span', b).textContent = t(keys[i]); b.classList.toggle('on', b.dataset.tab === S.tab); });
   $('#brand').textContent = t('appName');
   $('#btnSettings').setAttribute('aria-label', t('settings'));
@@ -524,7 +533,7 @@ function openRoutineEditor(id) {
 }
 
 /* ---------- duas and names ---------- */
-let duaTab = 'duas', nameQ = '', duaCat = 'all', duaQ = '';
+let duaTab = 'duas', nameQ = '', duaCat = 'all', duaQ = '', rabbanaQ = '', adhkarQ = '';
 const duaY = {};
 const ISSUE_NEW = 'https://github.com/dmaximboi/asmaulhusnal/issues/new';
 function issueUrl(title, body) {
@@ -549,7 +558,7 @@ function setDuaSide(open) {
   side.classList.toggle('on', !!open);
 }
 function renderDuas() {
-  let s = '<div class="chead" style="margin-top:14px"><div class="pagehead" style="margin:0"><h2>' + esc(t('duasTab')) + '</h2></div><div class="seg"><button data-act="duaTab" data-v="duas" class="' + (duaTab === 'duas' ? 'on' : '') + '">' + esc(t('duasTab')) + '</button><button data-act="duaTab" data-v="names" class="' + (duaTab === 'names' ? 'on' : '') + '">' + esc(t('namesTab')) + '</button></div></div>';
+  let s = '<div class="chead dua-head" style="margin-top:14px"><div class="pagehead" style="margin:0"><h2>' + esc(t('duasTab')) + '</h2></div><div class="seg dua-tabs"><button data-act="duaTab" data-v="duas" class="' + (duaTab === 'duas' ? 'on' : '') + '">' + esc(t('duasTab')) + '</button><button data-act="duaTab" data-v="morning" class="' + (duaTab === 'morning' ? 'on' : '') + '">' + esc(t('morningAdhkarTab')) + '</button><button data-act="duaTab" data-v="evening" class="' + (duaTab === 'evening' ? 'on' : '') + '">' + esc(t('eveningAdhkarTab')) + '</button><button data-act="duaTab" data-v="rabbana" class="' + (duaTab === 'rabbana' ? 'on' : '') + '">' + esc(t('rabbanaTab')) + '</button><button data-act="duaTab" data-v="names" class="' + (duaTab === 'names' ? 'on' : '') + '">' + esc(t('namesTab')) + '</button></div></div>';
   if (duaTab === 'duas') {
     s += '<div class="dua-sticky"><div class="dua-tools">';
     s += '<input class="search" id="duaQ" type="search" placeholder="' + esc(t('searchDuas')) + '" value="' + esc(duaQ) + '">';
@@ -572,11 +581,56 @@ function renderDuas() {
       s += '<div class="sub">' + esc(t(D.CAT_KEY[c])) + '</div>';
       list.forEach(d => { s += duaCard(d); });
     });
+  } else if (duaTab === 'morning' || duaTab === 'evening') {
+    const list = window.AsmaAdhkar || [];
+    const q = adhkarQ.trim().toLowerCase();
+    s += '<input class="search" id="adhkarQ" type="search" placeholder="' + esc(t('adhkarSearch')) + '" value="' + esc(adhkarQ) + '">';
+    s += '<p class="note">' + esc(t('adhkarHint')) + '</p>';
+    const items = list.filter(d => {
+      const v = d[duaTab] || d;
+      return !q || [d.title, v.ar, v.tr, d.en, d.ref, d.note || ''].join(' ').toLowerCase().includes(q);
+    });
+    s += '<p class="note">' + nA(items.length) + ' / 37</p>';
+    items.forEach(d => {
+      const v = d[duaTab] || d;
+      const repeatCount = duaTab === 'morning'
+        ? (Object.prototype.hasOwnProperty.call(d, 'morningCount') ? d.morningCount : d.count)
+        : (Object.prototype.hasOwnProperty.call(d, 'eveningCount') ? d.eveningCount : d.count);
+      s += '<article class="card dua adhkar-card"><div class="tt">' + nA(d.id) + '. ' + esc(d.title) + '</div>' +
+        '<div class="a" lang="ar" dir="rtl">' + esc(v.ar) + '</div>' +
+        (v.tr ? '<div class="tl">' + esc(v.tr) + '</div>' : '') +
+        '<div class="tx">' + esc(d.en) + '</div>' +
+        (repeatCount ? '<div class="adhkar-count">' + esc(t('adhkarCount')) + ': ' + esc(String(repeatCount)) + '</div>' : '') +
+        '<div class="sr">' + esc(t('source')) + ': ' + esc(d.ref || 'Reference not supplied') + '</div>' +
+        (d.note ? '<div class="nt">' + esc(d.note) + '</div>' : '') + '</article>';
+    });
+    if (!items.length) s += '<p class="note">' + esc(t('rabbanaEmpty')) + '</p>';
+  } else if (duaTab === 'rabbana') {
+    const q = rabbanaQ.trim().toLowerCase();
+    s += '<input class="search" id="rabbanaQ" type="search" placeholder="' + esc(t('rabbanaSearch')) + '" value="' + esc(rabbanaQ) + '">';
+    const items = (window.AsmaRabbana || []).filter(d => !q || [d.ar, d.tr, d.en, d.fr, d.ref, String(d.id)].join(' ').toLowerCase().includes(q));
+    s += '<p class="note">' + nA(items.length) + ' / 40 · ' + esc(t('rabbanaCount')) + '</p><p class="note">' + esc(t('rabbanaHint')) + '</p>';
+    items.forEach(d => {
+      s += '<article class="card dua rabbana"><div class="tt">Rabbana ' + nA(d.id) + '</div><div class="a" lang="ar" dir="rtl">' + esc(d.ar) + '</div><div class="tl">' + esc(d.tr) + '</div><div class="tx">' + esc(S.lang === 'fr' ? d.fr : d.en) + '</div><div class="sr">' + esc(d.ref) + '</div></article>';
+    });
+    if (!items.length) s += '<p class="note">' + esc(t('rabbanaEmpty')) + '</p>';
   } else {
     s += '<input class="search" id="nameQ" type="search" placeholder="' + esc(t('searchNames')) + '" value="' + esc(nameQ) + '"><div class="card" id="nameList"></div>';
   }
   $('#v-duas').innerHTML = s;
   if (duaTab === 'names') { renderNameList(); $('#nameQ').addEventListener('input', e => { nameQ = e.target.value; renderNameList(); }); }
+  const aq = $('#adhkarQ');
+  if (aq) aq.addEventListener('input', e => {
+    const pos = e.target.selectionStart; adhkarQ = e.target.value; const y = window.scrollY;
+    renderDuas(); window.scrollTo(0, y); const n = $('#adhkarQ');
+    if (n) { n.focus(); if (typeof n.setSelectionRange === 'function') n.setSelectionRange(pos, pos); }
+  });
+  const rq = $('#rabbanaQ');
+  if (rq) rq.addEventListener('input', e => {
+    const pos = e.target.selectionStart; rabbanaQ = e.target.value; const y = window.scrollY;
+    renderDuas(); window.scrollTo(0, y); const n = $('#rabbanaQ');
+    if (n) { n.focus(); if (typeof n.setSelectionRange === 'function') n.setSelectionRange(pos, pos); }
+  });
   const dq = $('#duaQ');
   if (dq) dq.addEventListener('input', e => {
     duaQ = e.target.value;
@@ -848,6 +902,17 @@ function renderSettings() {
     '<label class="field"><span>' + esc(t('reportBug')) + '</span><textarea id="bugBody" rows="4" maxlength="2000"></textarea></label>' +
     '<div class="btns" style="margin-top:10px"><button class="btn sm" data-act="reportBug">' + esc(t('reportBugGo')) + '</button></div></div>';
 
+  s += '<div class="set about-app"><div class="st">' + esc(t('aboutTitle')) + '</div><p class="note">' + esc(t('aboutBody')) + '</p></div>';
+  s += '<div class="set source-credits"><div class="st">' + esc(t('sourceCredits')) + '</div>' +
+    '<p class="note">' + esc(t('sourceQuran')) + '</p>' +
+    '<p class="note">' + esc(t('sourceHadith')) + '</p>' +
+    '<p class="note"><a href="https://quran.com" target="_blank" rel="noopener noreferrer">' + esc(t('sourceQuranLink')) + '</a></p>' +
+    '<p class="note"><a href="https://sunnah.com" target="_blank" rel="noopener noreferrer">' + esc(t('sourceHadithLink')) + '</a></p>' +
+    '<p class="note"><a href="https://sunnah.com/hisn" target="_blank" rel="noopener noreferrer">' + esc(t('sourceHisnLink')) + '</a></p>' +
+    '<p class="note"><a href="https://dorar.net" target="_blank" rel="noopener noreferrer">' + esc(t('sourceDorarLink')) + '</a></p>' +
+    '<p class="note">' + esc(t('sourceDuaApp')) + '</p>' +
+    '<p class="note">' + esc(t('sourceDuaAppNote')) + '</p>' +
+    '<p class="note"><a href="https://www.duaandazkar.com" target="_blank" rel="noopener noreferrer">duaandazkar.com</a> · <a href="https://play.google.com/store/apps/details?id=com.ls.arabic" target="_blank" rel="noopener noreferrer">Google Play</a> · <a href="https://apps.apple.com/ng/app/dua-azkar/id454430015" target="_blank" rel="noopener noreferrer">App Store</a></p></div>';
   s += '<div class="btns"><button class="btn danger" data-act="resetAll">' + esc(t('reset')) + '</button></div>';
   openSheet(s, prev);
   refreshAndroidStatus();
@@ -1125,6 +1190,7 @@ function armKeep() {
 async function playUrl(src) {
   if (!aud) aud = new Audio();
   try { aud.pause(); } catch (e) { /* ignore */ }
+  aud.loop = true;
   aud.preload = 'auto';
   aud.src = src;
   try { aud.currentTime = 0; } catch (e) { /* ignore */ }
@@ -1134,7 +1200,7 @@ async function playUrl(src) {
   return aud;
 }
 async function playSound(kind, it) {
-  stopSound();
+  stopSound(false);
   if (!aud) aud = new Audio();
   if (S.sound === 'off') return;
   if (kind !== 'adhan' || S.sound === 'chime') { chime(); return; }
@@ -1149,9 +1215,13 @@ async function playSound(kind, it) {
   }
   try { await playUrl(bundledSrc(it)); } catch (e) { wantPlay = false; chime(); }
 }
-function stopSound() {
+function stopSound(stopNative) {
   wantPlay = false; clearInterval(keepT); keepT = 0;
-  if (aud) { aud.onpause = null; aud.pause(); aud.currentTime = 0; }
+  if (aud) { aud.onpause = null; aud.loop = false; aud.pause(); aud.currentTime = 0; }
+  if (stopNative !== false) {
+    const pl = capPlugin('AsmaAlarms');
+    if (pl && typeof pl.stopAdhan === 'function') pl.stopAdhan().catch(() => {});
+  }
 }
 function unlockAudio() {
   audioCtx();
@@ -1347,7 +1417,7 @@ function fireAlert(it, at) {
   const useAdhan = !!it.adhan;
   playSound(useAdhan ? 'adhan' : 'chime', it);
   const hold = 12 * 60 * 1000;
-  const bar = toast(title, { big: true, ms: hold, action: t('stop'), onAction: stopSound });
+  const bar = toast(title, { big: true, ms: 0, action: t('stop'), onAction: stopSound });
   if (aud) {
     aud.onended = () => { if (bar && bar.parentNode) bar.remove(); };
   }
@@ -1564,6 +1634,7 @@ function renderTab(tab) {
   else if (tab === 'duas') renderDuas();
   else if (tab === 'learn') renderLearn();
   else if (tab === 'games' && window.AsmaGames) window.AsmaGames.render();
+  else if (tab === 'civic' && window.AsmaCivic) window.AsmaCivic.render();
 }
 function showTab(tab) {
   if (S.tab === 'duas') duaY[duaCat] = window.scrollY;

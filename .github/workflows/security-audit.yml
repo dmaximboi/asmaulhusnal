@@ -1,0 +1,48 @@
+name: Dependency security audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - feat/arabic-cross-tracing
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - "desktop/package.json"
+      - ".github/workflows/security-audit.yml"
+  pull_request:
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - "desktop/package.json"
+      - ".github/workflows/security-audit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Audit root Capacitor dependencies
+        run: |
+          npm ci --ignore-scripts
+          npm audit --json > root-audit.json || true
+          node -e "const a=require('./root-audit.json'); console.log('Root dependency vulnerability summary:', JSON.stringify(a.metadata?.vulnerabilities || {}, null, 2)); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(name + ': ' + v.severity + ' — ' + (v.via || []).map(x => typeof x === 'string' ? x : x.title).join('; '));"
+      - name: Audit Electron and Windows packaging dependencies
+        working-directory: desktop
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npm audit --json > ../desktop-audit.json || true
+          node -e "const a=require('../desktop-audit.json'); console.log('Desktop dependency vulnerability summary:', JSON.stringify(a.metadata?.vulnerabilities || {}, null, 2)); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(name + ': ' + v.severity + ' — ' + (v.via || []).map(x => typeof x === 'string' ? x : x.title).join('; '));"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: asma-dependency-audit
+          path: "*-audit.json"
+          if-no-files-found: warn

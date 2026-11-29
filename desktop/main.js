@@ -72,7 +72,7 @@ function createIsland() {
     backgroundColor: '#00000000', title: 'Asma Island',
     icon: iconPath(),
     webPreferences: {
-      preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false,
+      preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true,
       backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required', spellcheck: false
     }
   });
@@ -94,7 +94,7 @@ function openFullApp() {
   appWin = new BrowserWindow({
     width: 440, height: 860, minWidth: 360, minHeight: 560, backgroundColor: '#141414', autoHideMenuBar: true, title: 'Asma Clock',
     icon: iconPath(),
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, nativeWindowOpen: true, backgroundThrottling: false }
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, nativeWindowOpen: true, backgroundThrottling: false }
   });
   appWin.setMenuBarVisibility(false);
   wireExternal(appWin);

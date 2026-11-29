@@ -12,7 +12,9 @@ const clone = o => JSON.parse(JSON.stringify(o));
 /* extra strings (same as the main app) */
 Object.assign(D.T.en, { fastTag: 'Fasting day', jumuah: "Jumu'ah" });
 Object.assign(D.T.fr, { fastTag: 'Jour de jeûne', jumuah: 'Joumou’a' });
-Object.assign(D.T.ar, { fastTag: 'يوم صيام', jumuah: 'الجمعة' });
+Object.assign(D.T.ar, { fastTag: 'يوم صيام', jumuah: 'الجمعة', stopAdhan: 'إيقاف الأذان' });
+Object.assign(D.T.en, { stopAdhan: 'Stop Adhan' });
+Object.assign(D.T.fr, { stopAdhan: 'Arrêter l’adhan' });
 
 /* ---------- settings (read from the main app's store) ---------- */
 const SKEY = 'asma.v1';
@@ -190,7 +192,7 @@ function pgAlert() {
   if (!alertItem) return '';
   const it = alertItem.it, dua = it.dua ? D.DUAS.find(d => d.id === it.dua) : null;
   return '<div class="al-h"><div><div class="al-t">' + esc(t('timeFor')) + '</div><div class="al-n">' + esc(itemLabel(it)) + ' · ' + fmtHM(alertItem.at) + '</div></div>' +
-    (playing ? '<button class="btn pri" data-act="stop">' + esc(t('stop')) + '</button>' : '<button class="btn" data-act="dismiss">' + esc(t('close')) + '</button>') + '</div>' +
+    ((alertItem.it.adhan && (playing || wantPlay)) ? '<button class="btn pri stop-adhan" data-act="stop" aria-label="' + esc(t('stopAdhan')) + '">' + esc(t('stopAdhan')) + '</button>' : '<button class="btn" data-act="dismiss">' + esc(t('close')) + '</button>') + '</div>' +
     (dua ? '<div class="al-d">' + esc(dua.ar) + '</div>' : (it.fast ? '<div class="al-d" style="font-family:var(--sans);font-size:14px;direction:inherit;color:var(--mut)">' + esc(t('fastAlertBody')) + '</div>' : ''));
 }
 
@@ -285,32 +287,35 @@ isl.addEventListener('wheel', e => {
   if (Math.abs(wAcc) >= 30 && !wLock) { go(wAcc > 0 ? 1 : -1); wAcc = 0; wLock = true; setTimeout(() => { wLock = false; }, 380); }
 }, { passive: false });
 /* drag up/down (mouse or touch) */
-let dragY = null, slide = null;
+let dragY = null, slide = null, gesturePointer = null;
 isl.addEventListener('pointerdown', e => {
   if (desk && desk.noCursor) noteTouch();
   if (e.target.closest('button')) return;
   dragY = e.clientY;
+  gesturePointer = e.pointerId;
+  try { isl.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
   if (desk && !desk.noCursor && mode === 'c' && desk.setIsland) {
     slide = { x: e.screenX, s: +S.islandShift || 0 };
   }
-});
+}, { passive: true });
 window.addEventListener('pointermove', e => {
   if (!slide || !desk || !desk.setIsland) return;
   const next = Math.max(-100, Math.min(100, slide.s + (e.screenX - slide.x) / 3.2));
   S.islandShift = Math.round(next);
   desk.setIsland({ theme: S.islandTheme || 'black', shift: S.islandShift / 100 });
 });
-window.addEventListener('pointerup', e => {
+function finishIslandGesture(e) {
+  if (gesturePointer !== null && e.pointerId !== undefined && e.pointerId !== gesturePointer) return;
   const wasSlide = !!slide;
-  if (slide) {
-    patchStore({ islandShift: S.islandShift });
-    slide = null;
-  }
-  if (dragY == null) return;
-  const dy = dragY - e.clientY; dragY = null;
+  if (slide) { patchStore({ islandShift: S.islandShift }); slide = null; }
+  if (dragY == null) { gesturePointer = null; return; }
+  const dy = dragY - e.clientY; dragY = null; gesturePointer = null;
   if (wasSlide) return;
-  if (dy > 40) go(1); else if (dy < -40) go(-1);
-});
+  if (mode === 'e' && dy > 32) go(1);
+  else if (mode === 'e' && dy < -32) go(-1);
+}
+window.addEventListener('pointerup', finishIslandGesture);
+window.addEventListener('pointercancel', finishIslandGesture);
 /* keyboard (only used when focus is on the window, e.g. in a browser) */
 window.addEventListener('keydown', e => { if (e.key === 'ArrowDown') go(1); else if (e.key === 'ArrowUp') go(-1); else if (e.key === 'Escape') collapse(); });
 
@@ -382,12 +387,16 @@ function endAdhan() {
   else if (mode === 'al') renderActive();
 }
 async function playSound(kind, it) {
-  stopSound();
+  stopSound(false);
   if (S.sound === 'off') return;
+  if (kind === 'adhan' && desk && desk.nativeAdhan) {
+    wantPlay = true; playing = true; holdAwake(true); renderActive(); return;
+  }
   if (kind !== 'adhan' || S.sound === 'chime') { chime(); return; }
   wantPlay = true; playing = true; holdAwake(true);
   if (!aud) aud = new Audio();
   aud.preload = 'auto';
+  aud.loop = true;
   aud.onended = endAdhan;
   aud.onpause = () => { if (wantPlay && !aud.ended) aud.play().catch(() => {}); };
   if (S.sound === 'file') {
@@ -404,9 +413,12 @@ async function playSound(kind, it) {
   }
   try { aud.src = bundledSrc(it); await aud.play(); armKeep(); renderActive(); } catch (e) { wantPlay = false; playing = false; holdAwake(false); chime(); }
 }
-function stopSound() {
+function stopSound(stopNative) {
   wantPlay = false; holdAwake(false); clearInterval(keepT); keepT = 0;
-  if (aud) { aud.onpause = null; aud.pause(); aud.currentTime = 0; }
+  if (aud) { aud.onpause = null; aud.loop = false; aud.pause(); aud.currentTime = 0; }
+  if (stopNative !== false && desk && desk.stopAdhan) {
+    try { desk.stopAdhan(); } catch (e) { /* native stop is best effort */ }
+  }
   playing = false;
 }
 
@@ -458,7 +470,7 @@ function checkAlerts(now) {
   }
 }
 function showAlert(it, at) {
-  alertItem = { it, at }; mode = 'al'; playing = true; wantPlay = true;
+  alertItem = { it, at }; mode = 'al'; playing = false; wantPlay = false;
   if (desk) desk.show();
   apply();
   playSound(it.adhan ? 'adhan' : 'chime', it);

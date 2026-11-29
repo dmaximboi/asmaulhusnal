@@ -423,6 +423,13 @@ class IslandOverlayService : Service() {
         }
 
         @JavascriptInterface
+        fun stopAdhan() {
+            main.post {
+                stopService(Intent(this@IslandOverlayService, AdhanPlayerService::class.java))
+            }
+        }
+
+        @JavascriptInterface
         fun holdAwake(on: Boolean) {
             main.post {
                 if (on) {
