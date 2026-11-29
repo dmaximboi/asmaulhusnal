@@ -321,7 +321,7 @@
     if (crossGesture.length) {
       const [r1, c1] = crossGesture[crossGesture.length - 1].split(',').map(Number);
       const [r2, c2] = key.split(',').map(Number);
-      if (Math.max(Math.abs(r1 - r2), Math.abs(c1 - c2)) !== 1) return;
+      if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
     }
     crossGesture.push(key);
     document.querySelectorAll('.game-trace-grid [data-trace-cell]').forEach(cell => {
