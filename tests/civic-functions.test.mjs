@@ -51,6 +51,7 @@ try {
       sub: 'civic-user-123',
       role: 'authenticated',
       iss: 'https://auth.example.neon.tech',
+      aud: 'https://auth.example.neon.tech',
       exp: Math.floor(Date.now() / 1000) + 300,
       ...overrides
     };
@@ -77,6 +78,10 @@ try {
   const wrongIssuer = await upload(token({ iss: 'https://attacker.example' }));
   assert.equal(wrongIssuer.statusCode, 401, 'A valid signature from the wrong issuer must be rejected');
   assert.equal(imageUploads, 1, 'Rejected tokens must never reach ImageKit');
+
+  const wrongAudience = await upload(token({ aud: 'https://attacker.example' }));
+  assert.equal(wrongAudience.statusCode, 401, 'A valid signature for the wrong audience must be rejected');
+  assert.equal(imageUploads, 1, 'Wrong-audience tokens must never reach ImageKit');
 
   const expired = await upload(token({ exp: Math.floor(Date.now() / 1000) - 1 }));
   assert.equal(expired.statusCode, 401, 'Expired tokens must be rejected');
