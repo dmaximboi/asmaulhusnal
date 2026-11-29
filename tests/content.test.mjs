@@ -122,4 +122,13 @@ assert.ok(!civicImageAuth.includes('JSON.stringify({ publicKey, privateKey'), 'I
 assert.ok(schema.includes('directory_save_profile(') && schema.includes('security invoker'), 'Civic submissions must execute under caller RLS in one transaction');
 assert.ok(schema.includes('directory_my_profile()') && schema.includes('from public.directory_profiles p\n  where p.user_id = auth.user_id()'), 'Private profile fields must be exposed only through the owner-scoped profile RPC');
 
+const sqlFunctions = [...schema.matchAll(/create or replace function public\.([a-z_]+)/g)].map(match => match[1]);
+assert.equal(sqlFunctions.length, new Set(sqlFunctions).size, 'Civic SQL functions must not be duplicated');
+assert.equal((schema.match(/as \$\$/g) || []).length, (schema.match(/^\$\$;/gm) || []).length, 'Every Civic SQL dollar quote must be closed');
+assert.ok(!/as \$(?!\$)/.test(schema), 'Civic SQL functions must not contain malformed single-dollar delimiters');
+assert.ok(schema.includes('whatsapp_phone text check'), 'Civic profiles must retain a validated WhatsApp number field');
+assert.ok(schema.includes("Provide both latitude and longitude, or neither"), 'Civic proximity search must validate coordinate pairs');
+assert.ok(schema.includes("jsonb_typeof(services_payload) is distinct from 'array'"), 'Civic atomic submission must validate JSON arrays safely');
+
+
 console.log("Qur’anic content, 37-item adhkar, Arabic word search, Island gestures and Civic integration safety checks passed.");
