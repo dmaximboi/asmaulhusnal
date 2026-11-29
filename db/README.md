@@ -57,10 +57,13 @@ Replace the development shared Google provider with your own Google OAuth client
 - Production: `https://ep-frosty-poetry-bhy1c2x8.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth/callback/google`
 - QA / deploy preview: `https://ep-silent-bread-bhkkvr8b.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth/callback/google`
 
-Add these authorised JavaScript origins:
+Add these authorised JavaScript origins for the site and preview:
 
-- `https://asmaulhusnal.netlify.app`
-- `https://deploy-preview-2--asmaulhusnal.netlify.app`
+- `https://asmaulhusnal.app` (custom production domain, if used)
+- `https://asmaulhusnal.netlify.app` (Netlify production domain)
+- `https://deploy-preview-2--asmaulhusnal.netlify.app` (QA preview)
+
+If Google requests the Managed Better Auth origin as a JavaScript origin, also add the scheme-and-host origins for the production and QA `NEON_AUTH_BASE_URL` values shown above.
 
 Both origins are already on the matching Neon Auth trusted-origin lists. The app's `callbackURL` is the post-login return page; it is not the Google OAuth redirect URI.
 
