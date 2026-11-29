@@ -372,7 +372,8 @@
     "tr": "Astaghfirullaaha wa atoobu ilayh.",
     "en": "I seek Allah’s forgiveness and repent to Him.",
     "ref": "Sahih al-Bukhari; Sahih Muslim 2702; Hisn al-Muslim 96",
-    "note": "The Prophet ﷺ sought forgiveness and repented frequently; the hundred-times report refers to the day, not a separate morning-and-evening count."
+    "note": "The cited hadith recommends 100 repetitions during the day as a whole; this is not a separate 100-count requirement for each morning and evening session.",
+    "count": 100
   },
   {
     "id": 36,
