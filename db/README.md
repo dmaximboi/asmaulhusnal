@@ -22,16 +22,15 @@ The standalone moderator page is available at `https://asmaulhusnal.netlify.app/
 
 ## First moderator bootstrap
 
-1. Sign in to Civic and submit a profile once. It will remain pending until reviewed.
-2. In the Neon SQL editor, look up the exact `user_id` for your profile:
-
-   `select user_id, display_name from public.directory_profiles where display_name = 'YOUR EXACT DISPLAY NAME';`
-
-3. Add that exact user ID as a moderator:
+1. Open `https://asmaulhusnal.netlify.app/admin.html` and sign in with the Google account that should own moderation.
+2. If the account is not yet a moderator, the page displays its Neon user ID. Copy that exact ID and give it to the project owner for activation.
+3. The project owner adds the verified ID in the production Neon SQL editor:
 
    `insert into public.directory_admins (user_id) values ('YOUR USER ID') on conflict do nothing;`
 
-4. Sign out and back in (or reopen Civic). The moderator queue will then appear for that account.
+4. Sign out and sign back in. The dashboard will then display the moderation queue.
+
+Do not add an account to `directory_admins` based only on an unverified message or display name.
 
 Never expose `DATABASE_URL`, a service-role credential, or an ImageKit private key in web, Android or Windows assets.
 
