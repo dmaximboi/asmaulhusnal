@@ -46,6 +46,16 @@ assert.ok(!/latitude|longitude/i.test(publicViews), 'Public views must not expos
 assert.ok(publicViews.includes("case when contact_visibility = 'public'"), 'Phone details must be opt-in public');
 assert.ok(publicViews.includes("case when p.contact_visibility = 'public'"), 'Service cards must respect contact visibility');
 assert.ok(!/grant select on public\.directory_profiles, public\.directory_services to anonymous/i.test(schema), 'Anonymous users must not read base tables');
+
+assert.ok(schema.includes('social_platform text') && schema.includes('social_handle text'), 'Civic profiles must support a named social platform and handle');
+assert.ok(schema.includes('private_address text'), 'A submitted street-address label must be stored in the private location table');
+assert.ok(schema.includes('search_terms text[]'), 'Service listings must support searchable related keywords');
+assert.ok(schema.includes('directory_search_services('), 'Civic must provide a database-backed service search function');
+assert.ok(schema.includes("when c.distance_km < 2 then '0–2 km'"), 'Proximity search must return coarse distance bands');
+const searchFunction = schema.slice(schema.indexOf('returns table ('), schema.indexOf('language plpgsql', schema.indexOf('returns table (')));
+assert.ok(!/latitude|longitude/i.test(searchFunction), 'The Civic search function must never return exact provider coordinates');
+assert.ok(schema.includes("case when p.contact_visibility = 'public' then p.contact_phone else null end"), 'Search results must keep phone visibility opt-in');
+
 const html = readFileSync(new URL('../web/app.html', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../web/sw.js', import.meta.url), 'utf8');
 assert.ok(html.includes('<script src="rabbana.js"></script>'), 'The app must load Rabbana data');
