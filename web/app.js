@@ -8,6 +8,9 @@ const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* extra strings */
+Object.assign(D.T.en, { rabbanaTab: '40 Rabbana' });
+Object.assign(D.T.fr, { rabbanaTab: '40 Rabbana' });
+Object.assign(D.T.ar, { rabbanaTab: 'أدعية ربنا الأربعون' });
 Object.assign(D.T.en, { secLbl: '(Seconds)', secUp: 'SECONDS', minName: 'Name of the minute', handName: 'Name under the hand', panelMode: 'Name shown below the dial', routineSub: 'Alerts play while the app is open', fastTag: 'Fasting day', jumuah: "Jumu'ah", family: 'Prayer' });
 Object.assign(D.T.fr, { secLbl: '(Secondes)', secUp: 'SECONDES', minName: 'Nom de la minute', handName: "Nom sous l'aiguille", panelMode: 'Nom affiché sous le cadran', routineSub: "Les alertes sonnent quand l'application est ouverte", fastTag: 'Jour de jeûne', jumuah: 'Joumou’a', family: 'Prière' });
 Object.assign(D.T.ar, { secLbl: '(الثواني)', secUp: 'الثواني', minName: 'اسم الدقيقة', handName: 'الاسم تحت العقرب', panelMode: 'الاسم المعروض تحت الساعة', routineSub: 'التنبيهات تعمل أثناء فتح التطبيق', fastTag: 'يوم صيام', jumuah: 'الجمعة', family: 'الصلاة' });
@@ -524,7 +527,7 @@ function openRoutineEditor(id) {
 }
 
 /* ---------- duas and names ---------- */
-let duaTab = 'duas', nameQ = '', duaCat = 'all', duaQ = '';
+let duaTab = 'duas', nameQ = '', duaCat = 'all', duaQ = '', rabbanaQ = '';
 const duaY = {};
 const ISSUE_NEW = 'https://github.com/dmaximboi/asmaulhusnal/issues/new';
 function issueUrl(title, body) {
@@ -549,7 +552,7 @@ function setDuaSide(open) {
   side.classList.toggle('on', !!open);
 }
 function renderDuas() {
-  let s = '<div class="chead" style="margin-top:14px"><div class="pagehead" style="margin:0"><h2>' + esc(t('duasTab')) + '</h2></div><div class="seg"><button data-act="duaTab" data-v="duas" class="' + (duaTab === 'duas' ? 'on' : '') + '">' + esc(t('duasTab')) + '</button><button data-act="duaTab" data-v="names" class="' + (duaTab === 'names' ? 'on' : '') + '">' + esc(t('namesTab')) + '</button></div></div>';
+  let s = '<div class="chead" style="margin-top:14px"><div class="pagehead" style="margin:0"><h2>' + esc(t('duasTab')) + '</h2></div><div class="seg"><button data-act="duaTab" data-v="duas" class="' + (duaTab === 'duas' ? 'on' : '') + '">' + esc(t('duasTab')) + '</button><button data-act="duaTab" data-v="rabbana" class="' + (duaTab === 'rabbana' ? 'on' : '') + '">' + esc(t('rabbanaTab')) + '</button><button data-act="duaTab" data-v="names" class="' + (duaTab === 'names' ? 'on' : '') + '">' + esc(t('namesTab')) + '</button></div></div>';
   if (duaTab === 'duas') {
     s += '<div class="dua-sticky"><div class="dua-tools">';
     s += '<input class="search" id="duaQ" type="search" placeholder="' + esc(t('searchDuas')) + '" value="' + esc(duaQ) + '">';
@@ -572,11 +575,26 @@ function renderDuas() {
       s += '<div class="sub">' + esc(t(D.CAT_KEY[c])) + '</div>';
       list.forEach(d => { s += duaCard(d); });
     });
+  } else if (duaTab === 'rabbana') {
+    const q = rabbanaQ.trim().toLowerCase();
+    s += '<input class="search" id="rabbanaQ" type="search" placeholder="Search Arabic, transliteration, meaning or Qur\'an reference" value="' + esc(rabbanaQ) + '">';
+    const items = (window.AsmaRabbana || []).filter(d => !q || [d.ar, d.tr, d.en, d.fr, d.ref, String(d.id)].join(' ').toLowerCase().includes(q));
+    s += '<p class="note">' + items.length + ' of 40 Qur\'anic supplications. Each entry includes its verse reference.</p>';
+    items.forEach(d => {
+      s += '<article class="card dua rabbana"><div class="tt">Rabbana ' + nA(d.id) + '</div><div class="a" lang="ar" dir="rtl">' + esc(d.ar) + '</div><div class="tl">' + esc(d.tr) + '</div><div class="tx">' + esc(S.lang === 'fr' ? d.fr : d.en) + '</div><div class="sr">' + esc(d.ref) + '</div></article>';
+    });
+    if (!items.length) s += '<p class="note">No supplications match your search.</p>';
   } else {
     s += '<input class="search" id="nameQ" type="search" placeholder="' + esc(t('searchNames')) + '" value="' + esc(nameQ) + '"><div class="card" id="nameList"></div>';
   }
   $('#v-duas').innerHTML = s;
   if (duaTab === 'names') { renderNameList(); $('#nameQ').addEventListener('input', e => { nameQ = e.target.value; renderNameList(); }); }
+  const rq = $('#rabbanaQ');
+  if (rq) rq.addEventListener('input', e => {
+    const pos = e.target.selectionStart; rabbanaQ = e.target.value; const y = window.scrollY;
+    renderDuas(); window.scrollTo(0, y); const n = $('#rabbanaQ');
+    if (n) { n.focus(); if (typeof n.setSelectionRange === 'function') n.setSelectionRange(pos, pos); }
+  });
   const dq = $('#duaQ');
   if (dq) dq.addEventListener('input', e => {
     duaQ = e.target.value;
