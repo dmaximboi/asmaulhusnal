@@ -4,8 +4,8 @@ The first migration is in `migrations/001_civic_directory.sql`.
 
 ## Important
 
-- This migration is prepared in GitHub only. It has **not** been applied to the production Neon database.
-- Apply it to a disposable Neon branch first and verify that Neon Auth has created the `anonymous` and `authenticated` roles and the `auth.user_id()` helper.
+- This migration has been applied to both the production Neon branch and the isolated `civic-integration-qa` branch. A pre-migration snapshot was created. The production branch is not protected because the current Neon plan has reached its protected-branch limit.
+- Neon Auth created the `anonymous` and `authenticated` roles and the `auth.user_id()` helper before migration application.
 - Public directory reads must use `directory_public_profiles` and `directory_public_services`, not the base tables.
 - Phone and WhatsApp values are returned by the public views only when the profile owner sets `contact_visibility = 'public'`.
 - Exact latitude, longitude and the optional street-address label live in `directory_private_locations`. Public search never returns the exact pin: it returns a two-decimal approximate map point (roughly a kilometre in scale) and a coarse distance band.
@@ -48,11 +48,17 @@ Civic registration, sign-in and search need the first three settings and Google 
 
 ### Google OAuth setup
 
-Replace the development shared Google provider with your own Google OAuth client ID and client secret in the production Neon Auth branch. In Google Cloud Console, add the Neon Auth callback URL as an authorised redirect URI:
+Replace the development shared Google provider with your own Google OAuth client ID and client secret in both the production and QA Neon Auth branches. In Google Cloud Console, add these authorised redirect URIs:
 
-`<NEON_AUTH_BASE_URL>/callback/google`
+- Production: `https://ep-frosty-poetry-bhy1c2x8.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth/callback/google`
+- QA / deploy preview: `https://ep-silent-bread-bhkkvr8b.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth/callback/google`
 
-In Neon Auth, add the app's actual web origin as a trusted domain (for example, `https://asmaulhusnal.netlify.app`). The app's `callbackURL` is the post-login return page; it is not the Google OAuth redirect URI. Add each preview origin only if you intend to test sign-in on that preview.
+Add these authorised JavaScript origins:
+
+- `https://asmaulhusnal.netlify.app`
+- `https://deploy-preview-2--asmaulhusnal.netlify.app`
+
+Both origins are already on the matching Neon Auth trusted-origin lists. The app's `callbackURL` is the post-login return page; it is not the Google OAuth redirect URI.
 
 ### GitHub Actions Android signing secrets
 
