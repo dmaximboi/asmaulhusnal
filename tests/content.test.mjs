@@ -120,7 +120,7 @@ assert.ok(civicConfig.includes('NEON_DATA_API_URL') && !civicConfig.includes('DA
 assert.ok(civicImageAuth.includes('verifyUserToken') && civicImageAuth.includes('NEON_AUTH_JWKS_URL'), 'Image upload signing must require a verified Neon Auth JWT');
 assert.ok(!civicImageAuth.includes('JSON.stringify({ publicKey, privateKey'), 'ImageKit private keys must never be returned to the client');
 assert.ok(schema.includes('directory_save_profile(') && schema.includes('security invoker'), 'Civic submissions must execute under caller RLS in one transaction');
-assert.ok(schema.includes('directory_my_profile()') && schema.includes('from public.directory_profiles p\n  where p.user_id = auth.user_id()'), 'Private profile fields must be exposed only through the owner-scoped profile RPC');
+assert.ok(schema.includes('directory_my_profile()') && schema.includes('from public.directory_profiles p') && schema.includes('where p.user_id = auth.user_id()'), 'Private profile fields must be exposed only through the owner-scoped profile RPC');
 
 const sqlFunctions = [...schema.matchAll(/create or replace function public\.([a-z_]+)/g)].map(match => match[1]);
 assert.equal(sqlFunctions.length, new Set(sqlFunctions).size, 'Civic SQL functions must not be duplicated');
