@@ -67,7 +67,7 @@ const gameSource = readFileSync(new URL('../web/games.js', import.meta.url), 'ut
 const islandSource = readFileSync(new URL('../web/island.js', import.meta.url), 'utf8');
 const islandCss = readFileSync(new URL('../web/island.css', import.meta.url), 'utf8');
 const appCss = readFileSync(new URL('../web/style.css', import.meta.url), 'utf8');
-assert.ok(gameSource.includes('Math.min(32, ws.length)'), 'Word Cross should target more than 30 words per board');
+assert.ok(gameSource.includes('Math.min(50, 32 + Math.floor((n - 1) / 10) * 2)'), 'Word Cross should scale from 32 to 50 words as levels advance');
 
 function seededShuffle(input, seed) {
   const values = input.slice();
