@@ -36,4 +36,4 @@ const html = readFileSync(new URL('../web/app.html', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../web/sw.js', import.meta.url), 'utf8');
 assert.ok(html.includes('<script src="rabbana.js"></script>'), 'The app must load Rabbana data');
 assert.ok(sw.includes("'rabbana.js'"), 'The service worker must cache Rabbana data offline');
-console.log('Rabbana content and Arabic Word Cross: Qur'anic fields, offline loading, level placements and crossings verified.');
+console.log("Rabbana content and Arabic Word Cross: Qur'anic fields, offline loading, level placements and crossings verified.");
