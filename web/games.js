@@ -343,12 +343,30 @@
 
   function updateCrossGesture(key) {
     if (!key || crossGesture.indexOf(key) >= 0) return;
+    const append = (cellKey) => {
+      if (crossGesture.indexOf(cellKey) < 0) crossGesture.push(cellKey);
+    };
     if (crossGesture.length) {
-      const [r1, c1] = crossGesture[crossGesture.length - 1].split(',').map(Number);
-      const [r2, c2] = key.split(',').map(Number);
-      if (Math.max(Math.abs(r1 - r2), Math.abs(c1 - c2)) !== 1) return;
-    }
-    crossGesture.push(key);
+      const [r0, c0] = crossGesture[crossGesture.length - 1].split(',').map(Number);
+      const [r1, c1] = key.split(',').map(Number);
+      // Pointer events can skip cells when a finger moves quickly. Fill the
+      // straight path between sampled cells so tracing remains continuous.
+      let x0 = c0, y0 = r0, x1 = c1, y1 = r1;
+      const dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+      const dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+      let error = dx + dy;
+      while (x0 !== x1 || y0 !== y1) {
+        const twice = 2 * error;
+        if (twice >= dy) { error += dy; x0 += sx; }
+        if (twice <= dx) { error += dx; y0 += sy; }
+        const next = y0 + ',' + x0;
+        if (Math.max(Math.abs(y0 - r0), Math.abs(x0 - c0)) > 1 && crossGesture.indexOf(next) < 0) {
+          // Do not bridge a long diagonal jump through cells the finger did not cross.
+          return;
+        }
+        append(next);
+      }
+    } else append(key);
     document.querySelectorAll('.game-trace-grid [data-trace-cell]').forEach(cell => {
       cell.classList.toggle('trace', crossGesture.indexOf(cell.dataset.k) >= 0);
     });
