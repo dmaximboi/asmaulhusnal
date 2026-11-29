@@ -19,6 +19,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Validate JavaScript syntax
+        working-directory: desktop
+        shell: pwsh
+        run: |
+          $files = @("main.js", "preload.js", "scripts/sync-web.js") + (Get-ChildItem ..\web -Filter *.js -Recurse | ForEach-Object { $_.FullName })
+          foreach ($file in $files) {
+            node --check $file
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
       - name: Generate valid Windows icon
         working-directory: desktop
         shell: pwsh
