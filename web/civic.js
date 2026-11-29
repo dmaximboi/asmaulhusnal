@@ -259,7 +259,7 @@
   }
   async function renderResultsMap(items) {
     const el=$('#civic-results-map'); if(!el) return;
-    const points=(items||[]).filter(item=>Number.isFinite(Number(item.map_latitude)) && Number.isFinite(Number(item.map_longitude)));
+    const points=(items||[]).filter(item=>item.map_latitude!=null && item.map_longitude!=null && Number.isFinite(Number(item.map_latitude)) && Number.isFinite(Number(item.map_longitude)));
     if (!points.length) { el.style.display='none'; return; }
     el.style.display='block';
     try {
