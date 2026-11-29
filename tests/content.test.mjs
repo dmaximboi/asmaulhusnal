@@ -93,8 +93,10 @@ for (const item of adhkar) {
 }
 assert.ok(adhkar.find(item => item.id === 12).evening.ar.includes('أَمْسَيْنَا'), 'The evening dominion dhikr must use its evening wording');
 assert.ok(adhkar.find(item => item.id === 14).evening.tr.includes('amsayna'), 'The bika dhikr must use the reported evening variant');
+assert.ok(adhkar.find(item => item.id === 25).evening.tr.includes('amsaytu'), 'The witness dhikr must use its evening form');
+assert.ok(adhkar.find(item => item.id === 15).evening.tr.includes('amsaytu'), 'The disputed blessing report must use its evening wording');
 assert.match(adhkar.find(item => item.id === 30).note, /da.if|weak/i, 'The weak Abu Dawud 5084 report must be clearly labelled');
-assert.match(adhkar.find(item => item.id === 15).note, /not located|not independently verified/i, 'Unverified wording must not be presented as authenticated');
+assert.match(adhkar.find(item => item.id === 15).note, /fabricated|weak/i, 'Unverified wording must not be presented as authenticated');
 assert.ok(html.includes('<script src="adhkar.js"></script>'), 'The app must load the adhkar collection');
 assert.ok(sw.includes("'adhkar.js'"), 'The service worker must cache adhkar data offline');
 assert.ok(sw.includes('asma-v40'), 'Offline cache must refresh after adding the adhkar collection');
