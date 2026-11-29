@@ -270,16 +270,18 @@
     const bearer=tokenResult && tokenResult.data && tokenResult.data.token
       ? tokenResult.data.token : (tokenResult && tokenResult.token);
     if (!bearer) throw new Error('Could not obtain a signed-in JWT for the upload');
-    const signed=await fetch(API+'/civic-image-auth',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+bearer},body:'{}'});
-    if (!signed.ok) throw new Error('Image upload signing failed');
-    const auth=await signed.json();
-    const form=new FormData();
-    form.append('file',file); form.append('fileName','civic-profile-'+Date.now()); form.append('publicKey',auth.publicKey);
-    form.append('signature',auth.signature); form.append('expire',String(auth.expire)); form.append('token',auth.token);
-    const result=await fetch('https://upload.imagekit.io/api/v1/files/upload',{method:'POST',body:form});
-    const data=await result.json();
-    if (!result.ok || !data.url) throw new Error(data.message || 'ImageKit upload failed');
-    imageUrl=data.url; return imageUrl;
+    const dataUrl=await new Promise((resolve,reject)=>{
+      const reader=new FileReader(); reader.onload=()=>resolve(String(reader.result||'')); reader.onerror=()=>reject(new Error('Could not read the image')); reader.readAsDataURL(file);
+    });
+    const fileBase64=dataUrl.split(',')[1]||'';
+    const response=await fetch(API+'/civic-image-upload',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+bearer},
+      body:JSON.stringify({fileBase64,mimeType:file.type,fileName:file.name})
+    });
+    const result=await response.json();
+    if (!response.ok || !result.url) throw new Error(result.error || 'Image upload failed');
+    imageUrl=result.url; return imageUrl;
   }
   function synonyms(value) {
     const v=String(value||'').toLowerCase();
