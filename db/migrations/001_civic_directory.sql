@@ -551,3 +551,106 @@ revoke all on function public.directory_search_services(text, double precision, 
   from public;
 grant execute on function public.directory_search_services(text, double precision, double precision, integer)
   to anonymous, authenticated;
+
+-- Save a member profile, private location and all service cards atomically.
+-- This function runs as the caller so table grants and RLS policies remain active.
+create or replace function public.directory_save_profile(
+  profile_payload jsonb,
+  location_payload jsonb,
+  services_payload jsonb
+)
+returns uuid
+language plpgsql
+security invoker
+set search_path = public, pg_temp
+as $
+declare
+  current_user_id text := auth.user_id();
+  saved_profile_id uuid;
+  service_item jsonb;
+begin
+  if current_user_id is null then
+    raise exception 'Authentication required' using errcode = '42501';
+  end if;
+  if jsonb_typeof(services_payload) <> 'array'
+     or jsonb_array_length(services_payload) < 1
+     or jsonb_array_length(services_payload) > 9 then
+    raise exception 'Submit between 1 and 9 services' using errcode = '22023';
+  end if;
+
+  insert into public.directory_profiles (
+    display_name, category, description, avatar_url, city, neighbourhood,
+    service_area, website_url, social_url, social_platform, social_handle,
+    contact_phone, whatsapp_phone, contact_visibility
+  ) values (
+    profile_payload->>'display_name',
+    profile_payload->>'category',
+    coalesce(profile_payload->>'description', ''),
+    nullif(profile_payload->>'avatar_url', ''),
+    profile_payload->>'city',
+    nullif(profile_payload->>'neighbourhood', ''),
+    nullif(profile_payload->>'service_area', ''),
+    nullif(profile_payload->>'website_url', ''),
+    nullif(profile_payload->>'social_url', ''),
+    nullif(profile_payload->>'social_platform', ''),
+    nullif(profile_payload->>'social_handle', ''),
+    nullif(profile_payload->>'contact_phone', ''),
+    nullif(profile_payload->>'whatsapp_phone', ''),
+    coalesce(profile_payload->>'contact_visibility', 'in_app')
+  )
+  on conflict (user_id) do update set
+    display_name = excluded.display_name,
+    category = excluded.category,
+    description = excluded.description,
+    avatar_url = excluded.avatar_url,
+    city = excluded.city,
+    neighbourhood = excluded.neighbourhood,
+    service_area = excluded.service_area,
+    website_url = excluded.website_url,
+    social_url = excluded.social_url,
+    social_platform = excluded.social_platform,
+    social_handle = excluded.social_handle,
+    contact_phone = excluded.contact_phone,
+    whatsapp_phone = excluded.whatsapp_phone,
+    contact_visibility = excluded.contact_visibility
+  returning id into saved_profile_id;
+
+  insert into public.directory_private_locations (
+    profile_id, latitude, longitude, private_address
+  ) values (
+    saved_profile_id,
+    (location_payload->>'latitude')::double precision,
+    (location_payload->>'longitude')::double precision,
+    nullif(location_payload->>'private_address', '')
+  )
+  on conflict (profile_id) do update set
+    latitude = excluded.latitude,
+    longitude = excluded.longitude,
+    private_address = excluded.private_address;
+
+  delete from public.directory_services where profile_id = saved_profile_id;
+
+  for service_item in select value from jsonb_array_elements(services_payload)
+  loop
+    insert into public.directory_services (
+      profile_id, title, category, description, search_terms,
+      price_type, price_min, price_max, currency_code
+    ) values (
+      saved_profile_id,
+      service_item->>'title',
+      service_item->>'category',
+      coalesce(service_item->>'description', ''),
+      array(select jsonb_array_elements_text(coalesce(service_item->'search_terms', '[]'::jsonb))),
+      coalesce(service_item->>'price_type', 'negotiable'),
+      nullif(service_item->>'price_min', '')::numeric,
+      nullif(service_item->>'price_max', '')::numeric,
+      coalesce(service_item->>'currency_code', 'XOF')
+    );
+  end loop;
+
+  return saved_profile_id;
+end;
+$;
+
+revoke all on function public.directory_save_profile(jsonb, jsonb, jsonb) from public, anonymous;
+grant execute on function public.directory_save_profile(jsonb, jsonb, jsonb) to authenticated;
