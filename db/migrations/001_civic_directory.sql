@@ -572,7 +572,8 @@ begin
   if current_user_id is null then
     raise exception 'Authentication required' using errcode = '42501';
   end if;
-  if jsonb_typeof(services_payload) <> 'array'
+  if services_payload is null
+     or jsonb_typeof(services_payload) <> 'array'
      or jsonb_array_length(services_payload) < 1
      or jsonb_array_length(services_payload) > 9 then
     raise exception 'Submit between 1 and 9 services' using errcode = '22023';
