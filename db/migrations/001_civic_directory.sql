@@ -42,6 +42,9 @@ create table if not exists public.directory_profiles (
   moderation_status text not null default 'pending'
     check (moderation_status in ('pending', 'approved', 'rejected', 'suspended')),
   is_verified boolean not null default false,
+  moderation_note text check (moderation_note is null or char_length(moderation_note) <= 500),
+  reviewed_by text,
+  reviewed_at timestamptz,
   is_active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -70,6 +73,9 @@ create table if not exists public.directory_services (
   currency_code char(3) not null default 'XOF',
   moderation_status text not null default 'pending'
     check (moderation_status in ('pending', 'approved', 'rejected', 'suspended')),
+  moderation_note text check (moderation_note is null or char_length(moderation_note) <= 500),
+  reviewed_by text,
+  reviewed_at timestamptz,
   is_active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -701,3 +707,108 @@ $$;
 
 revoke all on function public.directory_my_profile() from public, anonymous;
 grant execute on function public.directory_my_profile() to authenticated;
+
+-- Admin-only queue: return pending profiles/services without private contact or coordinates.
+create or replace function public.directory_moderation_queue()
+returns table (
+  profile_id uuid,
+  display_name text,
+  category text,
+  description text,
+  avatar_url text,
+  city text,
+  neighbourhood text,
+  social_url text,
+  social_platform text,
+  social_handle text,
+  services jsonb,
+  submitted_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $
+begin
+  if not public.is_directory_admin() then
+    raise exception 'Moderator access required' using errcode = '42501';
+  end if;
+
+  return query
+  select
+    p.id, p.display_name, p.category, p.description, p.avatar_url,
+    p.city, p.neighbourhood, p.social_url, p.social_platform, p.social_handle,
+    coalesce(
+      jsonb_agg(jsonb_build_object(
+        'title', s.title,
+        'category', s.category,
+        'description', s.description,
+        'price_type', s.price_type,
+        'price_min', s.price_min,
+        'price_max', s.price_max,
+        'currency_code', s.currency_code
+      ) order by s.created_at) filter (where s.id is not null and s.moderation_status = 'pending'),
+      '[]'::jsonb
+    ),
+    p.created_at
+  from public.directory_profiles p
+  left join public.directory_services s on s.profile_id = p.id
+  where p.moderation_status = 'pending'
+     or exists (
+       select 1 from public.directory_services pending_service
+       where pending_service.profile_id = p.id
+         and pending_service.moderation_status = 'pending'
+     )
+  group by p.id
+  order by p.created_at asc
+  limit 100;
+end;
+$;
+
+create or replace function public.directory_review_profile(
+  target_profile_id uuid,
+  decision text,
+  mark_verified boolean default false,
+  moderator_note text default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $
+begin
+  if not public.is_directory_admin() then
+    raise exception 'Moderator access required' using errcode = '42501';
+  end if;
+  if decision not in ('approved', 'rejected') then
+    raise exception 'Decision must be approved or rejected' using errcode = '22023';
+  end if;
+
+  update public.directory_profiles
+  set moderation_status = decision,
+      is_verified = case when decision = 'approved' then (is_verified or coalesce(mark_verified, false)) else false end,
+      moderation_note = nullif(left(coalesce(moderator_note, ''), 500), ''),
+      reviewed_by = auth.user_id(),
+      reviewed_at = now(),
+      is_active = (decision = 'approved')
+  where id = target_profile_id;
+
+  if not found then
+    raise exception 'Civic profile not found' using errcode = 'P0002';
+  end if;
+
+  update public.directory_services
+  set moderation_status = decision,
+      moderation_note = nullif(left(coalesce(moderator_note, ''), 500), ''),
+      reviewed_by = auth.user_id(),
+      reviewed_at = now(),
+      is_active = (decision = 'approved')
+  where profile_id = target_profile_id
+    and moderation_status = 'pending';
+end;
+$;
+
+revoke all on function public.directory_moderation_queue() from public, anonymous;
+grant execute on function public.directory_moderation_queue() to authenticated;
+revoke all on function public.directory_review_profile(uuid, text, boolean, text) from public, anonymous;
+grant execute on function public.directory_review_profile(uuid, text, boolean, text) to authenticated;
