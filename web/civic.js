@@ -397,7 +397,7 @@
     out.innerHTML='<p class="note">'+esc(t('loading'))+'</p>';
     try {
       const {data,error}=await client.rpc('directory_search_services',{
-        search_text:query || null, viewer_lat:searchLat, viewer_lon:searchLon, limit_count:50
+        search_text:query || null, viewer_lat:searchLat, viewer_lon:searchLon, limit_count:100
       });
       if (error) throw error;
       renderResults(data || []);
