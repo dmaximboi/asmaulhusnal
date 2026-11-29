@@ -36,9 +36,7 @@
         "nsis",
         "zip"
       ],
-      "icon": "build/icon.ico",
-      "signAndEditExecutable": false,
-      "signDlls": false
+      "icon": "build/icon.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -49,7 +47,6 @@
       "shortcutName": "Asma Island",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico"
-    },
-    "publish": null
+    }
   }
 }
