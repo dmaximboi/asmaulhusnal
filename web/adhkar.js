@@ -10,7 +10,7 @@
     "tr": "Bismillaahir-Rahmaanir-Raheem. Alhamdu lillaahi rabbil-‘aalameen. Ar-Rahmaanir-Raheem. Maaliki yawmid-deen. Iyyaaka na‘budu wa iyyaaka nasta‘een. Ihdinas-siraatal-mustaqeem. Siraatal-ladheena an‘amta ‘alaihim ghayril-maghdoobi ‘alaihim walad-daaalleen.",
     "en": "All praise belongs to Allah, Lord of all worlds, the Most Merciful and Master of the Day of Judgement. We worship Him alone and ask Him for help and guidance to the straight path.",
     "ref": "Qur’an 1:1–7",
-    "note": "Qur’anic recitation. The passage is retained from your list; this entry does not claim a separate prescribed morning/evening count."
+    "note": "Qur'anic recitation included at your request. No fixed morning/evening repetition count is established for Surah al-Fatihah."
   },
   {
     "id": 2,
@@ -19,7 +19,7 @@
     "tr": "Alif Laam Meem. Dhaalikal-kitaabu laa rayba feeh, hudal-lil-muttaqeen. Alladheena yu’minoona bil-ghaybi wa yuqeemoona as-salaata wa mimmaa razaqnaahum yunfiqoon. Walladheena yu’minoona bimaa unzila ilaika wa maa unzila min qablika wa bil-aakhirati hum yooqinoon. Ulaa’ika ‘ala hudam mir rabbihim wa ulaa’ika humul muflihoon.",
     "en": "These opening verses describe the Qur’an as guidance for people mindful of Allah: those who believe in the unseen, establish prayer, give from what Allah provides, and are certain of the Hereafter.",
     "ref": "Qur’an 2:1–5",
-    "note": "Qur’anic recitation; no separate morning/evening count is asserted here."
+    "note": "Qur'anic recitation included at your request. No fixed morning/evening repetition count is established for these opening verses of al-Baqarah."
   },
   {
     "id": 3,
@@ -37,7 +37,7 @@
     "tr": "Laa ikraaha fid-deen. Qad tabayyanar-rushdu minal-ghayy. Faman yakfur bit-taaghooti wa yu’min billaahi faqadistamsaka bil-‘urwatil-wuthqaa lanfisaama lahaa. Wallaahu samee‘un ‘aleem.",
     "en": "Faith cannot be forced. The distinction between guidance and error has been made clear; whoever rejects false gods and believes in Allah has grasped a firm handhold that will never break.",
     "ref": "Qur’an 2:256",
-    "note": "Qur’anic recitation; no separate morning/evening count is asserted here."
+    "note": "Qur'anic verse included at your request; no specific morning/evening count is prescribed for this passage."
   },
   {
     "id": 5,
@@ -46,7 +46,7 @@
     "tr": "Allaahu waliyyul-ladheena aamanoo yukhrijuhum minadh-dhulumaat ilan-noor. Walladheena kafaroo awliyaa’uhumut-taaghootu yukhrijoonahum minan-noori iladh-dhulumaat. Ulaa’ika as-haabun-naari hum feehaa khaalidoon.",
     "en": "Allah is the protecting ally of the believers, bringing them from darkness into light. Those who reject faith follow false protectors that lead them into darkness.",
     "ref": "Qur’an 2:257",
-    "note": "Qur’anic recitation; no separate morning/evening count is asserted here."
+    "note": "Qur'anic verse included at your request; no specific morning/evening count is prescribed for this passage."
   },
   {
     "id": 6,
@@ -55,7 +55,7 @@
     "tr": "Lillaahi maa fis-samaawaati wa maa fil-ard. Wa in tubdoo maa fee anfusikum aw tukhfoohu yuhaasibkum bihillaah. Fa yaghfiru liman yashaa’u wa yu‘adhdhibu man yashaa’. Wallaahu ‘alaa kulli shay’in qadeer.",
     "en": "Everything in the heavens and earth belongs to Allah. He knows what people reveal and conceal, and He has power over all things.",
     "ref": "Qur’an 2:284",
-    "note": "Qur’anic recitation; the specific morning/evening virtue should not be inferred from the verse alone."
+    "note": "Qur'anic verse included at your request; no specific morning/evening count is prescribed for this passage."
   },
   {
     "id": 7,
@@ -64,7 +64,7 @@
     "tr": "Aamanar-rasoolu bimaa unzila ilaihi mir-rabbihi wal-mu’minoon. Kullun aamana billaahi wa malaa’ikatihi wa kutubihi wa rusulih. Laa nufarriqu bayna ahadim mir-rusulih. Wa qaaloo sami‘naa wa ata‘naa, ghufraanaka rabbanaa wa ilaikal-maseer.",
     "en": "The Messenger and the believers affirm faith in Allah, His angels, books and messengers. They hear and obey, ask Allah for forgiveness, and acknowledge that all return to Him.",
     "ref": "Qur’an 2:285",
-    "note": "These final verses are especially established for recitation at night; they are retained in your requested collection without labelling them a specific morning Sunnah."
+    "note": "The final two verses of al-Baqarah are especially reported for recitation at night. Their presence in the morning tab is for reference, not a prescribed morning count."
   },
   {
     "id": 8,
@@ -73,7 +73,7 @@
     "tr": "Laa yukallifullaahu nafsan illaa wus‘ahaa. Lahaa maa kasabat wa ‘alaihaa mak-tasabat. Rabbanaa laa tu’aakhidhnaa in naseenaa aw akhta’naa. Rabbanaa wa laa tahmil ‘alainaa isran kamaa hamaltahoo ‘alal-ladheena min qablinaa. Rabbanaa wa laa tuhammilnaa maa laa taaqata lanaa bih. Wa‘fu ‘annaa waghfir lanaa warhamnaa. Anta mawlaanaa fansurnaa ‘alal-qawmil-kaafireen.",
     "en": "Allah does not burden a soul beyond its capacity. These verses teach accountability and contain a comprehensive prayer for pardon, forgiveness, mercy and help.",
     "ref": "Qur’an 2:286",
-    "note": "The final two verses are established in reports for the night; included as requested, but not presented as a distinct morning Sunnah."
+    "note": "The final two verses of al-Baqarah are especially reported for recitation at night. Their presence in the morning tab is for reference, not a prescribed morning count."
   },
   {
     "id": 9,
@@ -186,7 +186,7 @@
     "tr": "Yaa Rabbi lakal-hamdu kamaa yanbaghee lijalaali wajhika wa ‘adheemi sultaanik.",
     "en": "My Lord, all praise is Yours in a manner befitting the majesty of Your Face and the greatness of Your authority.",
     "ref": "Reference not independently verified",
-    "note": "Included from your supplied list as a general supplication. The exact attribution and hadith source have not yet been established, so it is not labelled an authenticated morning Sunnah."
+    "note": "No reliable hadith source has been verified for this exact wording. It is retained as a user-supplied supplication, not attributed to the Prophet ﷺ."
   },
   {
     "id": 18,
@@ -202,7 +202,8 @@
     "ar": "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَىٰ نَفْسِي طَرْفَةَ عَيْنٍ",
     "tr": "Yaa Hayyu yaa Qayyoom, bi-rahmatika astagheeth. Aslih lee sha’nee kullah, wa laa takilnee ilaa nafsee tarfata ‘ayn.",
     "en": "O Ever-Living, O Sustainer, I seek help through Your mercy. Set all my affairs right and do not leave me to myself even for the blink of an eye.",
-    "ref": "Al-Hakim 1/545; authenticated in Sahih al-Targhib 1/273; Hisn al-Muslim 88"
+    "ref": "Al-Hakim 1/545; authenticated in Sahih al-Targhib 1/273; Hisn al-Muslim 88",
+    "note": "A supplication asking Allah to rectify one's affairs. No fixed repetition count is specified in the cited collection."
   },
   {
     "id": 20,
@@ -228,7 +229,7 @@
     "tr": "Allahumma inni a‘oodhu bika an ushrika bika wa ana a‘lam, wa astaghfiruka limaa laa a‘lam.",
     "en": "O Allah, I seek refuge in You from knowingly associating anything with You, and I ask Your forgiveness for what I do unknowingly.",
     "ref": "Musnad Ahmad 4/403; Hisn al-Muslim 203",
-    "note": "A general supplication against shirk; the cited source does not prescribe a specific morning/evening count."
+    "note": "A general supplication for protection from knowingly or unknowingly associating partners with Allah. No fixed morning/evening count is specified."
   },
   {
     "id": 23,
@@ -237,7 +238,7 @@
     "tr": "Subhaanallaahi wa bihamdih, ‘adada khalqih, wa ridaa nafsih, wa zinata ‘arshih, wa midaada kalimaatih.",
     "en": "Glory and praise be to Allah as numerous as His creation, as pleasing to Him, as weighty as His Throne and as extensive as His words.",
     "ref": "Sahih Muslim 2726; Hisn al-Muslim 94",
-    "note": "The cited wording is recited three times in the morning; do not assume the same specific count for the evening.",
+    "note": "The report specifies three repetitions after the Fajr prayer. No separate evening wording or evening count is established by this report.",
     "morningCount": "3",
     "eveningCount": null
   },
@@ -291,7 +292,7 @@
     "tr": "A‘oodhu bi-kalimaatillaahit-taammaati min sharri maa khalaq.",
     "en": "I seek refuge in the perfect words of Allah from the evil of what He has created.",
     "ref": "Sahih Muslim 2708a; Hisn al-Muslim 97",
-    "note": "The cited morning/evening collection specifies this wording three times in the evening.",
+    "note": "This supplication is authentically reported for seeking refuge when stopping at a place. It is not limited to a morning or evening routine.",
     "morningCount": null,
     "eveningCount": "3"
   },
@@ -327,7 +328,7 @@
     "tr": "Allahumma inni a‘oodhu bika minal-hammi wal-hazan, wa a‘oodhu bika minal-‘ajzi wal-kasal, wa a‘oodhu bika minal-jubni wal-bukhl, wa a‘oodhu bika min ghalabatid-dayni wa qahrir-rijaal.",
     "en": "O Allah, I seek refuge in You from anxiety and sorrow, incapacity and laziness, cowardice and miserliness, and from being overwhelmed by debt or overpowered by people.",
     "ref": "Sahih al-Bukhari 6369",
-    "note": "Authentic general supplication; the source does not prescribe a special morning/evening count."
+    "note": "A general supplication for relief from worry, grief, incapacity, laziness, debt and oppression. No fixed morning/evening count is specified."
   },
   {
     "id": 32,
@@ -352,7 +353,7 @@
     "tr": "Laa ilaaha illallaahu wahdahu laa shareeka lah, lahul-mulku wa lahul-hamdu wa huwa ‘alaa kulli shay’in qadeer.",
     "en": "None is worthy of worship but Allah alone, without partner. His is the dominion and praise, and He is capable of all things.",
     "ref": "Sahih al-Bukhari; Sahih Muslim 2691; Hisn al-Muslim 93",
-    "note": "The hundred-times wording is reported for the morning/upon rising. Hisn al-Muslim 93 cites Bukhari and Muslim.",
+    "note": "The cited report specifies 100 repetitions in the morning/upon rising. It does not prescribe this same 100-count as a separate evening routine.",
     "morningCount": "100",
     "eveningCount": null
   },
@@ -363,7 +364,7 @@
     "tr": "Subhaanallaahi wa bihamdih, Subhaanallaahil-‘Adheem.",
     "en": "Glory and praise be to Allah; glory be to Allah, the Magnificent.",
     "ref": "Sahih al-Bukhari 6406; Sahih Muslim 2694",
-    "note": "Both phrases are established in authentic hadith. The specific combined routine is not given a fixed count in the supplied list; the report about the two phrases being light on the tongue and weighty on the scales is separate."
+    "note": "A general dhikr formula. The cited narration describes its virtue, not a fixed morning/evening repetition count."
   },
   {
     "id": 35,
@@ -382,7 +383,7 @@
     "tr": "Subhaanallaah; alhamdu lillaah; Allaahu akbar; laa ilaaha illallaahu wahdahu laa shareeka lah.",
     "en": "Glory be to Allah; all praise belongs to Allah; Allah is the Greatest; none is worthy of worship but Allah alone, without partner.",
     "ref": "Established forms of dhikr appear in multiple authentic reports; this combined line is not one single quoted hadith formula.",
-    "note": "General dhikr. No special morning/evening count is assigned to this combined wording."
+    "note": "A general combination of well-known dhikr phrases. No fixed count is established for this combined wording."
   },
   {
     "id": 37,
@@ -391,7 +392,7 @@
     "tr": "Allaahumma salli ‘alaa Muhammad wa ‘alaa aali Muhammad, kamaa sallayta ‘alaa Ibraaheema wa ‘alaa aali Ibraaheem, innaka hameedum majeed. Allaahumma baarik ‘alaa Muhammad wa ‘alaa aali Muhammad, kamaa baarakta ‘alaa Ibraaheema wa ‘alaa aali Ibraaheem, innaka hameedum majeed.",
     "en": "O Allah, send prayers upon Muhammad and his family as You sent prayers upon Ibrahim and his family. You are Praiseworthy and Glorious. O Allah, bless Muhammad and his family as You blessed Ibrahim and his family.",
     "ref": "Sahih al-Bukhari 3370; Sahih Muslim 406",
-    "note": "This is the established Ibrahimiyyah formula in the prayer. The source establishes the wording, not a particular morning/evening count."
+    "note": "The Ibrahimiyyah is a general form of sending blessings upon the Prophet ﷺ. No specific morning/evening count is prescribed for this wording."
   }
 ];
 })();
