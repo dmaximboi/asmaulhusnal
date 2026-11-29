@@ -133,7 +133,7 @@ assert.equal(sqlFunctions.length, new Set(sqlFunctions).size, 'Civic SQL functio
 assert.equal((schema.match(/as \$\$/g) || []).length, (schema.match(/^\$\$;/gm) || []).length, 'Every Civic SQL dollar quote must be closed');
 assert.ok(!/as \$(?!\$)/.test(schema), 'Civic SQL functions must not contain malformed single-dollar delimiters');
 assert.ok(schema.includes('whatsapp_phone text check'), 'Civic profiles must retain a validated WhatsApp number field');
-assert.ok(schema.includes("contact_visibility in ('public', 'private')"), 'Civic phone visibility must default to private rather than imply an unbuilt in-app chat');
+assert.ok(schema.includes("contact_visibility in ('private', 'public')"), 'Civic phone visibility must default to private rather than imply an unbuilt in-app chat');
 assert.ok(schema.includes("Provide both latitude and longitude, or neither"), 'Civic proximity search must validate coordinate pairs');
 assert.ok(schema.includes("jsonb_typeof(services_payload) is distinct from 'array'"), 'Civic atomic submission must validate JSON arrays safely');
 
