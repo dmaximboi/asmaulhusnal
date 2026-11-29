@@ -14,7 +14,7 @@ The first migration is in `migrations/001_civic_directory.sql`.
 - Profile and service approval fields are protected by triggers. The Civic tab includes an admin-only queue backed by `directory_moderation_queue` and `directory_review_profile`; moderators can approve, reject and optionally mark a profile verified.
 - Do not put `DATABASE_URL`, ImageKit private keys, or any privileged database credential in `web/`, Android assets, or the Windows installer.
 
-The Civic client and Netlify endpoints are implemented. The migration is now applied to the Asmaulhusnal production branch and to the isolated `civic-integration-qa` branch. Neon Data API is enabled on both branches with Neon Auth JWT validation, only the `public` schema exposed, a 100-row response cap, and no default broad table grants. The production and QA database endpoints are recorded in the root `netlify.toml` under their separate deploy contexts; the Auth origins are allowlisted on both branches. PostgreSQL migration and disposable Neon Data API anonymous-search/privacy smoke tests passed. The anonymous role can read only the public views and execute the approved-service search RPC; it cannot read base profile tables or submit a profile. Authenticated writes are limited to the owner-bound RPCs and moderator-only RPCs. Profile photo uploads require `IMAGEKIT_PRIVATE_KEY` and `IMAGEKIT_URL_ENDPOINT`; the upload function verifies a Neon Auth JWT and enforces a 4 MB image limit. Production Google OAuth still needs the project's own Google OAuth client ID and secret (Neon's shared Google provider is for development). Native Android/Electron OAuth return handling still needs implementation and device testing. Civic is a user-submitted community directory: Google sign-in and moderation do not verify a member's religion, identity or background.
+The Civic client and Netlify endpoints are implemented. The migration is now applied to the Asmaulhusnal production branch and to the isolated `civic-integration-qa` branch. Neon Data API is enabled on both branches with Neon Auth JWT validation, only the `public` schema exposed, a 100-row response cap, and no default broad table grants. The production and QA Neon endpoints are known and the Auth origins are allowlisted on both branches. Netlify runtime variables must be entered in the Netlify UI or API with the Functions scope; values in `netlify.toml` are build-only and are not visible to serverless functions. PostgreSQL migration and disposable Neon Data API anonymous-search/privacy smoke tests passed. The anonymous role can read only the public views and execute the approved-service search RPC; it cannot read base profile tables or submit a profile. Authenticated writes are limited to the owner-bound RPCs and moderator-only RPCs. Profile photo uploads require `IMAGEKIT_PRIVATE_KEY` and `IMAGEKIT_URL_ENDPOINT`; the upload function verifies a Neon Auth JWT and enforces a 4 MB image limit. Production Google OAuth still needs the project's own Google OAuth client ID and secret (Neon's shared Google provider is for development). Native Android/Electron OAuth return handling still needs implementation and device testing. Civic is a user-submitted community directory: Google sign-in and moderation do not verify a member's religion, identity or background.
 
 ## First moderator bootstrap
 
@@ -34,12 +34,15 @@ Never expose `DATABASE_URL`, a service-role credential, or an ImageKit private k
 
 ## Netlify Civic environment variables
 
-Production and deploy-preview values for `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL` and `NEON_DATA_API_URL` are already configured separately in `netlify.toml`. Netlify should read them from the matching deploy context. Only the optional ImageKit values below still need to be entered manually. Do not commit secrets:
+Set these in the Netlify UI (Site configuration → Environment variables) with the Functions scope. Use different Neon values for Production and Deploy Previews. Do not place them in `netlify.toml`: Netlify does not expose TOML-defined values to function runtime.
 
-| Variable | Required | Where it comes from |
-|---|---|---|
-| `IMAGEKIT_PRIVATE_KEY` | Optional; required for profile photos | ImageKit Dashboard → Developer options / API keys. Keep this server-side only. |
-| `IMAGEKIT_URL_ENDPOINT` | Optional; required for profile photos | ImageKit URL endpoint from the ImageKit Dashboard. |
+| Variable | Required | Production value | Deploy Preview value |
+|---|---|---|---|
+| `NEON_AUTH_BASE_URL` | Yes | `https://ep-frosty-poetry-bhy1c2x8.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth` | `https://ep-silent-bread-bhkkvr8b.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth` |
+| `NEON_AUTH_JWKS_URL` | Yes for photo uploads | `https://ep-frosty-poetry-bhy1c2x8.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth/.well-known/jwks.json` | `https://ep-silent-bread-bhkkvr8b.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth/.well-known/jwks.json` |
+| `NEON_DATA_API_URL` | Yes | `https://ep-frosty-poetry-bhy1c2x8.apirest.c-10.eu-central-1.aws.neon.tech/neondb/rest/v1` | `https://ep-silent-bread-bhkkvr8b.apirest.c-10.eu-central-1.aws.neon.tech/neondb/rest/v1` |
+| `IMAGEKIT_PRIVATE_KEY` | Optional; required for profile photos | Same ImageKit private key | Same ImageKit private key |
+| `IMAGEKIT_URL_ENDPOINT` | Optional; required for profile photos | Same ImageKit URL endpoint | Same ImageKit URL endpoint |
 
 Civic registration, sign-in and search need the first three settings and Google OAuth enabled in Neon Auth. Profile-picture upload additionally needs both ImageKit settings and the JWKS URL. The public config endpoint reports photo upload as unavailable unless all four upload-verification/storage settings are present.
 
