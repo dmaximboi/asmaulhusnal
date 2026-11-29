@@ -11,7 +11,7 @@ assert.equal(entries.length, 40, 'The collection must contain 40 entries');
 assert.equal(new Set(entries.map(item => item.id)).size, 40, 'Every entry must have a unique ID');
 for (const item of entries) {
   assert.ok(item.ar && item.tr && item.en && item.fr && item.ref, `Entry ${item.id} is missing required content`);
-  assert.match(item.ref, /^Qur'an \\d+:\\d+$/, `Entry ${item.id} needs a Qur'an verse reference`);
+  assert.match(item.ref, /^Qur'an \d+:\d+$/, `Entry ${item.id} needs a Qur'an verse reference`);
 }
 const html = readFileSync(new URL('../web/app.html', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../web/sw.js', import.meta.url), 'utf8');
