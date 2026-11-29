@@ -405,36 +405,9 @@ grant select (
   neighbourhood, service_area, website_url, social_url, social_platform, social_handle, contact_visibility,
   moderation_status, is_verified, is_active, created_at, updated_at
 ) on public.directory_profiles to authenticated;
-grant insert (
-  display_name, category, description, avatar_url, city, neighbourhood,
-  service_area, website_url, social_url, social_platform, social_handle, contact_phone, whatsapp_phone,
-  contact_visibility
-) on public.directory_profiles to authenticated;
-grant update (
-  display_name, category, description, avatar_url, city, neighbourhood,
-  service_area, website_url, social_url, social_platform, social_handle, contact_phone, whatsapp_phone,
-  contact_visibility
-) on public.directory_profiles to authenticated;
-grant delete on public.directory_profiles to authenticated;
-
 grant select (id, profile_id, title, category, description, search_terms, price_type, price_min, price_max, currency_code, moderation_status, is_active, created_at, updated_at) on public.directory_services to authenticated;
-grant insert (
-  profile_id, title, category, description, search_terms, price_type, price_min,
-  price_max, currency_code
-) on public.directory_services to authenticated;
-grant update (
-  title, category, description, search_terms, price_type, price_min, price_max,
-  currency_code, is_active
-) on public.directory_services to authenticated;
-grant delete on public.directory_services to authenticated;
-
 grant select (profile_id, user_id, latitude, longitude, private_address, updated_at)
   on public.directory_private_locations to authenticated;
-grant insert (profile_id, latitude, longitude, private_address)
-  on public.directory_private_locations to authenticated;
-grant update (latitude, longitude, private_address)
-  on public.directory_private_locations to authenticated;
-grant delete on public.directory_private_locations to authenticated;
 
 grant insert (profile_id, service_id, reason, details)
   on public.directory_reports to authenticated;
@@ -597,6 +570,10 @@ begin
   if current_user_id is null then
     raise exception 'Authentication required' using errcode = '42501';
   end if;
+  if profile_payload is null or jsonb_typeof(profile_payload) is distinct from 'object'
+     or location_payload is null or jsonb_typeof(location_payload) is distinct from 'object' then
+    raise exception 'Profile and location must be JSON objects' using errcode = '22023';
+  end if;
   if services_payload is null or jsonb_typeof(services_payload) is distinct from 'array' then
     raise exception 'Services must be submitted as an array' using errcode = '22023';
   end if;
@@ -605,10 +582,11 @@ begin
   end if;
 
   insert into public.directory_profiles (
-    display_name, category, description, avatar_url, city, neighbourhood,
+    user_id, display_name, category, description, avatar_url, city, neighbourhood,
     service_area, website_url, social_url, social_platform, social_handle,
     contact_phone, whatsapp_phone, contact_visibility
   ) values (
+    current_user_id,
     profile_payload->>'display_name',
     profile_payload->>'category',
     coalesce(profile_payload->>'description', ''),
@@ -642,14 +620,16 @@ begin
   returning id into saved_profile_id;
 
   insert into public.directory_private_locations (
-    profile_id, latitude, longitude, private_address
+    profile_id, user_id, latitude, longitude, private_address
   ) values (
     saved_profile_id,
+    current_user_id,
     (location_payload->>'latitude')::double precision,
     (location_payload->>'longitude')::double precision,
     nullif(location_payload->>'private_address', '')
   )
   on conflict (profile_id) do update set
+    user_id = excluded.user_id,
     latitude = excluded.latitude,
     longitude = excluded.longitude,
     private_address = excluded.private_address;
