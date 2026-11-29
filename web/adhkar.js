@@ -176,8 +176,7 @@
       "tr": "Allahumma maa amsa bee min ni‘matin aw bi-ahadin min khalqik, fa-minka wahdaka laa shareeka lak, falakal-hamdu wa lakash-shukr."
     },
     "en": "O Allah, whatever blessing has come to me or to any of Your creation this morning/evening is from You alone, without partner. To You belong all praise and thanks.",
-    "ref": "Abu Dawud 5075; an-Nasa’i; Hisn al-Muslim 81",
-    "count": "1"
+    "ref": "Abu Dawud 5075; an-Nasa’i; Hisn al-Muslim 81"
   },
   {
     "id": 17,
@@ -228,7 +227,6 @@
     "tr": "Allahumma inni a‘oodhu bika an ushrika bika wa ana a‘lam, wa astaghfiruka limaa laa a‘lam.",
     "en": "O Allah, I seek refuge in You from knowingly associating anything with You, and I ask Your forgiveness for what I do unknowingly.",
     "ref": "Musnad Ahmad 4/403; Hisn al-Muslim 203",
-    "count": "1",
     "note": "A general supplication against shirk; the cited source does not prescribe a specific morning/evening count."
   },
   {
