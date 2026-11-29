@@ -6,9 +6,10 @@
   "scripts": {
     "android:sync": "npx cap sync android",
     "test:content": "node tests/content.test.mjs",
-    "test": "npm run test:content && npm run test:civic",
+    "test": "npm run test:content && npm run test:civic && npm run test:admin",
     "test:civic": "node tests/civic-functions.test.mjs",
-    "postinstall": "node scripts/patch-capacitor-cli-tar.js"
+    "postinstall": "node scripts/patch-capacitor-cli-tar.js",
+    "test:admin": "node tests/admin-dashboard.test.cjs"
   },
   "dependencies": {
     "@capacitor/android": "6.2.2",
