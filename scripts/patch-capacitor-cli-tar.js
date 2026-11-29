@@ -29,9 +29,6 @@ if (source.includes('tar_1.default.extract')) {
     source = source.replace(importLine, 'const tar_1 = require("tar");');
   }
   source = source.replace(/tar_1\.default\.extract/g, 'tar_1.extract');
-  }
-  source = source.replace(importPattern, 'const tar_1 = require("tar");');
-  source = source.replace(/tar_1\.default\.extract/g, 'tar_1.extract');
   if (source.includes('tar_1.default.extract') || !source.includes('tar_1.extract')) {
     throw new Error('Could not safely patch the Capacitor CLI tar extractor.');
   }
