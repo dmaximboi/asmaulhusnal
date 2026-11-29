@@ -167,6 +167,7 @@ assert.ok(html.includes('id="v-civic"') && html.includes('data-tab="civic"'), 'C
 assert.ok(html.includes('<script src="civic.js"></script>'), 'Civic client must load in the shared web app');
 assert.ok(appSource.includes("tab === 'civic'") && appSource.includes("tabCivic"), 'Civic navigation must be wired in all app languages');
 assert.ok(appSource.includes('sourceHisnLink') && appSource.includes('sourceDorarLink') && appSource.includes('Dua & Adhkar App'), 'Settings must credit the Qur’an, hadith, Hisn al-Muslim, grading and Dua & Adhkar app sources');
+assert.ok(appSource.includes('aboutTitle') && appSource.includes('aboutBody') && appSource.includes('about-app'), 'Settings must include a multilingual About Asma Clock section before the source credits');
 assert.ok(sw.includes("'civic.js'") && sw.includes('asma-v48'), 'Civic client must be cached and invalidate the previous offline cache');
 
 const appVersion = JSON.parse(readFileSync(new URL('../web/version.json', import.meta.url), 'utf8'));
