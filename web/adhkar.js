@@ -153,16 +153,17 @@
     "id": 15,
     "title": "Gratitude for blessings, well-being and covering",
     "morning": {
-      "ar": "اللَّهُمَّ إِنِّي أَصْبَحْتُ مِنْكَ فِي نِعْمَةٍ وَعَافِيَةٍ وَسِتْرٍ، فَأَتِمَّ عَلَيَّ نِعْمَتَكَ وَعَافِيَتَكَ وَسِتْرَكَ فِي الدُّنْيَا وَالْآخِرَةِ",
-      "tr": "Allahumma inni asbahtu minka fee ni‘matin wa ‘aafiyatin wa sitr, fa-atimma ‘alayya ni‘mataka wa ‘aafiyataka wa sitraka fid-dunya wal-aakhirah."
+      "ar": "اللَّهُمَّ إِنِّي أَصْبَحْتُ مِنْكَ فِي نِعْمَةٍ وَعَافِيَةٍ وَسِتْرٍ، فَأَتْمِمْ عَلَيَّ نِعْمَتَكَ وَعَافِيَتَكَ وَسِتْرَكَ فِي الدُّنْيَا وَالْآخِرَةِ",
+      "tr": "Allahumma inni asbahtu minka fee ni‘matin wa ‘aafiyatin wa sitr, fa-atmim ‘alayya ni‘mataka wa ‘aafiyataka wa sitraka fid-dunyaa wal-aakhirah."
     },
     "evening": {
       "ar": "اللَّهُمَّ إِنِّي أَمْسَيْتُ مِنْكَ فِي نِعْمَةٍ وَعَافِيَةٍ وَسِتْرٍ، فَأَتْمِمْ عَلَيَّ نِعْمَتَكَ وَعَافِيَتَكَ وَسِتْرَكَ فِي الدُّنْيَا وَالْآخِرَةِ",
-      "tr": "Allahumma inni amsaytu minka fee ni‘matin wa ‘aafiyatin wa sitr, fa-atimma ‘alayya ni‘mataka wa ‘aafiyataka wa sitraka fid-dunya wal-aakhirah."
+      "tr": "Allahumma inni amsaytu minka fee ni‘matin wa ‘aafiyatin wa sitr, fa-atmim ‘alayya ni‘mataka wa ‘aafiyataka wa sitraka fid-dunyaa wal-aakhirah."
     },
-    "en": "O Allah, I enter this morning/evening surrounded by Your blessing, well-being and protection. Complete Your blessing, well-being and protection for me in this world and the Hereafter.",
-    "ref": "Reference not independently verified",
-    "note": "Included from your supplied list, but I have not located a dependable primary hadith source for this exact wording. It is displayed as a personal supplication, not attributed to the Prophet ﷺ."
+    "en": "O Allah, I have entered the morning/evening enjoying a blessing, well-being and protection from You. Complete Your blessing, well-being and protection for me in this world and the Hereafter.",
+    "ref": "Ibn al-Sunni, ‘Amal al-Yawm wa’l-Laylah 55; al-Albani graded it mawdu‘ (fabricated), while Shu‘ayb al-Arna’ut graded the chain weak",
+    "note": "This report is found in Ibn al-Sunni 55 and mentions three repetitions morning and evening. Its authenticity is seriously disputed: Shu‘ayb al-Arna’ut graded the chain weak, while al-Albani graded the report fabricated (al-Silsilah al-Da‘ifah 6070). It is displayed for transparency, not as an established Sunnah.",
+    "count": "3"
   },
   {
     "id": 16,
@@ -254,11 +255,11 @@
     "title": "Calling Allah and His creation to witness",
     "morning": {
       "ar": "اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ وَأُشْهِدُ حَمَلَةَ عَرْشِكَ وَمَلَائِكَتَكَ وَجَمِيعَ خَلْقِكَ أَنَّكَ أَنْتَ اللَّهُ لَا إِلَٰهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ",
-      "tr": "Allahumma inni asbahtu ushhiduka wa ushhidu hamalata ‘arshik wa malaa’ikataka wa jamee‘a khalqik annaka Antallaahu laa ilaaha illaa Anta wahdaka laa shareeka lak wa anna Muhammadan ‘abduka wa rasooluk."
+      "tr": "Allahumma inni asbahtu ushhiduka wa ushhidu hamalata ‘arshika wa malaa’ikataka wa jamee‘a khalqika annaka Anta Allah, laa ilaaha illaa Anta wahdaka laa shareeka lak, wa anna Muhammadan ‘abduka wa rasooluk."
     },
     "evening": {
       "ar": "اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ وَأُشْهِدُ حَمَلَةَ عَرْشِكَ وَمَلَائِكَتَكَ وَجَمِيعَ خَلْقِكَ أَنَّكَ أَنْتَ اللَّهُ لَا إِلَٰهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ",
-      "tr": "Allahumma inni amsaytu ushhiduka wa ushhidu hamalata ‘arshik wa malaa’ikataka wa jamee‘a khalqik annaka Antallaahu laa ilaaha illaa Anta wahdaka laa shareeka lak wa anna Muhammadan ‘abduka wa rasooluk."
+      "tr": "Allahumma inni amsaytu ushhiduka wa ushhidu hamalata ‘arshika wa malaa’ikataka wa jamee‘a khalqika annaka Anta Allah, laa ilaaha illaa Anta wahdaka laa shareeka lak, wa anna Muhammadan ‘abduka wa rasooluk."
     },
     "en": "O Allah, I call You, the bearers of Your Throne, Your angels and all creation to witness that You alone are Allah, without partner, and that Muhammad is Your servant and Messenger.",
     "ref": "Abu Dawud 5071; Al-Adab al-Mufrad 1201; Hisn al-Muslim 80",
