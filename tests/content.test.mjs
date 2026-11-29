@@ -197,7 +197,7 @@ assert.ok(civicImageUpload.includes('verifyUserToken') && civicImageUpload.inclu
 assert.ok(civicImageUpload.includes('4 * 1024 * 1024') && civicImageUpload.includes('upload.imagekit.io'), 'Image uploads must be size-limited and sent server-side to ImageKit');
 assert.ok(civicImageUpload.includes("Buffer.from(privateKey + ':').toString('base64')"), 'ImageKit private credentials must remain server-side');
 assert.ok(!civicSource.includes('IMAGEKIT_PRIVATE_KEY'), 'The browser must never contain the ImageKit private key');
-assert.ok(schema.includes('directory_save_profile(') && schema.includes('security invoker'), 'Civic submissions must execute under caller RLS in one transaction');
+assert.ok(schema.includes('directory_save_profile(') && schema.includes('security definer'), 'Civic submissions must use the owner-bound, atomic save RPC');
 assert.ok(schema.includes('directory_my_profile()') && schema.includes('from public.directory_profiles p') && schema.includes('where p.user_id = auth.user_id()'), 'Private profile fields must be exposed only through the owner-scoped profile RPC');
 
 const sqlFunctions = [...schema.matchAll(/create or replace function public\.([a-z_]+)/g)].map(match => match[1]);
