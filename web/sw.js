@@ -1,7 +1,7 @@
 /* Service worker: offline cache + notification display */
-const CACHE = 'asma-v34';
+const CACHE = 'asma-v35';
 const ASSETS = [
-  'app.html', 'style.css', 'app.js', 'dial.js', 'core.js', 'content.js', 'learn-salah.js', 'names.js', 'games.js',
+  'app.html', 'style.css', 'app.js', 'dial.js', 'core.js', 'content.js', 'rabbana.js', 'learn-salah.js', 'names.js', 'games.js',
   'content/dict.json', 'content/roots.json', 'content/games.json',
   'manifest.webmanifest', 'fonts/amiri-arabic-400-normal.woff2', 'fonts/amiri-arabic-700-normal.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
