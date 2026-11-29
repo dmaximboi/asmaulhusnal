@@ -208,8 +208,26 @@ drop policy if exists directory_locations_owner on public.directory_private_loca
 create policy directory_locations_owner
 on public.directory_private_locations for all
 to authenticated
-using (user_id = (select auth.user_id()) or (select public.is_directory_admin()))
-with check (user_id = (select auth.user_id()) or (select public.is_directory_admin()));
+using (
+  (
+    user_id = (select auth.user_id())
+    and exists (
+      select 1 from public.directory_profiles p
+      where p.id = profile_id and p.user_id = (select auth.user_id())
+    )
+  )
+  or (select public.is_directory_admin())
+)
+with check (
+  (
+    user_id = (select auth.user_id())
+    and exists (
+      select 1 from public.directory_profiles p
+      where p.id = profile_id and p.user_id = (select auth.user_id())
+    )
+  )
+  or (select public.is_directory_admin())
+);
 
 drop policy if exists directory_services_read on public.directory_services;
 create policy directory_services_read
