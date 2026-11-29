@@ -278,7 +278,7 @@
   {
     "id": 27,
     "title": "Contentment with Allah, Islam and the Prophet",
-    "ar": "رَضِيتُ بِاللَّهِ رَبًّا وَبِالْإِسْلَامِ دِينًا وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا ",
+    "ar": "رَضِيتُ بِاللَّهِ رَبًّا وَبِالْإِسْلَامِ دِينًا وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا",
     "tr": "Radeetu billaahi Rabban, wa bil-Islaami deenan, wa bi-Muhammadin sallallaahu ‘alayhi wa sallama nabiyyan.",
     "en": "I am pleased with Allah as my Lord, Islam as my religion, and Muhammad ﷺ as my Prophet.",
     "ref": "Ahmad; an-Nasa’i; at-Tirmidhi; Hisn al-Muslim 87",
