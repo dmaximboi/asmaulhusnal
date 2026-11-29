@@ -14,7 +14,9 @@ Object.assign(D.T.ar, { sourceCredits: 'مصادر المحتوى والمراج
 
 Object.assign(D.T.en, { rabbanaTab: '40 Rabbana', rabbanaSearch: 'Search Arabic, transliteration, meaning or Qur’an reference', rabbanaCount: 'Qur’anic supplications with their verse references.', rabbanaHint: 'Transliteration is a reading aid; the Arabic is the original text.', rabbanaEmpty: 'No supplications match your search.' });
 Object.assign(D.T.fr, { rabbanaTab: '40 Rabbana', rabbanaSearch: 'Rechercher en arabe, translittération, sens ou référence coranique', rabbanaCount: 'Invocations coraniques avec leurs références de versets.', rabbanaHint: 'La translittération aide à la lecture ; le texte arabe est l’original.', rabbanaEmpty: 'Aucune invocation ne correspond à votre recherche.' });
-Object.assign(D.T.ar, { rabbanaTab: 'أدعية ربنا الأربعون', rabbanaSearch: 'ابحث بالعربية أو النقل الصوتي أو المعنى أو مرجع الآية', rabbanaCount: 'دعاءً قرآنياً مع مراجع الآيات.', rabbanaHint: 'النقل الصوتي للمساعدة على القراءة، والنص العربي هو الأصل.', rabbanaEmpty: 'لا توجد أدعية تطابق بحثك.' });
+Object.assign(D.T.ar, { rabbanaTab: 'أدعية ربنا الأربعون', rabbanaSearch: 'ابحث بالعربية أو النقل الصوتي أو المعنى أو مرجع الآية', rabbanaCount: 'دعاءً قرآنياً مع مراجع الآيات.', rabbanaHint: 'النقل الصوتي للمساعدة على القراءة، والنص العربي هو الأصل.', rabbanaEmpty: 'لا توجد أدعية تطابق بحثك.', morningAdhkarTab: 'أذكار الصباح', eveningAdhkarTab: 'أذكار المساء', adhkarSearch: 'ابحث في الأذكار', adhkarHint: 'اقرأ النص العربي. النقل الصوتي للمساعدة، والمراجع والتنبيهات ظاهرة لكل ذكر.', adhkarCount: 'العدد', adhkarSourceNote: 'ملاحظة المصدر' });
+Object.assign(D.T.en, { morningAdhkarTab: 'Morning Adhkar', eveningAdhkarTab: 'Evening Adhkar', adhkarSearch: 'Search the adhkar', adhkarHint: 'Read the Arabic text. Transliteration is a reading aid; sources and authenticity notes are shown for each entry.', adhkarCount: 'Repeat', adhkarSourceNote: 'Source note' });
+Object.assign(D.T.fr, { morningAdhkarTab: 'Adhkar du matin', eveningAdhkarTab: 'Adhkar du soir', adhkarSearch: 'Rechercher dans les adhkar', adhkarHint: 'Lisez le texte arabe. La translittération aide à la lecture ; les sources et les notes d’authenticité sont indiquées.', adhkarCount: 'Répéter', adhkarSourceNote: 'Note sur la source' });
 Object.assign(D.T.en, { secLbl: '(Seconds)', secUp: 'SECONDS', minName: 'Name of the minute', handName: 'Name under the hand', panelMode: 'Name shown below the dial', routineSub: 'Alerts play while the app is open', fastTag: 'Fasting day', jumuah: "Jumu'ah", family: 'Prayer' });
 Object.assign(D.T.fr, { secLbl: '(Secondes)', secUp: 'SECONDES', minName: 'Nom de la minute', handName: "Nom sous l'aiguille", panelMode: 'Nom affiché sous le cadran', routineSub: "Les alertes sonnent quand l'application est ouverte", fastTag: 'Jour de jeûne', jumuah: 'Joumou’a', family: 'Prière' });
 Object.assign(D.T.ar, { secLbl: '(الثواني)', secUp: 'الثواني', minName: 'اسم الدقيقة', handName: 'الاسم تحت العقرب', panelMode: 'الاسم المعروض تحت الساعة', routineSub: 'التنبيهات تعمل أثناء فتح التطبيق', fastTag: 'يوم صيام', jumuah: 'الجمعة', family: 'الصلاة' });
@@ -531,7 +533,7 @@ function openRoutineEditor(id) {
 }
 
 /* ---------- duas and names ---------- */
-let duaTab = 'duas', nameQ = '', duaCat = 'all', duaQ = '', rabbanaQ = '';
+let duaTab = 'duas', nameQ = '', duaCat = 'all', duaQ = '', rabbanaQ = '', adhkarQ = '';
 const duaY = {};
 const ISSUE_NEW = 'https://github.com/dmaximboi/asmaulhusnal/issues/new';
 function issueUrl(title, body) {
@@ -556,7 +558,7 @@ function setDuaSide(open) {
   side.classList.toggle('on', !!open);
 }
 function renderDuas() {
-  let s = '<div class="chead" style="margin-top:14px"><div class="pagehead" style="margin:0"><h2>' + esc(t('duasTab')) + '</h2></div><div class="seg"><button data-act="duaTab" data-v="duas" class="' + (duaTab === 'duas' ? 'on' : '') + '">' + esc(t('duasTab')) + '</button><button data-act="duaTab" data-v="rabbana" class="' + (duaTab === 'rabbana' ? 'on' : '') + '">' + esc(t('rabbanaTab')) + '</button><button data-act="duaTab" data-v="names" class="' + (duaTab === 'names' ? 'on' : '') + '">' + esc(t('namesTab')) + '</button></div></div>';
+  let s = '<div class="chead" style="margin-top:14px"><div class="pagehead" style="margin:0"><h2>' + esc(t('duasTab')) + '</h2></div><div class="seg dua-tabs"><button data-act="duaTab" data-v="duas" class="' + (duaTab === 'duas' ? 'on' : '') + '">' + esc(t('duasTab')) + '</button><button data-act="duaTab" data-v="morning" class="' + (duaTab === 'morning' ? 'on' : '') + '">' + esc(t('morningAdhkarTab')) + '</button><button data-act="duaTab" data-v="evening" class="' + (duaTab === 'evening' ? 'on' : '') + '">' + esc(t('eveningAdhkarTab')) + '</button><button data-act="duaTab" data-v="rabbana" class="' + (duaTab === 'rabbana' ? 'on' : '') + '">' + esc(t('rabbanaTab')) + '</button><button data-act="duaTab" data-v="names" class="' + (duaTab === 'names' ? 'on' : '') + '">' + esc(t('namesTab')) + '</button></div></div>';
   if (duaTab === 'duas') {
     s += '<div class="dua-sticky"><div class="dua-tools">';
     s += '<input class="search" id="duaQ" type="search" placeholder="' + esc(t('searchDuas')) + '" value="' + esc(duaQ) + '">';
@@ -579,6 +581,27 @@ function renderDuas() {
       s += '<div class="sub">' + esc(t(D.CAT_KEY[c])) + '</div>';
       list.forEach(d => { s += duaCard(d); });
     });
+  } else if (duaTab === 'morning' || duaTab === 'evening') {
+    const list = window.AsmaAdhkar || [];
+    const q = adhkarQ.trim().toLowerCase();
+    s += '<input class="search" id="adhkarQ" type="search" placeholder="' + esc(t('adhkarSearch')) + '" value="' + esc(adhkarQ) + '">';
+    s += '<p class="note">' + esc(t('adhkarHint')) + '</p>';
+    const items = list.filter(d => {
+      const v = d[duaTab] || d;
+      return !q || [d.title, v.ar, v.tr, d.en, d.ref, d.note || ''].join(' ').toLowerCase().includes(q);
+    });
+    s += '<p class="note">' + nA(items.length) + ' / 37</p>';
+    items.forEach(d => {
+      const v = d[duaTab] || d;
+      s += '<article class="card dua adhkar-card"><div class="tt">' + nA(d.id) + '. ' + esc(d.title) + '</div>' +
+        '<div class="a" lang="ar" dir="rtl">' + esc(v.ar) + '</div>' +
+        (v.tr ? '<div class="tl">' + esc(v.tr) + '</div>' : '') +
+        '<div class="tx">' + esc(d.en) + '</div>' +
+        (d.count ? '<div class="adhkar-count">' + esc(t('adhkarCount')) + ': ' + esc(String(d.count)) + '</div>' : '') +
+        '<div class="sr">' + esc(t('source')) + ': ' + esc(d.ref || 'Reference not supplied') + '</div>' +
+        (d.note ? '<div class="nt">' + esc(d.note) + '</div>' : '') + '</article>';
+    });
+    if (!items.length) s += '<p class="note">' + esc(t('rabbanaEmpty')) + '</p>';
   } else if (duaTab === 'rabbana') {
     const q = rabbanaQ.trim().toLowerCase();
     s += '<input class="search" id="rabbanaQ" type="search" placeholder="' + esc(t('rabbanaSearch')) + '" value="' + esc(rabbanaQ) + '">';
@@ -593,6 +616,12 @@ function renderDuas() {
   }
   $('#v-duas').innerHTML = s;
   if (duaTab === 'names') { renderNameList(); $('#nameQ').addEventListener('input', e => { nameQ = e.target.value; renderNameList(); }); }
+  const aq = $('#adhkarQ');
+  if (aq) aq.addEventListener('input', e => {
+    const pos = e.target.selectionStart; adhkarQ = e.target.value; const y = window.scrollY;
+    renderDuas(); window.scrollTo(0, y); const n = $('#adhkarQ');
+    if (n) { n.focus(); if (typeof n.setSelectionRange === 'function') n.setSelectionRange(pos, pos); }
+  });
   const rq = $('#rabbanaQ');
   if (rq) rq.addEventListener('input', e => {
     const pos = e.target.selectionStart; rabbanaQ = e.target.value; const y = window.scrollY;
