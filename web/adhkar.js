@@ -239,7 +239,7 @@
     "en": "Glory and praise be to Allah as numerous as His creation, as pleasing to Him, as weighty as His Throne and as extensive as His words.",
     "ref": "Sahih Muslim 2726; Hisn al-Muslim 94",
     "note": "The report specifies three repetitions after the Fajr prayer. No separate evening wording or evening count is established by this report.",
-    "morningCount": "3",
+    "morningCount": 3,
     "eveningCount": null
   },
   {
@@ -354,7 +354,7 @@
     "en": "None is worthy of worship but Allah alone, without partner. His is the dominion and praise, and He is capable of all things.",
     "ref": "Sahih al-Bukhari; Sahih Muslim 2691; Hisn al-Muslim 93",
     "note": "The cited report specifies 100 repetitions in the morning/upon rising. It does not prescribe this same 100-count as a separate evening routine.",
-    "morningCount": "100",
+    "morningCount": 100,
     "eveningCount": null
   },
   {
@@ -374,7 +374,9 @@
     "en": "I seek Allah’s forgiveness and repent to Him.",
     "ref": "Sahih al-Bukhari; Sahih Muslim 2702; Hisn al-Muslim 96",
     "note": "The cited hadith recommends 100 repetitions during the day as a whole; this is not a separate 100-count requirement for each morning and evening session.",
-    "count": 100
+    "count": 100,
+    "morningCount": null,
+    "eveningCount": null
   },
   {
     "id": 36,
