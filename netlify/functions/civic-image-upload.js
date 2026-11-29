@@ -6,40 +6,65 @@ async function getJwks() {
   if (jwksCache && Date.now() - jwksFetchedAt < 5 * 60 * 1000) return jwksCache;
   const url = process.env.NEON_AUTH_JWKS_URL;
   if (!url) throw new Error('Neon Auth JWKS URL is not configured');
-  const response = await fetch(url, { headers: { Accept: 'application/json' } });
+  let parsed;
+  try { parsed = new URL(url); } catch (_) { throw new Error('Neon Auth JWKS URL is invalid'); }
+  if (parsed.protocol !== 'https:') throw new Error('Neon Auth JWKS URL must use HTTPS');
+  const response = await fetch(parsed, { headers: { Accept: 'application/json' } });
   if (!response.ok) throw new Error('Could not load Neon Auth signing keys');
-  jwksCache = await response.json();
+  const body = await response.json();
+  if (!body || !Array.isArray(body.keys)) throw new Error('Neon Auth JWKS response is invalid');
+  jwksCache = body;
   jwksFetchedAt = Date.now();
   return jwksCache;
 }
+
 async function verifyUserToken(event) {
-  const header = event.headers.authorization || event.headers.Authorization || '';
-  const match = /^Bearer\s+([A-Za-z0-9._~-]+)$/i.exec(header);
+  const headers = event.headers || {};
+  const header = headers.authorization || headers.Authorization || '';
+  const match = /^Bearer\\s+([A-Za-z0-9._~-]+)$/i.exec(header);
   if (!match) return null;
   const parts = match[1].split('.');
   if (parts.length !== 3) return null;
-  let tokenHeader, payload;
+
+  let tokenHeader, payload, issuer;
   try {
     tokenHeader = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
     payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+    issuer = new URL(process.env.NEON_AUTH_BASE_URL || '').origin;
   } catch (_) { return null; }
+
   const now = Math.floor(Date.now() / 1000);
-  if (!payload.sub || payload.role !== 'authenticated' || !payload.exp || payload.exp <= now || (payload.nbf && payload.nbf > now)) return null;
-  const alg = tokenHeader.alg;
-  if (!['EdDSA', 'ES256', 'RS256'].includes(alg)) return null;
+  if (
+    tokenHeader.alg !== 'EdDSA' ||
+    typeof tokenHeader.kid !== 'string' ||
+    !tokenHeader.kid ||
+    !payload.sub ||
+    payload.role !== 'authenticated' ||
+    payload.iss !== issuer ||
+    !Number.isFinite(payload.exp) ||
+    payload.exp <= now ||
+    (payload.nbf != null && (!Number.isFinite(payload.nbf) || payload.nbf > now))
+  ) return null;
+
   const jwks = await getJwks();
-  const keys = Array.isArray(jwks.keys) ? jwks.keys : [];
-  const jwk = keys.find(key => key.kid === tokenHeader.kid && (!key.alg || key.alg === alg)) || (keys.length === 1 ? keys[0] : null);
+  const jwk = jwks.keys.find(key =>
+    key.kid === tokenHeader.kid &&
+    key.kty === 'OKP' &&
+    key.crv === 'Ed25519' &&
+    (!key.use || key.use === 'sig') &&
+    (!key.alg || key.alg === 'EdDSA') &&
+    (!Array.isArray(key.key_ops) || key.key_ops.includes('verify'))
+  );
   if (!jwk) return null;
+
   try {
     const publicKey = createPublicKey({ key: jwk, format: 'jwk' });
+    if (publicKey.asymmetricKeyType !== 'ed25519') return null;
     const input = Buffer.from(parts[0] + '.' + parts[1]);
     const signature = Buffer.from(parts[2], 'base64url');
-    const options = alg === 'ES256' ? { key: publicKey, dsaEncoding: 'ieee-p1363' } : publicKey;
-    return verify(alg === 'EdDSA' ? null : 'sha256', input, options, signature) ? payload : null;
+    return verify(null, input, publicKey, signature) ? payload : null;
   } catch (_) { return null; }
 }
-
 exports.handler = async (event) => {
   const headers = {
     'Access-Control-Allow-Origin': '*',
