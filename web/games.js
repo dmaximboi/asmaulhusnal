@@ -332,8 +332,8 @@
     const keys = crossGesture.slice();
     crossPointerId = null;
     crossGesture = [];
+    document.querySelectorAll('.game-trace-grid .trace').forEach(cell => cell.classList.remove('trace'));
     if (keys.length > 1 && kind === 'cross' && !won) tryCrossTrace(keys);
-    else document.querySelectorAll('.game-trace-grid .trace').forEach(cell => cell.classList.remove('trace'));
   }
 
   document.addEventListener('pointerdown', event => {
