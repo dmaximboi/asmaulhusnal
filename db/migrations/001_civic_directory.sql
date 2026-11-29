@@ -655,3 +655,40 @@ $;
 
 revoke all on function public.directory_save_profile(jsonb, jsonb, jsonb) from public, anonymous;
 grant execute on function public.directory_save_profile(jsonb, jsonb, jsonb) to authenticated;
+
+-- Return private contact fields only to the authenticated profile owner.
+create or replace function public.directory_my_profile()
+returns table (
+  id uuid,
+  display_name text,
+  category text,
+  description text,
+  avatar_url text,
+  city text,
+  neighbourhood text,
+  service_area text,
+  website_url text,
+  social_url text,
+  social_platform text,
+  social_handle text,
+  contact_phone text,
+  whatsapp_phone text,
+  contact_visibility text
+)
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $
+  select
+    p.id, p.display_name, p.category, p.description, p.avatar_url,
+    p.city, p.neighbourhood, p.service_area, p.website_url, p.social_url,
+    p.social_platform, p.social_handle, p.contact_phone, p.whatsapp_phone,
+    p.contact_visibility
+  from public.directory_profiles p
+  where p.user_id = auth.user_id()
+  limit 1;
+$;
+
+revoke all on function public.directory_my_profile() from public, anonymous;
+grant execute on function public.directory_my_profile() to authenticated;
