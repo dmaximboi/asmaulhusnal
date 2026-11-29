@@ -1,8 +1,8 @@
 (function () {
   'use strict';
   const SITE = 'https://asmaulhusnal.netlify.app';
-  const API = location.protocol === 'https:' && location.hostname === 'asmaulhusnal.netlify.app'
-    ? '/.netlify/functions' : SITE + '/.netlify/functions';
+  const NETLIFY_HOST = location.hostname === 'asmaulhusnal.netlify.app' || location.hostname.endsWith('.netlify.app');
+  const API = window.ASMA_CIVIC_API || (NETLIFY_HOST ? '/.netlify/functions' : SITE + '/.netlify/functions');
   const root = () => document.getElementById('v-civic');
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const safeLink = value => {
