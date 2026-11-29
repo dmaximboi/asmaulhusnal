@@ -435,8 +435,8 @@ grant select on public.directory_public_profiles, public.directory_public_servic
 grant execute on function public.is_directory_admin()
   to anonymous, authenticated;
 
--- Search only approved, active listings. Exact provider coordinates are used
--- only to sort results and are never returned; callers receive a coarse band.
+-- Search only approved, active listings. Exact provider coordinates are used for
+-- sorting; public map pins are rounded to two decimals and distance is banded.
 create or replace function public.directory_search_services(
   search_text text default null,
   viewer_lat double precision default null,
@@ -464,7 +464,9 @@ returns table (
   contact_phone text,
   whatsapp_phone text,
   is_verified boolean,
-  distance_band text
+  distance_band text,
+  map_latitude double precision,
+  map_longitude double precision
 )
 language plpgsql
 stable
@@ -505,6 +507,8 @@ begin
       case when p.contact_visibility = 'public' then p.contact_phone else null end as contact_phone,
       case when p.contact_visibility = 'public' then p.whatsapp_phone else null end as whatsapp_phone,
       p.is_verified,
+      case when loc.latitude is null then null else round(loc.latitude::numeric, 2)::double precision end as map_latitude,
+      case when loc.longitude is null then null else round(loc.longitude::numeric, 2)::double precision end as map_longitude,
       case
         when viewer_lat is null or viewer_lon is null or loc.latitude is null then null
         else 6371.0 * 2.0 * asin(sqrt(least(1.0,
@@ -543,7 +547,9 @@ begin
       when c.distance_km < 10 then '5–10 km'
       when c.distance_km < 25 then '10–25 km'
       else '25+ km'
-    end
+    end,
+    c.map_latitude,
+    c.map_longitude
   from candidates c
   order by c.distance_km nulls last, c.service_title
   limit least(greatest(coalesce(limit_count, 50), 1), 100);
