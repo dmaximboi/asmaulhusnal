@@ -103,7 +103,7 @@ assert.ok(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8').includ
 const appSource = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
 const civicSource = readFileSync(new URL('../web/civic.js', import.meta.url), 'utf8');
 const civicConfig = readFileSync(new URL('../netlify/functions/civic-config.js', import.meta.url), 'utf8');
-const civicImageAuth = readFileSync(new URL('../netlify/functions/civic-image-auth.js', import.meta.url), 'utf8');
+const civicImageUpload = readFileSync(new URL('../netlify/functions/civic-image-upload.js', import.meta.url), 'utf8');
 assert.ok(html.includes('id="v-civic"') && html.includes('data-tab="civic"'), 'Civic must be a first-class app tab');
 assert.ok(html.includes('<script src="civic.js"></script>'), 'Civic client must load in the shared web app');
 assert.ok(appSource.includes("tab === 'civic'") && appSource.includes("tabCivic"), 'Civic navigation must be wired in all app languages');
@@ -117,8 +117,10 @@ assert.ok(civicSource.includes('tile.openstreetmap.org') && civicSource.includes
 assert.ok(civicSource.includes('private_address') && civicSource.includes('distance_band'), 'Civic must store the private address and show only approximate distance');
 assert.ok(civicSource.includes("contact_visibility:fd.get('contact_visibility')==='public'?'public':'in_app'"), 'Civic phone visibility must be opt-in');
 assert.ok(civicConfig.includes('NEON_DATA_API_URL') && !civicConfig.includes('DATABASE_URL'), 'The public config endpoint must expose only the Data API URL, never database credentials');
-assert.ok(civicImageAuth.includes('verifyUserToken') && civicImageAuth.includes('NEON_AUTH_JWKS_URL'), 'Image upload signing must require a verified Neon Auth JWT');
-assert.ok(!civicImageAuth.includes('JSON.stringify({ publicKey, privateKey'), 'ImageKit private keys must never be returned to the client');
+assert.ok(civicImageUpload.includes('verifyUserToken') && civicImageUpload.includes('NEON_AUTH_JWKS_URL'), 'Image uploads must require a verified Neon Auth JWT');
+assert.ok(civicImageUpload.includes('4 * 1024 * 1024') && civicImageUpload.includes('upload.imagekit.io'), 'Image uploads must be size-limited and sent server-side to ImageKit');
+assert.ok(civicImageUpload.includes("Buffer.from(privateKey + ':').toString('base64')"), 'ImageKit private credentials must remain server-side');
+assert.ok(!civicSource.includes('IMAGEKIT_PRIVATE_KEY'), 'The browser must never contain the ImageKit private key');
 assert.ok(schema.includes('directory_save_profile(') && schema.includes('security invoker'), 'Civic submissions must execute under caller RLS in one transaction');
 assert.ok(schema.includes('directory_my_profile()') && schema.includes('from public.directory_profiles p') && schema.includes('where p.user_id = auth.user_id()'), 'Private profile fields must be exposed only through the owner-scoped profile RPC');
 
