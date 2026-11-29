@@ -33,6 +33,8 @@ create table if not exists public.directory_profiles (
   service_area text check (service_area is null or char_length(service_area) <= 160),
   website_url text,
   social_url text,
+  social_platform text check (social_platform is null or char_length(social_platform) <= 40),
+  social_handle text check (social_handle is null or char_length(social_handle) <= 100),
   contact_phone text,
   whatsapp_phone text,
   contact_visibility text not null default 'in_app'
@@ -50,6 +52,7 @@ create table if not exists public.directory_private_locations (
   user_id text not null default (auth.user_id()),
   latitude double precision not null check (latitude between -90 and 90),
   longitude double precision not null check (longitude between -180 and 180),
+  private_address text check (private_address is null or char_length(private_address) <= 240),
   updated_at timestamptz not null default now()
 );
 
@@ -59,6 +62,7 @@ create table if not exists public.directory_services (
   title text not null check (char_length(trim(title)) between 2 and 100),
   category text not null check (char_length(trim(category)) between 2 and 60),
   description text not null default '' check (char_length(description) <= 800),
+  search_terms text[] not null default '{}',
   price_type text not null default 'negotiable'
     check (price_type in ('fixed', 'range', 'negotiable')),
   price_min numeric(12,2),
@@ -92,6 +96,8 @@ create index if not exists directory_profiles_public_idx
   on public.directory_profiles (moderation_status, is_active, city, category);
 create index if not exists directory_services_public_idx
   on public.directory_services (moderation_status, is_active, category);
+create index if not exists directory_services_search_terms_idx
+  on public.directory_services using gin (search_terms);
 create index if not exists directory_reports_pending_idx
   on public.directory_reports (moderation_status, created_at desc);
 
@@ -332,6 +338,8 @@ select
   service_area,
   website_url,
   social_url,
+  social_platform,
+  social_handle,
   case when contact_visibility = 'public' then contact_phone else null end as contact_phone,
   case when contact_visibility = 'public' then whatsapp_phone else null end as whatsapp_phone,
   is_verified,
@@ -357,6 +365,8 @@ select
   p.service_area,
   p.avatar_url,
   p.social_url,
+  p.social_platform,
+  p.social_handle,
   case when p.contact_visibility = 'public' then p.contact_phone else null end as contact_phone,
   case when p.contact_visibility = 'public' then p.whatsapp_phone else null end as whatsapp_phone,
   p.is_verified
@@ -381,37 +391,37 @@ revoke all on public.directory_public_services from public, anonymous, authentic
 -- when the profile owner explicitly selects public contact visibility.
 grant select (
   id, user_id, display_name, category, description, avatar_url, city,
-  neighbourhood, service_area, website_url, social_url, contact_visibility,
+  neighbourhood, service_area, website_url, social_url, social_platform, social_handle, contact_visibility,
   moderation_status, is_verified, is_active, created_at, updated_at
 ) on public.directory_profiles to authenticated;
 grant insert (
   display_name, category, description, avatar_url, city, neighbourhood,
-  service_area, website_url, social_url, contact_phone, whatsapp_phone,
+  service_area, website_url, social_url, social_platform, social_handle, contact_phone, whatsapp_phone,
   contact_visibility
 ) on public.directory_profiles to authenticated;
 grant update (
   display_name, category, description, avatar_url, city, neighbourhood,
-  service_area, website_url, social_url, contact_phone, whatsapp_phone,
+  service_area, website_url, social_url, social_platform, social_handle, contact_phone, whatsapp_phone,
   contact_visibility
 ) on public.directory_profiles to authenticated;
 grant delete on public.directory_profiles to authenticated;
 
 grant select on public.directory_services to authenticated;
 grant insert (
-  profile_id, title, category, description, price_type, price_min,
+  profile_id, title, category, description, search_terms, price_type, price_min,
   price_max, currency_code
 ) on public.directory_services to authenticated;
 grant update (
-  title, category, description, price_type, price_min, price_max,
+  title, category, description, search_terms, price_type, price_min, price_max,
   currency_code, is_active
 ) on public.directory_services to authenticated;
 grant delete on public.directory_services to authenticated;
 
-grant select (profile_id, user_id, latitude, longitude, updated_at)
+grant select (profile_id, user_id, latitude, longitude, private_address, updated_at)
   on public.directory_private_locations to authenticated;
-grant insert (profile_id, latitude, longitude)
+grant insert (profile_id, latitude, longitude, private_address)
   on public.directory_private_locations to authenticated;
-grant update (latitude, longitude)
+grant update (latitude, longitude, private_address)
   on public.directory_private_locations to authenticated;
 grant delete on public.directory_private_locations to authenticated;
 
@@ -423,4 +433,121 @@ grant update (moderation_status) on public.directory_reports to authenticated;
 grant select on public.directory_public_profiles, public.directory_public_services
   to anonymous, authenticated;
 grant execute on function public.is_directory_admin()
+  to anonymous, authenticated;
+
+-- Search only approved, active listings. Exact provider coordinates are used
+-- only to sort results and are never returned; callers receive a coarse band.
+create or replace function public.directory_search_services(
+  search_text text default null,
+  viewer_lat double precision default null,
+  viewer_lon double precision default null,
+  limit_count integer default 50
+)
+returns table (
+  service_id uuid,
+  profile_id uuid,
+  service_title text,
+  service_category text,
+  service_description text,
+  price_type text,
+  price_min numeric,
+  price_max numeric,
+  currency_code char(3),
+  display_name text,
+  city text,
+  neighbourhood text,
+  service_area text,
+  avatar_url text,
+  social_url text,
+  social_platform text,
+  social_handle text,
+  contact_phone text,
+  whatsapp_phone text,
+  is_verified boolean,
+  distance_band text
+)
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $
+begin
+  if viewer_lat is not null and (viewer_lat < -90 or viewer_lat > 90) then
+    raise exception 'Invalid latitude' using errcode = '22023';
+  end if;
+  if viewer_lon is not null and (viewer_lon < -180 or viewer_lon > 180) then
+    raise exception 'Invalid longitude' using errcode = '22023';
+  end if;
+
+  return query
+  with candidates as (
+    select
+      s.id as service_id,
+      s.profile_id,
+      s.title as service_title,
+      s.category as service_category,
+      s.description as service_description,
+      s.price_type,
+      s.price_min,
+      s.price_max,
+      s.currency_code,
+      p.display_name,
+      p.city,
+      p.neighbourhood,
+      p.service_area,
+      p.avatar_url,
+      p.social_url,
+      p.social_platform,
+      p.social_handle,
+      case when p.contact_visibility = 'public' then p.contact_phone else null end as contact_phone,
+      case when p.contact_visibility = 'public' then p.whatsapp_phone else null end as whatsapp_phone,
+      p.is_verified,
+      case
+        when viewer_lat is null or viewer_lon is null or loc.latitude is null then null
+        else 6371.0 * 2.0 * asin(sqrt(least(1.0,
+          power(sin(radians(loc.latitude - viewer_lat) / 2.0), 2)
+          + cos(radians(viewer_lat)) * cos(radians(loc.latitude))
+          * power(sin(radians(loc.longitude - viewer_lon) / 2.0), 2)
+        )))
+      end as distance_km
+    from public.directory_services s
+    join public.directory_profiles p on p.id = s.profile_id
+    left join public.directory_private_locations loc on loc.profile_id = p.id
+    where s.moderation_status = 'approved'
+      and s.is_active = true
+      and p.moderation_status = 'approved'
+      and p.is_active = true
+      and (
+        nullif(trim(search_text), '') is null
+        or s.title ilike '%' || trim(search_text) || '%'
+        or s.category ilike '%' || trim(search_text) || '%'
+        or s.description ilike '%' || trim(search_text) || '%'
+        or p.category ilike '%' || trim(search_text) || '%'
+        or p.description ilike '%' || trim(search_text) || '%'
+        or array_to_string(s.search_terms, ' ') ilike '%' || trim(search_text) || '%'
+      )
+  )
+  select
+    c.service_id, c.profile_id, c.service_title, c.service_category,
+    c.service_description, c.price_type, c.price_min, c.price_max,
+    c.currency_code, c.display_name, c.city, c.neighbourhood,
+    c.service_area, c.avatar_url, c.social_url, c.social_platform,
+    c.social_handle, c.contact_phone, c.whatsapp_phone, c.is_verified,
+    case
+      when c.distance_km is null then null
+      when c.distance_km < 2 then '0–2 km'
+      when c.distance_km < 5 then '2–5 km'
+      when c.distance_km < 10 then '5–10 km'
+      when c.distance_km < 25 then '10–25 km'
+      else '25+ km'
+    end
+  from candidates c
+  order by c.distance_km nulls last, c.service_title
+  limit least(greatest(coalesce(limit_count, 50), 1), 100);
+end;
+$;
+
+revoke all on function public.directory_search_services(text, double precision, double precision, integer)
+  from public;
+grant execute on function public.directory_search_services(text, double precision, double precision, integer)
   to anonymous, authenticated;
