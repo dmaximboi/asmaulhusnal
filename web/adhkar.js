@@ -278,12 +278,12 @@
   {
     "id": 27,
     "title": "Contentment with Allah, Islam and the Prophet",
-    "ar": "رَضِيتُ بِاللَّهِ رَبًّا وَبِالْإِسْلَامِ دِينًا وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا وَرَسُولًا",
-    "tr": "Radeetu billaahi Rabban, wa bil-Islaami deenan, wa bi-Muhammadin sallallaahu ‘alayhi wa sallama nabiyyan wa rasoolaa.",
-    "en": "I am pleased with Allah as my Lord, Islam as my religion, and Muhammad ﷺ as my Prophet and Messenger.",
+    "ar": "رَضِيتُ بِاللَّهِ رَبًّا وَبِالْإِسْلَامِ دِينًا وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا ",
+    "tr": "Radeetu billaahi Rabban, wa bil-Islaami deenan, wa bi-Muhammadin sallallaahu ‘alayhi wa sallama nabiyyan.",
+    "en": "I am pleased with Allah as my Lord, Islam as my religion, and Muhammad ﷺ as my Prophet.",
     "ref": "Ahmad; an-Nasa’i; at-Tirmidhi; Hisn al-Muslim 87",
     "count": "3",
-    "note": "The wording appears in several routes with differing grading. Do not cite Abu Dawud 5072 alone as sahih; that route is graded weak by al-Albani."
+    "note": "The established wording in Hisn al-Muslim 87 ends with ‘nabiyyan’ (as Prophet); the extra ‘wa rasoolan’ in your supplied transliteration is omitted to match that cited wording."
   },
   {
     "id": 28,
