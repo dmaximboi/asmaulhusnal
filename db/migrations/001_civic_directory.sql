@@ -307,10 +307,7 @@ create policy directory_services_delete_owner
 on public.directory_services for delete
 to authenticated
 using (
-  exists (
-    select 1 from public.directory_profiles p
-    where p.id = profile_id and p.user_id = (select auth.user_id())
-  )
+  public.directory_owns_profile(profile_id)
   or (select public.is_directory_admin())
 );
 
