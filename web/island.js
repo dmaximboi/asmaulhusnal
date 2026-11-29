@@ -382,12 +382,16 @@ function endAdhan() {
   else if (mode === 'al') renderActive();
 }
 async function playSound(kind, it) {
-  stopSound();
+  stopSound(false);
   if (S.sound === 'off') return;
+  if (kind === 'adhan' && desk && desk.nativeAdhan) {
+    wantPlay = true; playing = true; holdAwake(true); renderActive(); return;
+  }
   if (kind !== 'adhan' || S.sound === 'chime') { chime(); return; }
   wantPlay = true; playing = true; holdAwake(true);
   if (!aud) aud = new Audio();
   aud.preload = 'auto';
+  aud.loop = true;
   aud.onended = endAdhan;
   aud.onpause = () => { if (wantPlay && !aud.ended) aud.play().catch(() => {}); };
   if (S.sound === 'file') {
@@ -404,9 +408,12 @@ async function playSound(kind, it) {
   }
   try { aud.src = bundledSrc(it); await aud.play(); armKeep(); renderActive(); } catch (e) { wantPlay = false; playing = false; holdAwake(false); chime(); }
 }
-function stopSound() {
+function stopSound(stopNative) {
   wantPlay = false; holdAwake(false); clearInterval(keepT); keepT = 0;
-  if (aud) { aud.onpause = null; aud.pause(); aud.currentTime = 0; }
+  if (aud) { aud.onpause = null; aud.loop = false; aud.pause(); aud.currentTime = 0; }
+  if (stopNative !== false && desk && desk.stopAdhan) {
+    try { desk.stopAdhan(); } catch (e) { /* native stop is best effort */ }
+  }
   playing = false;
 }
 
