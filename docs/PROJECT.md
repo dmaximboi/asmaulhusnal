@@ -223,11 +223,9 @@ Stop after each task and wait for the owner to test.
 
 ### Still requires account configuration or a product decision
 
-1. Set the Netlify environment variables listed in `db/README.md` for the intended deploy context.
-2. Configure Google as a social provider in the correct Neon Auth branch and add the app origin to Neon Auth trusted domains.
-3. Configure ImageKit if profile-picture uploads are required.
-4. Apply and verify the Civic migration on a disposable Neon branch, then promote it to production only after the integration test passes.
-5. Bootstrap the first moderator using the authenticated Neon user ID.
-6. Native Google sign-in / browser-return handling remains unfinished for the installed Android and Electron shells. Civic can be browsed where anonymous directory access is enabled, but native registration and profile management must not be claimed as complete.
-7. Complete physical Android-device tests for Adhan lifecycle, overlay gestures, background playback, permissions and reboot/resume behaviour.
-8. Decide whether to retain the vulnerable, end-of-life Electron 22 runtime for Windows 8/8.1 or drop those legacy OS versions and move to a supported Electron runtime.
+1. Add the production Google OAuth application's client ID and client secret to the production Neon Auth branch. The current shared Google provider is development-only. The production and QA origins are already allowlisted.
+2. Add `IMAGEKIT_PRIVATE_KEY` and `IMAGEKIT_URL_ENDPOINT` in Netlify if profile-picture uploads are required. The other three Neon URLs are configured in `netlify.toml` separately for production and deploy previews.
+3. Sign in once with the production Google provider, then bootstrap the first Civic moderator using that user's actual Neon Auth user ID. The first profile must be submitted before moderator access can be granted.
+4. Native Google sign-in / browser-return handling remains unfinished for the installed Android and Electron shells. Civic can be browsed where anonymous directory access is enabled, but native registration and profile management must not be claimed as complete.
+5. Complete physical Android-device tests for Adhan lifecycle, overlay gestures, background playback, permissions and reboot/resume behaviour.
+6. Decide whether to retain the vulnerable, end-of-life Electron 22 runtime for Windows 8/8.1 or drop those legacy OS versions and move to a supported Electron runtime.
