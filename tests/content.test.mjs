@@ -215,6 +215,11 @@ assert.ok(civicSource.includes('price_type:priceType'), 'Additional Civic servic
 assert.ok(civicSource.includes("cuisine:['cook'") && civicSource.includes('mécanicien') && civicSource.includes('طبخ'), 'Civic keyword matching must support French and Arabic service terms');
 assert.ok(schema.includes('directory_moderation_queue()') && schema.includes('directory_review_profile('), 'Civic moderation must be implemented in protected database functions');
 assert.ok(schema.includes('directory_owns_profile(target_profile_id uuid)') && schema.includes('directory_profile_is_approved(target_profile_id uuid)') && schema.includes('public.directory_owns_profile(profile_id)'), 'Civic RLS must use safe ownership helpers instead of broad profile-table reads');
+
+const saveProfileFunction = schema.slice(schema.indexOf('create or replace function public.directory_save_profile'), schema.indexOf('-- Return private contact fields'));
+assert.ok(saveProfileFunction.includes('security definer') && saveProfileFunction.includes('user_id, display_name') && saveProfileFunction.includes('current_user_id'), 'Civic writes must run through an owner-locked RPC');
+assert.ok(!schema.includes('grant delete on public.directory_profiles to authenticated') && !schema.includes('grant delete on public.directory_services to authenticated') && !schema.includes('grant delete on public.directory_private_locations to authenticated'), 'Civic base tables must not expose direct write grants');
+
 assert.ok(!schema.includes('grant select on public.directory_services to authenticated'), 'Civic users must not read private moderation notes from service rows');
 assert.ok(schema.includes('moderation_note text') && schema.includes('reviewed_by text'), 'Civic moderation decisions must be auditable');
 
