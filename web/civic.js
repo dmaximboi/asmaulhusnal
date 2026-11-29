@@ -46,7 +46,7 @@
       signInError:'Google sign-in could not start. Check that Google OAuth is enabled in Neon Auth.',
       saveError:'Could not submit your profile. Check the database migration and sign-in status.',
       photoError:'The photo upload failed. Check ImageKit configuration or continue without a picture.',
-      all:'All services', trust:'Profiles are user-submitted and reviewed before publication; Civic does not verify a person’s religion, identity or background, and cannot guarantee service quality.', adminTitle:'Moderation queue', adminNone:'No profiles are waiting for review.', adminApprove:'Approve', adminReject:'Reject', adminVerified:'Mark verified only after manual checks', adminNote:'Private moderator note', adminLoading:'Loading review queue…', adminSuccess:'The listing has been reviewed.', adminError:'Could not review this listing.'
+      all:'All services', trust:'Profiles are user-submitted and reviewed before publication; Civic does not verify a person’s religion, identity or background, and cannot guarantee service quality.', adminTitle:'Moderation queue', adminNone:'No profiles are waiting for review.', adminApprove:'Approve', adminReject:'Reject', adminVerified:'Mark verified only after manual checks', adminNote:'Private moderator note', adminLoading:'Loading review queue…', adminSuccess:'The listing has been reviewed.', adminError:'Could not review this listing.', profilePending:'Your profile is awaiting review.', profileApproved:'Your profile is approved.', profileRejected:'Your profile was not approved. Please update your details and resubmit.', profileSuspended:'Your profile is currently suspended.', servicesPending:'Your profile is approved; newly submitted services are awaiting review.', profileVerified:'Your profile is approved and moderator-verified.'
     },
     fr: {
       title:'Civic', lead:'Trouvez des personnes utiles et des services près de vous.',
@@ -80,7 +80,7 @@
       signInError:'Connexion Google impossible. Vérifiez Google OAuth dans Neon Auth.',
       saveError:'Envoi impossible. Vérifiez la migration et votre connexion.',
       photoError:'Échec de l’envoi de la photo. Vérifiez ImageKit ou continuez sans photo.',
-      all:'Tous les services', trust:'Les profils sont fournis par les utilisateurs et examinés avant publication ; Civic ne vérifie ni la religion, ni l’identité, ni les antécédents d’une personne et ne garantit pas la qualité du service.', adminTitle:'File de modération', adminNone:'Aucun profil en attente de validation.', adminApprove:'Approuver', adminReject:'Refuser', adminVerified:'Marquer comme vérifié uniquement après contrôle manuel', adminNote:'Note privée du modérateur', adminLoading:'Chargement de la file…', adminSuccess:'L’annonce a été examinée.', adminError:'Impossible d’examiner cette annonce.'
+      all:'Tous les services', trust:'Les profils sont fournis par les utilisateurs et examinés avant publication ; Civic ne vérifie ni la religion, ni l’identité, ni les antécédents d’une personne et ne garantit pas la qualité du service.', adminTitle:'File de modération', adminNone:'Aucun profil en attente de validation.', adminApprove:'Approuver', adminReject:'Refuser', adminVerified:'Marquer comme vérifié uniquement après contrôle manuel', adminNote:'Note privée du modérateur', adminLoading:'Chargement de la file…', adminSuccess:'L’annonce a été examinée.', adminError:'Impossible d’examiner cette annonce.', profilePending:'Votre profil est en attente de validation.', profileApproved:'Votre profil est approuvé.', profileRejected:'Votre profil n’a pas été approuvé. Modifiez vos informations puis renvoyez-le.', profileSuspended:'Votre profil est suspendu.', servicesPending:'Votre profil est approuvé ; les nouveaux services attendent une validation.', profileVerified:'Votre profil est approuvé et vérifié par un modérateur.'
     },
     ar: {
       title:'Civic', lead:'اعثر على أصحاب المهارات والخدمات القريبة منك.',
@@ -114,7 +114,7 @@
       signInError:'تعذر بدء تسجيل الدخول عبر Google. تحقق من إعداد Google OAuth في Neon Auth.',
       saveError:'تعذر إرسال الملف. تحقق من ترحيل قاعدة البيانات وتسجيل الدخول.',
       photoError:'فشل رفع الصورة. تحقق من إعداد ImageKit أو تابع دون صورة.',
-      all:'كل الخدمات', trust:'يقدم المستخدمون الملفات وتتم مراجعتها قبل النشر؛ ولا يتحقق Civic من الدين أو الهوية أو الخلفية الشخصية، ولا يضمن جودة الخدمة.', adminTitle:'قائمة المراجعة', adminNone:'لا توجد ملفات بانتظار المراجعة.', adminApprove:'موافقة', adminReject:'رفض', adminVerified:'ضع علامة موثّق بعد التحقق اليدوي فقط', adminNote:'ملاحظة خاصة للمشرف', adminLoading:'جارٍ تحميل قائمة المراجعة…', adminSuccess:'تمت مراجعة الإعلان.', adminError:'تعذرت مراجعة هذا الإعلان.'
+      all:'كل الخدمات', trust:'يقدم المستخدمون الملفات وتتم مراجعتها قبل النشر؛ ولا يتحقق Civic من الدين أو الهوية أو الخلفية الشخصية، ولا يضمن جودة الخدمة.', adminTitle:'قائمة المراجعة', adminNone:'لا توجد ملفات بانتظار المراجعة.', adminApprove:'موافقة', adminReject:'رفض', adminVerified:'ضع علامة موثّق بعد التحقق اليدوي فقط', adminNote:'ملاحظة خاصة للمشرف', adminLoading:'جارٍ تحميل قائمة المراجعة…', adminSuccess:'تمت مراجعة الإعلان.', adminError:'تعذرت مراجعة هذا الإعلان.', profilePending:'ملفك بانتظار المراجعة.', profileApproved:'تمت الموافقة على ملفك.', profileRejected:'لم تتم الموافقة على ملفك. حدّث بياناتك ثم أعد الإرسال.', profileSuspended:'ملفك موقوف حاليًا.', servicesPending:'تمت الموافقة على ملفك، لكن الخدمات الجديدة بانتظار المراجعة.', profileVerified:'ملفك معتمد وتم التحقق منه بواسطة مشرف.'
     }
   };
   function lang() { try { const saved=JSON.parse(localStorage.getItem('asma.v1')||'{}'); return saved.lang || 'en'; } catch (_) { return 'en'; } }
@@ -431,8 +431,15 @@
       profile=Array.isArray(data) ? (data[0] || null) : (data || null);
       existingServices=[];
       if (profile) {
-        const services=await client.from('directory_services').select('id,title,category,description,search_terms,price_type,price_min,price_max,currency_code').eq('profile_id',profile.id).limit(10);
+        const services=await client.from('directory_services').select('id,title,category,description,search_terms,price_type,price_min,price_max,currency_code,moderation_status').eq('profile_id',profile.id).limit(10);
         if (!services.error) existingServices=services.data || [];
+        const pendingServices=existingServices.some(service=>service.moderation_status==='pending');
+        if(profile.moderation_status==='pending') status(t('profilePending'));
+        else if(profile.moderation_status==='rejected') status(t('profileRejected'),true);
+        else if(profile.moderation_status==='suspended') status(t('profileSuspended'),true);
+        else if(profile.moderation_status==='approved' && pendingServices) status(t('servicesPending'));
+        else if(profile.moderation_status==='approved' && profile.is_verified) status(t('profileVerified'));
+        else if(profile.moderation_status==='approved') status(t('profileApproved'));
         const loc=await client.from('directory_private_locations').select('latitude,longitude,private_address').eq('profile_id',profile.id).maybeSingle();
         if (!loc.error && loc.data) { selectedLat=loc.data.latitude; selectedLon=loc.data.longitude; searchLat=selectedLat; searchLon=selectedLon; }
       }
