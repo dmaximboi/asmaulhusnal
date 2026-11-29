@@ -21,7 +21,7 @@ async function getJwks() {
 async function verifyUserToken(event) {
   const headers = event.headers || {};
   const header = headers.authorization || headers.Authorization || '';
-  const match = /^Bearer\\s+([A-Za-z0-9._~-]+)$/i.exec(header);
+  const match = /^Bearer\s+([A-Za-z0-9._~-]+)$/i.exec(header);
   if (!match) return null;
   const parts = match[1].split('.');
   if (parts.length !== 3) return null;
