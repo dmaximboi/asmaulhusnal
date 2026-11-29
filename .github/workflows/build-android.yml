@@ -27,6 +27,8 @@ jobs:
           distribution: temurin
           java-version: "17"
       - run: npm ci
+      - name: Validate Qur'anic content and offline assets
+        run: npm test
       - run: npx cap sync android
       - name: Write upload keystore
         env:
