@@ -470,7 +470,7 @@ language plpgsql
 stable
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 begin
   if (viewer_lat is null) <> (viewer_lon is null) then
     raise exception 'Provide both latitude and longitude, or neither' using errcode = '22023';
