@@ -283,3 +283,5 @@ select{min-width:140px}
 .rabbana .sr{font-family:var(--mono);letter-spacing:.02em}
 
 .source-credits a{color:var(--acc);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+
+.game-trace-grid .game-cell{cursor:crosshair}
