@@ -258,10 +258,10 @@ select{min-width:140px}
 .game-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0 12px;font-size:14px}
 .game-path{min-height:44px;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;font-size:22px;font-family:var(--ar);direction:rtl}
 .game-ring,.game-bank{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0}
-.game-ch,.game-cell{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:20px;font-family:var(--ar)}
+.game-ch,.game-cell{min-width:0;min-height:36px;aspect-ratio:1;border-radius:9px;border:1px solid var(--line);background:var(--card2);font-size:19px;font-family:var(--ar);touch-action:none;user-select:none;-webkit-user-select:none}.game-cell.trace{background:var(--acc);color:#141414;border-color:var(--acc);transform:scale(.94)}
 .game-ch.on,.game-cell.pick{border-color:var(--acc);color:var(--acc)}
 .game-cell.ok{background:var(--acc);color:#141414;border-color:var(--acc)}
-.game-grid{display:grid;gap:4px;margin:12px 0;direction:ltr}
+.game-grid{display:grid;gap:4px;margin:12px 0;direction:ltr}.game-trace-grid{max-width:100%;touch-action:none;user-select:none;-webkit-user-select:none}.game-trace-grid .off{min-width:0;min-height:0;aspect-ratio:1}
 .game-grid i.off{min-height:44px}
 .game-found{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .game-found span{border:1px dashed var(--line);border-radius:999px;padding:6px 10px;font-family:var(--ar)}
