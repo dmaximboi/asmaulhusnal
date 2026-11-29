@@ -186,6 +186,7 @@ assert.ok(civicSource.includes('tile.openstreetmap.org') && civicSource.includes
 assert.ok(civicSource.includes('renderResultsMap') && civicSource.includes('map_latitude'), 'Civic search must plot only the approximate public service areas');
 assert.ok(civicSource.includes('id="civic-results-map"'), 'The Civic search page must render its approximate location map container');
 assert.ok(civicSource.includes('function groupResults(items)') && civicSource.includes('grouped.get(key).services.push'), 'Civic search results must group multiple services under one person');
+assert.ok(civicSource.includes('service_category:item.category') && civicSource.includes('service_description:item.description'), 'Grouped Civic cards must map service category and description from the RPC response');
 assert.ok(civicSource.includes('limit_count:100'), 'Civic must fetch a broad result set before grouping multiple services per member');
 assert.ok(civicSource.includes('private_address') && civicSource.includes('distance_band'), 'Civic must store the private address and show only approximate distance');
 assert.ok(civicSource.includes("contact_visibility:fd.get('contact_visibility')==='public'?'public':'private'"), 'Civic phone visibility must be opt-in');
