@@ -6,9 +6,13 @@ on:
     paths:
       - "android/**"
       - "web/**"
+      - "tests/**"
+      - "db/**"
       - "package.json"
       - "package-lock.json"
       - "capacitor.config.json"
+      - "netlify/**"
+      - "netlify.toml"
       - ".github/workflows/build-android.yml"
 
 permissions:
