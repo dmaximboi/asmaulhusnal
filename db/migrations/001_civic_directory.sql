@@ -728,7 +728,7 @@ language plpgsql
 stable
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 begin
   if not public.is_directory_admin() then
     raise exception 'Moderator access required' using errcode = '42501';
@@ -775,7 +775,7 @@ returns void
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 begin
   if not public.is_directory_admin() then
     raise exception 'Moderator access required' using errcode = '42501';
