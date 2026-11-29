@@ -324,12 +324,13 @@
         (Number(item.price_min||0).toLocaleString()+(item.price_type==='range'?' – '+Number(item.price_max||0).toLocaleString():'')+' '+esc(item.currency_code||'XOF'));
       const social=safeLink(item.social_url);
       const phone=String(item.contact_phone||'').replace(/[^+0-9]/g,'');
+      const whatsapp=String(item.whatsapp_phone||'').replace(/[^0-9]/g,'');
       const avatar=safeLink(item.avatar_url);
       return '<article class="civic-result">'+(avatar?'<img class="civic-avatar" src="'+esc(avatar)+'" alt="">':'<div class="civic-avatar civic-avatar-empty">C</div>')+
         '<div class="civic-result-main"><div class="civic-result-title">'+esc(item.service_title)+'</div><div class="civic-result-person">'+esc(item.display_name)+(item.is_verified?' · '+esc(t('verified')):'')+'</div>'+
         '<div class="civic-result-meta">'+esc(item.neighbourhood||item.city||'')+(item.distance_band?' · '+esc(item.distance_band):'')+'</div>'+
         '<p>'+esc(item.service_description||item.service_category||'')+'</p><div class="civic-result-price">'+price+'</div>'+
-        '<div class="civic-actions">'+(phone?'<a class="btn" href="tel:'+esc(phone)+'">Call</a>':'')+(social?'<a class="btn" href="'+esc(social)+'" target="_blank" rel="noopener noreferrer">'+esc(item.social_platform||'Social')+'</a>':'')+'</div></div></article>';
+        '<div class="civic-actions">'+(phone?'<a class="btn" href="tel:'+esc(phone)+'">Call</a>':'')+(whatsapp?'<a class="btn" href="https://wa.me/'+esc(whatsapp)+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'')+(social?'<a class="btn" href="'+esc(social)+'" target="_blank" rel="noopener noreferrer">'+esc(item.social_platform||'Social')+'</a>':'')+'</div></div></article>';
     }).join('');
   }
   async function loadOwnProfile() {
@@ -354,7 +355,7 @@
         imageUrl=profile.avatar_url||'';
         const statusText=$('#civic-photo-note'); if(statusText && imageUrl) statusText.textContent='Profile picture already saved.';
       }
-    } catch (err) { /* A first-time profile has no row yet. */ }
+    } catch (err) { status(t('saveError')+' '+(err.message||''),true); }
   }
   async function saveProfile(form) {
     if (!client || !user) { status(t('auth'),true); return; }
