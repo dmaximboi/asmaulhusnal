@@ -10,7 +10,7 @@
   };
   const $ = selector => root() && root().querySelector(selector);
   let config = null, client = null, sdk = null, user = null, profile = null;
-  let map = null, marker = null, selectedLat = null, selectedLon = null, searchLat = null, searchLon = null;
+  let map = null, marker = null, leaflet = null, existingServices = [], selectedLat = null, selectedLon = null, searchLat = null, searchLon = null;
   let imageUrl = '', mapReady = false, booting = false, rendered = false, searchTimer = null;
 
   const copy = {
@@ -117,7 +117,7 @@
       all:'كل الخدمات'
     }
   };
-  function lang() { return (window.AsmaStore && window.AsmaStore.get && window.AsmaStore.get().lang) || 'en'; }
+  function lang() { try { const saved=JSON.parse(localStorage.getItem('asma.v1')||'{}'); return saved.lang || 'en'; } catch (_) { return 'en'; } }
   function t(key) { const l=lang(); return (copy[l] && copy[l][key]) || copy.en[key] || key; }
   function status(message, bad) {
     const el=$('#civic-status'); if (!el) return;
@@ -139,6 +139,7 @@
       '<label>'+esc(t('area'))+'<input name="neighbourhood" maxlength="100"></label>' +
       '<label>'+esc(t('address'))+'<input name="private_address" maxlength="240"></label>' +
       '<label>'+esc(t('service'))+'<input name="title" required maxlength="100"></label>' +
+      '<label>Other services / skills<input name="other_services" maxlength="500" placeholder="cook, errand runner, cleaner"></label>' +
       '<label>'+esc(t('category'))+'<input name="category" required maxlength="60" placeholder="e.g. mechanic, cook, cleaning"></label>' +
       '<label>'+esc(t('description'))+'<textarea name="description" maxlength="800" rows="3"></textarea></label>' +
       '<label>'+esc(t('keywords'))+'<input name="search_terms" maxlength="300" placeholder="kitchen, cooking, catering"></label>' +
@@ -207,6 +208,7 @@
       }
       await refreshUser();
       await loadMap();
+      if (selectedLat!=null && selectedLon!=null && map) { map.setView([selectedLat,selectedLon],15); setPin(selectedLat,selectedLon); }
       await search();
     } catch (err) {
       status(t('notReady')+' '+(err && err.message ? err.message : ''),true);
@@ -241,9 +243,9 @@
         link.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(link);
       }
       const mod=await import('https://esm.sh/leaflet@1.9.4?bundle');
-      const L=mod.default || mod;
-      map=L.map('civic-map',{scrollWheelZoom:false}).setView([5.35,-4.0],11);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+      leaflet=mod.default || mod;
+      map=leaflet.map('civic-map',{scrollWheelZoom:false}).setView([5.35,-4.0],11);
+      leaflet.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
       map.on('click',e=>{selectedLat=e.latlng.lat;selectedLon=e.latlng.lng;setPin(selectedLat,selectedLon);});
       mapReady=true;
       setTimeout(()=>map && map.invalidateSize(),100);
@@ -252,13 +254,10 @@
     }
   }
   function setPin(lat,lon) {
-    if (!map || !window.L && !map) { /* Leaflet map instance is still usable through marker factory below */ }
-    const leaflet=map && map._leaflet_id ? map : null;
-    if (!leaflet) return;
-    const L=window.L;
-    if (L && L.circleMarker) {
+    if (!map || !leaflet) return;
+    if (leaflet.circleMarker) {
       if (marker) marker.setLatLng([lat,lon]);
-      else marker=L.circleMarker([lat,lon],{radius:9,color:'#d6df8c',fillColor:'#d6df8c',fillOpacity:.85}).addTo(map);
+      else marker=leaflet.circleMarker([lat,lon],{radius:9,color:'#d6df8c',fillColor:'#d6df8c',fillOpacity:.85}).addTo(map);
     } else {
       const coords=$('#civic-coords'); if(coords) coords.textContent=lat.toFixed(5)+', '+lon.toFixed(5);
     }
@@ -333,9 +332,17 @@
       const {data,error}=await client.from('directory_profiles').select('id,display_name,contact_phone,city,neighbourhood,category,description,avatar_url,website_url,social_url,social_platform,social_handle,contact_visibility').eq('user_id',user.id).maybeSingle();
       if (error) throw error;
       profile=data || null;
+      existingServices=[];
+      if (profile) {
+        const services=await client.from('directory_services').select('id,title,category,description,search_terms,price_type,price_min,price_max,currency_code').eq('profile_id',profile.id).limit(10);
+        if (!services.error) existingServices=services.data || [];
+        const loc=await client.from('directory_private_locations').select('latitude,longitude,private_address').eq('profile_id',profile.id).maybeSingle();
+        if (!loc.error && loc.data) { selectedLat=loc.data.latitude; selectedLon=loc.data.longitude; }
+      }
       const form=$('#civic-form');
       if (profile && form) {
         Object.keys(profile).forEach(key=>{const input=form.elements.namedItem(key);if(input && profile[key]!=null) input.value=profile[key];});
+        if (existingServices[0]) { const service=existingServices[0]; ['title','category','description','price_type','price_min','price_max','currency_code'].forEach(key=>{const input=form.elements.namedItem(key);if(input && service[key]!=null) input.value=service[key];}); }
         const toggle=form.elements.namedItem('contact_visibility'); if(toggle) toggle.checked=profile.contact_visibility==='public';
         imageUrl=profile.avatar_url||'';
         const statusText=$('#civic-photo-note'); if(statusText && imageUrl) statusText.textContent='Profile picture already saved.';
@@ -395,8 +402,23 @@
         search_terms:[...terms].map(x=>x.trim().toLowerCase()).filter(x=>x.length>1).slice(0,30),
         price_type:priceType,price_min,price_max,currency_code:get('currency_code')||'XOF'
       };
-      const {error:serviceError}=await client.from('directory_services').insert(servicePayload);
-      if (serviceError) throw serviceError;
+      const other=get('other_services').split(',').map(x=>x.trim()).filter(Boolean).slice(0,8);
+      if (existingServices[0]) {
+        const {error:serviceError}=await client.from('directory_services').update(servicePayload).eq('id',existingServices[0].id);
+        if (serviceError) throw serviceError;
+      } else {
+        const {error:serviceError}=await client.from('directory_services').insert(servicePayload);
+        if (serviceError) throw serviceError;
+      }
+      const extraRows=other.map(name=>({
+        profile_id:profileId,title:name.slice(0,100),category:name.slice(0,60),description:get('description'),
+        search_terms:[name.toLowerCase(),...synonyms(name)].slice(0,30),
+        price_type:'negotiable',price_min:null,price_max:null,currency_code:get('currency_code')||'XOF'
+      }));
+      if (extraRows.length) {
+        const {error:extraError}=await client.from('directory_services').insert(extraRows);
+        if (extraError) throw extraError;
+      }
       profile={...profilePayload,id:profileId};
       status(t('saved'));
       await search();
@@ -431,6 +453,7 @@
   }
   function render() {
     const el=root(); if(!el) return;
+    if (map) { map.remove(); map=null; marker=null; mapReady=false; }
     el.innerHTML=htmlShell(); rendered=true; bind();
     boot();
   }
