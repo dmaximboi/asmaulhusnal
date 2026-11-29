@@ -118,7 +118,7 @@
     },
     "en": "We begin or end the day acknowledging that all dominion and praise belong to Allah. We ask for the good of the day or night and seek refuge from its evil, laziness, decrepit old age and the punishment of the Fire and grave.",
     "ref": "Sahih Muslim 2723; Hisn al-Muslim 77",
-    "note": "The evening form changes asbahna to amsayna and changes ‘this day’ to ‘this night’ (hadhihil-laylah), including the corresponding feminine pronouns. This is the wording in Hisn al-Muslim 77, sourced to Sahih Muslim 2723."
+    "note": "The expanded wording is collected in Hisn al-Muslim 77, with Sahih Muslim 2723 as its principal source reference. Sahih Muslim preserves related morning/evening wording and a shorter evening narration; the evening form here follows the expanded Hisn wording with the night pronouns."
   },
   {
     "id": 13,
@@ -163,7 +163,7 @@
     "en": "O Allah, I have entered the morning/evening enjoying a blessing, well-being and protection from You. Complete Your blessing, well-being and protection for me in this world and the Hereafter.",
     "ref": "Ibn al-Sunni, ‘Amal al-Yawm wa’l-Laylah 55; al-Albani graded it mawdu‘ (fabricated), while Shu‘ayb al-Arna’ut graded the chain weak",
     "note": "This report is found in Ibn al-Sunni 55 and mentions three repetitions morning and evening. Its authenticity is seriously disputed: Shu‘ayb al-Arna’ut graded the chain weak, while al-Albani graded the report fabricated (al-Silsilah al-Da‘ifah 6070). It is displayed for transparency, not as an established Sunnah.",
-    "count": "3"
+    "count": 3
   },
   {
     "id": 16,
