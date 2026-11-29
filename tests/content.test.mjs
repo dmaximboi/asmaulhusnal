@@ -67,6 +67,48 @@ const islandSource = readFileSync(new URL('../web/island.js', import.meta.url), 
 const islandCss = readFileSync(new URL('../web/island.css', import.meta.url), 'utf8');
 const appCss = readFileSync(new URL('../web/style.css', import.meta.url), 'utf8');
 assert.ok(gameSource.includes('Math.min(32, ws.length)'), 'Word Cross should target more than 30 words per board');
+
+function seededShuffle(input, seed) {
+  const values = input.slice();
+  let state = seed >>> 0 || 1;
+  for (let i = values.length - 1; i > 0; i--) {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    const j = state % (i + 1);
+    [values[i], values[j]] = [values[j], values[i]];
+  }
+  return values;
+}
+function crossPlacementCount(levelNumber) {
+  const bank = games.words.filter(word => word && word.id != null && Array.from(word.letters || '').length >= 3 && Array.from(word.letters || '').length <= 8);
+  const size = 18, grid = Array.from({ length: size }, () => Array(size).fill(''));
+  const directions = [[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]];
+  const seed = (levelNumber * 7919 + 104729) >>> 0;
+  const chosen = seededShuffle(bank, seed).slice(0, Math.min(32, bank.length)).sort((a,b) => Array.from(b.letters).length - Array.from(a.letters).length);
+  let placed = 0;
+  chosen.forEach((word, wordIndex) => {
+    const chars = Array.from(word.letters);
+    for (let attempt = 0; attempt < 900; attempt++) {
+      const direction = seededShuffle(directions, seed + wordIndex * 131 + attempt)[0];
+      const row = (Math.imul(seed + wordIndex * 97 + attempt * 17, 1664525) >>> 0) % size;
+      const col = (Math.imul(seed + wordIndex * 193 + attempt * 31, 1013904223) >>> 0) % size;
+      const endRow = row + direction[0] * (chars.length - 1), endCol = col + direction[1] * (chars.length - 1);
+      if (endRow < 0 || endRow >= size || endCol < 0 || endCol >= size) continue;
+      let valid = true;
+      for (let j = 0; j < chars.length; j++) {
+        const rr = row + direction[0] * j, cc = col + direction[1] * j;
+        if (grid[rr][cc] && grid[rr][cc] !== chars[j]) { valid = false; break; }
+      }
+      if (!valid) continue;
+      for (let j = 0; j < chars.length; j++) grid[row + direction[0] * j][col + direction[1] * j] = chars[j];
+      placed++;
+      break;
+    }
+  });
+  return placed;
+}
+const crossCounts = Array.from({ length: 100 }, (_, index) => crossPlacementCount(index + 1));
+assert.ok(Math.min(...crossCounts) > 30, 'Each of the first 100 generated Word Cross levels must contain more than 30 words');
+
 assert.ok(gameSource.includes('lv.grid'), 'Word Cross should render a full letter-search grid');
 assert.ok(gameSource.includes('Math.max(Math.abs(r1 - r2), Math.abs(c1 - c2)) !== 1'), 'Word tracing should support diagonal neighbouring letters');
 assert.ok(gameSource.includes("k === 'cross' ? 9999"), 'Word Cross should continue beyond the original fixed level pack');
