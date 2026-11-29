@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Validate Qur'anic content and offline assets
+        run: npm test
       - name: Validate JavaScript syntax
         working-directory: desktop
         shell: pwsh
