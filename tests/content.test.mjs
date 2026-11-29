@@ -117,7 +117,7 @@ assert.ok(civicSource.includes('client.auth.token()'), 'ImageKit signing must us
 assert.ok(civicSource.includes('tile.openstreetmap.org') && civicSource.includes('leaflet.circleMarker'), 'Civic must provide a selectable map pin');
 assert.ok(civicSource.includes('renderResultsMap') && civicSource.includes('map_latitude'), 'Civic search must plot only the approximate public service areas');
 assert.ok(civicSource.includes('private_address') && civicSource.includes('distance_band'), 'Civic must store the private address and show only approximate distance');
-assert.ok(civicSource.includes("contact_visibility:fd.get('contact_visibility')==='public'?'public':'in_app'"), 'Civic phone visibility must be opt-in');
+assert.ok(civicSource.includes("contact_visibility:fd.get('contact_visibility')==='public'?'public':'private'"), 'Civic phone visibility must be opt-in');
 assert.ok(civicConfig.includes('NEON_DATA_API_URL') && !civicConfig.includes('DATABASE_URL'), 'The public config endpoint must expose only the Data API URL, never database credentials');
 assert.ok(civicImageUpload.includes('verifyUserToken') && civicImageUpload.includes('NEON_AUTH_JWKS_URL'), 'Image uploads must require a verified Neon Auth JWT');
 assert.ok(civicImageUpload.includes('4 * 1024 * 1024') && civicImageUpload.includes('upload.imagekit.io'), 'Image uploads must be size-limited and sent server-side to ImageKit');
@@ -131,6 +131,7 @@ assert.equal(sqlFunctions.length, new Set(sqlFunctions).size, 'Civic SQL functio
 assert.equal((schema.match(/as \$\$/g) || []).length, (schema.match(/^\$\$;/gm) || []).length, 'Every Civic SQL dollar quote must be closed');
 assert.ok(!/as \$(?!\$)/.test(schema), 'Civic SQL functions must not contain malformed single-dollar delimiters');
 assert.ok(schema.includes('whatsapp_phone text check'), 'Civic profiles must retain a validated WhatsApp number field');
+assert.ok(schema.includes("contact_visibility in ('public', 'private')"), 'Civic phone visibility must default to private rather than imply an unbuilt in-app chat');
 assert.ok(schema.includes("Provide both latitude and longitude, or neither"), 'Civic proximity search must validate coordinate pairs');
 assert.ok(schema.includes("jsonb_typeof(services_payload) is distinct from 'array'"), 'Civic atomic submission must validate JSON arrays safely');
 
