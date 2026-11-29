@@ -1,0 +1,438 @@
+(function () {
+  'use strict';
+  const SITE = 'https://asmaulhusnal.netlify.app';
+  const API = location.protocol === 'https:' && location.hostname === 'asmaulhusnal.netlify.app'
+    ? '/.netlify/functions' : SITE + '/.netlify/functions';
+  const root = () => document.getElementById('v-civic');
+  const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const safeLink = value => {
+    try { const u = new URL(value); return u.protocol === 'https:' ? u.href : ''; } catch (_) { return ''; }
+  };
+  const $ = selector => root() && root().querySelector(selector);
+  let config = null, client = null, sdk = null, user = null, profile = null;
+  let map = null, marker = null, selectedLat = null, selectedLon = null, searchLat = null, searchLon = null;
+  let imageUrl = '', mapReady = false, booting = false, rendered = false, searchTimer = null;
+
+  const copy = {
+    en: {
+      title:'Civic', lead:'Find useful people and local services in your community.',
+      intro:'Offer your skills, discover nearby help, and connect with people around you.',
+      signIn:'Continue with Google', signOut:'Sign out', auth:'Sign in to create or manage your Civic profile.',
+      search:'Search services, skills or keywords', searchBtn:'Search', near:'Use my location',
+      register:'Offer a service', save:'Submit profile for review', name:'Full name', phone:'Phone number',
+      city:'City', area:'Neighbourhood / area', address:'Private address label (optional)',
+      service:'What can you do?', category:'Service category', description:'Describe your service',
+      keywords:'Related search words (comma-separated)', social:'Social platform', handle:'Username or page name',
+      socialUrl:'Social page URL (optional)', photo:'Profile picture', price:'Price type',
+      fixed:'Fixed price', range:'Price range', negotiable:'Negotiable', priceMin:'Price / minimum',
+      priceMax:'Maximum price', currency:'Currency', publicPhone:'Allow my phone number to appear publicly',
+      mapTitle:'Choose your location', mapHint:'Tap the map to place your pin, or use your current location.',
+      privacy:'Your exact pin and address are private. Other people see only an approximate distance band. Your phone number stays hidden unless you explicitly allow public display.',
+      loading:'Connecting Civic…', notReady:'Civic is not connected yet. The Neon Data API URL and Google sign-in must be configured before registration and live search can work.',
+      noAuth:'Neon Auth is not configured.', noData:'Neon Data API is not enabled or its URL is missing.',
+      noImage:'ImageKit upload is not configured yet; you can still submit a profile without a picture.',
+      mapUnavailable:'The map could not load. Check your internet connection and try again.',
+      locateError:'Could not access your location. Allow location permission or tap the map to choose a pin.',
+      needLocation:'Choose your location on the map before submitting your profile.',
+      needName:'Enter your name, city, service and category.',
+      needPhone:'Enter a phone number so people can contact you.',
+      saved:'Your profile and service were submitted for moderation. They will appear publicly after approval.',
+      searchError:'Could not search the directory. Check the Civic database setup.',
+      empty:'No approved services match this search yet.', distance:'Approximate distance',
+      verified:'Verified', pending:'Pending review', negotiablePrice:'Negotiable',
+      upload:'Upload photo', uploading:'Uploading…', chooseFile:'Choose image',
+      profile:'Your Civic profile', results:'Nearby services', statusReady:'Civic is connected.',
+      report:'Report listing', locationRequired:'Location permission is needed for distance sorting; you can still search without it.',
+      signInError:'Google sign-in could not start. Check that Google OAuth is enabled in Neon Auth.',
+      saveError:'Could not submit your profile. Check the database migration and sign-in status.',
+      photoError:'The photo upload failed. Check ImageKit configuration or continue without a picture.',
+      all:'All services'
+    },
+    fr: {
+      title:'Civic', lead:'Trouvez des personnes utiles et des services près de vous.',
+      intro:'Proposez vos compétences, trouvez de l’aide et échangez avec votre communauté.',
+      signIn:'Continuer avec Google', signOut:'Se déconnecter', auth:'Connectez-vous pour créer ou gérer votre profil Civic.',
+      search:'Rechercher un service ou une compétence', searchBtn:'Rechercher', near:'Utiliser ma position',
+      register:'Proposer un service', save:'Envoyer le profil pour validation', name:'Nom complet', phone:'Téléphone',
+      city:'Ville', area:'Quartier / zone', address:'Adresse privée (facultatif)',
+      service:'Quel service proposez-vous ?', category:'Catégorie', description:'Décrivez votre service',
+      keywords:'Mots-clés associés (séparés par des virgules)', social:'Réseau social', handle:'Nom du compte ou de la page',
+      socialUrl:'Lien de la page (facultatif)', photo:'Photo de profil', price:'Type de prix',
+      fixed:'Prix fixe', range:'Fourchette de prix', negotiable:'À négocier', priceMin:'Prix / minimum',
+      priceMax:'Prix maximum', currency:'Devise', publicPhone:'Autoriser l’affichage public de mon téléphone',
+      mapTitle:'Choisissez votre position', mapHint:'Touchez la carte pour placer votre repère ou utilisez votre position actuelle.',
+      privacy:'Votre position exacte et votre adresse restent privées. Les autres voient seulement une distance approximative. Votre téléphone reste masqué sauf autorisation explicite.',
+      loading:'Connexion à Civic…', notReady:'Civic n’est pas encore connecté. L’URL Neon Data API et la connexion Google doivent être configurées.',
+      noAuth:'Neon Auth n’est pas configuré.', noData:'Neon Data API n’est pas activé ou son URL manque.',
+      noImage:'ImageKit n’est pas configuré ; vous pouvez envoyer votre profil sans photo.',
+      mapUnavailable:'La carte ne peut pas être chargée. Vérifiez votre connexion Internet.',
+      locateError:'Position inaccessible. Autorisez la localisation ou touchez la carte.',
+      needLocation:'Choisissez votre position sur la carte avant l’envoi.',
+      needName:'Saisissez votre nom, ville, service et catégorie.',
+      needPhone:'Saisissez un numéro de téléphone.',
+      saved:'Votre profil et votre service ont été envoyés pour modération. Ils seront publiés après approbation.',
+      searchError:'La recherche a échoué. Vérifiez la configuration de la base Civic.',
+      empty:'Aucun service approuvé ne correspond à cette recherche.', distance:'Distance approximative',
+      verified:'Vérifié', pending:'En attente', negotiablePrice:'À négocier',
+      upload:'Téléverser la photo', uploading:'Téléversement…', chooseFile:'Choisir une image',
+      profile:'Votre profil Civic', results:'Services à proximité', statusReady:'Civic est connecté.',
+      report:'Signaler', locationRequired:'La position permet de trier par distance ; vous pouvez rechercher sans elle.',
+      signInError:'Connexion Google impossible. Vérifiez Google OAuth dans Neon Auth.',
+      saveError:'Envoi impossible. Vérifiez la migration et votre connexion.',
+      photoError:'Échec de l’envoi de la photo. Vérifiez ImageKit ou continuez sans photo.',
+      all:'Tous les services'
+    },
+    ar: {
+      title:'Civic', lead:'اعثر على أصحاب المهارات والخدمات القريبة منك.',
+      intro:'اعرض مهاراتك وابحث عن المساعدة وتواصل مع مجتمعك.',
+      signIn:'المتابعة باستخدام Google', signOut:'تسجيل الخروج', auth:'سجّل الدخول لإنشاء ملفك أو إدارته.',
+      search:'ابحث عن خدمة أو مهارة', searchBtn:'بحث', near:'استخدم موقعي',
+      register:'اعرض خدمة', save:'إرسال الملف للمراجعة', name:'الاسم الكامل', phone:'رقم الهاتف',
+      city:'المدينة', area:'الحي / المنطقة', address:'عنوان خاص (اختياري)',
+      service:'ما الخدمة التي تقدمها؟', category:'فئة الخدمة', description:'صف خدمتك',
+      keywords:'كلمات بحث مرتبطة (افصل بينها بفواصل)', social:'منصة التواصل', handle:'اسم الحساب أو الصفحة',
+      socialUrl:'رابط الصفحة (اختياري)', photo:'الصورة الشخصية', price:'نوع السعر',
+      fixed:'سعر ثابت', range:'نطاق سعري', negotiable:'قابل للتفاوض', priceMin:'السعر / الحد الأدنى',
+      priceMax:'الحد الأعلى', currency:'العملة', publicPhone:'السماح بعرض رقم هاتفي للعامة',
+      mapTitle:'اختر موقعك', mapHint:'اضغط على الخريطة لوضع العلامة أو استخدم موقعك الحالي.',
+      privacy:'موقعك الدقيق وعنوانك خاصان. يرى الآخرون نطاق مسافة تقريبيًا فقط. يبقى رقم هاتفك مخفيًا ما لم تسمح بعرضه.',
+      loading:'جارٍ الاتصال بـ Civic…', notReady:'لم يتم ربط Civic بعد. يجب إعداد Neon Data API وتسجيل الدخول عبر Google.',
+      noAuth:'Neon Auth غير مُعد.', noData:'Neon Data API غير مفعّل أو عنوانه غير موجود.',
+      noImage:'لم يتم إعداد ImageKit؛ يمكنك إرسال ملفك دون صورة.',
+      mapUnavailable:'تعذر تحميل الخريطة. تحقق من اتصال الإنترنت.',
+      locateError:'تعذر الوصول إلى موقعك. اسمح بإذن الموقع أو اضغط على الخريطة.',
+      needLocation:'اختر موقعك على الخريطة قبل الإرسال.',
+      needName:'أدخل اسمك ومدينتك وخدمتك وفئتها.',
+      needPhone:'أدخل رقم هاتف للتواصل.',
+      saved:'تم إرسال ملفك وخدمتك للمراجعة. سيظهران بعد الموافقة.',
+      searchError:'تعذر البحث. تحقق من إعداد قاعدة بيانات Civic.',
+      empty:'لا توجد خدمات معتمدة تطابق هذا البحث حاليًا.', distance:'المسافة التقريبية',
+      verified:'موثّق', pending:'قيد المراجعة', negotiablePrice:'قابل للتفاوض',
+      upload:'رفع الصورة', uploading:'جارٍ الرفع…', chooseFile:'اختر صورة',
+      profile:'ملفك في Civic', results:'خدمات قريبة', statusReady:'تم الاتصال بـ Civic.',
+      report:'إبلاغ', locationRequired:'يساعد الموقع على ترتيب النتائج حسب المسافة؛ ويمكنك البحث بدونه.',
+      signInError:'تعذر بدء تسجيل الدخول عبر Google. تحقق من إعداد Google OAuth في Neon Auth.',
+      saveError:'تعذر إرسال الملف. تحقق من ترحيل قاعدة البيانات وتسجيل الدخول.',
+      photoError:'فشل رفع الصورة. تحقق من إعداد ImageKit أو تابع دون صورة.',
+      all:'كل الخدمات'
+    }
+  };
+  function lang() { return (window.AsmaStore && window.AsmaStore.get && window.AsmaStore.get().lang) || 'en'; }
+  function t(key) { const l=lang(); return (copy[l] && copy[l][key]) || copy.en[key] || key; }
+  function status(message, bad) {
+    const el=$('#civic-status'); if (!el) return;
+    el.textContent=message; el.classList.toggle('bad',!!bad);
+  }
+  function htmlShell() {
+    const l=lang();
+    return '<div class="civic-wrap" dir="'+(l==='ar'?'rtl':'ltr')+'">' +
+      '<div class="pagehead"><div><span class="sm">COMMUNITY DIRECTORY</span><h2>'+esc(t('title'))+'</h2></div><span class="civic-mark">C</span></div>' +
+      '<section class="civic-hero"><h3>'+esc(t('lead'))+'</h3><p>'+esc(t('intro'))+'</p></section>' +
+      '<div class="civic-status" id="civic-status">'+esc(t('loading'))+'</div>' +
+      '<section class="civic-auth card"><div id="civic-user">'+esc(t('auth'))+'</div><div class="civic-actions"><button class="btn pri" data-civic="google">'+esc(t('signIn'))+'</button><button class="btn" data-civic="signout" hidden>'+esc(t('signOut'))+'</button></div></section>' +
+      '<section class="civic-search card"><h3>'+esc(t('results'))+'</h3><div class="civic-search-row"><input id="civic-query" type="search" placeholder="'+esc(t('search'))+'"><button class="btn pri" data-civic="search">'+esc(t('searchBtn'))+'</button></div><button class="btn civic-locate" data-civic="locate">'+esc(t('near'))+'</button><div id="civic-results" class="civic-results"><p class="note">'+esc(t('locationRequired'))+'</p></div></section>' +
+      '<section class="card civic-register" id="civic-register" hidden><h3>'+esc(t('register'))+'</h3><p class="note">'+esc(t('privacy'))+'</p>' +
+      '<form id="civic-form">' +
+      '<label>'+esc(t('name'))+'<input name="display_name" required maxlength="80"></label>' +
+      '<label>'+esc(t('phone'))+'<input name="contact_phone" type="tel" required maxlength="40"></label>' +
+      '<label>'+esc(t('city'))+'<input name="city" required maxlength="100"></label>' +
+      '<label>'+esc(t('area'))+'<input name="neighbourhood" maxlength="100"></label>' +
+      '<label>'+esc(t('address'))+'<input name="private_address" maxlength="240"></label>' +
+      '<label>'+esc(t('service'))+'<input name="title" required maxlength="100"></label>' +
+      '<label>'+esc(t('category'))+'<input name="category" required maxlength="60" placeholder="e.g. mechanic, cook, cleaning"></label>' +
+      '<label>'+esc(t('description'))+'<textarea name="description" maxlength="800" rows="3"></textarea></label>' +
+      '<label>'+esc(t('keywords'))+'<input name="search_terms" maxlength="300" placeholder="kitchen, cooking, catering"></label>' +
+      '<label>'+esc(t('social'))+'<select name="social_platform"><option value="">—</option><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>WhatsApp</option><option>LinkedIn</option><option>Other</option></select></label>' +
+      '<label>'+esc(t('handle'))+'<input name="social_handle" maxlength="100"></label>' +
+      '<label>'+esc(t('socialUrl'))+'<input name="social_url" type="url" maxlength="300"></label>' +
+      '<label>'+esc(t('photo'))+'<input id="civic-photo" type="file" accept="image/jpeg,image/png,image/webp"></label><div id="civic-photo-note" class="note"></div>' +
+      '<label>'+esc(t('price'))+'<select name="price_type" id="civic-price-type"><option value="negotiable">'+esc(t('negotiable'))+'</option><option value="fixed">'+esc(t('fixed'))+'</option><option value="range">'+esc(t('range'))+'</option></select></label>' +
+      '<div class="civic-price-row"><label>'+esc(t('priceMin'))+'<input name="price_min" type="number" min="0" step="0.01"></label><label>'+esc(t('priceMax'))+'<input name="price_max" type="number" min="0" step="0.01"></label></div>' +
+      '<label>'+esc(t('currency'))+'<select name="currency_code"><option value="XOF">XOF</option><option value="NGN">NGN</option><option value="GHS">GHS</option><option value="USD">USD</option></select></label>' +
+      '<label class="civic-check"><input name="contact_visibility" type="checkbox" value="public"> '+esc(t('publicPhone'))+'</label>' +
+      '<h4>'+esc(t('mapTitle'))+'</h4><p class="note">'+esc(t('mapHint'))+'</p><div id="civic-map" class="civic-map"></div><div class="civic-coords" id="civic-coords">No pin selected</div>' +
+      '<button class="btn pri block" type="submit">'+esc(t('save'))+'</button></form></section>' +
+      '</div>';
+  }
+  async function getConfig() {
+    if (config) return config;
+    const response=await fetch(API+'/civic-config',{headers:{Accept:'application/json'}});
+    if (!response.ok) throw new Error('Civic config endpoint returned '+response.status);
+    config=await response.json(); return config;
+  }
+  async function ensureSdk() {
+    if (client) return client;
+    if (!config || !config.authUrl || !config.dataApiUrl) throw new Error('Neon Auth or Data API URL is missing');
+    if (!sdk) sdk=await import('https://esm.sh/@neondatabase/neon-js@0.9.0-beta?bundle');
+    client=sdk.createClient({auth:{url:config.authUrl,allowAnonymous:true},dataApi:{url:config.dataApiUrl}});
+    return client;
+  }
+  function extractSession(result) {
+    const data=result && result.data ? result.data : result;
+    const payload=data && data.data ? data.data : data;
+    const session=payload && payload.session ? payload.session : payload;
+    return {session,user:(payload && payload.user) || (session && session.user) || null};
+  }
+  async function refreshUser() {
+    if (!client) return;
+    try {
+      const result=await client.auth.getSession();
+      const found=extractSession(result);
+      user=found.user;
+      const authText=$('#civic-user');
+      if (authText) authText.textContent=user ? (user.name || user.email || 'Signed in') : t('auth');
+      const google=$('[data-civic="google"]'), signout=$('[data-civic="signout"]'), form=$('#civic-register');
+      if (google) google.hidden=!!user;
+      if (signout) signout.hidden=!user;
+      if (form) form.hidden=!user;
+      if (user) await loadOwnProfile();
+    } catch (err) {
+      user=null;
+      status(t('signInError'),true);
+    }
+  }
+  async function boot() {
+    if (booting) return; booting=true;
+    try {
+      status(t('loading'));
+      const cfg=await getConfig();
+      if (!cfg.authUrl) { status(t('noAuth'),true); return; }
+      if (!cfg.dataApiUrl) { status(t('noData'),true); return; }
+      await ensureSdk();
+      status(t('statusReady'));
+      if (cfg.imageUploadReady) {
+        const n=$('#civic-photo-note'); if(n) n.textContent='';
+      } else {
+        const n=$('#civic-photo-note'); if(n) n.textContent=t('noImage');
+      }
+      await refreshUser();
+      await loadMap();
+      await search();
+    } catch (err) {
+      status(t('notReady')+' '+(err && err.message ? err.message : ''),true);
+    } finally { booting=false; }
+  }
+  async function signIn() {
+    try {
+      if (!client) await ensureSdk();
+      await client.auth.signIn.social({provider:'google',callbackURL:window.location.href});
+    } catch (err) { status(t('signInError')+' '+(err.message||''),true); }
+  }
+  async function signOut() {
+    try { await client.auth.signOut(); user=null; profile=null; refreshUser(); status(t('statusReady')); }
+    catch (err) { status(t('signInError'),true); }
+  }
+  async function locate() {
+    if (!navigator.geolocation) { status(t('locateError'),true); return; }
+    navigator.geolocation.getCurrentPosition(async pos => {
+      searchLat=pos.coords.latitude; searchLon=pos.coords.longitude;
+      selectedLat=searchLat; selectedLon=searchLon;
+      await loadMap();
+      if (map) { map.setView([selectedLat,selectedLon],15); setPin(selectedLat,selectedLon); }
+      const c=$('#civic-coords'); if(c) c.textContent=selectedLat.toFixed(5)+', '+selectedLon.toFixed(5);
+      search();
+    }, () => status(t('locateError'),true), {enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+  }
+  async function loadMap() {
+    if (mapReady || !$('#civic-map')) return;
+    try {
+      if (!document.getElementById('leaflet-css')) {
+        const link=document.createElement('link'); link.id='leaflet-css'; link.rel='stylesheet';
+        link.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(link);
+      }
+      const mod=await import('https://esm.sh/leaflet@1.9.4?bundle');
+      const L=mod.default || mod;
+      map=L.map('civic-map',{scrollWheelZoom:false}).setView([5.35,-4.0],11);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+      map.on('click',e=>{selectedLat=e.latlng.lat;selectedLon=e.latlng.lng;setPin(selectedLat,selectedLon);});
+      mapReady=true;
+      setTimeout(()=>map && map.invalidateSize(),100);
+    } catch (err) {
+      const el=$('#civic-map'); if(el) el.innerHTML='<p class="note">'+esc(t('mapUnavailable'))+'</p>';
+    }
+  }
+  function setPin(lat,lon) {
+    if (!map || !window.L && !map) { /* Leaflet map instance is still usable through marker factory below */ }
+    const leaflet=map && map._leaflet_id ? map : null;
+    if (!leaflet) return;
+    const L=window.L;
+    if (L && L.circleMarker) {
+      if (marker) marker.setLatLng([lat,lon]);
+      else marker=L.circleMarker([lat,lon],{radius:9,color:'#d6df8c',fillColor:'#d6df8c',fillOpacity:.85}).addTo(map);
+    } else {
+      const coords=$('#civic-coords'); if(coords) coords.textContent=lat.toFixed(5)+', '+lon.toFixed(5);
+    }
+    const c=$('#civic-coords'); if(c) c.textContent=lat.toFixed(5)+', '+lon.toFixed(5)+' · private';
+  }
+  async function uploadPhoto(file) {
+    if (!file) return '';
+    if (!config || !config.imageUploadReady) throw new Error('ImageKit is not configured');
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 4*1024*1024) throw new Error('Use a JPG, PNG or WebP image up to 4 MB');
+    const signed=await fetch(API+'/civic-image-auth',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    if (!signed.ok) throw new Error('Image upload signing failed');
+    const auth=await signed.json();
+    const form=new FormData();
+    form.append('file',file); form.append('fileName','civic-profile-'+Date.now()); form.append('publicKey',auth.publicKey);
+    form.append('signature',auth.signature); form.append('expire',String(auth.expire)); form.append('token',auth.token);
+    const result=await fetch('https://upload.imagekit.io/api/v1/files/upload',{method:'POST',body:form});
+    const data=await result.json();
+    if (!result.ok || !data.url) throw new Error(data.message || 'ImageKit upload failed');
+    imageUrl=data.url; return imageUrl;
+  }
+  function synonyms(value) {
+    const v=String(value||'').toLowerCase();
+    const map={
+      cook:['kitchen','cooking','chef','meal preparation','catering','food'],
+      cooking:['kitchen','cook','chef','catering','food'],
+      restaurant:['kitchen','cook','catering','food service'],
+      mechanic:['car repair','vehicle repair','automobile','motorcycle repair'],
+      cleaning:['housekeeping','housemaid','domestic help','bush clearing'],
+      housemaid:['cleaning','housekeeping','domestic help'],
+      errands:['runner','delivery','shopping','pickup'],
+      plumber:['plumbing','pipe repair','water repair'],
+      electrician:['electrical repair','wiring','electricity'],
+      tailor:['sewing','fashion','clothing repair'],
+      teacher:['tutoring','lessons','education']
+    };
+    return map[v] || [];
+  }
+  async function search() {
+    const out=$('#civic-results'); if(!out) return;
+    if (!client) { out.innerHTML='<p class="note">'+esc(t('notReady'))+'</p>'; return; }
+    const query=($('#civic-query') && $('#civic-query').value || '').trim();
+    out.innerHTML='<p class="note">'+esc(t('loading'))+'</p>';
+    try {
+      const {data,error}=await client.rpc('directory_search_services',{
+        search_text:query || null, viewer_lat:searchLat, viewer_lon:searchLon, limit_count:50
+      });
+      if (error) throw error;
+      renderResults(data || []);
+    } catch (err) {
+      out.innerHTML='<p class="note">'+esc(t('searchError'))+'</p>';
+    }
+  }
+  function renderResults(items) {
+    const out=$('#civic-results'); if(!out) return;
+    if (!items.length) { out.innerHTML='<p class="note">'+esc(t('empty'))+'</p>'; return; }
+    out.innerHTML=items.map(item=>{
+      const price=item.price_type==='negotiable' ? t('negotiablePrice') :
+        (Number(item.price_min||0).toLocaleString()+(item.price_type==='range'?' – '+Number(item.price_max||0).toLocaleString():'')+' '+esc(item.currency_code||'XOF'));
+      const social=safeLink(item.social_url);
+      const phone=String(item.contact_phone||'').replace(/[^+0-9]/g,'');
+      const avatar=safeLink(item.avatar_url);
+      return '<article class="civic-result">'+(avatar?'<img class="civic-avatar" src="'+esc(avatar)+'" alt="">':'<div class="civic-avatar civic-avatar-empty">C</div>')+
+        '<div class="civic-result-main"><div class="civic-result-title">'+esc(item.service_title)+'</div><div class="civic-result-person">'+esc(item.display_name)+(item.is_verified?' · '+esc(t('verified')):'')+'</div>'+
+        '<div class="civic-result-meta">'+esc(item.neighbourhood||item.city||'')+(item.distance_band?' · '+esc(item.distance_band):'')+'</div>'+
+        '<p>'+esc(item.service_description||item.service_category||'')+'</p><div class="civic-result-price">'+price+'</div>'+
+        '<div class="civic-actions">'+(phone?'<a class="btn" href="tel:'+esc(phone)+'">Call</a>':'')+(social?'<a class="btn" href="'+esc(social)+'" target="_blank" rel="noopener noreferrer">'+esc(item.social_platform||'Social')+'</a>':'')+'</div></div></article>';
+    }).join('');
+  }
+  async function loadOwnProfile() {
+    if (!client || !user) return;
+    try {
+      const {data,error}=await client.from('directory_profiles').select('id,display_name,contact_phone,city,neighbourhood,category,description,avatar_url,website_url,social_url,social_platform,social_handle,contact_visibility').eq('user_id',user.id).maybeSingle();
+      if (error) throw error;
+      profile=data || null;
+      const form=$('#civic-form');
+      if (profile && form) {
+        Object.keys(profile).forEach(key=>{const input=form.elements.namedItem(key);if(input && profile[key]!=null) input.value=profile[key];});
+        const toggle=form.elements.namedItem('contact_visibility'); if(toggle) toggle.checked=profile.contact_visibility==='public';
+        imageUrl=profile.avatar_url||'';
+        const statusText=$('#civic-photo-note'); if(statusText && imageUrl) statusText.textContent='Profile picture already saved.';
+      }
+    } catch (err) { /* A first-time profile has no row yet. */ }
+  }
+  async function saveProfile(form) {
+    if (!client || !user) { status(t('auth'),true); return; }
+    const fd=new FormData(form), get=k=>String(fd.get(k)||'').trim();
+    const display_name=get('display_name'), contact_phone=get('contact_phone'), city=get('city'), title=get('title'), category=get('category');
+    if (!display_name || !contact_phone || !city || !title || !category) { status(t('needName'),true); return; }
+    if (selectedLat==null || selectedLon==null) { status(t('needLocation'),true); return; }
+    const priceType=get('price_type'), pmin=get('price_min'), pmax=get('price_max');
+    let price_min=null, price_max=null;
+    if (priceType==='fixed') { price_min=Number(pmin); price_max=price_min; }
+    if (priceType==='range') { price_min=Number(pmin); price_max=Number(pmax); }
+    if (priceType!=='negotiable' && (!Number.isFinite(price_min)||!Number.isFinite(price_max)||price_min<0||price_max<price_min)) {
+      status('Enter a valid price or choose negotiable.',true); return;
+    }
+    const photo=$('#civic-photo') && $('#civic-photo').files[0];
+    if (photo) {
+      const note=$('#civic-photo-note'); if(note) note.textContent=t('uploading');
+      try { await uploadPhoto(photo); } catch (err) { status(t('photoError')+' '+err.message,true); return; }
+    }
+    const socialPlatform=get('social_platform'), handle=get('social_handle');
+    let socialUrl=safeLink(get('social_url'));
+    if (!socialUrl && socialPlatform && handle) {
+      const h=handle.replace(/^@/,'');
+      const bases={Instagram:'https://instagram.com/',Facebook:'https://facebook.com/',TikTok:'https://tiktok.com/@',YouTube:'https://youtube.com/@',LinkedIn:'https://linkedin.com/in/'};
+      if (bases[socialPlatform]) socialUrl=bases[socialPlatform]+encodeURIComponent(h);
+    }
+    const profilePayload={
+      display_name, category, description:get('description'), avatar_url:imageUrl||null,
+      city, neighbourhood:get('neighbourhood')||null, service_area:get('neighbourhood')||null,
+      website_url:null, social_url:socialUrl||null, social_platform:socialPlatform||null,
+      social_handle:handle||null, contact_phone, whatsapp_phone:contact_phone,
+      contact_visibility:fd.get('contact_visibility')==='public'?'public':'in_app'
+    };
+    status(t('loading'));
+    try {
+      let profileId=profile && profile.id;
+      if (profileId) {
+        const {error}=await client.from('directory_profiles').update(profilePayload).eq('id',profileId);
+        if (error) throw error;
+      } else {
+        const {data,error}=await client.from('directory_profiles').insert(profilePayload).select('id').single();
+        if (error) throw error;
+        profileId=data.id;
+      }
+      const {error:locError}=await client.from('directory_private_locations').upsert({
+        profile_id:profileId,latitude:selectedLat,longitude:selectedLon,private_address:get('private_address')||null
+      });
+      if (locError) throw locError;
+      const terms=new Set([title,category,...get('description').split(/\W+/),...get('search_terms').split(',').map(x=>x.trim()),...synonyms(category)]);
+      const servicePayload={
+        profile_id:profileId,title,category,description:get('description'),
+        search_terms:[...terms].map(x=>x.trim().toLowerCase()).filter(x=>x.length>1).slice(0,30),
+        price_type:priceType,price_min,price_max,currency_code:get('currency_code')||'XOF'
+      };
+      const {error:serviceError}=await client.from('directory_services').insert(servicePayload);
+      if (serviceError) throw serviceError;
+      profile={...profilePayload,id:profileId};
+      status(t('saved'));
+      await search();
+    } catch (err) { status(t('saveError')+' '+(err.message||''),true); }
+  }
+  function bind() {
+    const el=root(); if(!el || el.dataset.civicBound) return;
+    el.dataset.civicBound='1';
+    el.addEventListener('click',event=>{
+      const button=event.target.closest('[data-civic]'); if(!button) return;
+      const action=button.dataset.civic;
+      if(action==='google') signIn();
+      if(action==='signout') signOut();
+      if(action==='search') search();
+      if(action==='locate') locate();
+    });
+    el.addEventListener('submit',event=>{
+      if(event.target && event.target.id==='civic-form'){event.preventDefault();saveProfile(event.target);}
+    });
+    el.addEventListener('keydown',event=>{
+      if(event.target && event.target.id==='civic-query' && event.key==='Enter'){event.preventDefault();search();}
+    });
+    el.addEventListener('change',event=>{
+      if(event.target && event.target.id==='civic-photo' && event.target.files[0]){
+        const note=$('#civic-photo-note'); if(note) note.textContent=event.target.files[0].name;
+      }
+      if(event.target && event.target.id==='civic-price-type'){
+        const range=event.target.value==='range';
+        const max=$('#civic-form [name="price_max"]'); if(max) max.disabled=!range;
+      }
+    });
+  }
+  function render() {
+    const el=root(); if(!el) return;
+    el.innerHTML=htmlShell(); rendered=true; bind();
+    boot();
+  }
+  window.AsmaCivic={render};
+})();
