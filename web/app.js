@@ -8,9 +8,9 @@ const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* extra strings */
-Object.assign(D.T.en, { sourceCredits: 'Content sources and references', sourceQuran: 'Qur’anic supplications are identified by surah and verse on each card.', sourceHadith: 'Hadith-based adhkar display their collection and reference on each card. Please report any wording or reference error for review.', sourceQuranLink: 'Qur’an text and verse lookup', sourceHadithLink: 'Hadith references', sourceDuaApp: 'Additional reference: Dua & Azkar by Ahsanul Haque', sourceDuaAppNote: 'A reference app for daily adhkar and the 40 Rabbana collection. Primary Qur’an and Hadith references remain shown on individual entries.' });
-Object.assign(D.T.fr, { sourceCredits: 'Sources et références', sourceQuran: 'Les invocations coraniques indiquent la sourate et le verset sur chaque fiche.', sourceHadith: 'Les adhkar fondés sur les hadiths affichent leur recueil et leur référence. Signalez toute erreur de texte ou de référence pour vérification.', sourceQuranLink: 'Texte du Coran et recherche de versets', sourceHadithLink: 'Références des hadiths', sourceDuaApp: 'Référence complémentaire : Dua & Azkar de Ahsanul Haque', sourceDuaAppNote: 'Application de référence pour les adhkar quotidiens et les 40 Rabbana. Les références primaires du Coran et des hadiths restent indiquées sur chaque fiche.' });
-Object.assign(D.T.ar, { sourceCredits: 'مصادر المحتوى والمراجع', sourceQuran: 'تظهر السورة ورقم الآية في كل دعاء قرآني.', sourceHadith: 'تظهر مجموعة الحديث ورقمه في الأذكار النبوية. يرجى الإبلاغ عن أي خطأ في النص أو المرجع لمراجعته.', sourceQuranLink: 'نص القرآن والبحث عن الآيات', sourceHadithLink: 'مراجع الأحاديث', sourceDuaApp: 'مرجع إضافي: تطبيق Dua & Azkar لأحسن الحق', sourceDuaAppNote: 'تطبيق مرجعي للأذكار اليومية وأدعية ربنا الأربعين، مع إبقاء مراجع القرآن والحديث الأصلية ظاهرة في كل بطاقة.' });
+Object.assign(D.T.en, { tabCivic: 'Civic', sourceCredits: 'Content sources and references', sourceQuran: 'Qur’anic supplications are identified by surah and verse on each card.', sourceHadith: 'Hadith-based adhkar display their collection and reference on each card. Please report any wording or reference error for review.', sourceQuranLink: 'Qur’an text and verse lookup', sourceHadithLink: 'Hadith references', sourceDuaApp: 'Additional reference: Dua & Azkar by Ahsanul Haque', sourceDuaAppNote: 'A reference app for daily adhkar and the 40 Rabbana collection. Primary Qur’an and Hadith references remain shown on individual entries.' });
+Object.assign(D.T.fr, { tabCivic: 'Civic', sourceCredits: 'Sources et références', sourceQuran: 'Les invocations coraniques indiquent la sourate et le verset sur chaque fiche.', sourceHadith: 'Les adhkar fondés sur les hadiths affichent leur recueil et leur référence. Signalez toute erreur de texte ou de référence pour vérification.', sourceQuranLink: 'Texte du Coran et recherche de versets', sourceHadithLink: 'Références des hadiths', sourceDuaApp: 'Référence complémentaire : Dua & Azkar de Ahsanul Haque', sourceDuaAppNote: 'Application de référence pour les adhkar quotidiens et les 40 Rabbana. Les références primaires du Coran et des hadiths restent indiquées sur chaque fiche.' });
+Object.assign(D.T.ar, { tabCivic: 'مجتمع', sourceCredits: 'مصادر المحتوى والمراجع', sourceQuran: 'تظهر السورة ورقم الآية في كل دعاء قرآني.', sourceHadith: 'تظهر مجموعة الحديث ورقمه في الأذكار النبوية. يرجى الإبلاغ عن أي خطأ في النص أو المرجع لمراجعته.', sourceQuranLink: 'نص القرآن والبحث عن الآيات', sourceHadithLink: 'مراجع الأحاديث', sourceDuaApp: 'مرجع إضافي: تطبيق Dua & Azkar لأحسن الحق', sourceDuaAppNote: 'تطبيق مرجعي للأذكار اليومية وأدعية ربنا الأربعين، مع إبقاء مراجع القرآن والحديث الأصلية ظاهرة في كل بطاقة.' });
 
 Object.assign(D.T.en, { rabbanaTab: '40 Rabbana', rabbanaSearch: 'Search Arabic, transliteration, meaning or Qur’an reference', rabbanaCount: 'Qur’anic supplications with their verse references.', rabbanaHint: 'Transliteration is a reading aid; the Arabic is the original text.', rabbanaEmpty: 'No supplications match your search.' });
 Object.assign(D.T.fr, { rabbanaTab: '40 Rabbana', rabbanaSearch: 'Rechercher en arabe, translittération, sens ou référence coranique', rabbanaCount: 'Invocations coraniques avec leurs références de versets.', rabbanaHint: 'La translittération aide à la lecture ; le texte arabe est l’original.', rabbanaEmpty: 'Aucune invocation ne correspond à votre recherche.' });
@@ -152,7 +152,7 @@ let lastIdx = -1, lastSec = -1, lastMinKey = '', lastDay = dkey(new Date());
 let cal = null;
 
 function renderNavLabels() {
-  const keys = ['tabClock', 'tabPrayer', 'tabCalendar', 'tabRoutine', 'tabDuas', 'tabLearn', 'tabGames'];
+  const keys = ['tabClock', 'tabPrayer', 'tabCalendar', 'tabRoutine', 'tabDuas', 'tabLearn', 'tabGames', 'tabCivic'];
   $$('#nav button').forEach((b, i) => { $('span', b).textContent = t(keys[i]); b.classList.toggle('on', b.dataset.tab === S.tab); });
   $('#brand').textContent = t('appName');
   $('#btnSettings').setAttribute('aria-label', t('settings'));
@@ -1631,6 +1631,7 @@ function renderTab(tab) {
   else if (tab === 'duas') renderDuas();
   else if (tab === 'learn') renderLearn();
   else if (tab === 'games' && window.AsmaGames) window.AsmaGames.render();
+  else if (tab === 'civic' && window.AsmaCivic) window.AsmaCivic.render();
 }
 function showTab(tab) {
   if (S.tab === 'duas') duaY[duaCat] = window.scrollY;
