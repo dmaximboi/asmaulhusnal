@@ -4,11 +4,13 @@
   "private": true,
   "description": "Capacitor wrapper for the Asma Clock web app. UI lives in web/.",
   "scripts": {
-    "android:sync": "npx cap sync android"
+    "android:sync": "npx cap sync android",
+    "test:health": "node --test tests/health-function.test.mjs"
   },
   "dependencies": {
     "@capacitor/android": "6.2.0",
-    "@capacitor/core": "6.2.0"
+    "@capacitor/core": "6.2.0",
+    "@neondatabase/serverless": "^1.2.2"
   },
   "devDependencies": {
     "@capacitor/cli": "6.2.0"
