@@ -281,3 +281,5 @@ select{min-width:140px}
 .rabbana .a{font-size:29px;line-height:1.9;padding:10px 0 6px;white-space:normal}
 .rabbana .tl{line-height:1.7;overflow-wrap:anywhere}
 .rabbana .sr{font-family:var(--mono);letter-spacing:.02em}
+
+.source-credits a{color:var(--acc);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
