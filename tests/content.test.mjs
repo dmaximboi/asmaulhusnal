@@ -117,7 +117,7 @@ assert.ok(islandSource.includes('function finishIslandGesture'), 'Island swipe n
 assert.ok(islandSource.includes('mode === \'e\' && dy > 32'), 'Swiping up should move to the next Island page');
 assert.ok(islandCss.includes('touch-action:none'), 'Island must accept touch swipes without browser gesture interception');
 assert.ok(appCss.includes('.game-trace-grid.word-search .game-cell'), 'Word-search tiles must be compact');
-assert.ok(sw.includes('asma-v40'), 'Offline cache must refresh after the game and Island changes');
+assert.ok(sw.includes('asma-v41'), 'Offline cache must refresh after the game and Island changes');
 
 
 const adhkarContext = { window: {} };
@@ -145,7 +145,7 @@ assert.match(adhkar.find(item => item.id === 30).note, /da.if|weak/i, 'The weak 
 assert.match(adhkar.find(item => item.id === 15).note, /fabricated|weak/i, 'Unverified wording must not be presented as authenticated');
 assert.ok(html.includes('<script src="adhkar.js"></script>'), 'The app must load the adhkar collection');
 assert.ok(sw.includes("'adhkar.js'"), 'The service worker must cache adhkar data offline');
-assert.ok(sw.includes('asma-v40'), 'Offline cache must refresh after adding the adhkar collection');
+assert.ok(sw.includes('asma-v41'), 'Offline cache must refresh after adding the adhkar collection');
 assert.ok(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8').includes("duaTab === 'morning' || duaTab === 'evening'"), 'Both morning and evening tabs must render the adhkar collection');
 
 
@@ -157,7 +157,15 @@ assert.ok(html.includes('id="v-civic"') && html.includes('data-tab="civic"'), 'C
 assert.ok(html.includes('<script src="civic.js"></script>'), 'Civic client must load in the shared web app');
 assert.ok(appSource.includes("tab === 'civic'") && appSource.includes("tabCivic"), 'Civic navigation must be wired in all app languages');
 assert.ok(appSource.includes('sourceHisnLink') && appSource.includes('sourceDorarLink') && appSource.includes('Dua & Adhkar App'), 'Settings must credit the Qur’an, hadith, Hisn al-Muslim, grading and Dua & Adhkar app sources');
-assert.ok(sw.includes("'civic.js'") && sw.includes('asma-v40'), 'Civic client must be cached and invalidate the previous offline cache');
+assert.ok(sw.includes("'civic.js'") && sw.includes('asma-v41'), 'Civic client must be cached and invalidate the previous offline cache');
+
+const appVersion = JSON.parse(readFileSync(new URL('../web/version.json', import.meta.url), 'utf8'));
+const androidBuild = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
+assert.equal(appVersion.apkCode, 14, 'Web update manifest and Android build code must advance together');
+assert.equal(appVersion.apkName, '1.10', 'The update manifest must expose the new app version');
+assert.ok(androidBuild.includes('versionCode 14') && androidBuild.includes('versionName "1.10"'), 'Android version metadata must match the web update manifest');
+assert.ok(appSource.includes('const APP_BUILD = 14;') && appSource.includes("const APP_NAME = '1.10';"), 'The app runtime must use the same version metadata');
+
 assert.ok(civicSource.includes('@neondatabase/neon-js@0.9.0-beta'), 'Civic must use the official Neon Auth and Data API client');
 assert.ok(civicSource.includes("client.rpc('directory_search_services'"), 'Civic search must query the database, not mock listings');
 assert.ok(civicSource.includes("client.rpc('directory_save_profile'"), 'Civic profile and services must be submitted through the atomic RLS-protected RPC');
