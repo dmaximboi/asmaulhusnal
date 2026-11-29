@@ -367,6 +367,15 @@ where s.moderation_status = 'approved'
   and p.moderation_status = 'approved'
   and p.is_active = true;
 
+-- Remove inherited/default grants before adding the narrow permissions below.
+revoke all on public.directory_profiles from public, anonymous, authenticated;
+revoke all on public.directory_private_locations from public, anonymous, authenticated;
+revoke all on public.directory_services from public, anonymous, authenticated;
+revoke all on public.directory_reports from public, anonymous, authenticated;
+revoke all on public.directory_admins from public, anonymous, authenticated;
+revoke all on public.directory_public_profiles from public, anonymous, authenticated;
+revoke all on public.directory_public_services from public, anonymous, authenticated;
+
 -- No direct anonymous access to base profile tables. Phone fields are excluded
 -- from authenticated column-level SELECT grants; public views reveal them only
 -- when the profile owner explicitly selects public contact visibility.
