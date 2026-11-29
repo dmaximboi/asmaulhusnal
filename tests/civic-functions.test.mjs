@@ -70,7 +70,7 @@ try {
   }
 
   const accepted = await upload(token());
-  assert.equal(accepted.statusCode, 200, 'A correctly signed, current Neon Auth JWT should permit an image upload');
+  assert.equal(accepted.statusCode, 200, 'A correctly signed, current Neon Auth JWT should permit an image upload; got ' + accepted.statusCode + ': ' + accepted.body);
   assert.equal(JSON.parse(accepted.body).url, 'https://ik.imagekit.io/test/civic-profile.png');
   assert.equal(imageUploads, 1);
 
