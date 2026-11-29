@@ -50,4 +50,20 @@ const html = readFileSync(new URL('../web/app.html', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../web/sw.js', import.meta.url), 'utf8');
 assert.ok(html.includes('<script src="rabbana.js"></script>'), 'The app must load Rabbana data');
 assert.ok(sw.includes("'rabbana.js'"), 'The service worker must cache Rabbana data offline');
-console.log("Rabbana, Arabic Word Cross and directory schema safety checks passed.");
+
+const gameSource = readFileSync(new URL('../web/games.js', import.meta.url), 'utf8');
+const islandSource = readFileSync(new URL('../web/island.js', import.meta.url), 'utf8');
+const islandCss = readFileSync(new URL('../web/island.css', import.meta.url), 'utf8');
+const appCss = readFileSync(new URL('../web/style.css', import.meta.url), 'utf8');
+assert.ok(gameSource.includes('Math.min(32, ws.length)'), 'Word Cross should target more than 30 words per board');
+assert.ok(gameSource.includes('lv.grid'), 'Word Cross should render a full letter-search grid');
+assert.ok(gameSource.includes('Math.max(Math.abs(r1 - r2), Math.abs(c1 - c2)) !== 1'), 'Word tracing should support diagonal neighbouring letters');
+assert.ok(gameSource.includes("k === 'cross' ? 9999"), 'Word Cross should continue beyond the original fixed level pack');
+assert.ok(islandSource.includes("t('stopAdhan')"), 'The Island must expose an explicit Stop Adhan action');
+assert.ok(islandSource.includes('function finishIslandGesture'), 'Island swipe navigation must have a shared pointer completion handler');
+assert.ok(islandSource.includes('mode === \'e\' && dy > 32'), 'Swiping up should move to the next Island page');
+assert.ok(islandCss.includes('touch-action:none'), 'Island must accept touch swipes without browser gesture interception');
+assert.ok(appCss.includes('.game-trace-grid.word-search .game-cell'), 'Word-search tiles must be compact');
+assert.ok(sw.includes('asma-v38'), 'Offline cache must refresh after the game and Island changes');
+
+console.log("Qur’anic content, Arabic word search, Island gestures and directory schema safety checks passed.");
