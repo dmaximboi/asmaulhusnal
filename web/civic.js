@@ -46,7 +46,7 @@
       signInError:'Google sign-in could not start. Check that Google OAuth is enabled in Neon Auth.',
       saveError:'Could not submit your profile. Check the database migration and sign-in status.',
       photoError:'The photo upload failed. Check ImageKit configuration or continue without a picture.',
-      all:'All services'
+      all:'All services', trust:'Profiles are submitted by users and reviewed before publication; a listing is not a background check or a guarantee of service quality.'
     },
     fr: {
       title:'Civic', lead:'Trouvez des personnes utiles et des services près de vous.',
@@ -80,7 +80,7 @@
       signInError:'Connexion Google impossible. Vérifiez Google OAuth dans Neon Auth.',
       saveError:'Envoi impossible. Vérifiez la migration et votre connexion.',
       photoError:'Échec de l’envoi de la photo. Vérifiez ImageKit ou continuez sans photo.',
-      all:'Tous les services'
+      all:'Tous les services', trust:'Les profils sont soumis par les utilisateurs et examinés avant publication ; une annonce ne constitue ni une vérification des antécédents ni une garantie de qualité.'
     },
     ar: {
       title:'Civic', lead:'اعثر على أصحاب المهارات والخدمات القريبة منك.',
@@ -114,7 +114,7 @@
       signInError:'تعذر بدء تسجيل الدخول عبر Google. تحقق من إعداد Google OAuth في Neon Auth.',
       saveError:'تعذر إرسال الملف. تحقق من ترحيل قاعدة البيانات وتسجيل الدخول.',
       photoError:'فشل رفع الصورة. تحقق من إعداد ImageKit أو تابع دون صورة.',
-      all:'كل الخدمات'
+      all:'كل الخدمات', trust:'يقدم المستخدمون الملفات وتتم مراجعتها قبل النشر؛ ولا يعني الإعلان إجراء فحص أمني أو ضمان جودة الخدمة.'
     }
   };
   function lang() { try { const saved=JSON.parse(localStorage.getItem('asma.v1')||'{}'); return saved.lang || 'en'; } catch (_) { return 'en'; } }
@@ -131,7 +131,7 @@
       '<div class="civic-status" id="civic-status">'+esc(t('loading'))+'</div>' +
       '<section class="civic-auth card"><div id="civic-user">'+esc(t('auth'))+'</div><div class="civic-actions"><button class="btn pri" data-civic="google">'+esc(t('signIn'))+'</button><button class="btn" data-civic="signout" hidden>'+esc(t('signOut'))+'</button></div></section>' +
       '<section class="civic-search card"><h3>'+esc(t('results'))+'</h3><div class="civic-search-row"><input id="civic-query" type="search" placeholder="'+esc(t('search'))+'"><button class="btn pri" data-civic="search">'+esc(t('searchBtn'))+'</button></div><button class="btn civic-locate" data-civic="locate">'+esc(t('near'))+'</button><div id="civic-results" class="civic-results"><p class="note">'+esc(t('locationRequired'))+'</p></div></section>' +
-      '<section class="card civic-register" id="civic-register" hidden><h3>'+esc(t('register'))+'</h3><p class="note">'+esc(t('privacy'))+'</p><p class="note">Profiles are submitted by users and reviewed before publication; a listing is not a background check or a guarantee of service quality.</p>' +
+      '<section class="card civic-register" id="civic-register" hidden><h3>'+esc(t('register'))+'</h3><p class="note">'+esc(t('privacy'))+'</p><p class="note">'+esc(t('trust'))+'</p>' +
       '<form id="civic-form">' +
       '<label>'+esc(t('name'))+'<input name="display_name" required maxlength="80"></label>' +
       '<label>'+esc(t('phone'))+'<input name="contact_phone" type="tel" required maxlength="40"></label>' +
