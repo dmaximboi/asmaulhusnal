@@ -115,13 +115,13 @@ language sql
 stable
 security definer
 set search_path = public, pg_temp
-as $
+as $$
   select exists (
     select 1 from public.directory_profiles p
     where p.id = target_profile_id
       and p.user_id = (select auth.user_id())
   );
-$;
+$$;
 
 create or replace function public.directory_profile_is_approved(target_profile_id uuid)
 returns boolean
@@ -129,14 +129,14 @@ language sql
 stable
 security definer
 set search_path = public, pg_temp
-as $
+as $$
   select exists (
     select 1 from public.directory_profiles p
     where p.id = target_profile_id
       and p.moderation_status = 'approved'
       and p.is_active = true
   );
-$;
+$$;
 
 create or replace function public.directory_set_updated_at()
 returns trigger
