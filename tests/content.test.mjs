@@ -111,6 +111,8 @@ assert.ok(sw.includes("'civic.js'") && sw.includes('asma-v40'), 'Civic client mu
 assert.ok(civicSource.includes('@neondatabase/neon-js@0.9.0-beta'), 'Civic must use the official Neon Auth and Data API client');
 assert.ok(civicSource.includes("client.rpc('directory_search_services'"), 'Civic search must query the database, not mock listings');
 assert.ok(civicSource.includes("client.rpc('directory_save_profile'"), 'Civic profile and services must be submitted through the atomic RLS-protected RPC');
+assert.ok(civicSource.includes("client.rpc('directory_my_profile')"), 'Civic private contact fields must be fetched through the owner-only RPC');
+assert.ok(civicSource.includes('client.auth.token()'), 'ImageKit signing must use the Neon JWT endpoint, not the opaque session cookie');
 assert.ok(civicSource.includes('tile.openstreetmap.org') && civicSource.includes('leaflet.circleMarker'), 'Civic must provide a selectable map pin');
 assert.ok(civicSource.includes('private_address') && civicSource.includes('distance_band'), 'Civic must store the private address and show only approximate distance');
 assert.ok(civicSource.includes("contact_visibility:fd.get('contact_visibility')==='public'?'public':'in_app'"), 'Civic phone visibility must be opt-in');
@@ -118,5 +120,6 @@ assert.ok(civicConfig.includes('NEON_DATA_API_URL') && !civicConfig.includes('DA
 assert.ok(civicImageAuth.includes('verifyUserToken') && civicImageAuth.includes('NEON_AUTH_JWKS_URL'), 'Image upload signing must require a verified Neon Auth JWT');
 assert.ok(!civicImageAuth.includes('JSON.stringify({ publicKey, privateKey'), 'ImageKit private keys must never be returned to the client');
 assert.ok(schema.includes('directory_save_profile(') && schema.includes('security invoker'), 'Civic submissions must execute under caller RLS in one transaction');
+assert.ok(schema.includes('directory_my_profile()') && schema.includes('from public.directory_profiles p\n  where p.user_id = auth.user_id()'), 'Private profile fields must be exposed only through the owner-scoped profile RPC');
 
 console.log("Qur’anic content, 37-item adhkar, Arabic word search, Island gestures and Civic integration safety checks passed.");
