@@ -46,7 +46,7 @@
       signInError:'Google sign-in could not start. Check that Google OAuth is enabled in Neon Auth.',
       saveError:'Could not submit your profile. Check the database migration and sign-in status.',
       photoError:'The photo upload failed. Check ImageKit configuration or continue without a picture.',
-      all:'All services', trust:'Profiles are submitted by users and reviewed before publication; a listing is not a background check or a guarantee of service quality.'
+      all:'All services', trust:'Profiles are user-submitted and reviewed before publication; Civic does not verify a person's religion, identity or background, and cannot guarantee service quality.'
     },
     fr: {
       title:'Civic', lead:'Trouvez des personnes utiles et des services près de vous.',
@@ -80,7 +80,7 @@
       signInError:'Connexion Google impossible. Vérifiez Google OAuth dans Neon Auth.',
       saveError:'Envoi impossible. Vérifiez la migration et votre connexion.',
       photoError:'Échec de l’envoi de la photo. Vérifiez ImageKit ou continuez sans photo.',
-      all:'Tous les services', trust:'Les profils sont soumis par les utilisateurs et examinés avant publication ; une annonce ne constitue ni une vérification des antécédents ni une garantie de qualité.'
+      all:'Tous les services', trust:'Les profils sont fournis par les utilisateurs et examinés avant publication ; Civic ne vérifie ni la religion, ni l’identité, ni les antécédents d’une personne et ne garantit pas la qualité du service.'
     },
     ar: {
       title:'Civic', lead:'اعثر على أصحاب المهارات والخدمات القريبة منك.',
@@ -114,7 +114,7 @@
       signInError:'تعذر بدء تسجيل الدخول عبر Google. تحقق من إعداد Google OAuth في Neon Auth.',
       saveError:'تعذر إرسال الملف. تحقق من ترحيل قاعدة البيانات وتسجيل الدخول.',
       photoError:'فشل رفع الصورة. تحقق من إعداد ImageKit أو تابع دون صورة.',
-      all:'كل الخدمات', trust:'يقدم المستخدمون الملفات وتتم مراجعتها قبل النشر؛ ولا يعني الإعلان إجراء فحص أمني أو ضمان جودة الخدمة.'
+      all:'كل الخدمات', trust:'يقدم المستخدمون الملفات وتتم مراجعتها قبل النشر؛ ولا يتحقق Civic من الدين أو الهوية أو الخلفية الشخصية، ولا يضمن جودة الخدمة.'
     }
   };
   function lang() { try { const saved=JSON.parse(localStorage.getItem('asma.v1')||'{}'); return saved.lang || 'en'; } catch (_) { return 'en'; } }
