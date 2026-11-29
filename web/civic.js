@@ -323,20 +323,32 @@
   function synonyms(value) {
     const v=String(value||'').toLowerCase();
     const map={
-      cook:['kitchen','cooking','chef','meal preparation','catering','food'],
-      cooking:['kitchen','cook','chef','catering','food'],
-      restaurant:['kitchen','cook','catering','food service'],
-      mechanic:['car repair','vehicle repair','automobile','motorcycle repair'],
-      cleaning:['housekeeping','housemaid','domestic help','bush clearing'],
-      housemaid:['cleaning','housekeeping','domestic help'],
-      errands:['runner','delivery','shopping','pickup'],
-      'errand runner':['errands','delivery','shopping','pickup'],
-      'house maid':['housekeeping','cleaning','domestic help'],
-      'bush clearing':['yard work','cleaning','land clearing'],
-      plumber:['plumbing','pipe repair','water repair'],
-      electrician:['electrical repair','wiring','electricity'],
-      tailor:['sewing','fashion','clothing repair'],
-      teacher:['tutoring','lessons','education']
+      cook:['kitchen','cooking','chef','meal preparation','catering','food','cuisine','cuisinier','restauration','طبخ','طباخ'],
+      cooking:['kitchen','cook','chef','catering','food','cuisine','طبخ'],
+      cuisine:['cook','cooking','chef','cuisinier','traiteur'],
+      cuisinier:['cook','kitchen','cooking','chef','restauration'],
+      restaurant:['kitchen','cook','catering','food service','restauration','traiteur','مطعم'],
+      mechanic:['car repair','vehicle repair','automobile','motorcycle repair','mécanicien','mécanique','ميكانيكي'],
+      mécanicien:['mechanic','car repair','vehicle repair','automobile'],
+      cleaning:['housekeeping','housemaid','domestic help','bush clearing','ménage','nettoyage','تنظيف'],
+      ménage:['cleaning','housekeeping','housemaid','domestic help'],
+      housemaid:['cleaning','housekeeping','domestic help','femme de ménage','aide ménagère','خادمة'],
+      'femme de ménage':['housemaid','cleaning','housekeeping','domestic help'],
+      errands:['runner','delivery','shopping','pickup','courses','commission','livraison','توصيل'],
+      courses:['errands','shopping','runner','delivery','commission'],
+      'errand runner':['errands','delivery','shopping','pickup','livraison'],
+      'house maid':['housekeeping','cleaning','domestic help','femme de ménage'],
+      'bush clearing':['yard work','cleaning','land clearing','débroussaillage','jardinage'],
+      débroussaillage:['bush clearing','land clearing','yard work','jardinage'],
+      plumber:['plumbing','pipe repair','water repair','plombier','plomberie','سباك'],
+      plombier:['plumber','plumbing','pipe repair'],
+      electrician:['electrical repair','wiring','electricity','électricien','électricité','كهربائي'],
+      électricien:['electrician','electrical repair','wiring'],
+      tailor:['sewing','fashion','clothing repair','couturier','couture','خياط'],
+      couturier:['tailor','sewing','clothing repair'],
+      teacher:['tutoring','lessons','education','enseignant','professeur','répétiteur','معلم','مدرس'],
+      enseignant:['teacher','tutoring','lessons','professeur'],
+      professeur:['teacher','tutoring','lessons','education']
     };
     return map[v] || [];
   }
