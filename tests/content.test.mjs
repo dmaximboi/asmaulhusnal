@@ -183,7 +183,7 @@ assert.equal(rootPackage.dependencies['@capacitor/core'], '6.2.2', 'Capacitor co
 assert.equal(rootPackage.devDependencies['@capacitor/cli'], '6.2.2', 'Capacitor CLI must match the patched runtime');
 assert.equal(rootPackage.overrides.tar, '7.5.24', 'Capacitor tooling must use patched node-tar');
 assert.equal(rootPackage.overrides.glob, '14.0.3', 'Capacitor tooling must use patched glob');
-assert.equal(desktopPackage.devDependencies['electron-builder'], '26.18.0', 'Windows packaging must use the patched electron-builder line');
+assert.equal(desktopPackage.devDependencies['electron-builder'], '26.18.1', 'Windows packaging must use the patched electron-builder line');
 const appVersion = JSON.parse(readFileSync(new URL('../web/version.json', import.meta.url), 'utf8'));
 const androidBuild = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
 assert.equal(appVersion.apkCode, 14, 'Web update manifest and Android build code must advance together');
