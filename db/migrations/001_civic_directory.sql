@@ -606,7 +606,7 @@ begin
     nullif(profile_payload->>'social_handle', ''),
     nullif(profile_payload->>'contact_phone', ''),
     nullif(profile_payload->>'whatsapp_phone', ''),
-    coalesce(profile_payload->>'contact_visibility', 'in_app')
+    coalesce(profile_payload->>'contact_visibility', 'private')
   )
   on conflict (user_id) do update set
     display_name = excluded.display_name,
