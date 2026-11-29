@@ -5,6 +5,7 @@
   const SKEY = 'asma.v1';
   let pack = null, loading = false, kind = '', level = 1, paused = false, won = false;
   let path = [], found = [], bankPick = null, fills = {}, puzzlePath = [];
+  let crossGesture = [], crossPointerId = null;
   let onTickHook = null;
 
   function T() {
@@ -201,24 +202,30 @@
         map[r + ',' + c] = wd.letters[k];
       }
     });
-    const keys = Object.keys(map);
     let s = barHtml();
-    s += '<p class="note">' + esc(t('gameCrossPlay')) + '</p>';
-    s += '<div class="game-grid" style="grid-template-columns:repeat(' + w + ',minmax(28px,1fr))">';
+    s += '<p class="note">' + esc(t('gameCrossPlay')) + ' · Drag across the letters to trace each word.</p>';
+    s += '<div class="game-grid game-trace-grid" role="group" aria-label="Trace the Arabic words" style="grid-template-columns:repeat(' + w + ',minmax(0,1fr))">';
     for (let r = 0; r < h; r++) {
       for (let c = 0; c < w; c++) {
         const key = r + ',' + c;
-        if (!map[key]) { s += '<i class="off"></i>'; continue; }
-        const v = fills[key] || '';
-        const ok = v === map[key];
-        s += '<button type="button" class="game-cell' + (ok ? ' ok' : '') + (bankPick === key ? ' pick' : '') + '" data-act="gameCell" data-k="' + key + '">' + esc(v) + '</button>';
+        if (!map[key]) { s += '<i class="off" aria-hidden="true"></i>'; continue; }
+        const used = (lv.words || []).some(p => found.indexOf(p.id) >= 0 && (() => {
+          const wd = wordById(p.id); if (!wd) return false;
+          for (let k = 0; k < wd.letters.length; k++) {
+            const rr = p.dir === 'v' ? p.r + k : p.r;
+            const cc = p.dir === 'h' ? p.c + k : p.c;
+            if (rr + ',' + cc === key) return true;
+          }
+          return false;
+        })());
+        s += '<button type="button" class="game-cell' + (used ? ' ok' : '') + '" data-trace-cell data-k="' + key + '" aria-label="Arabic letter ' + esc(map[key]) + '">' + esc(map[key]) + '</button>';
       }
     }
-    s += '</div>';
-    const pool = shuffle(keys.map(k => map[k]), level + 4);
-    s += '<div class="game-bank">';
-    pool.forEach((ch, i) => {
-      s += '<button type="button" class="game-ch" data-act="gameBank" data-ch="' + esc(ch) + '" data-i="' + i + '">' + esc(ch) + '</button>';
+    s += '</div><div class="game-found">';
+    (lv.words || []).forEach(p => {
+      const wd = wordById(p.id);
+      const ok = found.indexOf(p.id) >= 0;
+      s += '<span class="' + (ok ? 'ok' : '') + '">' + (ok && wd ? esc(wd.ar) : '···') + '</span>';
     });
     s += '</div>';
     if (won) s += revealHtml((lv.words || []).map(p => p.id));
@@ -285,22 +292,70 @@
     if (w && cur === w.letters) markSolved();
   }
 
-  function tryCross() {
+  function tryCrossTrace(keys) {
     const lv = levelOf('cross', level);
-    const map = {};
-    (lv.words || []).forEach(p => {
-      const wd = wordById(p.id);
-      if (!wd) return;
-      for (let k = 0; k < wd.letters.length; k++) {
-        const r = p.dir === 'v' ? p.r + k : p.r;
-        const c = p.dir === 'h' ? p.c + k : p.c;
-        map[r + ',' + c] = wd.letters[k];
-      }
+    const traced = keys.map(k => {
+      const cell = document.querySelector('.game-trace-grid [data-k="' + k + '"]');
+      return cell ? cell.textContent : '';
+    }).join('');
+    const hit = (lv.words || []).map(p => wordById(p.id)).find(w => {
+      if (!w) return false;
+      return w.letters === traced || w.letters === Array.from(traced).reverse().join('');
     });
-    const keys = Object.keys(map);
-    if (!keys.length) return;
-    if (keys.every(k => fills[k] === map[k])) markSolved();
+    if (!hit || found.indexOf(hit.id) >= 0) return;
+    found.push(hit.id);
+    if (found.length >= (lv.words || []).length) markSolved();
+    else paint();
   }
+
+  function cellKeyFromPoint(x, y) {
+    const el = document.elementFromPoint(x, y);
+    const cell = el && el.closest ? el.closest('.game-trace-grid [data-trace-cell]') : null;
+    return cell && cell.dataset.k;
+  }
+
+  function updateCrossGesture(key) {
+    if (!key || crossGesture.indexOf(key) >= 0) return;
+    if (crossGesture.length) {
+      const [r1, c1] = crossGesture[crossGesture.length - 1].split(',').map(Number);
+      const [r2, c2] = key.split(',').map(Number);
+      if (Math.max(Math.abs(r1 - r2), Math.abs(c1 - c2)) !== 1) return;
+    }
+    crossGesture.push(key);
+    document.querySelectorAll('.game-trace-grid [data-trace-cell]').forEach(cell => {
+      cell.classList.toggle('trace', crossGesture.indexOf(cell.dataset.k) >= 0);
+    });
+  }
+
+  function finishCrossGesture() {
+    if (crossPointerId === null) return;
+    const keys = crossGesture.slice();
+    crossPointerId = null;
+    crossGesture = [];
+    if (keys.length > 1 && kind === 'cross' && !won) tryCrossTrace(keys);
+    else document.querySelectorAll('.game-trace-grid .trace').forEach(cell => cell.classList.remove('trace'));
+  }
+
+  document.addEventListener('pointerdown', event => {
+    if (kind !== 'cross' || won) return;
+    const cell = event.target && event.target.closest ? event.target.closest('.game-trace-grid [data-trace-cell]') : null;
+    if (!cell) return;
+    event.preventDefault();
+    crossPointerId = event.pointerId;
+    crossGesture = [];
+    updateCrossGesture(cell.dataset.k);
+  }, { passive: false });
+
+  document.addEventListener('pointermove', event => {
+    if (crossPointerId === null || event.pointerId !== crossPointerId) return;
+    event.preventDefault();
+    updateCrossGesture(cellKeyFromPoint(event.clientX, event.clientY));
+  }, { passive: false });
+
+  document.addEventListener('pointerup', event => {
+    if (crossPointerId !== null && event.pointerId === crossPointerId) finishCrossGesture();
+  });
+  document.addEventListener('pointercancel', finishCrossGesture);
 
   function onAct(a, el) {
     if (a === 'gameOpen') { startKind(el.dataset.kind, games()[el.dataset.kind]); return true; }
@@ -326,15 +381,7 @@
       if (!won) paint();
       return true;
     }
-    if (a === 'gameCell') { bankPick = el.dataset.k; paint(); return true; }
-    if (a === 'gameBank') {
-      if (!bankPick) return true;
-      fills[bankPick] = el.dataset.ch;
-      bankPick = null;
-      tryCross();
-      if (!won) paint();
-      return true;
-    }
+
     return false;
   }
 
