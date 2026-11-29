@@ -763,7 +763,7 @@ begin
   order by p.created_at asc
   limit 100;
 end;
-$;
+$$;
 
 create or replace function public.directory_review_profile(
   target_profile_id uuid,
@@ -806,7 +806,7 @@ begin
   where profile_id = target_profile_id
     and moderation_status = 'pending';
 end;
-$;
+$$;
 
 revoke all on function public.directory_moderation_queue() from public, anonymous;
 grant execute on function public.directory_moderation_queue() to authenticated;
