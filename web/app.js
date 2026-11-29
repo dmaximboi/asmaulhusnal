@@ -877,7 +877,7 @@ function renderSettings() {
     '<p class="note"><a href="https://sunnah.com" target="_blank" rel="noopener noreferrer">' + esc(t('sourceHadithLink')) + '</a></p>' +
     '<p class="note">' + esc(t('sourceDuaApp')) + '</p>' +
     '<p class="note">' + esc(t('sourceDuaAppNote')) + '</p>' +
-    '<p class="note"><a href="https://www.duaandazkar.com" target="_blank" rel="noopener noreferrer">duaandazkar.com</a> · <a href="https://apps.apple.com/ng/app/dua-azkar/id454430015" target="_blank" rel="noopener noreferrer">Dua &amp; Azkar App</a></p></div>';
+    '<p class="note"><a href="https://www.duaandazkar.com" target="_blank" rel="noopener noreferrer">duaandazkar.com</a> · <a href="https://play.google.com/store/apps/details?id=com.ls.arabic" target="_blank" rel="noopener noreferrer">Google Play</a> · <a href="https://apps.apple.com/ng/app/dua-azkar/id454430015" target="_blank" rel="noopener noreferrer">App Store</a></p></div>';
   s += '<div class="btns"><button class="btn danger" data-act="resetAll">' + esc(t('reset')) + '</button></div>';
   openSheet(s, prev);
   refreshAndroidStatus();
