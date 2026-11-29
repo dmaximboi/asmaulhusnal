@@ -1,0 +1,96 @@
+const { createPublicKey, verify, randomUUID } = require('node:crypto');
+
+let jwksCache = null;
+let jwksFetchedAt = 0;
+async function getJwks() {
+  if (jwksCache && Date.now() - jwksFetchedAt < 5 * 60 * 1000) return jwksCache;
+  const url = process.env.NEON_AUTH_JWKS_URL;
+  if (!url) throw new Error('Neon Auth JWKS URL is not configured');
+  const response = await fetch(url, { headers: { Accept: 'application/json' } });
+  if (!response.ok) throw new Error('Could not load Neon Auth signing keys');
+  jwksCache = await response.json();
+  jwksFetchedAt = Date.now();
+  return jwksCache;
+}
+async function verifyUserToken(event) {
+  const header = event.headers.authorization || event.headers.Authorization || '';
+  const match = /^Bearer\s+([A-Za-z0-9._~-]+)$/i.exec(header);
+  if (!match) return null;
+  const parts = match[1].split('.');
+  if (parts.length !== 3) return null;
+  let tokenHeader, payload;
+  try {
+    tokenHeader = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
+    payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+  } catch (_) { return null; }
+  const now = Math.floor(Date.now() / 1000);
+  if (!payload.sub || payload.role !== 'authenticated' || !payload.exp || payload.exp <= now || (payload.nbf && payload.nbf > now)) return null;
+  const alg = tokenHeader.alg;
+  if (!['EdDSA', 'ES256', 'RS256'].includes(alg)) return null;
+  const jwks = await getJwks();
+  const keys = Array.isArray(jwks.keys) ? jwks.keys : [];
+  const jwk = keys.find(key => key.kid === tokenHeader.kid && (!key.alg || key.alg === alg)) || (keys.length === 1 ? keys[0] : null);
+  if (!jwk) return null;
+  try {
+    const publicKey = createPublicKey({ key: jwk, format: 'jwk' });
+    const input = Buffer.from(parts[0] + '.' + parts[1]);
+    const signature = Buffer.from(parts[2], 'base64url');
+    const options = alg === 'ES256' ? { key: publicKey, dsaEncoding: 'ieee-p1363' } : publicKey;
+    return verify(alg === 'EdDSA' ? null : 'sha256', input, options, signature) ? payload : null;
+  } catch (_) { return null; }
+}
+
+exports.handler = async (event) => {
+  const headers = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Cache-Control': 'no-store',
+    'Content-Type': 'application/json; charset=utf-8'
+  };
+  if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers, body: '' };
+  if (event.httpMethod !== 'POST') return { statusCode: 405, headers, body: JSON.stringify({ error: 'Method not allowed' }) };
+
+  const privateKey = process.env.IMAGEKIT_PRIVATE_KEY;
+  if (!privateKey || !process.env.IMAGEKIT_URL_ENDPOINT) {
+    return { statusCode: 503, headers, body: JSON.stringify({ error: 'Profile photo upload is not configured.' }) };
+  }
+  let user;
+  try { user = await verifyUserToken(event); }
+  catch (_) { return { statusCode: 503, headers, body: JSON.stringify({ error: 'Could not verify the signed-in account.' }) }; }
+  if (!user) return { statusCode: 401, headers, body: JSON.stringify({ error: 'A valid signed-in Civic account is required.' }) };
+
+  let input;
+  try { input = JSON.parse(event.body || '{}'); }
+  catch (_) { return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid upload request.' }) }; }
+  const allowed = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+  if (!allowed[input.mimeType] || typeof input.fileBase64 !== 'string') {
+    return { statusCode: 415, headers, body: JSON.stringify({ error: 'Only JPG, PNG and WebP images are accepted.' }) };
+  }
+  if (input.fileBase64.length > 5_600_000) {
+    return { statusCode: 413, headers, body: JSON.stringify({ error: 'Profile images must be 4 MB or smaller.' }) };
+  }
+  const bytes = Buffer.from(input.fileBase64, 'base64');
+  if (!bytes.length || bytes.length > 4 * 1024 * 1024 || bytes.toString('base64') !== input.fileBase64) {
+    return { statusCode: 413, headers, body: JSON.stringify({ error: 'Invalid image or image exceeds 4 MB.' }) };
+  }
+  const filename = 'civic-' + String(user.sub).slice(0, 10) + '-' + randomUUID() + '.' + allowed[input.mimeType];
+  const form = new FormData();
+  form.append('file', new Blob([bytes], { type: input.mimeType }), filename);
+  form.append('fileName', filename);
+  form.append('folder', '/civic-profiles');
+  try {
+    const response = await fetch('https://upload.imagekit.io/api/v1/files/upload', {
+      method: 'POST',
+      headers: { Authorization: 'Basic ' + Buffer.from(privateKey + ':').toString('base64') },
+      body: form
+    });
+    const result = await response.json();
+    if (!response.ok || !result.url || !result.url.startsWith('https://')) {
+      return { statusCode: 502, headers, body: JSON.stringify({ error: 'ImageKit could not store this image.' }) };
+    }
+    return { statusCode: 200, headers, body: JSON.stringify({ url: result.url }) };
+  } catch (_) {
+    return { statusCode: 502, headers, body: JSON.stringify({ error: 'ImageKit upload failed.' }) };
+  }
+};
