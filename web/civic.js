@@ -423,7 +423,7 @@
       city, neighbourhood:get('neighbourhood')||null, service_area:get('neighbourhood')||null,
       website_url:null, social_url:socialUrl||null, social_platform:socialPlatform||null,
       social_handle:handle||null, contact_phone, whatsapp_phone:contact_phone,
-      contact_visibility:fd.get('contact_visibility')==='public'?'public':'in_app'
+      contact_visibility:fd.get('contact_visibility')==='public'?'public':'private'
     };
     status(t('loading'));
     try {
