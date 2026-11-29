@@ -383,43 +383,27 @@
     };
     status(t('loading'));
     try {
-      let profileId=profile && profile.id;
-      if (profileId) {
-        const {error}=await client.from('directory_profiles').update(profilePayload).eq('id',profileId);
-        if (error) throw error;
-      } else {
-        const {data,error}=await client.from('directory_profiles').insert(profilePayload).select('id').single();
-        if (error) throw error;
-        profileId=data.id;
-      }
-      const {error:locError}=await client.from('directory_private_locations').upsert({
-        profile_id:profileId,latitude:selectedLat,longitude:selectedLon,private_address:get('private_address')||null
-      });
-      if (locError) throw locError;
-      const terms=new Set([title,category,...get('description').split(/\W+/),...get('search_terms').split(',').map(x=>x.trim()),...synonyms(category)]);
-      const servicePayload={
-        profile_id:profileId,title,category,description:get('description'),
-        search_terms:[...terms].map(x=>x.trim().toLowerCase()).filter(x=>x.length>1).slice(0,30),
-        price_type:priceType,price_min,price_max,currency_code:get('currency_code')||'XOF'
-      };
       const other=get('other_services').split(',').map(x=>x.trim()).filter(Boolean).slice(0,8);
-      if (existingServices[0]) {
-        const {error:serviceError}=await client.from('directory_services').update(servicePayload).eq('id',existingServices[0].id);
-        if (serviceError) throw serviceError;
-      } else {
-        const {error:serviceError}=await client.from('directory_services').insert(servicePayload);
-        if (serviceError) throw serviceError;
-      }
-      const extraRows=other.map(name=>({
-        profile_id:profileId,title:name.slice(0,100),category:name.slice(0,60),description:get('description'),
-        search_terms:[name.toLowerCase(),...synonyms(name)].slice(0,30),
-        price_type:'negotiable',price_min:null,price_max:null,currency_code:get('currency_code')||'XOF'
-      }));
-      if (extraRows.length) {
-        const {error:extraError}=await client.from('directory_services').insert(extraRows);
-        if (extraError) throw extraError;
-      }
+      const makeTerms=(name,cat)=>[...new Set([
+        name,cat,...get('description').split(/\W+/),
+        ...get('search_terms').split(',').map(x=>x.trim()),...synonyms(cat)
+      ])].map(x=>x.trim().toLowerCase()).filter(x=>x.length>1).slice(0,30);
+      const serviceRows=[{
+        title,category,description:get('description'),search_terms:makeTerms(title,category),
+        price_type:priceType,price_min,price_max,currency_code:get('currency_code')||'XOF'
+      },...other.map(name=>({
+        title:name.slice(0,100),category:name.slice(0,60),description:get('description'),
+        search_terms:makeTerms(name,name),price_type:'negotiable',price_min:null,price_max:null,
+        currency_code:get('currency_code')||'XOF'
+      }))];
+      const {data:profileId,error:saveError}=await client.rpc('directory_save_profile',{
+        profile_payload:profilePayload,
+        location_payload:{latitude:selectedLat,longitude:selectedLon,private_address:get('private_address')||null},
+        services_payload:serviceRows
+      });
+      if (saveError) throw saveError;
       profile={...profilePayload,id:profileId};
+      existingServices=serviceRows;
       status(t('saved'));
       await search();
     } catch (err) { status(t('saveError')+' '+(err.message||''),true); }
