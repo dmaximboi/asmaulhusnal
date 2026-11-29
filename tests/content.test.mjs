@@ -96,10 +96,11 @@ assert.match(adhkar.find(item => item.id === 30).note, /da.if|weak/i, 'The weak 
 assert.match(adhkar.find(item => item.id === 15).note, /not located|not independently verified/i, 'Unverified wording must not be presented as authenticated');
 assert.ok(html.includes('<script src="adhkar.js"></script>'), 'The app must load the adhkar collection');
 assert.ok(sw.includes("'adhkar.js'"), 'The service worker must cache adhkar data offline');
-assert.ok(sw.includes('asma-v39'), 'Offline cache must refresh after adding the adhkar collection');
+assert.ok(sw.includes('asma-v40'), 'Offline cache must refresh after adding the adhkar collection');
 assert.ok(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8').includes("duaTab === 'morning' || duaTab === 'evening'"), 'Both morning and evening tabs must render the adhkar collection');
 
 
+const appSource = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
 const civicSource = readFileSync(new URL('../web/civic.js', import.meta.url), 'utf8');
 const civicConfig = readFileSync(new URL('../netlify/functions/civic-config.js', import.meta.url), 'utf8');
 const civicImageAuth = readFileSync(new URL('../netlify/functions/civic-image-auth.js', import.meta.url), 'utf8');
