@@ -37,8 +37,8 @@ create table if not exists public.directory_profiles (
   social_handle text check (social_handle is null or char_length(social_handle) <= 100),
   contact_phone text check (contact_phone is null or (char_length(contact_phone) between 6 and 40 and contact_phone !~ '[^+0-9() .-]')),
   whatsapp_phone text check (whatsapp_phone is null or (char_length(whatsapp_phone) between 6 and 40 and whatsapp_phone !~ '[^+0-9() .-]')),
-  contact_visibility text not null default 'in_app'
-    check (contact_visibility in ('in_app', 'public')),
+  contact_visibility text not null default 'private'
+    check (contact_visibility in ('private', 'public')),
   moderation_status text not null default 'pending'
     check (moderation_status in ('pending', 'approved', 'rejected', 'suspended')),
   is_verified boolean not null default false,
