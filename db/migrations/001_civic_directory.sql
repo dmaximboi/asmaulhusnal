@@ -412,7 +412,7 @@ grant update (
 ) on public.directory_profiles to authenticated;
 grant delete on public.directory_profiles to authenticated;
 
-grant select on public.directory_services to authenticated;
+grant select (id, profile_id, title, category, description, search_terms, price_type, price_min, price_max, currency_code, moderation_status, is_active, created_at, updated_at) on public.directory_services to authenticated;
 grant insert (
   profile_id, title, category, description, search_terms, price_type, price_min,
   price_max, currency_code
