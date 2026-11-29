@@ -902,7 +902,7 @@ function renderSettings() {
     '<label class="field"><span>' + esc(t('reportBug')) + '</span><textarea id="bugBody" rows="4" maxlength="2000"></textarea></label>' +
     '<div class="btns" style="margin-top:10px"><button class="btn sm" data-act="reportBug">' + esc(t('reportBugGo')) + '</button></div></div>';
 
-  s += '<div class="set about-app"><div class="st">' + esc(t('aboutTitle')) + '</div><p class="note">' + esc(t('aboutBody')) + '</p></div>' +
+  s += '<div class="set about-app"><div class="st">' + esc(t('aboutTitle')) + '</div><p class="note">' + esc(t('aboutBody')) + '</p></div>';
   s += '<div class="set source-credits"><div class="st">' + esc(t('sourceCredits')) + '</div>' +
     '<p class="note">' + esc(t('sourceQuran')) + '</p>' +
     '<p class="note">' + esc(t('sourceHadith')) + '</p>' +
