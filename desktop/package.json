@@ -9,7 +9,7 @@
   "scripts": {
     "sync": "node scripts/sync-web.js",
     "start": "npm run sync && electron .",
-    "dist": "npm run sync && npm run prepare:windows-icon && electron-builder --win --x64",
+    "dist": "npm run sync && npm run prepare:windows-icon && electron-builder --win --x64 --publish never",
     "prepare:windows-icon": "python scripts/create-windows-icon.py"
   },
   "devDependencies": {
