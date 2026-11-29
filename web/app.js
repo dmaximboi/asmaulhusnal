@@ -12,9 +12,9 @@ Object.assign(D.T.en, { sourceCredits: 'Content sources and references', sourceQ
 Object.assign(D.T.fr, { sourceCredits: 'Sources et références', sourceQuran: 'Les invocations coraniques indiquent la sourate et le verset sur chaque fiche.', sourceHadith: 'Les adhkar fondés sur les hadiths affichent leur recueil et leur référence. Signalez toute erreur de texte ou de référence pour vérification.', sourceQuranLink: 'Texte du Coran et recherche de versets', sourceHadithLink: 'Références des hadiths', sourceDuaApp: 'Référence complémentaire : Dua & Azkar de Ahsanul Haque', sourceDuaAppNote: 'Application de référence pour les adhkar quotidiens et les 40 Rabbana. Les références primaires du Coran et des hadiths restent indiquées sur chaque fiche.' });
 Object.assign(D.T.ar, { sourceCredits: 'مصادر المحتوى والمراجع', sourceQuran: 'تظهر السورة ورقم الآية في كل دعاء قرآني.', sourceHadith: 'تظهر مجموعة الحديث ورقمه في الأذكار النبوية. يرجى الإبلاغ عن أي خطأ في النص أو المرجع لمراجعته.', sourceQuranLink: 'نص القرآن والبحث عن الآيات', sourceHadithLink: 'مراجع الأحاديث', sourceDuaApp: 'مرجع إضافي: تطبيق Dua & Azkar لأحسن الحق', sourceDuaAppNote: 'تطبيق مرجعي للأذكار اليومية وأدعية ربنا الأربعين، مع إبقاء مراجع القرآن والحديث الأصلية ظاهرة في كل بطاقة.' });
 
-Object.assign(D.T.en, { rabbanaTab: '40 Rabbana' });
-Object.assign(D.T.fr, { rabbanaTab: '40 Rabbana' });
-Object.assign(D.T.ar, { rabbanaTab: 'أدعية ربنا الأربعون' });
+Object.assign(D.T.en, { rabbanaTab: '40 Rabbana', rabbanaSearch: 'Search Arabic, transliteration, meaning or Qur’an reference', rabbanaCount: 'Qur’anic supplications with their verse references.', rabbanaHint: 'Transliteration is a reading aid; the Arabic is the original text.', rabbanaEmpty: 'No supplications match your search.' });
+Object.assign(D.T.fr, { rabbanaTab: '40 Rabbana', rabbanaSearch: 'Rechercher en arabe, translittération, sens ou référence coranique', rabbanaCount: 'Invocations coraniques avec leurs références de versets.', rabbanaHint: 'La translittération aide à la lecture ; le texte arabe est l’original.', rabbanaEmpty: 'Aucune invocation ne correspond à votre recherche.' });
+Object.assign(D.T.ar, { rabbanaTab: 'أدعية ربنا الأربعون', rabbanaSearch: 'ابحث بالعربية أو النقل الصوتي أو المعنى أو مرجع الآية', rabbanaCount: 'دعاءً قرآنياً مع مراجع الآيات.', rabbanaHint: 'النقل الصوتي للمساعدة على القراءة، والنص العربي هو الأصل.', rabbanaEmpty: 'لا توجد أدعية تطابق بحثك.' });
 Object.assign(D.T.en, { secLbl: '(Seconds)', secUp: 'SECONDS', minName: 'Name of the minute', handName: 'Name under the hand', panelMode: 'Name shown below the dial', routineSub: 'Alerts play while the app is open', fastTag: 'Fasting day', jumuah: "Jumu'ah", family: 'Prayer' });
 Object.assign(D.T.fr, { secLbl: '(Secondes)', secUp: 'SECONDES', minName: 'Nom de la minute', handName: "Nom sous l'aiguille", panelMode: 'Nom affiché sous le cadran', routineSub: "Les alertes sonnent quand l'application est ouverte", fastTag: 'Jour de jeûne', jumuah: 'Joumou’a', family: 'Prière' });
 Object.assign(D.T.ar, { secLbl: '(الثواني)', secUp: 'الثواني', minName: 'اسم الدقيقة', handName: 'الاسم تحت العقرب', panelMode: 'الاسم المعروض تحت الساعة', routineSub: 'التنبيهات تعمل أثناء فتح التطبيق', fastTag: 'يوم صيام', jumuah: 'الجمعة', family: 'الصلاة' });
@@ -581,13 +581,13 @@ function renderDuas() {
     });
   } else if (duaTab === 'rabbana') {
     const q = rabbanaQ.trim().toLowerCase();
-    s += '<input class="search" id="rabbanaQ" type="search" placeholder="Search Arabic, transliteration, meaning or Qur\'an reference" value="' + esc(rabbanaQ) + '">';
+    s += '<input class="search" id="rabbanaQ" type="search" placeholder="' + esc(t('rabbanaSearch')) + '" value="' + esc(rabbanaQ) + '">';
     const items = (window.AsmaRabbana || []).filter(d => !q || [d.ar, d.tr, d.en, d.fr, d.ref, String(d.id)].join(' ').toLowerCase().includes(q));
-    s += '<p class="note">' + items.length + ' of 40 Qur\'anic supplications. Each entry includes its verse reference.</p>';
+    s += '<p class="note">' + nA(items.length) + ' / 40 · ' + esc(t('rabbanaCount')) + '</p><p class="note">' + esc(t('rabbanaHint')) + '</p>';
     items.forEach(d => {
       s += '<article class="card dua rabbana"><div class="tt">Rabbana ' + nA(d.id) + '</div><div class="a" lang="ar" dir="rtl">' + esc(d.ar) + '</div><div class="tl">' + esc(d.tr) + '</div><div class="tx">' + esc(S.lang === 'fr' ? d.fr : d.en) + '</div><div class="sr">' + esc(d.ref) + '</div></article>';
     });
-    if (!items.length) s += '<p class="note">No supplications match your search.</p>';
+    if (!items.length) s += '<p class="note">' + esc(t('rabbanaEmpty')) + '</p>';
   } else {
     s += '<input class="search" id="nameQ" type="search" placeholder="' + esc(t('searchNames')) + '" value="' + esc(nameQ) + '"><div class="card" id="nameList"></div>';
   }
