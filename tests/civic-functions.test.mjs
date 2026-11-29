@@ -36,6 +36,7 @@ try {
   let imageUploads = 0;
   globalThis.fetch = async (input, init = {}) => {
     const url = String(input);
+    console.log('Civic test outbound URL:', url);
     if (url === jwksUrl) return { ok: true, json: async () => ({ keys: [jwk] }) };
     if (url === 'https://upload.imagekit.io/api/v1/files/upload') {
       imageUploads++;
@@ -70,6 +71,7 @@ try {
     });
   }
 
+  console.log('Civic test JWT claims:', JSON.parse(Buffer.from(token().split('.')[1], 'base64url').toString('utf8')));
   const accepted = await upload(token());
   assert.equal(accepted.statusCode, 200, 'A correctly signed, current Neon Auth JWT should permit an image upload; got ' + accepted.statusCode + ': ' + accepted.body);
   assert.equal(JSON.parse(accepted.body).url, 'https://ik.imagekit.io/test/civic-profile.png');
