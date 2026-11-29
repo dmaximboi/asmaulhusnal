@@ -285,3 +285,6 @@ select{min-width:140px}
 .source-credits a{color:var(--acc);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 
 .game-trace-grid .game-cell{cursor:crosshair}
+
+/* Morning and evening adhkar collection */
+.dua-head{align-items:flex-start;flex-direction:column}.dua-tabs{display:flex;max-width:100%;width:100%;overflow-x:auto;white-space:nowrap;scrollbar-width:none}.dua-tabs::-webkit-scrollbar{display:none}.dua-tabs button{flex:0 0 auto;padding:7px 10px;font-size:12px}.adhkar-card .a{font-size:25px;line-height:2.05}.adhkar-card .tl{line-height:1.65}.adhkar-count{margin-top:8px;font-size:12px;color:var(--acc);font-weight:600}
