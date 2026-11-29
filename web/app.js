@@ -8,6 +8,10 @@ const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* extra strings */
+Object.assign(D.T.en, { sourceCredits: 'Content sources and references', sourceQuran: 'Qur’anic supplications are identified by surah and verse on each card.', sourceHadith: 'Hadith-based adhkar display their collection and reference on each card. Please report any wording or reference error for review.', sourceQuranLink: 'Qur’an text and verse lookup', sourceHadithLink: 'Hadith references', sourceDuaApp: 'Additional reference: Dua & Azkar by Ahsanul Haque', sourceDuaAppNote: 'A reference app for daily adhkar and the 40 Rabbana collection. Primary Qur’an and Hadith references remain shown on individual entries.' });
+Object.assign(D.T.fr, { sourceCredits: 'Sources et références', sourceQuran: 'Les invocations coraniques indiquent la sourate et le verset sur chaque fiche.', sourceHadith: 'Les adhkar fondés sur les hadiths affichent leur recueil et leur référence. Signalez toute erreur de texte ou de référence pour vérification.', sourceQuranLink: 'Texte du Coran et recherche de versets', sourceHadithLink: 'Références des hadiths', sourceDuaApp: 'Référence complémentaire : Dua & Azkar de Ahsanul Haque', sourceDuaAppNote: 'Application de référence pour les adhkar quotidiens et les 40 Rabbana. Les références primaires du Coran et des hadiths restent indiquées sur chaque fiche.' });
+Object.assign(D.T.ar, { sourceCredits: 'مصادر المحتوى والمراجع', sourceQuran: 'تظهر السورة ورقم الآية في كل دعاء قرآني.', sourceHadith: 'تظهر مجموعة الحديث ورقمه في الأذكار النبوية. يرجى الإبلاغ عن أي خطأ في النص أو المرجع لمراجعته.', sourceQuranLink: 'نص القرآن والبحث عن الآيات', sourceHadithLink: 'مراجع الأحاديث', sourceDuaApp: 'مرجع إضافي: تطبيق Dua & Azkar لأحسن الحق', sourceDuaAppNote: 'تطبيق مرجعي للأذكار اليومية وأدعية ربنا الأربعين، مع إبقاء مراجع القرآن والحديث الأصلية ظاهرة في كل بطاقة.' });
+
 Object.assign(D.T.en, { rabbanaTab: '40 Rabbana' });
 Object.assign(D.T.fr, { rabbanaTab: '40 Rabbana' });
 Object.assign(D.T.ar, { rabbanaTab: 'أدعية ربنا الأربعون' });
@@ -866,6 +870,14 @@ function renderSettings() {
     '<label class="field"><span>' + esc(t('reportBug')) + '</span><textarea id="bugBody" rows="4" maxlength="2000"></textarea></label>' +
     '<div class="btns" style="margin-top:10px"><button class="btn sm" data-act="reportBug">' + esc(t('reportBugGo')) + '</button></div></div>';
 
+  s += '<div class="set source-credits"><div class="st">' + esc(t('sourceCredits')) + '</div>' +
+    '<p class="note">' + esc(t('sourceQuran')) + '</p>' +
+    '<p class="note">' + esc(t('sourceHadith')) + '</p>' +
+    '<p class="note"><a href="https://quran.com" target="_blank" rel="noopener noreferrer">' + esc(t('sourceQuranLink')) + '</a></p>' +
+    '<p class="note"><a href="https://sunnah.com" target="_blank" rel="noopener noreferrer">' + esc(t('sourceHadithLink')) + '</a></p>' +
+    '<p class="note">' + esc(t('sourceDuaApp')) + '</p>' +
+    '<p class="note">' + esc(t('sourceDuaAppNote')) + '</p>' +
+    '<p class="note"><a href="https://www.duaandazkar.com" target="_blank" rel="noopener noreferrer">duaandazkar.com</a> · <a href="https://apps.apple.com/ng/app/dua-azkar/id454430015" target="_blank" rel="noopener noreferrer">Dua &amp; Azkar App</a></p></div>';
   s += '<div class="btns"><button class="btn danger" data-act="resetAll">' + esc(t('reset')) + '</button></div>';
   openSheet(s, prev);
   refreshAndroidStatus();
