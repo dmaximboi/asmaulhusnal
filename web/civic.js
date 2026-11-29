@@ -335,9 +335,9 @@
   async function loadOwnProfile() {
     if (!client || !user) return;
     try {
-      const {data,error}=await client.from('directory_profiles').select('id,display_name,contact_phone,city,neighbourhood,category,description,avatar_url,website_url,social_url,social_platform,social_handle,contact_visibility').eq('user_id',user.id).maybeSingle();
+      const {data,error}=await client.rpc('directory_my_profile');
       if (error) throw error;
-      profile=data || null;
+      profile=Array.isArray(data) ? (data[0] || null) : (data || null);
       existingServices=[];
       if (profile) {
         const services=await client.from('directory_services').select('id,title,category,description,search_terms,price_type,price_min,price_max,currency_code').eq('profile_id',profile.id).limit(10);
