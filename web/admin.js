@@ -30,7 +30,35 @@
     return (payload && payload.user) || (session && session.user) || null;
   }
 
+  function isNativeShell() {
+    const cap = window.Capacitor;
+    return (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform()) ||
+      location.protocol === 'file:' || location.protocol === 'capacitor:';
+  }
+
+  function showWebOnly() {
+    const signIn = document.querySelector('[data-admin="signin"]');
+    const signOut = document.querySelector('[data-admin="signout"]');
+    if (signIn) signIn.hidden = true;
+    if (signOut) signOut.hidden = true;
+    const account = $('admin-account');
+    if (account) {
+      account.textContent = 'Google moderator sign-in is available in the web browser, not inside the installed Android or Windows app.';
+      const link = document.createElement('a');
+      link.className = 'btn pri';
+      link.href = SITE + '/admin.html';
+      link.textContent = 'Open web moderator dashboard';
+      account.appendChild(document.createElement('br'));
+      account.appendChild(link);
+    }
+    setStatus('Open the web dashboard in Chrome, Edge or another browser to sign in.', true);
+  }
+
   async function initialise() {
+    if (isNativeShell()) {
+      showWebOnly();
+      return;
+    }
     const response = await fetch(API + '/civic-config', { headers: { Accept: 'application/json' } });
     if (!response.ok) throw new Error('Civic configuration endpoint returned ' + response.status);
     config = await response.json();
