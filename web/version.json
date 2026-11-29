@@ -1,8 +1,8 @@
 {
-  "apkCode": 13,
-  "apkName": "1.9",
+  "apkCode": 14,
+  "apkName": "1.10",
   "apkUrl": "https://asmaulhusnal.netlify.app/#download",
   "apkFile": "https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/asma-clock.apk",
   "winFile": "https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/Asma-Island-Setup.exe",
-  "notes": "Bump apkCode and android versionCode together when a new APK is published."
+  "notes": "Asma Clock 1.10: morning/evening adhkar, 40 Rabbana, expanded Arabic Word Cross, Civic community directory, Adhan stop controls and Island swipe navigation. Bump apkCode and Android versionCode together when a new APK is published."
 }
