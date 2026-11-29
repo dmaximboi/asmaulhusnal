@@ -588,7 +588,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 declare
   current_user_id text := auth.user_id();
   saved_profile_id uuid;
