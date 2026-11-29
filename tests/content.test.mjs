@@ -150,6 +150,8 @@ assert.equal(adhkar.find(item => item.id === 35).count, 100, 'The general istigh
 assert.equal(adhkar.find(item => item.id === 23).morningCount, 3, 'The Fajr-specific dhikr count must appear only in the morning tab');
 assert.equal(adhkar.find(item => item.id === 23).eveningCount, null, 'The Fajr-specific dhikr must not show an evening count');
 assert.equal(adhkar.find(item => item.id === 33).eveningCount, null, 'The 100-count morning formula must not be presented as an evening repetition');
+assert.equal(adhkar.find(item => item.id === 15).eveningCount, 3, 'The disputed blessing report itself states three repetitions in the evening as well as morning');
+assert.equal(adhkar.find(item => item.id === 28).eveningCount, undefined, 'The place-stopping refuge dua must not be assigned an unsupported evening repetition count');
 assert.match(adhkar.find(item => item.id === 30).note, /da.if|weak/i, 'The weak Abu Dawud 5084 report must be clearly labelled');
 assert.match(adhkar.find(item => item.id === 15).note, /fabricated|weak/i, 'Unverified wording must not be presented as authenticated');
 assert.ok(html.includes('<script src="adhkar.js"></script>'), 'The app must load the adhkar collection');
