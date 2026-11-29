@@ -141,17 +141,17 @@
     "id": 14,
     "title": "By You we enter the morning and evening",
     "morning": {
-      "ar": "اللَّهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ",
-      "tr": "Allahumma bika asbahna, wa bika amsayna, wa bika nahya, wa bika namootu, wa ilaykan-nushoor."
+      "ar": "اللَّهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ",
+      "tr": "Allahumma bika asbahna, wa bika amsayna, wa bika nahya, wa bika namootu, wa ilaykal-maseer."
     },
     "evening": {
-      "ar": "اللَّهُمَّ بِكَ أَمْسَيْنَا وَبِكَ أَصْبَحْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ",
-      "tr": "Allahumma bika amsayna, wa bika asbahna, wa bika nahya, wa bika namootu, wa ilaykal-maseer."
+      "ar": "اللَّهُمَّ بِكَ أَمْسَيْنَا وَبِكَ أَصْبَحْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ",
+      "tr": "Allahumma bika amsayna, wa bika asbahna, wa bika nahya, wa bika namootu, wa ilaykan-nushoor."
     },
     "en": "O Allah, by You we enter the morning/evening, by You we live and die, and to You is the resurrection and final return.",
     "ref": "Jami‘ at-Tirmidhi 3391; Hisn al-Muslim 78",
     "count": "1",
-    "note": "The evening wording is specifically reported as amsayna, asbahna … ilaykal-maseer."
+    "note": "Jami‘ at-Tirmidhi 3391 gives the morning ending as ilaykal-maseer and the evening ending as ilaykan-nushoor. Hisn al-Muslim 78 prints a variant with these final phrases reversed; this app follows the wording in the hadith text."
   },
   {
     "id": 15,
@@ -245,8 +245,9 @@
     "tr": "Subhaanallaahi wa bihamdih, ‘adada khalqih, wa ridaa nafsih, wa zinata ‘arshih, wa midaada kalimaatih.",
     "en": "Glory and praise be to Allah as numerous as His creation, as pleasing to Him, as weighty as His Throne and as extensive as His words.",
     "ref": "Sahih Muslim 2726; Hisn al-Muslim 94",
-    "count": "3",
-    "note": "The cited wording is recited three times in the morning."
+    "note": "The cited wording is recited three times in the morning; do not assume the same specific count for the evening.",
+    "morningCount": "3",
+    "eveningCount": null
   },
   {
     "id": 24,
@@ -299,8 +300,9 @@
     "tr": "A‘oodhu bi-kalimaatillaahit-taammaati min sharri maa khalaq.",
     "en": "I seek refuge in the perfect words of Allah from the evil of what He has created.",
     "ref": "Sahih Muslim 2708a; Hisn al-Muslim 97",
-    "count": "3",
-    "note": "The cited morning/evening collection specifies this wording three times in the evening."
+    "note": "The cited morning/evening collection specifies this wording three times in the evening.",
+    "morningCount": null,
+    "eveningCount": "3"
   },
   {
     "id": 29,
@@ -360,8 +362,9 @@
     "tr": "Laa ilaaha illallaahu wahdahu laa shareeka lah, lahul-mulku wa lahul-hamdu wa huwa ‘alaa kulli shay’in qadeer.",
     "en": "None is worthy of worship but Allah alone, without partner. His is the dominion and praise, and He is capable of all things.",
     "ref": "Sahih al-Bukhari; Sahih Muslim 2691; Hisn al-Muslim 93",
-    "count": "100",
-    "note": "The hundred-times wording is reported for the morning/upon rising. Hisn al-Muslim 93 cites Bukhari and Muslim."
+    "note": "The hundred-times wording is reported for the morning/upon rising. Hisn al-Muslim 93 cites Bukhari and Muslim.",
+    "morningCount": "100",
+    "eveningCount": null
   },
   {
     "id": 34,
@@ -370,8 +373,7 @@
     "tr": "Subhaanallaahi wa bihamdih, Subhaanallaahil-‘Adheem.",
     "en": "Glory and praise be to Allah; glory be to Allah, the Magnificent.",
     "ref": "Sahih al-Bukhari 6406; Sahih Muslim 2694",
-    "count": "100",
-    "note": "Both phrases are established in authentic hadith. The specific combined 100-count morning/evening routine should be distinguished from the hadith wording about the two phrases being light on the tongue and weighty on the scales."
+    "note": "Both phrases are established in authentic hadith. The specific combined routine is not given a fixed count in the supplied list; the report about the two phrases being light on the tongue and weighty on the scales is separate."
   },
   {
     "id": 35,
@@ -380,7 +382,6 @@
     "tr": "Astaghfirullaaha wa atoobu ilayh.",
     "en": "I seek Allah’s forgiveness and repent to Him.",
     "ref": "Sahih al-Bukhari; Sahih Muslim 2702; Hisn al-Muslim 96",
-    "count": "100",
     "note": "The Prophet ﷺ sought forgiveness and repented frequently; the hundred-times report refers to the day, not a separate morning-and-evening count."
   },
   {
