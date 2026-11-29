@@ -229,3 +229,5 @@ Stop after each task and wait for the owner to test.
 4. Native Google sign-in / browser-return handling remains unfinished for the installed Android and Electron shells. Civic can be browsed where anonymous directory access is enabled, but native registration and profile management must not be claimed as complete.
 5. Complete physical Android-device tests for Adhan lifecycle, overlay gestures, background playback, permissions and reboot/resume behaviour.
 6. Decide whether to retain the vulnerable, end-of-life Electron 22 runtime for Windows 8/8.1 or drop those legacy OS versions and move to a supported Electron runtime.
+
+- Production Neon branch protection is unavailable on the current plan; a manual snapshot was created before applying the Civic schema. Email/password sign-up is disabled; Civic currently uses Google sign-in only.
