@@ -165,6 +165,7 @@ assert.ok(civicSource.includes("client.rpc('directory_my_profile')"), 'Civic pri
 assert.ok(civicSource.includes('client.auth.token()'), 'ImageKit signing must use the Neon JWT endpoint, not the opaque session cookie');
 assert.ok(civicSource.includes('tile.openstreetmap.org') && civicSource.includes('leaflet.circleMarker'), 'Civic must provide a selectable map pin');
 assert.ok(civicSource.includes('renderResultsMap') && civicSource.includes('map_latitude'), 'Civic search must plot only the approximate public service areas');
+assert.ok(civicSource.includes('id="civic-results-map"'), 'The Civic search page must render its approximate location map container');
 assert.ok(civicSource.includes('private_address') && civicSource.includes('distance_band'), 'Civic must store the private address and show only approximate distance');
 assert.ok(civicSource.includes("contact_visibility:fd.get('contact_visibility')==='public'?'public':'private'"), 'Civic phone visibility must be opt-in');
 assert.ok(civicConfig.includes('NEON_DATA_API_URL') && !civicConfig.includes('DATABASE_URL'), 'The public config endpoint must expose only the Data API URL, never database credentials');
