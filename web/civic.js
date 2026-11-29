@@ -186,7 +186,7 @@
       if (google) google.hidden=!!user;
       if (signout) signout.hidden=!user;
       if (form) form.hidden=!user;
-      if (user) await loadOwnProfile();
+      if (user) { await loadOwnProfile(); await loadMap(); if (map) setTimeout(()=>map && map.invalidateSize(),150); }
     } catch (err) {
       user=null;
       status(t('signInError'),true);
@@ -207,7 +207,7 @@
         const n=$('#civic-photo-note'); if(n) n.textContent=t('noImage');
       }
       await refreshUser();
-      await loadMap();
+      if (user) await loadMap();
       if (selectedLat!=null && selectedLon!=null && map) { map.setView([selectedLat,selectedLon],15); setPin(selectedLat,selectedLon); }
       await search();
     } catch (err) {
@@ -229,8 +229,7 @@
     navigator.geolocation.getCurrentPosition(async pos => {
       searchLat=pos.coords.latitude; searchLon=pos.coords.longitude;
       selectedLat=searchLat; selectedLon=searchLon;
-      await loadMap();
-      if (map) { map.setView([selectedLat,selectedLon],15); setPin(selectedLat,selectedLon); }
+      if (user) { await loadMap(); if (map) { map.setView([selectedLat,selectedLon],15); setPin(selectedLat,selectedLon); } }
       const c=$('#civic-coords'); if(c) c.textContent=selectedLat.toFixed(5)+', '+selectedLon.toFixed(5);
       search();
     }, () => status(t('locateError'),true), {enableHighAccuracy:true,timeout:12000,maximumAge:60000});
@@ -344,7 +343,7 @@
         const services=await client.from('directory_services').select('id,title,category,description,search_terms,price_type,price_min,price_max,currency_code').eq('profile_id',profile.id).limit(10);
         if (!services.error) existingServices=services.data || [];
         const loc=await client.from('directory_private_locations').select('latitude,longitude,private_address').eq('profile_id',profile.id).maybeSingle();
-        if (!loc.error && loc.data) { selectedLat=loc.data.latitude; selectedLon=loc.data.longitude; }
+        if (!loc.error && loc.data) { selectedLat=loc.data.latitude; selectedLon=loc.data.longitude; searchLat=selectedLat; searchLon=selectedLon; }
       }
       const form=$('#civic-form');
       if (profile && form) {
