@@ -53,7 +53,7 @@ assert.ok(schema.includes('search_terms text[]'), 'Service listings must support
 assert.ok(schema.includes('directory_search_services('), 'Civic must provide a database-backed service search function');
 assert.ok(schema.includes("when c.distance_km < 2 then '0–2 km'"), 'Proximity search must return coarse distance bands');
 const searchFunction = schema.slice(schema.indexOf('returns table ('), schema.indexOf('language plpgsql', schema.indexOf('returns table (')));
-assert.ok(!/\\blatitude double precision|\\blongitude double precision/i.test(searchFunction), 'The Civic search function must never return exact provider coordinates');
+assert.ok(!/\blatitude double precision|\blongitude double precision/i.test(searchFunction), 'The Civic search function must never return exact provider coordinates');
 assert.ok(searchFunction.includes('map_latitude double precision') && searchFunction.includes('map_longitude double precision') && schema.includes('round(loc.latitude::numeric, 2)'), 'Public Civic map pins must be rounded approximate coordinates');
 assert.ok(schema.includes("case when p.contact_visibility = 'public' then p.contact_phone else null end"), 'Search results must keep phone visibility opt-in');
 
