@@ -6,7 +6,8 @@
   "scripts": {
     "android:sync": "npx cap sync android",
     "test:content": "node tests/content.test.mjs",
-    "test": "npm run test:content"
+    "test": "npm run test:content && npm run test:civic",
+    "test:civic": "node tests/civic-functions.test.mjs"
   },
   "dependencies": {
     "@capacitor/android": "6.2.0",
