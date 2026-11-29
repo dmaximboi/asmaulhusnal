@@ -176,6 +176,14 @@ assert.ok(appSource.includes('sourceHisnLink') && appSource.includes('sourceDora
 assert.ok(appSource.includes('aboutTitle') && appSource.includes('aboutBody') && appSource.includes('about-app'), 'Settings must include a multilingual About Asma Clock section before the source credits');
 assert.ok(sw.includes("'civic.js'") && sw.includes('asma-v49'), 'Civic client must be cached and invalidate the previous offline cache');
 
+const rootPackage = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+const desktopPackage = JSON.parse(readFileSync(new URL('../desktop/package.json', import.meta.url), 'utf8'));
+assert.equal(rootPackage.dependencies['@capacitor/android'], '6.2.2', 'Capacitor Android must remain on the patched 6.2.2 release');
+assert.equal(rootPackage.dependencies['@capacitor/core'], '6.2.2', 'Capacitor core must match the patched Android runtime');
+assert.equal(rootPackage.devDependencies['@capacitor/cli'], '6.2.2', 'Capacitor CLI must match the patched runtime');
+assert.equal(rootPackage.overrides.tar, '7.5.24', 'Capacitor tooling must use patched node-tar');
+assert.equal(rootPackage.overrides.glob, '14.0.3', 'Capacitor tooling must use patched glob');
+assert.equal(desktopPackage.devDependencies['electron-builder'], '26.18.0', 'Windows packaging must use the patched electron-builder line');
 const appVersion = JSON.parse(readFileSync(new URL('../web/version.json', import.meta.url), 'utf8'));
 const androidBuild = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
 assert.equal(appVersion.apkCode, 14, 'Web update manifest and Android build code must advance together');
