@@ -10,7 +10,7 @@
   };
   const $ = selector => root() && root().querySelector(selector);
   let config = null, client = null, sdk = null, user = null, profile = null;
-  let map = null, marker = null, leaflet = null, existingServices = [], selectedLat = null, selectedLon = null, searchLat = null, searchLon = null;
+  let map = null, marker = null, leaflet = null, resultsMap = null, resultsMarkers = [], existingServices = [], selectedLat = null, selectedLon = null, searchLat = null, searchLon = null;
   let imageUrl = '', mapReady = false, booting = false, rendered = false, searchTimer = null;
 
   const copy = {
@@ -27,7 +27,7 @@
       fixed:'Fixed price', range:'Price range', negotiable:'Negotiable', priceMin:'Price / minimum',
       priceMax:'Maximum price', currency:'Currency', publicPhone:'Allow my phone number to appear publicly',
       mapTitle:'Choose your location', mapHint:'Tap the map to place your pin, or use your current location.',
-      privacy:'Your exact pin and address are private. Other people see only an approximate distance band. Your phone number stays hidden unless you explicitly allow public display.',
+      privacy:'Your exact pin and address are private. Public map pins are rounded to an approximate area (about 1 km); search distances are shown in bands. Your phone stays hidden unless you opt in.',
       loading:'Connecting Civic…', notReady:'Civic is not connected yet. The Neon Data API URL and Google sign-in must be configured before registration and live search can work.',
       noAuth:'Neon Auth is not configured.', noData:'Neon Data API is not enabled or its URL is missing.',
       noImage:'ImageKit upload is not configured yet; you can still submit a profile without a picture.',
@@ -61,7 +61,7 @@
       fixed:'Prix fixe', range:'Fourchette de prix', negotiable:'À négocier', priceMin:'Prix / minimum',
       priceMax:'Prix maximum', currency:'Devise', publicPhone:'Autoriser l’affichage public de mon téléphone',
       mapTitle:'Choisissez votre position', mapHint:'Touchez la carte pour placer votre repère ou utilisez votre position actuelle.',
-      privacy:'Votre position exacte et votre adresse restent privées. Les autres voient seulement une distance approximative. Votre téléphone reste masqué sauf autorisation explicite.',
+      privacy:'Votre position exacte et votre adresse restent privées. Les repères publics sont arrondis à une zone approximative (environ 1 km) et les distances sont présentées par tranches. Votre téléphone reste masqué sauf autorisation.',
       loading:'Connexion à Civic…', notReady:'Civic n’est pas encore connecté. L’URL Neon Data API et la connexion Google doivent être configurées.',
       noAuth:'Neon Auth n’est pas configuré.', noData:'Neon Data API n’est pas activé ou son URL manque.',
       noImage:'ImageKit n’est pas configuré ; vous pouvez envoyer votre profil sans photo.',
@@ -95,7 +95,7 @@
       fixed:'سعر ثابت', range:'نطاق سعري', negotiable:'قابل للتفاوض', priceMin:'السعر / الحد الأدنى',
       priceMax:'الحد الأعلى', currency:'العملة', publicPhone:'السماح بعرض رقم هاتفي للعامة',
       mapTitle:'اختر موقعك', mapHint:'اضغط على الخريطة لوضع العلامة أو استخدم موقعك الحالي.',
-      privacy:'موقعك الدقيق وعنوانك خاصان. يرى الآخرون نطاق مسافة تقريبيًا فقط. يبقى رقم هاتفك مخفيًا ما لم تسمح بعرضه.',
+      privacy:'موقعك الدقيق وعنوانك خاصان. تُعرض العلامات العامة في منطقة تقريبية (نحو كيلومتر واحد) وتظهر المسافات على شكل نطاقات. يبقى هاتفك مخفيًا ما لم تسمح بعرضه.',
       loading:'جارٍ الاتصال بـ Civic…', notReady:'لم يتم ربط Civic بعد. يجب إعداد Neon Data API وتسجيل الدخول عبر Google.',
       noAuth:'Neon Auth غير مُعد.', noData:'Neon Data API غير مفعّل أو عنوانه غير موجود.',
       noImage:'لم يتم إعداد ImageKit؛ يمكنك إرسال ملفك دون صورة.',
@@ -234,15 +234,20 @@
       search();
     }, () => status(t('locateError'),true), {enableHighAccuracy:true,timeout:12000,maximumAge:60000});
   }
+  async function loadLeaflet() {
+    if (leaflet) return leaflet;
+    if (!document.getElementById('leaflet-css')) {
+      const link=document.createElement('link'); link.id='leaflet-css'; link.rel='stylesheet';
+      link.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(link);
+    }
+    const mod=await import('https://esm.sh/leaflet@1.9.4?bundle');
+    leaflet=mod.default || mod;
+    return leaflet;
+  }
   async function loadMap() {
     if (mapReady || !$('#civic-map')) return;
     try {
-      if (!document.getElementById('leaflet-css')) {
-        const link=document.createElement('link'); link.id='leaflet-css'; link.rel='stylesheet';
-        link.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(link);
-      }
-      const mod=await import('https://esm.sh/leaflet@1.9.4?bundle');
-      leaflet=mod.default || mod;
+      await loadLeaflet();
       map=leaflet.map('civic-map',{scrollWheelZoom:false}).setView([5.35,-4.0],11);
       leaflet.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
       map.on('click',e=>{selectedLat=e.latlng.lat;selectedLon=e.latlng.lng;searchLat=selectedLat;searchLon=selectedLon;setPin(selectedLat,selectedLon);});
@@ -251,6 +256,34 @@
     } catch (err) {
       const el=$('#civic-map'); if(el) el.innerHTML='<p class="note">'+esc(t('mapUnavailable'))+'</p>';
     }
+  }
+  async function renderResultsMap(items) {
+    const el=$('#civic-results-map'); if(!el) return;
+    const points=(items||[]).filter(item=>Number.isFinite(Number(item.map_latitude)) && Number.isFinite(Number(item.map_longitude)));
+    if (!points.length) { el.style.display='none'; return; }
+    el.style.display='block';
+    try {
+      await loadLeaflet();
+      if (!resultsMap) {
+        resultsMap=leaflet.map('civic-results-map',{scrollWheelZoom:false}).setView([Number(points[0].map_latitude),Number(points[0].map_longitude)],12);
+        leaflet.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(resultsMap);
+      } else {
+        resultsMarkers.forEach(item=>item.remove()); resultsMarkers=[];
+      }
+      if (searchLat!=null && searchLon!=null) {
+        const viewer=leaflet.circleMarker([searchLat,searchLon],{radius:6,color:'#80b6ff',fillColor:'#80b6ff',fillOpacity:.9}).addTo(resultsMap);
+        viewer.bindPopup('Search location'); resultsMarkers.push(viewer);
+      }
+      points.forEach(item=>{
+        const pin=leaflet.circleMarker([Number(item.map_latitude),Number(item.map_longitude)],{radius:7,color:'#d6df8c',fillColor:'#d6df8c',fillOpacity:.85}).addTo(resultsMap);
+        pin.bindPopup('<strong>'+esc(item.service_title)+'</strong><br>'+esc(item.display_name)+'<br>'+esc(item.distance_band||'Approximate area'));
+        resultsMarkers.push(pin);
+      });
+      const bounds=leaflet.latLngBounds(resultsMarkers.map(item=>item.getLatLng()));
+      if (resultsMarkers.length>1) resultsMap.fitBounds(bounds,{padding:[20,20],maxZoom:13});
+      else resultsMap.setView(bounds.getCenter(),12);
+      setTimeout(()=>resultsMap && resultsMap.invalidateSize(),100);
+    } catch (err) { el.style.display='none'; }
   }
   function setPin(lat,lon) {
     if (!map || !leaflet) return;
@@ -314,6 +347,7 @@
       });
       if (error) throw error;
       renderResults(data || []);
+      await renderResultsMap(data || []);
     } catch (err) {
       out.innerHTML='<p class="note">'+esc(t('searchError'))+'</p>';
     }
@@ -448,6 +482,7 @@
   function render() {
     const el=root(); if(!el) return;
     if (map) { map.remove(); map=null; marker=null; mapReady=false; }
+    if (resultsMap) { resultsMap.remove(); resultsMap=null; resultsMarkers=[]; }
     el.innerHTML=htmlShell(); rendered=true; bind();
     boot();
   }
