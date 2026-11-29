@@ -56,6 +56,12 @@ class AsmaAlarmsPlugin : Plugin() {
     }
 
     @PluginMethod
+    fun stopAdhan(call: PluginCall) {
+        context.stopService(Intent(context, AdhanPlayerService::class.java))
+        call.resolve(JSObject().put("ok", true))
+    }
+
+    @PluginMethod
     fun cancelAll(call: PluginCall) {
         ExactAlarmScheduler.cancelPrayers(context)
         call.resolve()
