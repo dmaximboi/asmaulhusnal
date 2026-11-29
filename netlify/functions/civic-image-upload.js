@@ -74,6 +74,12 @@ exports.handler = async (event) => {
   if (!bytes.length || bytes.length > 4 * 1024 * 1024 || bytes.toString('base64') !== input.fileBase64) {
     return { statusCode: 413, headers, body: JSON.stringify({ error: 'Invalid image or image exceeds 4 MB.' }) };
   }
+  const isJpeg = input.mimeType === 'image/jpeg' && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  const isPng = input.mimeType === 'image/png' && bytes.subarray(0, 8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]));
+  const isWebp = input.mimeType === 'image/webp' && bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP';
+  if (!isJpeg && !isPng && !isWebp) {
+    return { statusCode: 415, headers, body: JSON.stringify({ error: 'The uploaded file is not a valid JPEG, PNG or WebP image.' }) };
+  }
   const filename = 'civic-' + String(user.sub).slice(0, 10) + '-' + randomUUID() + '.' + allowed[input.mimeType];
   const form = new FormData();
   form.append('file', new Blob([bytes], { type: input.mimeType }), filename);
