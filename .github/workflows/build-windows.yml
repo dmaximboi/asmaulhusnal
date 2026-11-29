@@ -19,9 +19,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Generate valid Windows icon
+        working-directory: desktop
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check --quiet Pillow
+          python scripts/create-windows-icon.py
       - name: Build installer
         working-directory: desktop
-        run: npm install && npm run dist
+        run: npm install --no-audit --no-fund && npm run dist
       - uses: actions/upload-artifact@v4
         with:
           name: asma-island-windows
