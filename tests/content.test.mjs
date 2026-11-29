@@ -179,5 +179,11 @@ assert.ok(schema.includes("contact_visibility in ('private', 'public')"), 'Civic
 assert.ok(schema.includes("Provide both latitude and longitude, or neither"), 'Civic proximity search must validate coordinate pairs');
 assert.ok(schema.includes("jsonb_typeof(services_payload) is distinct from 'array'"), 'Civic atomic submission must validate JSON arrays safely');
 
+assert.ok(civicSource.includes("client.rpc('is_directory_admin')") && civicSource.includes("client.rpc('directory_moderation_queue')") && civicSource.includes("client.rpc('directory_review_profile'"), 'Civic must include a real moderator review workflow');
+assert.ok(schema.includes('directory_moderation_queue()') && schema.includes('directory_review_profile('), 'Civic moderation must be implemented in protected database functions');
+assert.ok(!schema.includes('grant select on public.directory_services to authenticated'), 'Civic users must not read private moderation notes from service rows');
+assert.ok(schema.includes('moderation_note text') && schema.includes('reviewed_by text'), 'Civic moderation decisions must be auditable');
+
+
 
 console.log("Qur’anic content, 37-item adhkar, Arabic word search, Island gestures and Civic integration safety checks passed.");
