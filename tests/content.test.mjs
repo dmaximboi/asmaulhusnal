@@ -115,7 +115,7 @@ assert.equal(crossCounts[99], 50, 'Word Cross should scale up to 50 words by lev
 assert.ok(gameSource.includes('Math.min(50, 32 + Math.floor((n - 1) / 10) * 2)') && gameSource.includes('Math.min(22, 18 + Math.floor((n - 1) / 25))'), 'Word Cross word count and grid size must scale with level');
 
 assert.ok(gameSource.includes('lv.grid'), 'Word Cross should render a full letter-search grid');
-assert.ok(gameSource.includes('Math.max(Math.abs(r1 - r2), Math.abs(c1 - c2)) !== 1'), 'Word tracing should support diagonal neighbouring letters');
+assert.ok(gameSource.includes('const dirs = [[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]]'), 'Word placement must support horizontal, vertical and diagonal directions');
 assert.ok(gameSource.includes('const twice = 2 * error') && gameSource.includes('Pointer events can skip cells'), 'Fast finger movement must interpolate skipped Word Cross cells');
 assert.ok(gameSource.includes("k === 'cross' ? 9999"), 'Word Cross should continue beyond the original fixed level pack');
 assert.ok(islandSource.includes("t('stopAdhan')"), 'The Island must expose an explicit Stop Adhan action');
