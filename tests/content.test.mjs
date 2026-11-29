@@ -40,6 +40,8 @@ for (const table of ['directory_profiles', 'directory_private_locations', 'direc
 assert.ok(schema.includes('auth.user_id()'), 'Ownership must use the authenticated Neon user ID');
 assert.ok(schema.includes('directory_protect_profile_moderation'), 'Profile approval must be moderator-controlled');
 assert.ok(schema.includes('directory_protect_service_moderation'), 'Service approval must be moderator-controlled');
+const saveRpc = schema.slice(schema.indexOf('create or replace function public.directory_save_profile'), schema.indexOf('revoke all on function public.directory_save_profile'));
+assert.ok(saveRpc.includes('security definer') && saveRpc.includes('auth.user_id()'), 'The save RPC must use a narrow privileged function while binding writes to the authenticated owner');
 const publicViewsStart = schema.indexOf('create or replace view public.directory_public_profiles');
 const publicViewsEnd = schema.indexOf('-- Remove inherited/default grants', publicViewsStart);
 const publicViews = schema.slice(publicViewsStart, publicViewsEnd);
