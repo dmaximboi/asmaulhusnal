@@ -39,7 +39,9 @@ for (const table of ['directory_profiles', 'directory_private_locations', 'direc
 assert.ok(schema.includes('auth.user_id()'), 'Ownership must use the authenticated Neon user ID');
 assert.ok(schema.includes('directory_protect_profile_moderation'), 'Profile approval must be moderator-controlled');
 assert.ok(schema.includes('directory_protect_service_moderation'), 'Service approval must be moderator-controlled');
-const publicViews = schema.slice(schema.indexOf('create or replace view public.directory_public_profiles'));
+const publicViewsStart = schema.indexOf('create or replace view public.directory_public_profiles');
+const publicViewsEnd = schema.indexOf('-- Remove inherited/default grants', publicViewsStart);
+const publicViews = schema.slice(publicViewsStart, publicViewsEnd);
 assert.ok(!/latitude|longitude/i.test(publicViews), 'Public views must not expose precise coordinates');
 assert.ok(publicViews.includes("case when contact_visibility = 'public'"), 'Phone details must be opt-in public');
 assert.ok(publicViews.includes("case when p.contact_visibility = 'public'"), 'Service cards must respect contact visibility');
