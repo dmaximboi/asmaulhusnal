@@ -46,7 +46,7 @@
       signInError:'Google sign-in could not start. Check that Google OAuth is enabled in Neon Auth.',
       saveError:'Could not submit your profile. Check the database migration and sign-in status.',
       photoError:'The photo upload failed. Check ImageKit configuration or continue without a picture.',
-      all:'All services', trust:'Profiles are user-submitted and reviewed before publication; Civic does not verify a person's religion, identity or background, and cannot guarantee service quality.'
+      all:'All services', trust:'Profiles are user-submitted and reviewed before publication; Civic does not verify a person’s religion, identity or background, and cannot guarantee service quality.', adminTitle:'Moderation queue', adminNone:'No profiles are waiting for review.', adminApprove:'Approve', adminReject:'Reject', adminVerified:'Mark verified only after manual checks', adminNote:'Private moderator note', adminLoading:'Loading review queue…', adminSuccess:'The listing has been reviewed.', adminError:'Could not review this listing.'
     },
     fr: {
       title:'Civic', lead:'Trouvez des personnes utiles et des services près de vous.',
@@ -80,7 +80,7 @@
       signInError:'Connexion Google impossible. Vérifiez Google OAuth dans Neon Auth.',
       saveError:'Envoi impossible. Vérifiez la migration et votre connexion.',
       photoError:'Échec de l’envoi de la photo. Vérifiez ImageKit ou continuez sans photo.',
-      all:'Tous les services', trust:'Les profils sont fournis par les utilisateurs et examinés avant publication ; Civic ne vérifie ni la religion, ni l’identité, ni les antécédents d’une personne et ne garantit pas la qualité du service.'
+      all:'Tous les services', trust:'Les profils sont fournis par les utilisateurs et examinés avant publication ; Civic ne vérifie ni la religion, ni l’identité, ni les antécédents d’une personne et ne garantit pas la qualité du service.', adminTitle:'File de modération', adminNone:'Aucun profil en attente de validation.', adminApprove:'Approuver', adminReject:'Refuser', adminVerified:'Marquer comme vérifié uniquement après contrôle manuel', adminNote:'Note privée du modérateur', adminLoading:'Chargement de la file…', adminSuccess:'L’annonce a été examinée.', adminError:'Impossible d’examiner cette annonce.'
     },
     ar: {
       title:'Civic', lead:'اعثر على أصحاب المهارات والخدمات القريبة منك.',
@@ -114,7 +114,7 @@
       signInError:'تعذر بدء تسجيل الدخول عبر Google. تحقق من إعداد Google OAuth في Neon Auth.',
       saveError:'تعذر إرسال الملف. تحقق من ترحيل قاعدة البيانات وتسجيل الدخول.',
       photoError:'فشل رفع الصورة. تحقق من إعداد ImageKit أو تابع دون صورة.',
-      all:'كل الخدمات', trust:'يقدم المستخدمون الملفات وتتم مراجعتها قبل النشر؛ ولا يتحقق Civic من الدين أو الهوية أو الخلفية الشخصية، ولا يضمن جودة الخدمة.'
+      all:'كل الخدمات', trust:'يقدم المستخدمون الملفات وتتم مراجعتها قبل النشر؛ ولا يتحقق Civic من الدين أو الهوية أو الخلفية الشخصية، ولا يضمن جودة الخدمة.', adminTitle:'قائمة المراجعة', adminNone:'لا توجد ملفات بانتظار المراجعة.', adminApprove:'موافقة', adminReject:'رفض', adminVerified:'ضع علامة موثّق بعد التحقق اليدوي فقط', adminNote:'ملاحظة خاصة للمشرف', adminLoading:'جارٍ تحميل قائمة المراجعة…', adminSuccess:'تمت مراجعة الإعلان.', adminError:'تعذرت مراجعة هذا الإعلان.'
     }
   };
   function lang() { try { const saved=JSON.parse(localStorage.getItem('asma.v1')||'{}'); return saved.lang || 'en'; } catch (_) { return 'en'; } }
@@ -153,6 +153,7 @@
       '<label class="civic-check"><input name="contact_visibility" type="checkbox" value="public"> '+esc(t('publicPhone'))+'</label>' +
       '<h4>'+esc(t('mapTitle'))+'</h4><p class="note">'+esc(t('mapHint'))+'</p><div id="civic-map" class="civic-map"></div><div class="civic-coords" id="civic-coords">No pin selected</div>' +
       '<button class="btn pri block" type="submit">'+esc(t('save'))+'</button></form></section>' +
+      '<section class="card civic-admin" id="civic-admin" hidden><h3>'+esc(t('adminTitle'))+'</h3><div id="civic-admin-queue"><p class="note">'+esc(t('adminLoading'))+'</p></div></section>' +
       '</div>';
   }
   async function getConfig() {
@@ -186,7 +187,8 @@
       if (google) google.hidden=!!user;
       if (signout) signout.hidden=!user;
       if (form) form.hidden=!user;
-      if (user) { await loadOwnProfile(); await loadMap(); if (map) setTimeout(()=>map && map.invalidateSize(),150); }
+      if (user) { await loadOwnProfile(); await loadMap(); if (map) setTimeout(()=>map && map.invalidateSize(),150); await loadAdminPanel(); }
+      else { const admin=$('#civic-admin'); if(admin) admin.hidden=true; }
     } catch (err) {
       user=null;
       status(t('signInError'),true);
@@ -369,6 +371,58 @@
         '<div class="civic-actions">'+(phone?'<a class="btn" href="tel:'+esc(phone)+'">Call</a>':'')+(whatsapp?'<a class="btn" href="https://wa.me/'+esc(whatsapp)+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'')+(social?'<a class="btn" href="'+esc(social)+'" target="_blank" rel="noopener noreferrer">'+esc(item.social_platform||'Social')+'</a>':'')+'</div></div></article>';
     }).join('');
   }
+  async function loadAdminPanel() {
+    const panel=$('#civic-admin'); if(!panel || !client || !user) return;
+    try {
+      const {data,error}=await client.rpc('is_directory_admin');
+      if (error) throw error;
+      const isAdmin=data===true || (Array.isArray(data) && data[0]===true);
+      panel.hidden=!isAdmin;
+      if (isAdmin) await loadModerationQueue();
+    } catch (_) { panel.hidden=true; }
+  }
+  async function loadModerationQueue() {
+    const out=$('#civic-admin-queue'); if(!out) return;
+    out.innerHTML='<p class="note">'+esc(t('adminLoading'))+'</p>';
+    try {
+      const {data,error}=await client.rpc('directory_moderation_queue');
+      if (error) throw error;
+      renderAdminQueue(data||[]);
+    } catch (err) {
+      out.innerHTML='<p class="note">'+esc(t('adminError'))+'</p>';
+    }
+  }
+  function renderAdminQueue(items) {
+    const out=$('#civic-admin-queue'); if(!out) return;
+    if (!items.length) { out.innerHTML='<p class="note">'+esc(t('adminNone'))+'</p>'; return; }
+    out.innerHTML=items.map(item=>{
+      const services=Array.isArray(item.services)?item.services:[];
+      const serviceHtml=services.map(service=>{
+        const price=service.price_type==='negotiable'?'Negotiable':
+          (Number(service.price_min||0).toLocaleString()+(service.price_type==='range'?' – '+Number(service.price_max||0).toLocaleString():'')+' '+esc(service.currency_code||'XOF'));
+        return '<li><strong>'+esc(service.title)+'</strong> · '+esc(service.category)+' · '+price+'<div class="note">'+esc(service.description||'')+'</div></li>';
+      }).join('');
+      return '<article class="civic-admin-item" data-profile="'+esc(item.profile_id)+'">'+
+        '<div class="civic-result-title">'+esc(item.display_name)+' · '+esc(item.category)+'</div>'+
+        '<div class="civic-result-meta">'+esc(item.neighbourhood||'')+(item.neighbourhood?' · ':'')+esc(item.city||'')+'</div>'+
+        '<p>'+esc(item.description||'')+'</p><ul class="civic-admin-services">'+serviceHtml+'</ul>'+
+        (safeLink(item.social_url)?'<a href="'+esc(safeLink(item.social_url))+'" target="_blank" rel="noopener noreferrer">'+esc(item.social_platform||'Social page')+'</a>':'')+
+        '<label class="civic-admin-note">'+esc(t('adminNote'))+'<textarea data-civic-note rows="2" maxlength="500"></textarea></label>'+
+        '<label class="civic-check"><input type="checkbox" data-civic-verified> '+esc(t('adminVerified'))+'</label>'+
+        '<div class="civic-actions"><button class="btn pri" data-civic="review" data-profile="'+esc(item.profile_id)+'" data-decision="approved">'+esc(t('adminApprove'))+'</button><button class="btn" data-civic="review" data-profile="'+esc(item.profile_id)+'" data-decision="rejected">'+esc(t('adminReject'))+'</button></div></article>';
+    }).join('');
+  }
+  async function reviewProfile(profileId, decision, verified, note) {
+    try {
+      const {error}=await client.rpc('directory_review_profile',{
+        target_profile_id:profileId, decision, mark_verified:verified, moderator_note:note||null
+      });
+      if (error) throw error;
+      status(t('adminSuccess'));
+      await loadModerationQueue();
+      await search();
+    } catch (err) { status(t('adminError')+' '+(err.message||''),true); }
+  }
   async function loadOwnProfile() {
     if (!client || !user) return;
     try {
@@ -462,6 +516,12 @@
       if(action==='signout') signOut();
       if(action==='search') search();
       if(action==='locate') locate();
+      if(action==='review') {
+        const card=button.closest('.civic-admin-item');
+        const note=card && card.querySelector('[data-civic-note]') ? card.querySelector('[data-civic-note]').value : '';
+        const verified=!!(card && card.querySelector('[data-civic-verified]') && card.querySelector('[data-civic-verified]').checked);
+        reviewProfile(button.dataset.profile,button.dataset.decision,verified,note);
+      }
     });
     el.addEventListener('submit',event=>{
       if(event.target && event.target.id==='civic-form'){event.preventDefault();saveProfile(event.target);}
