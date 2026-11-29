@@ -66,4 +66,27 @@ assert.ok(islandCss.includes('touch-action:none'), 'Island must accept touch swi
 assert.ok(appCss.includes('.game-trace-grid.word-search .game-cell'), 'Word-search tiles must be compact');
 assert.ok(sw.includes('asma-v38'), 'Offline cache must refresh after the game and Island changes');
 
-console.log("Qur’anic content, Arabic word search, Island gestures and directory schema safety checks passed.");
+
+const adhkarContext = { window: {} };
+vm.runInNewContext(readFileSync(new URL('../web/adhkar.js', import.meta.url), 'utf8'), adhkarContext);
+const adhkar = adhkarContext.window.AsmaAdhkar;
+assert.ok(Array.isArray(adhkar), 'Morning and evening adhkar must load as an array');
+assert.equal(adhkar.length, 37, 'The supplied adhkar collection must contain exactly 37 entries');
+assert.equal(new Set(adhkar.map(item => item.id)).size, 37, 'Adhkar IDs must be unique');
+for (const item of adhkar) {
+  const morning = item.morning || item;
+  const evening = item.evening || item;
+  assert.ok(item.title && item.en && item.ref, `Adhkar ${item.id} needs a title, meaning and source note`);
+  assert.ok(morning.ar && morning.tr, `Morning adhkar ${item.id} needs Arabic and transliteration`);
+  assert.ok(evening.ar && evening.tr, `Evening adhkar ${item.id} needs Arabic and transliteration`);
+}
+assert.ok(adhkar.find(item => item.id === 12).evening.ar.includes('أَمْسَيْنَا'), 'The evening dominion dhikr must use its evening wording');
+assert.ok(adhkar.find(item => item.id === 14).evening.tr.includes('amsayna'), 'The bika dhikr must use the reported evening variant');
+assert.match(adhkar.find(item => item.id === 30).note, /da.if|weak/i, 'The weak Abu Dawud 5084 report must be clearly labelled');
+assert.match(adhkar.find(item => item.id === 15).note, /not independently verified/i, 'Unverified wording must not be presented as authenticated');
+assert.ok(html.includes('<script src="adhkar.js"></script>'), 'The app must load the adhkar collection');
+assert.ok(sw.includes("'adhkar.js'"), 'The service worker must cache adhkar data offline');
+assert.ok(sw.includes('asma-v39'), 'Offline cache must refresh after adding the adhkar collection');
+assert.ok(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8').includes("duaTab === 'morning' || duaTab === 'evening'"), 'Both morning and evening tabs must render the adhkar collection');
+
+console.log("Qur’anic content, 37-item adhkar, Arabic word search, Island gestures and directory schema safety checks passed.");
