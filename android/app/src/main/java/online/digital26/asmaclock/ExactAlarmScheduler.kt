@@ -155,7 +155,11 @@ object ExactAlarmScheduler {
         val key = intent.getStringExtra(EXTRA_KEY) ?: id
         val title = intent.getStringExtra(EXTRA_TITLE) ?: ""
         val body = intent.getStringExtra(EXTRA_BODY) ?: ""
-        schedulePrayer(context, id, next, key, title, body)
+        val speak = intent.getStringExtra(EXTRA_SPEAK) ?: ""
+        val share = intent.getStringExtra(EXTRA_SHARE) ?: ""
+        val lang = intent.getStringExtra(EXTRA_LANG) ?: "en"
+        val stay = intent.getBooleanExtra(EXTRA_STAY, false)
+        schedulePrayer(context, id, next, key, title, body, speak, share, lang, stay)
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val arr = try {
             JSONArray(prefs.getString(KEY_ITEMS, "[]") ?: "[]")
@@ -167,6 +171,13 @@ object ExactAlarmScheduler {
             val o = arr.getJSONObject(i)
             if (o.optString("id") == id) {
                 o.put("at", next)
+                o.put("key", key)
+                o.put("title", title)
+                o.put("body", body)
+                o.put("speak", speak)
+                o.put("share", share)
+                o.put("lang", lang)
+                o.put("stay", stay)
                 found = true
                 break
             }
@@ -178,6 +189,10 @@ object ExactAlarmScheduler {
             o.put("key", key)
             o.put("title", title)
             o.put("body", body)
+            o.put("speak", speak)
+            o.put("share", share)
+            o.put("lang", lang)
+            o.put("stay", stay)
             arr.put(o)
         }
         prefs.edit().putString(KEY_ITEMS, arr.toString()).apply()

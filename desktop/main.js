@@ -4,6 +4,7 @@ const path = require('path');
 const https = require('https');
 const fs = require('fs');
 const { execFile } = require('child_process');
+const { fileURLToPath } = require('url');
 
 const WIN_SETUP = 'https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/Asma-Island-Setup.exe';
 
@@ -24,7 +25,17 @@ if (!gotLock) {
       return { action: 'deny' };
     });
     wc.on('will-navigate', function (ev, url) {
-      if (String(url).indexOf('file:') === 0) return;
+      try {
+        const parsed = new URL(String(url || ''));
+        if (parsed.protocol === 'file:') {
+          const appDir = path.resolve(__dirname, 'app');
+          const target = path.resolve(fileURLToPath(parsed));
+          const relative = path.relative(appDir, target);
+          if (relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative))) return;
+        }
+      } catch (err) {
+        /* Block malformed and non-local navigation below. */
+      }
       ev.preventDefault();
       openExternal(url);
     });
@@ -173,7 +184,8 @@ function openExternal(url) {
 
 function startBrowser(href) {
   try {
-    execFile('cmd.exe', ['/c', 'start', '', href], { windowsHide: true });
+    /* Avoid cmd.exe parsing URL query strings as shell metacharacters. */
+    execFile('rundll32.exe', ['url.dll,FileProtocolHandler', href], { windowsHide: true });
   } catch (err) { /* ignore */ }
 }
 
