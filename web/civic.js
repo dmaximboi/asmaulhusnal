@@ -131,7 +131,7 @@
       '<div class="civic-status" id="civic-status">'+esc(t('loading'))+'</div>' +
       '<section class="civic-auth card"><div id="civic-user">'+esc(t('auth'))+'</div><div class="civic-actions"><button class="btn pri" data-civic="google">'+esc(t('signIn'))+'</button><button class="btn" data-civic="signout" hidden>'+esc(t('signOut'))+'</button></div></section>' +
       '<section class="civic-search card"><h3>'+esc(t('results'))+'</h3><div class="civic-search-row"><input id="civic-query" type="search" placeholder="'+esc(t('search'))+'"><button class="btn pri" data-civic="search">'+esc(t('searchBtn'))+'</button></div><button class="btn civic-locate" data-civic="locate">'+esc(t('near'))+'</button><div id="civic-results" class="civic-results"><p class="note">'+esc(t('locationRequired'))+'</p></div></section>' +
-      '<section class="card civic-register" id="civic-register" hidden><h3>'+esc(t('register'))+'</h3><p class="note">'+esc(t('privacy'))+'</p>' +
+      '<section class="card civic-register" id="civic-register" hidden><h3>'+esc(t('register'))+'</h3><p class="note">'+esc(t('privacy'))+'</p><p class="note">Profiles are submitted by users and reviewed before publication; a listing is not a background check or a guarantee of service quality.</p>' +
       '<form id="civic-form">' +
       '<label>'+esc(t('name'))+'<input name="display_name" required maxlength="80"></label>' +
       '<label>'+esc(t('phone'))+'<input name="contact_phone" type="tel" required maxlength="40"></label>' +
