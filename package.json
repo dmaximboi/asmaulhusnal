@@ -7,7 +7,8 @@
     "android:sync": "npx cap sync android",
     "test:content": "node tests/content.test.mjs",
     "test": "npm run test:content && npm run test:civic",
-    "test:civic": "node tests/civic-functions.test.mjs"
+    "test:civic": "node tests/civic-functions.test.mjs",
+    "postinstall": "node scripts/patch-capacitor-cli-tar.js"
   },
   "dependencies": {
     "@capacitor/android": "6.2.2",
