@@ -469,7 +469,7 @@ language plpgsql
 stable
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 begin
   if viewer_lat is not null and (viewer_lat < -90 or viewer_lat > 90) then
     raise exception 'Invalid latitude' using errcode = '22023';
@@ -544,7 +544,7 @@ begin
   order by c.distance_km nulls last, c.service_title
   limit least(greatest(coalesce(limit_count, 50), 1), 100);
 end;
-$;
+$$;
 
 revoke all on function public.directory_search_services(text, double precision, double precision, integer)
   from public;
@@ -562,7 +562,7 @@ returns uuid
 language plpgsql
 security invoker
 set search_path = public, pg_temp
-as $
+as $$
 declare
   current_user_id text := auth.user_id();
   saved_profile_id uuid;
@@ -650,7 +650,7 @@ begin
 
   return saved_profile_id;
 end;
-$;
+$$;
 
 revoke all on function public.directory_save_profile(jsonb, jsonb, jsonb) from public, anonymous;
 grant execute on function public.directory_save_profile(jsonb, jsonb, jsonb) to authenticated;
@@ -678,7 +678,7 @@ language sql
 stable
 security definer
 set search_path = public, pg_temp
-as $
+as $$
   select
     p.id, p.display_name, p.category, p.description, p.avatar_url,
     p.city, p.neighbourhood, p.service_area, p.website_url, p.social_url,
@@ -687,7 +687,7 @@ as $
   from public.directory_profiles p
   where p.user_id = auth.user_id()
   limit 1;
-$;
+$$;
 
 revoke all on function public.directory_my_profile() from public, anonymous;
 grant execute on function public.directory_my_profile() to authenticated;
