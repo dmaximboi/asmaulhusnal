@@ -81,10 +81,11 @@ function seededShuffle(input, seed) {
 }
 function crossPlacementCount(levelNumber) {
   const bank = games.words.filter(word => word && word.id != null && Array.from(word.letters || '').length >= 3 && Array.from(word.letters || '').length <= 8);
-  const size = 18, grid = Array.from({ length: size }, () => Array(size).fill(''));
+  const size = Math.min(22, 18 + Math.floor((levelNumber - 1) / 25)), grid = Array.from({ length: size }, () => Array(size).fill(''));
   const directions = [[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]];
   const seed = (levelNumber * 7919 + 104729) >>> 0;
-  const chosen = seededShuffle(bank, seed).slice(0, Math.min(32, bank.length)).sort((a,b) => Array.from(b.letters).length - Array.from(a.letters).length);
+  const targetCount = Math.min(50, 32 + Math.floor((levelNumber - 1) / 10) * 2);
+  const chosen = seededShuffle(bank, seed).slice(0, Math.min(targetCount, bank.length)).sort((a,b) => Array.from(b.letters).length - Array.from(a.letters).length);
   let placed = 0;
   chosen.forEach((word, wordIndex) => {
     const chars = Array.from(word.letters);
@@ -108,7 +109,10 @@ function crossPlacementCount(levelNumber) {
   return placed;
 }
 const crossCounts = Array.from({ length: 100 }, (_, index) => crossPlacementCount(index + 1));
-assert.ok(Math.min(...crossCounts) > 30, 'Each of the first 100 generated Word Cross levels must contain more than 30 words');
+assert.ok(Math.min(...crossCounts) >= 32, 'Each of the first 100 generated Word Cross levels must contain at least 32 words');
+assert.equal(crossCounts[0], 32, 'The first Word Cross level should start with 32 words');
+assert.equal(crossCounts[99], 50, 'Word Cross should scale up to 50 words by level 100');
+assert.ok(gameSource.includes('Math.min(50, 32 + Math.floor((n - 1) / 10) * 2)') && gameSource.includes('Math.min(22, 18 + Math.floor((n - 1) / 25))'), 'Word Cross word count and grid size must scale with level');
 
 assert.ok(gameSource.includes('lv.grid'), 'Word Cross should render a full letter-search grid');
 assert.ok(gameSource.includes('Math.max(Math.abs(r1 - r2), Math.abs(c1 - c2)) !== 1'), 'Word tracing should support diagonal neighbouring letters');
