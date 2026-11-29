@@ -298,10 +298,7 @@ using (
   or (select public.is_directory_admin())
 )
 with check (
-  exists (
-    select 1 from public.directory_profiles p
-    where p.id = profile_id and p.user_id = (select auth.user_id())
-  )
+  public.directory_owns_profile(profile_id)
   or (select public.is_directory_admin())
 );
 
@@ -451,6 +448,10 @@ grant select on public.directory_public_profiles, public.directory_public_servic
   to anonymous, authenticated;
 grant execute on function public.is_directory_admin()
   to anonymous, authenticated;
+revoke all on function public.directory_owns_profile(uuid) from public;
+grant execute on function public.directory_owns_profile(uuid) to anonymous, authenticated;
+revoke all on function public.directory_profile_is_approved(uuid) from public;
+grant execute on function public.directory_profile_is_approved(uuid) to anonymous, authenticated;
 
 -- Search only approved, active listings. Exact provider coordinates are used for
 -- sorting; public map pins are rounded to two decimals and distance is banded.
