@@ -155,7 +155,8 @@ const civicConfig = readFileSync(new URL('../netlify/functions/civic-config.js',
 const civicImageUpload = readFileSync(new URL('../netlify/functions/civic-image-upload.js', import.meta.url), 'utf8');
 assert.ok(html.includes('id="v-civic"') && html.includes('data-tab="civic"'), 'Civic must be a first-class app tab');
 assert.ok(html.includes('<script src="civic.js"></script>'), 'Civic client must load in the shared web app');
-assert.ok(appSource.includes("tab === 'civic'") && appSource.includes("tabCivic"), 'Civic navigation must be wired in all app languages');\nassert.ok(appSource.includes('sourceHisnLink') && appSource.includes('sourceDorarLink') && appSource.includes('Dua & Adhkar App'), 'Settings must credit the Qur’an, hadith, Hisn al-Muslim, grading and Dua & Adhkar app sources');
+assert.ok(appSource.includes("tab === 'civic'") && appSource.includes("tabCivic"), 'Civic navigation must be wired in all app languages');
+assert.ok(appSource.includes('sourceHisnLink') && appSource.includes('sourceDorarLink') && appSource.includes('Dua & Adhkar App'), 'Settings must credit the Qur’an, hadith, Hisn al-Muslim, grading and Dua & Adhkar app sources');
 assert.ok(sw.includes("'civic.js'") && sw.includes('asma-v40'), 'Civic client must be cached and invalidate the previous offline cache');
 assert.ok(civicSource.includes('@neondatabase/neon-js@0.9.0-beta'), 'Civic must use the official Neon Auth and Data API client');
 assert.ok(civicSource.includes("client.rpc('directory_search_services'"), 'Civic search must query the database, not mock listings');
