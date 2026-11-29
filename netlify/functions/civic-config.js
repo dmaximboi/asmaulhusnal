@@ -11,7 +11,7 @@ exports.handler = async (event) => {
   if (event.httpMethod !== 'GET') return { statusCode: 405, headers, body: JSON.stringify({ error: 'Method not allowed' }) };
   const authUrl = process.env.NEON_AUTH_BASE_URL || '';
   const dataApiUrl = process.env.NEON_DATA_API_URL || '';
-  const imageReady = Boolean(process.env.IMAGEKIT_PUBLIC_KEY && process.env.IMAGEKIT_PRIVATE_KEY && process.env.IMAGEKIT_URL_ENDPOINT);
+  const imageReady = Boolean(process.env.IMAGEKIT_PRIVATE_KEY && process.env.IMAGEKIT_URL_ENDPOINT);
   return {
     statusCode: 200,
     headers,
