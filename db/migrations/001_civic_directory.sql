@@ -299,8 +299,9 @@ using ((select public.is_directory_admin()))
 with check ((select public.is_directory_admin()));
 
 -- Public views intentionally omit exact coordinates and private contact details.
+-- These public views use the migration owner to read the base tables. They
+-- explicitly filter approved rows and project only fields safe for public display.
 create or replace view public.directory_public_profiles
-with (security_invoker = true)
 as
 select
   id,
@@ -321,7 +322,6 @@ from public.directory_profiles
 where moderation_status = 'approved' and is_active = true;
 
 create or replace view public.directory_public_services
-with (security_invoker = true)
 as
 select
   s.id,
@@ -349,8 +349,51 @@ where s.moderation_status = 'approved'
   and p.moderation_status = 'approved'
   and p.is_active = true;
 
-grant select on public.directory_profiles, public.directory_services to anonymous, authenticated;
-grant insert, update, delete on public.directory_profiles, public.directory_services to authenticated;
-grant select, insert, update, delete on public.directory_private_locations to authenticated;
-grant insert, select, update on public.directory_reports to authenticated;
-grant select on public.directory_public_profiles, public.directory_public_services to anonymous, authenticated;
+-- No direct anonymous access to base profile tables. Phone fields are excluded
+-- from authenticated column-level SELECT grants; public views reveal them only
+-- when the profile owner explicitly selects public contact visibility.
+grant select (
+  id, user_id, display_name, category, description, avatar_url, city,
+  neighbourhood, service_area, website_url, social_url, contact_visibility,
+  moderation_status, is_verified, is_active, created_at, updated_at
+) on public.directory_profiles to authenticated;
+grant insert (
+  display_name, category, description, avatar_url, city, neighbourhood,
+  service_area, website_url, social_url, contact_phone, whatsapp_phone,
+  contact_visibility
+) on public.directory_profiles to authenticated;
+grant update (
+  display_name, category, description, avatar_url, city, neighbourhood,
+  service_area, website_url, social_url, contact_phone, whatsapp_phone,
+  contact_visibility
+) on public.directory_profiles to authenticated;
+grant delete on public.directory_profiles to authenticated;
+
+grant select on public.directory_services to authenticated;
+grant insert (
+  profile_id, title, category, description, price_type, price_min,
+  price_max, currency_code
+) on public.directory_services to authenticated;
+grant update (
+  title, category, description, price_type, price_min, price_max,
+  currency_code, is_active
+) on public.directory_services to authenticated;
+grant delete on public.directory_services to authenticated;
+
+grant select (profile_id, user_id, latitude, longitude, updated_at)
+  on public.directory_private_locations to authenticated;
+grant insert (profile_id, latitude, longitude)
+  on public.directory_private_locations to authenticated;
+grant update (latitude, longitude)
+  on public.directory_private_locations to authenticated;
+grant delete on public.directory_private_locations to authenticated;
+
+grant insert (profile_id, service_id, reason, details)
+  on public.directory_reports to authenticated;
+grant select on public.directory_reports to authenticated;
+grant update (moderation_status) on public.directory_reports to authenticated;
+
+grant select on public.directory_public_profiles, public.directory_public_services
+  to anonymous, authenticated;
+grant execute on function public.is_directory_admin()
+  to anonymous, authenticated;
