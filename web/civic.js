@@ -45,7 +45,7 @@
       report:'Report listing', locationRequired:'Location permission is needed for distance sorting; you can still search without it.',
       signInError:'Google sign-in could not start. Check that Google OAuth is enabled in Neon Auth.',
       saveError:'Could not submit your profile. Check the database migration and sign-in status.',
-      photoError:'The photo upload failed. Check ImageKit configuration or continue without a picture.',
+      photoError:'The photo upload failed. Check ImageKit configuration or continue without a picture.', otherServices:'Other services / skills', extraPriceNote:'Add up to eight more services. They share the main service description and price settings.',
       all:'All services', trust:'Profiles are user-submitted and reviewed before publication; Civic does not verify a person’s religion, identity or background, and cannot guarantee service quality.', adminTitle:'Moderation queue', adminNone:'No profiles are waiting for review.', adminApprove:'Approve', adminReject:'Reject', adminVerified:'Mark verified only after manual checks', adminNote:'Private moderator note', adminLoading:'Loading review queue…', adminSuccess:'The listing has been reviewed.', adminError:'Could not review this listing.', profilePending:'Your profile is awaiting review.', profileApproved:'Your profile is approved.', profileRejected:'Your profile was not approved. Please update your details and resubmit.', profileSuspended:'Your profile is currently suspended.', servicesPending:'Your profile is approved; newly submitted services are awaiting review.', profileVerified:'Your profile is approved and moderator-verified.'
     },
     fr: {
@@ -79,7 +79,7 @@
       report:'Signaler', locationRequired:'La position permet de trier par distance ; vous pouvez rechercher sans elle.',
       signInError:'Connexion Google impossible. Vérifiez Google OAuth dans Neon Auth.',
       saveError:'Envoi impossible. Vérifiez la migration et votre connexion.',
-      photoError:'Échec de l’envoi de la photo. Vérifiez ImageKit ou continuez sans photo.',
+      photoError:'Échec de l’envoi de la photo. Vérifiez ImageKit ou continuez sans photo.', otherServices:'Autres services / compétences', extraPriceNote:'Ajoutez jusqu’à huit autres services. Ils utilisent la description et le prix du service principal.',
       all:'Tous les services', trust:'Les profils sont fournis par les utilisateurs et examinés avant publication ; Civic ne vérifie ni la religion, ni l’identité, ni les antécédents d’une personne et ne garantit pas la qualité du service.', adminTitle:'File de modération', adminNone:'Aucun profil en attente de validation.', adminApprove:'Approuver', adminReject:'Refuser', adminVerified:'Marquer comme vérifié uniquement après contrôle manuel', adminNote:'Note privée du modérateur', adminLoading:'Chargement de la file…', adminSuccess:'L’annonce a été examinée.', adminError:'Impossible d’examiner cette annonce.', profilePending:'Votre profil est en attente de validation.', profileApproved:'Votre profil est approuvé.', profileRejected:'Votre profil n’a pas été approuvé. Modifiez vos informations puis renvoyez-le.', profileSuspended:'Votre profil est suspendu.', servicesPending:'Votre profil est approuvé ; les nouveaux services attendent une validation.', profileVerified:'Votre profil est approuvé et vérifié par un modérateur.'
     },
     ar: {
@@ -113,7 +113,7 @@
       report:'إبلاغ', locationRequired:'يساعد الموقع على ترتيب النتائج حسب المسافة؛ ويمكنك البحث بدونه.',
       signInError:'تعذر بدء تسجيل الدخول عبر Google. تحقق من إعداد Google OAuth في Neon Auth.',
       saveError:'تعذر إرسال الملف. تحقق من ترحيل قاعدة البيانات وتسجيل الدخول.',
-      photoError:'فشل رفع الصورة. تحقق من إعداد ImageKit أو تابع دون صورة.',
+      photoError:'فشل رفع الصورة. تحقق من إعداد ImageKit أو تابع دون صورة.', otherServices:'خدمات أو مهارات أخرى', extraPriceNote:'يمكنك إضافة ثماني خدمات أخرى؛ وستستخدم وصف الخدمة الرئيسية وسعرها.',
       all:'كل الخدمات', trust:'يقدم المستخدمون الملفات وتتم مراجعتها قبل النشر؛ ولا يتحقق Civic من الدين أو الهوية أو الخلفية الشخصية، ولا يضمن جودة الخدمة.', adminTitle:'قائمة المراجعة', adminNone:'لا توجد ملفات بانتظار المراجعة.', adminApprove:'موافقة', adminReject:'رفض', adminVerified:'ضع علامة موثّق بعد التحقق اليدوي فقط', adminNote:'ملاحظة خاصة للمشرف', adminLoading:'جارٍ تحميل قائمة المراجعة…', adminSuccess:'تمت مراجعة الإعلان.', adminError:'تعذرت مراجعة هذا الإعلان.', profilePending:'ملفك بانتظار المراجعة.', profileApproved:'تمت الموافقة على ملفك.', profileRejected:'لم تتم الموافقة على ملفك. حدّث بياناتك ثم أعد الإرسال.', profileSuspended:'ملفك موقوف حاليًا.', servicesPending:'تمت الموافقة على ملفك، لكن الخدمات الجديدة بانتظار المراجعة.', profileVerified:'ملفك معتمد وتم التحقق منه بواسطة مشرف.'
     }
   };
@@ -139,7 +139,7 @@
       '<label>'+esc(t('area'))+'<input name="neighbourhood" maxlength="100"></label>' +
       '<label>'+esc(t('address'))+'<input name="private_address" maxlength="240"></label>' +
       '<label>'+esc(t('service'))+'<input name="title" required maxlength="100"></label>' +
-      '<label>Other services / skills<input name="other_services" maxlength="500" placeholder="cook, errand runner, cleaner"></label>' +
+      '<label>'+esc(t('otherServices'))+'<input name="other_services" maxlength="500" placeholder="cook, errand runner, cleaner"></label><p class="note">'+esc(t('extraPriceNote'))+'</p>' +
       '<label>'+esc(t('category'))+'<input name="category" required maxlength="60" placeholder="e.g. mechanic, cook, cleaning"></label>' +
       '<label>'+esc(t('description'))+'<textarea name="description" maxlength="800" rows="3"></textarea></label>' +
       '<label>'+esc(t('keywords'))+'<input name="search_terms" maxlength="300" placeholder="kitchen, cooking, catering"></label>' +
