@@ -163,7 +163,8 @@
     "en": "O Allah, I have entered the morning/evening enjoying a blessing, well-being and protection from You. Complete Your blessing, well-being and protection for me in this world and the Hereafter.",
     "ref": "Ibn al-Sunni, ‘Amal al-Yawm wa’l-Laylah 55; al-Albani graded it mawdu‘ (fabricated), while Shu‘ayb al-Arna’ut graded the chain weak",
     "note": "This report is found in Ibn al-Sunni 55 and mentions three repetitions morning and evening. Its authenticity is seriously disputed: Shu‘ayb al-Arna’ut graded the chain weak, while al-Albani graded the report fabricated (al-Silsilah al-Da‘ifah 6070). It is displayed for transparency, not as an established Sunnah.",
-    "count": 3
+    "count": 3,
+    "eveningCount": 3
   },
   {
     "id": 16,
@@ -292,9 +293,7 @@
     "tr": "A‘oodhu bi-kalimaatillaahit-taammaati min sharri maa khalaq.",
     "en": "I seek refuge in the perfect words of Allah from the evil of what He has created.",
     "ref": "Sahih Muslim 2708a; Hisn al-Muslim 97",
-    "note": "This supplication is authentically reported for seeking refuge when stopping at a place. It is not limited to a morning or evening routine.",
-    "morningCount": null,
-    "eveningCount": "3"
+    "note": "This supplication is authentically reported for seeking refuge when stopping at a place. It is not limited to a morning or evening routine."
   },
   {
     "id": 29,
