@@ -1,5 +1,5 @@
 /* Service worker: offline cache + notification display */
-const CACHE = 'asma-v37';
+const CACHE = 'asma-v38';
 const ASSETS = [
   'app.html', 'style.css', 'app.js', 'dial.js', 'core.js', 'content.js', 'rabbana.js', 'learn-salah.js', 'names.js', 'games.js',
   'content/dict.json', 'content/roots.json', 'content/games.json',
