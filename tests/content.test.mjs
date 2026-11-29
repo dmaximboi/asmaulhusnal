@@ -166,9 +166,11 @@ const civicSource = readFileSync(new URL('../web/civic.js', import.meta.url), 'u
 const civicConfig = readFileSync(new URL('../netlify/functions/civic-config.js', import.meta.url), 'utf8');
 const civicImageUpload = readFileSync(new URL('../netlify/functions/civic-image-upload.js', import.meta.url), 'utf8');
 const headersSource = readFileSync(new URL('../web/_headers', import.meta.url), 'utf8');
+const desktopMain = readFileSync(new URL('../desktop/main.js', import.meta.url), 'utf8');
 assert.ok(html.includes('id="v-civic"') && html.includes('data-tab="civic"'), 'Civic must be a first-class app tab');
 assert.ok(html.includes('<script src="civic.js"></script>'), 'Civic client must load in the shared web app');
 assert.ok(headersSource.includes('https://esm.sh') && headersSource.includes('https://*.neon.tech') && headersSource.includes('https://unpkg.com') && headersSource.includes('https://*.tile.openstreetmap.org'), 'The deployed HTTP Content Security Policy must permit Civic SDK, Neon and map resources');
+assert.ok(desktopMain.includes('contextIsolation: true') && desktopMain.includes('nodeIntegration: false') && desktopMain.includes('sandbox: true'), 'Electron windows must use context isolation, disabled Node integration and renderer sandboxing');
 assert.ok(appSource.includes("tab === 'civic'") && appSource.includes("tabCivic"), 'Civic navigation must be wired in all app languages');
 assert.ok(appSource.includes('sourceHisnLink') && appSource.includes('sourceDorarLink') && appSource.includes('Dua & Adhkar App'), 'Settings must credit the Qur’an, hadith, Hisn al-Muslim, grading and Dua & Adhkar app sources');
 assert.ok(appSource.includes('aboutTitle') && appSource.includes('aboutBody') && appSource.includes('about-app'), 'Settings must include a multilingual About Asma Clock section before the source credits');
