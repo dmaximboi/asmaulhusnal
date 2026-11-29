@@ -64,10 +64,11 @@
   }
   function endlessCross(n) {
     const ws = (pack.words || []).filter(w => w && w.id != null && Array.from(w.letters || '').length >= 3 && Array.from(w.letters || '').length <= 8);
-    const size = 18, grid = Array.from({ length: size }, () => Array(size).fill(''));
+    const size = Math.min(22, 18 + Math.floor((n - 1) / 25)), grid = Array.from({ length: size }, () => Array(size).fill(''));
     const dirs = [[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]];
     const seed = (n * 7919 + 104729) >>> 0;
-    const chosen = shuffle(ws, seed).slice(0, Math.min(32, ws.length)).sort((a,b) => Array.from(b.letters).length - Array.from(a.letters).length);
+    const targetCount = Math.min(50, 32 + Math.floor((n - 1) / 10) * 2);
+    const chosen = shuffle(ws, seed).slice(0, Math.min(targetCount, ws.length)).sort((a,b) => Array.from(b.letters).length - Array.from(a.letters).length);
     const placed = [];
     chosen.forEach((word, wi) => {
       const chars = Array.from(word.letters);
