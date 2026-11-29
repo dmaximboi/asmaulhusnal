@@ -267,7 +267,11 @@
     if (!file) return '';
     if (!config || !config.imageUploadReady) throw new Error('ImageKit is not configured');
     if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 4*1024*1024) throw new Error('Use a JPG, PNG or WebP image up to 4 MB');
-    const signed=await fetch(API+'/civic-image-auth',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    const sessionResult=await client.auth.getSession();
+    const authSession=extractSession(sessionResult).session;
+    const bearer=authSession && (authSession.token || authSession.accessToken || authSession.access_token);
+    if (!bearer) throw new Error('Could not obtain a signed-in upload token');
+    const signed=await fetch(API+'/civic-image-auth',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+bearer},body:'{}'});
     if (!signed.ok) throw new Error('Image upload signing failed');
     const auth=await signed.json();
     const form=new FormData();
