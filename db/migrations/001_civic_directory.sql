@@ -688,7 +688,9 @@ returns table (
   social_handle text,
   contact_phone text,
   whatsapp_phone text,
-  contact_visibility text
+  contact_visibility text,
+  moderation_status text,
+  is_verified boolean
 )
 language sql
 stable
@@ -699,7 +701,7 @@ as $$
     p.id, p.display_name, p.category, p.description, p.avatar_url,
     p.city, p.neighbourhood, p.service_area, p.website_url, p.social_url,
     p.social_platform, p.social_handle, p.contact_phone, p.whatsapp_phone,
-    p.contact_visibility
+    p.contact_visibility, p.moderation_status, p.is_verified
   from public.directory_profiles p
   where p.user_id = auth.user_id()
   limit 1;
