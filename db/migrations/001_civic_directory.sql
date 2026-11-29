@@ -568,7 +568,8 @@ grant execute on function public.directory_search_services(text, double precisio
   to anonymous, authenticated;
 
 -- Save a member profile, private location and all service cards atomically.
--- This function runs as the caller so table grants and RLS policies remain active.
+-- This narrowly scoped SECURITY DEFINER RPC writes only for auth.user_id(); it
+-- accepts no owner or moderation fields from the client and keeps the JWT owner check.
 create or replace function public.directory_save_profile(
   profile_payload jsonb,
   location_payload jsonb,
@@ -576,9 +577,9 @@ create or replace function public.directory_save_profile(
 )
 returns uuid
 language plpgsql
-security invoker
+security definer
 set search_path = public, pg_temp
-as $$
+as $
 declare
   current_user_id text := auth.user_id();
   saved_profile_id uuid;
