@@ -63,35 +63,53 @@
     return { n: n, id: w.id, bank: shuffle((w.letters + extra).split(''), n).join('') };
   }
   function endlessCross(n) {
-    const ws = pack.words;
-    let a = ws[(n * 3) % ws.length], b = ws[(n * 9 + 2) % ws.length];
-    let i = -1, j = -1, k = 0;
-    while (j < 0 && k < ws.length) {
-      a = ws[(n * 3 + k) % ws.length];
-      b = ws[(n * 9 + 2 + k * 2) % ws.length];
-      for (i = 0; i < a.letters.length; i++) {
-        j = b.letters.indexOf(a.letters[i]);
-        if (j >= 0) break;
+    const ws = (pack.words || []).filter(w => w && w.id != null && Array.from(w.letters || '').length >= 3 && Array.from(w.letters || '').length <= 8);
+    const size = 18, grid = Array.from({ length: size }, () => Array(size).fill(''));
+    const dirs = [[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]];
+    const seed = (n * 7919 + 104729) >>> 0;
+    const chosen = shuffle(ws, seed).slice(0, Math.min(32, ws.length)).sort((a,b) => Array.from(b.letters).length - Array.from(a.letters).length);
+    const placed = [];
+    chosen.forEach((word, wi) => {
+      const chars = Array.from(word.letters);
+      let done = false;
+      for (let attempt = 0; attempt < 900 && !done; attempt++) {
+        const order = shuffle(dirs, seed + wi * 131 + attempt);
+        const dir = order[0];
+        const r = (Math.imul(seed + wi * 97 + attempt * 17, 1664525) >>> 0) % size;
+        const col = (Math.imul(seed + wi * 193 + attempt * 31, 1013904223) >>> 0) % size;
+        const endR = r + dir[0] * (chars.length - 1), endC = col + dir[1] * (chars.length - 1);
+        if (endR < 0 || endR >= size || endC < 0 || endC >= size) continue;
+        let valid = true;
+        for (let j = 0; j < chars.length; j++) {
+          const rr = r + dir[0] * j, cc = col + dir[1] * j;
+          if (grid[rr][cc] && grid[rr][cc] !== chars[j]) { valid = false; break; }
+        }
+        if (!valid) continue;
+        const path = [];
+        for (let j = 0; j < chars.length; j++) {
+          const rr = r + dir[0] * j, cc = col + dir[1] * j;
+          grid[rr][cc] = chars[j]; path.push(rr + ',' + cc);
+        }
+        placed.push({ id: word.id, path });
+        done = true;
       }
-      k++;
+    });
+    const alphabet = Array.from(ws.map(w => w.letters).join('')).filter(Boolean);
+    const filler = shuffle(alphabet.length ? alphabet : ['ا','ل','م','ن','ر','ب'], seed + 17);
+    let fi = 0;
+    for (let r = 0; r < size; r++) for (let col = 0; col < size; col++) {
+      if (!grid[r][col]) { grid[r][col] = filler[fi++ % filler.length]; }
     }
-    if (j < 0) { i = 0; j = 0; }
-    return {
-      n: n, w: Math.max(a.letters.length, i + 1), h: Math.max(b.letters.length, j + 1),
-      words: [
-        { id: a.id, r: j, c: 0, dir: 'h' },
-        { id: b.id, r: 0, c: i, dir: 'v' }
-      ]
-    };
+    return { n, w: size, h: size, words: placed, grid };
   }
   function levelOf(k, n) {
     const list = pack[k] || [];
+    if (k === 'cross') return endlessCross(n);
     if (n <= list.length) return list[n - 1];
     if (k === 'connect') return endlessConnect(n);
-    if (k === 'cross') return endlessCross(n);
     return endlessPuzzle(n);
   }
-  function cap(k) { return (pack && pack[k] && pack[k].length) || 100; }
+  function cap(k) { return k === 'cross' ? 9999 : ((pack && pack[k] && pack[k].length) || 100); }
 
   function loadPack(done) {
     if (pack) { done(); return; }
@@ -195,15 +213,19 @@
     const traceHint = lang === 'fr' ? 'Faites glisser votre doigt sur les lettres pour former chaque mot.' : lang === 'ar' ? 'اسحب إصبعك فوق الحروف لتكوين كل كلمة.' : 'Drag across the letters to trace each word.';
     const w = lv.w || 6, h = lv.h || 6;
     const map = {};
-    (lv.words || []).forEach(p => {
-      const wd = wordById(p.id);
-      if (!wd) return;
-      for (let k = 0; k < wd.letters.length; k++) {
-        const r = p.dir === 'v' ? p.r + k : p.r;
-        const c = p.dir === 'h' ? p.c + k : p.c;
-        map[r + ',' + c] = wd.letters[k];
-      }
-    });
+    if (lv.grid) {
+      lv.grid.forEach((row, r) => row.forEach((letter, c) => { map[r + ',' + c] = letter; }));
+    } else {
+      (lv.words || []).forEach(p => {
+        const wd = wordById(p.id);
+        if (!wd) return;
+        for (let k = 0; k < wd.letters.length; k++) {
+          const r = p.dir === 'v' ? p.r + k : p.r;
+          const c = p.dir === 'h' ? p.c + k : p.c;
+          map[r + ',' + c] = wd.letters[k];
+        }
+      });
+    }
     let s = barHtml();
     s += '<p class="note">' + esc(t('gameCrossPlay')) + ' · ' + esc(traceHint) + '</p>';
     s += '<div class="game-grid game-trace-grid" role="group" aria-label="Trace the Arabic words" style="grid-template-columns:repeat(' + w + ',minmax(0,1fr))">';
@@ -211,15 +233,17 @@
       for (let c = 0; c < w; c++) {
         const key = r + ',' + c;
         if (!map[key]) { s += '<i class="off" aria-hidden="true"></i>'; continue; }
-        const used = (lv.words || []).some(p => found.indexOf(p.id) >= 0 && (() => {
-          const wd = wordById(p.id); if (!wd) return false;
-          for (let k = 0; k < wd.letters.length; k++) {
-            const rr = p.dir === 'v' ? p.r + k : p.r;
-            const cc = p.dir === 'h' ? p.c + k : p.c;
-            if (rr + ',' + cc === key) return true;
-          }
-          return false;
-        })());
+        const used = (lv.words || []).some(p => found.indexOf(p.id) >= 0 && (
+          p.path ? p.path.indexOf(key) >= 0 : (() => {
+            const wd = wordById(p.id); if (!wd) return false;
+            for (let k = 0; k < wd.letters.length; k++) {
+              const rr = p.dir === 'v' ? p.r + k : p.r;
+              const cc = p.dir === 'h' ? p.c + k : p.c;
+              if (rr + ',' + cc === key) return true;
+            }
+            return false;
+          })()
+        ));
         s += '<button type="button" class="game-cell' + (used ? ' ok' : '') + '" data-trace-cell data-k="' + key + '" aria-label="Arabic letter ' + esc(map[key]) + '">' + esc(map[key]) + '</button>';
       }
     }
@@ -321,7 +345,7 @@
     if (crossGesture.length) {
       const [r1, c1] = crossGesture[crossGesture.length - 1].split(',').map(Number);
       const [r2, c2] = key.split(',').map(Number);
-      if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
+      if (Math.max(Math.abs(r1 - r2), Math.abs(c1 - c2)) !== 1) return;
     }
     crossGesture.push(key);
     document.querySelectorAll('.game-trace-grid [data-trace-cell]').forEach(cell => {
