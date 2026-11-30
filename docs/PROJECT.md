@@ -232,3 +232,11 @@ Stop after each task and wait for the owner to test.
 6. Decide whether to retain the vulnerable, end-of-life Electron 22 runtime for Windows 8/8.1 or drop those legacy OS versions and move to a supported Electron runtime.
 
 - Production Neon branch protection is unavailable on the current plan; a manual snapshot was created before applying the Civic schema. Email/password sign-up is disabled; Civic currently uses Google sign-in only.
+
+
+## Civic connection and public entry points (November 2026)
+
+- Production Neon Auth now uses the project's own Google OAuth provider (standard), and the production Neon Data API is active. The Civic public config function supplies the known public production Auth/Data API URLs when Netlify Functions variables are absent; Netlify runtime variables still override those defaults. Deploy-preview hostnames use the isolated QA branch defaults. These endpoint URLs are public client configuration, not secrets.
+- Civic now has a standalone branded landing and directory page at /civic.html, in addition to the in-app Civic tab. The Asma Clock home header links to Civic and to the moderator dashboard. The moderator dashboard shares the Civic visual identity.
+- The service worker cache is bumped to asma-v52 and includes the Civic landing assets.
+- Native Google sign-in is still a separate implementation requirement. The installed Android shell currently detects native context and blocks the web OAuth redirect because Google rejects embedded WebView OAuth. Android requires a native Google Sign-In plugin, the web OAuth client ID as the server client ID, and an Android OAuth client registered with the exact package name and SHA-1 for each signing certificate. The Electron desktop shell needs its own system-browser/deep-link or native token flow. Do not claim either installed shell has working Google sign-in until those flows are implemented and tested on real signed builds.
