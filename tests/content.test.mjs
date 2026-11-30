@@ -248,7 +248,8 @@ console.log("Qur’anic content, 37-item adhkar, Arabic word search, Island gest
 
 const civicLanding = readFileSync(new URL('../web/civic.html', import.meta.url), 'utf8');
 const civicLandingCss = readFileSync(new URL('../web/civic.css', import.meta.url), 'utf8');
-assert.ok(civicLanding.includes('id="v-civic"') && civicLanding.includes('civic.js'), 'Standalone Civic landing page must mount the real Civic client');
+assert.ok(civicLanding.includes('id="v-civic"') && civicLanding.includes('civic.js') && !civicLanding.includes('window.AsmaCivic.render()'), 'Standalone Civic landing page must mount through the CSP-safe Civic client');
+assert.ok(civicSource.includes("if (document.getElementById('v-civic')) render();"), 'Civic client must auto-render its standalone page without an inline script blocked by CSP');
 assert.ok(civicLanding.includes('admin.html') && civicLanding.includes('CIVIC'), 'Standalone Civic landing page must expose moderator access and brand identity');
 assert.ok(civicLandingCss.includes('.civic-logo-mark') && civicLandingCss.includes('.civic-intro'), 'Civic landing page must include its branded visual system');
 assert.ok(html.includes('href="civic.html"') && html.includes('admin.html'), 'Asma Clock home must expose Civic and moderator entry points');
