@@ -34,6 +34,8 @@ class IslandOverlayService : Service() {
     private var host: FrameLayout? = null
     private var pill: View? = null
     private var pillTime: TextView? = null
+    private var pillStop: TextView? = null
+    private var adhanOn = false
     private var web: WebView? = null
     private var params: WindowManager.LayoutParams? = null
     private var wake: PowerManager.WakeLock? = null
@@ -46,6 +48,10 @@ class IslandOverlayService : Service() {
         }
     }
     private val holdRun = Runnable {
+        if (adhanOn) {
+            armHold()
+            return@Runnable
+        }
         web?.evaluateJavascript(
             "if(window.__island&&window.__island.collapse)window.__island.collapse();",
             null
@@ -140,6 +146,11 @@ class IslandOverlayService : Service() {
         host = box
         pill = pillView
         pillTime = pillView.findViewById(R.id.island_pill_time)
+        pillStop = pillView.findViewById(R.id.island_pill_stop)
+        pillStop?.setOnClickListener {
+            stopService(Intent(this, AdhanPlayerService::class.java))
+            setAdhanUi(false)
+        }
         try {
             wm.addView(box, p)
             paintPill()
@@ -179,6 +190,19 @@ class IslandOverlayService : Service() {
         g.setColor(th.bg)
         g.setStroke(dp(1), th.line)
         pill?.background = g
+        setAdhanUi(adhanOn)
+    }
+
+    private fun setAdhanUi(on: Boolean) {
+        adhanOn = on
+        pillStop?.visibility = if (on && !expanded) View.VISIBLE else View.GONE
+        if (on) {
+            if (!expanded) openExpanded()
+            web?.evaluateJavascript(
+                "if(window.__island&&window.__island.alertAdhan)window.__island.alertAdhan();",
+                null
+            )
+        }
     }
 
     private fun openExpanded() {
@@ -227,7 +251,8 @@ class IslandOverlayService : Service() {
                 main.removeCallbacks(loadWait)
                 injectStore(AsmaStore.read(this@IslandOverlayService))
                 v?.evaluateJavascript(
-                    "if(window.__island&&window.__island.expand)window.__island.expand(0);",
+                    if (adhanOn) "if(window.__island&&window.__island.alertAdhan)window.__island.alertAdhan();"
+                    else "if(window.__island&&window.__island.expand)window.__island.expand(0);",
                     null
                 )
                 showWeb()
@@ -302,6 +327,8 @@ class IslandOverlayService : Service() {
         host = null
         pill = null
         pillTime = null
+        pillStop = null
+        adhanOn = false
         val view = web
         web = null
         if (view != null) {
@@ -450,8 +477,9 @@ class IslandOverlayService : Service() {
         @JavascriptInterface
         fun resize(mode: String, page: Int) {
             main.post {
-                if (mode == "c") closeWeb()
-                else {
+                if (mode == "c") {
+                    if (!adhanOn) closeWeb()
+                } else {
                     if (!expanded) showWeb()
                     applySize(mode, page)
                 }
@@ -498,6 +526,11 @@ class IslandOverlayService : Service() {
         fun stop(ctx: Context) {
             ctx.stopService(Intent(ctx, IslandOverlayService::class.java))
             prefs(ctx).edit().putBoolean(KEY, false).apply()
+        }
+
+        fun notifyAdhan(ctx: Context, playing: Boolean) {
+            val svc = live ?: return
+            svc.main.post { svc.setAdhanUi(playing) }
         }
 
         fun pushStore(ctx: Context, json: String) {

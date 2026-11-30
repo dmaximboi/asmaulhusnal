@@ -1190,8 +1190,9 @@ function armKeep() {
 async function playUrl(src) {
   if (!aud) aud = new Audio();
   try { aud.pause(); } catch (e) { /* ignore */ }
-  aud.loop = true;
+  aud.loop = false;
   aud.preload = 'auto';
+  aud.onended = () => { wantPlay = false; clearInterval(keepT); keepT = 0; };
   aud.src = src;
   try { aud.currentTime = 0; } catch (e) { /* ignore */ }
   aud.onpause = () => { if (wantPlay && !aud.ended) aud.play().catch(() => {}); };
@@ -1204,6 +1205,10 @@ async function playSound(kind, it) {
   if (!aud) aud = new Audio();
   if (S.sound === 'off') return;
   if (kind !== 'adhan' || S.sound === 'chime') { chime(); return; }
+  if (capPlugin('AsmaAlarms')) {
+    wantPlay = true;
+    return;
+  }
   wantPlay = true;
   if (S.sound === 'file') {
     try {
@@ -1416,10 +1421,13 @@ function fireAlert(it, at) {
   const body = dua ? dua.ar : (it.fast ? t('fastAlertBody') : fmtHM(at));
   const useAdhan = !!it.adhan;
   playSound(useAdhan ? 'adhan' : 'chime', it);
-  const hold = 12 * 60 * 1000;
-  const bar = toast(title, { big: true, ms: 0, action: t('stop'), onAction: stopSound });
-  if (aud) {
-    aud.onended = () => { if (bar && bar.parentNode) bar.remove(); };
+  const bar = toast(title, { big: true, ms: useAdhan ? 0 : 12000, action: useAdhan ? t('stop') : null, onAction: stopSound });
+  if (aud && useAdhan) {
+    const prev = aud.onended;
+    aud.onended = () => {
+      if (typeof prev === 'function') prev();
+      if (bar && bar.parentNode) bar.remove();
+    };
   }
   if (S.notif && 'Notification' in window && Notification.permission === 'granted') {
     const opts = { body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'asma-' + it.id, renotify: true, lang: S.lang, dir: S.lang === 'ar' ? 'rtl' : 'ltr', silent: true };

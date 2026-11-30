@@ -321,6 +321,13 @@ window.addEventListener('keydown', e => { if (e.key === 'ArrowDown') go(1); else
 
 /* clicks */
 isl.addEventListener('click', e => {
+  const stopBtn = e.target.closest('[data-act="stop"]');
+  if (stopBtn) {
+    e.stopPropagation();
+    stopSound();
+    collapse();
+    return;
+  }
   if (mode === 'c') { expand(0); return; }
   const dot = e.target.closest('#dots i');
   if (dot) { cur = +dot.dataset.d; if (cur === 1) resetCal(); apply(); noteTouch(); return; }
@@ -334,8 +341,7 @@ isl.addEventListener('click', e => {
     const k = dkey(new Date()), f = Object.assign({}, rawStore().fasting || {});
     if (f[k]) delete f[k]; else f[k] = true;
     patchStore({ fasting: f }); S.fasting = f; renderActive();
-  } else if (a === 'stop') { stopSound(); collapse(); }
-  else if (a === 'dismiss') { collapse(); }
+  } else if (a === 'dismiss') { collapse(); }
 });
 isl.addEventListener('dblclick', e => { if (desk && !e.target.closest('button')) desk.openApp(); });
 
@@ -396,9 +402,9 @@ async function playSound(kind, it) {
   wantPlay = true; playing = true; holdAwake(true);
   if (!aud) aud = new Audio();
   aud.preload = 'auto';
-  aud.loop = true;
+  aud.loop = false;
   aud.onended = endAdhan;
-  aud.onpause = () => { if (wantPlay && !aud.ended) aud.play().catch(() => {}); };
+  aud.onpause = () => { if (wantPlay && aud && !aud.ended) aud.play().catch(() => {}); };
   if (S.sound === 'file') {
     try {
       const b = await idbGet('adhan');
@@ -534,5 +540,17 @@ setInterval(() => tick(false), 1000);
 if (desk) desk.ignore(true);
 
 /* test hooks */
-window.__island = { expand, collapse, go, fire: id => { const it = S.routine.find(x => x.id === id); if (it) showAlert(it, new Date()); }, state: () => ({ mode, cur }) };
+window.__island = {
+  expand,
+  collapse,
+  go,
+  fire: id => { const it = S.routine.find(x => x.id === id); if (it) showAlert(it, new Date()); },
+  alertAdhan: () => {
+    if (wantPlay && mode === 'al') { apply(); return; }
+    const np = nextPrayer(new Date());
+    const it = S.routine.find(x => x.key === np.key && x.adhan) || { id: np.key, key: np.key, adhan: true, on: true };
+    showAlert(it, np.at || new Date());
+  },
+  state: () => ({ mode, cur })
+};
 })();

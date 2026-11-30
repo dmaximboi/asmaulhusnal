@@ -51,7 +51,8 @@ class AdhanPlayerService : Service() {
             }
         }
         play(if (test) "test" else key)
-        return START_REDELIVER_INTENT
+        if (!test) IslandOverlayService.notifyAdhan(this, true)
+        return START_NOT_STICKY
     }
 
     private fun play(key: String) {
@@ -68,16 +69,23 @@ class AdhanPlayerService : Service() {
             val fd = resources.openRawResourceFd(res)
             mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
             fd.close()
-            mp.isLooping = key != "test"
-            mp.setOnCompletionListener { stopSelf() }
-            mp.setOnErrorListener { _, _, _ -> stopSelf(); true }
+            mp.isLooping = false
+            mp.setOnCompletionListener {
+                IslandOverlayService.notifyAdhan(this, false)
+                stopSelf()
+            }
+            mp.setOnErrorListener { _, _, _ ->
+                IslandOverlayService.notifyAdhan(this, false)
+                stopSelf()
+                true
+            }
             mp.prepare()
             mp.start()
             player = mp
             val pm = getSystemService(POWER_SERVICE) as PowerManager
             wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "asma:adhan").also {
                 it.setReferenceCounted(false)
-                it.acquire(12L * 60L * 60L * 1000L)
+                it.acquire(6L * 60L * 1000L)
             }
         } catch (_: Exception) {
             stopSelf()
@@ -137,6 +145,7 @@ class AdhanPlayerService : Service() {
     }
 
     override fun onDestroy() {
+        IslandOverlayService.notifyAdhan(this, false)
         releasePlayer()
         super.onDestroy()
     }

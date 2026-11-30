@@ -121,11 +121,14 @@ assert.ok(gameSource.includes('const dirs = [[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,
 assert.ok(gameSource.includes('const twice = 2 * error') && gameSource.includes('Pointer events can skip cells'), 'Fast finger movement must interpolate skipped Word Cross cells');
 assert.ok(gameSource.includes("k === 'cross' ? 9999"), 'Word Cross should continue beyond the original fixed level pack');
 assert.ok(islandSource.includes("t('stopAdhan')"), 'The Island must expose an explicit Stop Adhan action');
+assert.ok(islandSource.includes('aud.loop = false') && !islandSource.includes('aud.loop = true'), 'Island adhan must play once, not loop');
+assert.ok(appSource.includes('aud.loop = false') && !appSource.includes('aud.loop = true'), 'In-app adhan must play once, not loop');
+assert.ok(readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/AdhanPlayerService.kt', import.meta.url), 'utf8').includes('mp.isLooping = false'), 'Android adhan must play the recording once');
 assert.ok(islandSource.includes('function finishIslandGesture'), 'Island swipe navigation must have a shared pointer completion handler');
 assert.ok(islandSource.includes('mode === \'e\' && dy > 32'), 'Swiping up should move to the next Island page');
 assert.ok(islandCss.includes('touch-action:none'), 'Island must accept touch swipes without browser gesture interception');
 assert.ok(appCss.includes('.game-trace-grid.word-search .game-cell'), 'Word-search tiles must be compact');
-assert.ok(sw.includes('asma-v50'), 'Offline cache must refresh after the game and Island changes');
+assert.ok(sw.includes('asma-v51'), 'Offline cache must refresh after the game and Island changes');
 
 
 const adhkarContext = { window: {} };
@@ -158,7 +161,7 @@ assert.match(adhkar.find(item => item.id === 30).note, /da.if|weak/i, 'The weak 
 assert.match(adhkar.find(item => item.id === 15).note, /fabricated|weak/i, 'Unverified wording must not be presented as authenticated');
 assert.ok(html.includes('<script src="adhkar.js"></script>'), 'The app must load the adhkar collection');
 assert.ok(sw.includes("'adhkar.js'"), 'The service worker must cache adhkar data offline');
-assert.ok(sw.includes('asma-v50'), 'Offline cache must refresh after adding the adhkar collection');
+assert.ok(sw.includes('asma-v51'), 'Offline cache must refresh after adding the adhkar collection');
 assert.ok(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8').includes("duaTab === 'morning' || duaTab === 'evening'"), 'Both morning and evening tabs must render the adhkar collection');
 
 
@@ -174,7 +177,7 @@ assert.ok(desktopMain.includes('contextIsolation: true') && desktopMain.includes
 assert.ok(appSource.includes("tab === 'civic'") && appSource.includes("tabCivic"), 'Civic navigation must be wired in all app languages');
 assert.ok(appSource.includes('sourceHisnLink') && appSource.includes('sourceDorarLink') && appSource.includes('Dua & Adhkar App'), 'Settings must credit the Qur’an, hadith, Hisn al-Muslim, grading and Dua & Adhkar app sources');
 assert.ok(appSource.includes('aboutTitle') && appSource.includes('aboutBody') && appSource.includes('about-app'), 'Settings must include a multilingual About Asma Clock section before the source credits');
-assert.ok(sw.includes("'civic.js'") && sw.includes('asma-v50'), 'Civic client must be cached and invalidate the previous offline cache');
+assert.ok(sw.includes("'civic.js'") && sw.includes('asma-v51'), 'Civic client must be cached and invalidate the previous offline cache');
 
 const rootPackage = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const desktopPackage = JSON.parse(readFileSync(new URL('../desktop/package.json', import.meta.url), 'utf8'));
