@@ -15,7 +15,11 @@ on:
     paths:
       - "package.json"
       - "package-lock.json"
-      - "desktop/package.json"
+      - "desktop/**"
+      - "android/**"
+      - "web/**"
+      - "netlify/**"
+      - "db/**"
       - ".github/workflows/security-audit.yml"
 
 permissions:
