@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10130f">
+<meta name="description" content="Civic by Asma Clock — discover trusted local skills, useful services and people in your community.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://esm.sh; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org https://ik.imagekit.io https://unpkg.com; font-src 'self'; connect-src 'self' https://*.neon.tech https://esm.sh https://unpkg.com https://*.tile.openstreetmap.org https://upload.imagekit.io; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Civic — Asma Clock</title>
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="civic.css">
+</head>
+<body class="civic-page">
+<header class="civic-sitebar">
+  <a class="civic-logo" href="app.html" aria-label="Asma Clock home">
+    <span class="civic-logo-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48"><path d="M24 3 29.5 18.5 45 24 29.5 29.5 24 45 18.5 29.5 3 24 18.5 18.5Z"/><circle cx="24" cy="24" r="4"/></svg>
+    </span>
+    <span><strong>ASMA CLOCK</strong><small>COMMUNITY · CIVIC</small></span>
+  </a>
+  <nav class="civic-site-nav">
+    <a href="app.html">Asma Clock</a>
+    <a class="civic-mod-link" href="admin.html">Moderator sign in</a>
+  </nav>
+</header>
+<main class="civic-main">
+  <section class="civic-intro">
+    <div class="civic-eyebrow"><span></span> A COMMUNITY DIRECTORY</div>
+    <h1>Good people.<br><em>Useful connections.</em></h1>
+    <p>Discover local skills and services, find the help you need, or make your own work easier to find.</p>
+    <div class="civic-intro-links">
+      <a href="#directory" class="civic-primary">Explore the directory <span>↘</span></a>
+      <a href="admin.html" class="civic-secondary">Moderator access</a>
+    </div>
+    <div class="civic-principles">
+      <div><b>01</b><span>Discover nearby services</span></div>
+      <div><b>02</b><span>Offer your skills</span></div>
+      <div><b>03</b><span>Reviewed before listing</span></div>
+    </div>
+  </section>
+  <section class="civic-directory-section" id="directory">
+    <div class="civic-section-heading">
+      <div><span class="civic-eyebrow">THE DIRECTORY</span><h2>Find your next connection</h2></div>
+      <a href="admin.html">Moderator sign in ↗</a>
+    </div>
+    <div id="v-civic"></div>
+  </section>
+</main>
+<footer class="civic-footer">
+  <a class="civic-footer-brand" href="app.html">ASMA CLOCK</a>
+  <span>Civic is a community directory. Listings are reviewed before publication; users should make their own checks before engaging a service provider.</span>
+  <a href="admin.html">Moderator access</a>
+</footer>
+<script src="civic.js"></script>
+<script>if (window.AsmaCivic) window.AsmaCivic.render();</script>
+</body>
+</html>
