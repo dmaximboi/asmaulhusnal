@@ -264,5 +264,5 @@ assert.ok(mainActivity.includes('registerPlugin(GoogleCredentialPlugin.class)'),
 assert.ok(androidGradle.includes('androidx.credentials:credentials:1.3.0') && androidGradle.includes('googleid:1.1.1'), 'Android must include Credential Manager and Google ID dependencies');
 assert.ok(civicAdminAllowlist.includes('mztasmith@gmail.com') && civicAdminAllowlist.includes('dmaximboi@gmail.com'), 'The approved moderator email allowlist must include both owner-approved accounts');
 assert.ok(civicAdminAllowlist.includes('u."emailVerified" is true') && civicAdminAllowlist.includes('coalesce(u.banned, false) is false'), 'Email allowlisting must require a verified, unbanned Neon Auth user');
-assert.ok(app.includes('https://asmaulhusnal.netlify.app') && app.includes('connect-src'), 'Android CSP must allow the Civic Netlify configuration endpoint');
+assert.ok(html.includes('https://asmaulhusnal.netlify.app') && html.includes('connect-src'), 'Android CSP must allow the Civic Netlify configuration endpoint');
 assert.ok(civicSource.includes('idToken:{token:credential.idToken}'), 'Native Google ID tokens must be exchanged through Neon Auth, not trusted locally');
