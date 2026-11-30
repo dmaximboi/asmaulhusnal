@@ -129,7 +129,7 @@
       '<div class="pagehead"><div><span class="sm">COMMUNITY DIRECTORY</span><h2>'+esc(t('title'))+'</h2></div><span class="civic-mark">C</span></div>' +
       '<section class="civic-hero"><h3>'+esc(t('lead'))+'</h3><p>'+esc(t('intro'))+'</p></section>' +
       '<div class="civic-status" id="civic-status">'+esc(t('loading'))+'</div>' +
-      '<section class="civic-auth card"><div id="civic-user">'+esc(t('auth'))+'</div><div class="civic-actions"><button class="btn pri" data-civic="google">'+esc(t('signIn'))+'</button><button class="btn" data-civic="signout" hidden>'+esc(t('signOut'))+'</button><a class="btn" href="admin.html">'+esc(t('adminAccess'))+'</a></div></section>' +
+      '<section class="civic-auth card"><div id="civic-user">'+esc(t('auth'))+'</div><div class="civic-actions"><button class="btn pri" data-civic="google">'+esc(t('signIn'))+'</button><button class="btn" data-civic="signout" hidden>'+esc(t('signOut'))+'</button></div></section>' +
       '<section class="civic-search card"><h3>'+esc(t('results'))+'</h3><div class="civic-search-row"><input id="civic-query" type="search" placeholder="'+esc(t('search'))+'"><button class="btn pri" data-civic="search">'+esc(t('searchBtn'))+'</button></div><button class="btn civic-locate" data-civic="locate">'+esc(t('near'))+'</button><div id="civic-results-map" class="civic-map civic-results-map" aria-label="Approximate service locations"></div><div id="civic-results" class="civic-results"><p class="note">'+esc(t('locationRequired'))+'</p></div></section>' +
       '<section class="card civic-register" id="civic-register" hidden><h3>'+esc(t('register'))+'</h3><p class="note">'+esc(t('privacy'))+'</p><p class="note">'+esc(t('trust'))+'</p>' +
       '<form id="civic-form">' +
@@ -212,6 +212,10 @@
       if (user) await loadMap();
       if (selectedLat!=null && selectedLon!=null && map) { map.setView([selectedLat,selectedLon],15); setPin(selectedLat,selectedLon); }
       await search();
+      const accessState=new URLSearchParams(location.search).get('access');
+      if (accessState==='denied') status('This Google account is not authorised to moderate Civic.',true);
+      else if (accessState==='signin') status('Sign in with Google to continue.',true);
+      if (accessState) history.replaceState({},'',location.pathname+location.hash);
     } catch (err) {
       status(t('notReady')+' '+(err && err.message ? err.message : ''),true);
     } finally { booting=false; }
@@ -461,6 +465,10 @@
       const {data,error}=await client.rpc('is_directory_admin');
       if (error) throw error;
       const isAdmin=data===true || (Array.isArray(data) && data[0]===true);
+      if (isAdmin && document.body.classList.contains('civic-page') && location.pathname.endsWith('/civic.html')) {
+        location.replace('civic-review-portal-7m4q9x.html');
+        return;
+      }
       panel.hidden=!isAdmin;
       if (isAdmin) await loadModerationQueue();
     } catch (_) { panel.hidden=true; }
@@ -638,28 +646,6 @@
     el.innerHTML=htmlShell(); rendered=true; bind();
     boot();
   }
-  function bindModeratorLinks() {
-    if (document.documentElement.dataset.civicModeratorBound) return;
-    document.documentElement.dataset.civicModeratorBound='1';
-    document.addEventListener('click',async event=>{
-      const link=event.target.closest('[data-open-moderator]');
-      if(!link) return;
-      const cap=window.Capacitor;
-      if(cap && typeof cap.isNativePlatform==='function' && cap.isNativePlatform()) {
-        event.preventDefault();
-        const nativeAuth=nativePlugin('GoogleCredential');
-        if(cap.getPlatform && cap.getPlatform()==='android' && nativeAuth && nativeAuth.openModerator) {
-          try { await nativeAuth.openModerator(); } catch (_) { status(t('signInError'),true); }
-        } else if(window.asmaDesktop && window.asmaDesktop.openUrl) {
-          window.asmaDesktop.openUrl('https://asmaulhusnal.netlify.app/admin.html');
-        }
-      } else if(window.asmaDesktop && window.asmaDesktop.openUrl) {
-        event.preventDefault();
-        window.asmaDesktop.openUrl('https://asmaulhusnal.netlify.app/admin.html');
-      }
-    });
-  }
-  bindModeratorLinks();
   window.AsmaCivic={render};
   if (document.getElementById('v-civic')) render();
 })();
