@@ -252,3 +252,17 @@ assert.ok(civicLanding.includes('id="v-civic"') && civicLanding.includes('civic.
 assert.ok(civicLanding.includes('admin.html') && civicLanding.includes('CIVIC'), 'Standalone Civic landing page must expose moderator access and brand identity');
 assert.ok(civicLandingCss.includes('.civic-logo-mark') && civicLandingCss.includes('.civic-intro'), 'Civic landing page must include its branded visual system');
 assert.ok(html.includes('href="civic.html"') && html.includes('admin.html'), 'Asma Clock home must expose Civic and moderator entry points');
+
+const civicNativePlugin = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/GoogleCredentialPlugin.java', import.meta.url), 'utf8');
+const civicAdminAllowlist = readFileSync(new URL('../db/migrations/002_civic_admin_email_allowlist.sql', import.meta.url), 'utf8');
+const androidGradle = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
+const mainActivity = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/MainActivity.java', import.meta.url), 'utf8');
+assert.ok(civicNativePlugin.includes('CredentialManager') && civicNativePlugin.includes('GoogleIdTokenCredential'), 'Android Civic auth must use the native Google Credential Manager');
+assert.ok(civicNativePlugin.includes('setFilterByAuthorizedAccounts(false)'), 'Native Google sign-in must permit selecting an account not previously authorised');
+assert.ok(civicNativePlugin.includes('MODERATOR_URL') && civicNativePlugin.includes('Intent.ACTION_VIEW'), 'Android moderator access must open the secure browser');
+assert.ok(mainActivity.includes('registerPlugin(GoogleCredentialPlugin.class)'), 'Android must register the native Google credential bridge');
+assert.ok(androidGradle.includes('androidx.credentials:credentials:1.3.0') && androidGradle.includes('googleid:1.1.1'), 'Android must include Credential Manager and Google ID dependencies');
+assert.ok(civicAdminAllowlist.includes('mztasmith@gmail.com') && civicAdminAllowlist.includes('dmaximboi@gmail.com'), 'The approved moderator email allowlist must include both owner-approved accounts');
+assert.ok(civicAdminAllowlist.includes('u."emailVerified" is true') && civicAdminAllowlist.includes('coalesce(u.banned, false) is false'), 'Email allowlisting must require a verified, unbanned Neon Auth user');
+assert.ok(app.includes('https://asmaulhusnal.netlify.app') && app.includes('connect-src'), 'Android CSP must allow the Civic Netlify configuration endpoint');
+assert.ok(civicSource.includes('idToken:{token:credential.idToken}'), 'Native Google ID tokens must be exchanged through Neon Auth, not trusted locally');
