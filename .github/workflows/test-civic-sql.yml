@@ -47,10 +47,10 @@ jobs:
           CREATE ROLE authenticated NOLOGIN;
           CREATE SCHEMA auth;
           CREATE SCHEMA neon_auth;
-          CREATE TABLE neon_auth.\"user\" (
+          CREATE TABLE neon_auth."user" (
             id uuid PRIMARY KEY,
             email text NOT NULL,
-            \"emailVerified\" boolean NOT NULL DEFAULT false,
+            "emailVerified" boolean NOT NULL DEFAULT false,
             banned boolean NOT NULL DEFAULT false
           );
           CREATE FUNCTION auth.user_id()
