@@ -187,6 +187,11 @@ assert.equal(rootPackage.devDependencies['@capacitor/cli'], '6.2.2', 'Capacitor 
 assert.equal(rootPackage.overrides.tar, '7.5.24', 'Capacitor tooling must use patched node-tar');
 assert.equal(rootPackage.overrides.glob, '14.0.3', 'Capacitor tooling must use patched glob');
 assert.equal(desktopPackage.devDependencies['electron-builder'], '26.18.1', 'Windows packaging must use the patched electron-builder line');
+assert.equal(desktopPackage.devDependencies.electron, '45.5.0', 'Windows runtime must use supported Electron 45');
+assert.equal(desktopPackage.overrides['extract-zip'], '2.0.2', 'Windows packaging must use patched extract-zip');
+assert.equal(desktopPackage.build.nsis.include, 'build/installer.nsh', 'The Windows installer must enforce the minimum OS version');
+const installerGuard = readFileSync(new URL('../desktop/build/installer.nsh', import.meta.url), 'utf8');
+assert.ok(installerGuard.includes('CurrentBuildNumber') && installerGuard.includes('17763'), 'The installer must reject Windows builds older than Windows 10 1809');
 const appVersion = JSON.parse(readFileSync(new URL('../web/version.json', import.meta.url), 'utf8'));
 const androidBuild = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
 assert.equal(appVersion.apkCode, 16, 'Web update manifest and Android build code must advance together');
