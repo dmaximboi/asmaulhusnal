@@ -6,7 +6,7 @@ create table if not exists public.directory_admin_email_allowlist (
 );
 
 alter table public.directory_admin_email_allowlist enable row level security;
-revoke all on table public.directory_admin_email_allowlist from public, anon, authenticated;
+revoke all on table public.directory_admin_email_allowlist from public;
 
 insert into public.directory_admin_email_allowlist (email)
 values ('mztasmith@gmail.com'), ('dmaximboi@gmail.com')
