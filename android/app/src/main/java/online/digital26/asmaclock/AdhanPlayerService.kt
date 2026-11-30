@@ -11,21 +11,22 @@ import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.os.Build
-import android.os.Handler
 import android.os.IBinder
-import android.os.Looper
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 
 class AdhanPlayerService : Service() {
     private var player: MediaPlayer? = null
     private var wake: PowerManager.WakeLock? = null
-    private val handler = Handler(Looper.getMainLooper())
-    private val stopLater = Runnable { stopSelf() }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            stopForeground(true)
+            stopSelf()
+            return START_NOT_STICKY
+        }
         ensureChannel(this)
         val test = intent?.getBooleanExtra(ExactAlarmScheduler.EXTRA_TEST, false) == true
         val key = intent?.getStringExtra(ExactAlarmScheduler.EXTRA_KEY) ?: if (test) "test" else "isha"
@@ -50,8 +51,6 @@ class AdhanPlayerService : Service() {
             }
         }
         play(if (test) "test" else key)
-        handler.removeCallbacks(stopLater)
-        handler.postDelayed(stopLater, 12L * 60L * 1000L)
         return START_REDELIVER_INTENT
     }
 
@@ -69,6 +68,7 @@ class AdhanPlayerService : Service() {
             val fd = resources.openRawResourceFd(res)
             mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
             fd.close()
+            mp.isLooping = key != "test"
             mp.setOnCompletionListener { stopSelf() }
             mp.setOnErrorListener { _, _, _ -> stopSelf(); true }
             mp.prepare()
@@ -77,7 +77,7 @@ class AdhanPlayerService : Service() {
             val pm = getSystemService(POWER_SERVICE) as PowerManager
             wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "asma:adhan").also {
                 it.setReferenceCounted(false)
-                it.acquire(12L * 60L * 1000L)
+                it.acquire(12L * 60L * 60L * 1000L)
             }
         } catch (_: Exception) {
             stopSelf()
@@ -99,7 +99,7 @@ class AdhanPlayerService : Service() {
             flags = flags or PendingIntent.FLAG_IMMUTABLE
         }
         val tap = PendingIntent.getActivity(this, if (test) 0 else 1, open, flags)
-        return NotificationCompat.Builder(this, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notify)
             .setContentTitle(title)
             .setContentText(body)
@@ -108,7 +108,12 @@ class AdhanPlayerService : Service() {
             .setOngoing(true)
             .setContentIntent(tap)
             .setSilent(true)
-            .build()
+        if (!test) {
+            val stop = Intent(this, AdhanPlayerService::class.java).setAction(ACTION_STOP)
+            val stopTap = PendingIntent.getService(this, 2, stop, flags)
+            builder.addAction(R.drawable.ic_notify, getString(R.string.stop_adhan), stopTap)
+        }
+        return builder.build()
     }
 
     private fun releasePlayer() {
@@ -132,12 +137,12 @@ class AdhanPlayerService : Service() {
     }
 
     override fun onDestroy() {
-        handler.removeCallbacks(stopLater)
         releasePlayer()
         super.onDestroy()
     }
 
     companion object {
+        const val ACTION_STOP = "online.digital26.asmaclock.STOP_ADHAN"
         const val CHANNEL_ID = "asma-adhan"
         const val NOTIF_TEST = 2601
         const val NOTIF_ADHAN = 2701

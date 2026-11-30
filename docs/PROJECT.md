@@ -209,3 +209,26 @@ The code is intended to be open source (MIT or Apache-2.0, to be confirmed with 
 2. Add a minimal Node test for core.js prayer times (3 cities, known values supplied by the owner).
 3. Create the Android project with Capacitor in android/ and a test screen that schedules an exact notification 1 minute from now.
 Stop after each task and wait for the owner to test.
+
+
+## 1.10 finishing-pass security and deployment notes
+
+- The shared Capacitor runtime, CLI and Android package are pinned to 6.2.2. The root lockfile overrides `tar` to 7.5.24 and `glob` to 14.0.3. The repeatable root dependency audit reported zero vulnerabilities after these updates.
+- Windows packaging uses `electron-builder` 26.18.1. The Electron runtime remains 22.3.27 because it is the legacy line retained for Windows 8/8.1 compatibility. Electron 22 is end-of-life; the current Windows dependency audit still reports two high and six moderate findings, including Electron runtime advisories and the unpatched `extract-zip` dependency. Do not describe the legacy Windows build as fully security-clean.
+- Both Electron windows now set `contextIsolation: true`, `nodeIntegration: false` and `sandbox: true`. The preload only exposes the narrow IPC bridge.
+- Civic's image-upload function now validates the Neon Auth issuer and audience, EdDSA algorithm, Ed25519 JWK type/curve, key ID, signature, role and token expiry. Its public readiness flag requires the ImageKit private key/endpoint and the Neon Auth base/JWKS URLs before it reports profile-photo uploads as ready. No ImageKit public key is needed: the Netlify function uploads server-side using the private key.
+- Netlify's HTTP CSP now allows the resources needed by Civic (Neon, esm.sh, Leaflet/unpkg, OpenStreetMap and ImageKit); the app's page-level CSP remains the tighter policy for each page. Netlify deploy previews call their own same-origin functions so preview testing does not write to the production Civic backend. Runtime Neon variables must be entered in Netlify's Functions-scoped environment settings; `netlify.toml` values are build-only and are not available inside functions.
+- Civic search cards now map the database RPC's actual `service_category` and `service_description` response fields.
+- Added `web/admin.html`, `web/admin.js` and `web/admin.css` as a standalone Google sign-in moderator dashboard. It checks `is_directory_admin()` before exposing the queue; Google sign-in alone does not confer admin rights. Civic links to the dashboard.
+- Runtime tests exercise Civic readiness and valid/invalid Neon JWT upload requests. The normal test command runs both content checks and these runtime tests.
+
+### Still requires account configuration or a product decision
+
+1. The owner reports that the production Neon variables have now been added in Netlify. Verify them through a fresh production function deployment. Add the QA Neon values separately under Deploy Previews. Add `IMAGEKIT_PRIVATE_KEY` and `IMAGEKIT_URL_ENDPOINT` in Netlify Functions scope when photo uploads are required. No ImageKit public key is required, and the private key must never be exposed to the browser. Exact Neon URLs are in `db/README.md`.
+2. Replace the shared development Google provider with the project's own Google OAuth client ID and client secret in production and QA Neon Auth. The current Neon provider type is still `shared`; the project owner updated its shared key, but this is not an owned production OAuth client. The production and QA origins are already allowlisted.
+3. Open `/admin.html`, sign in once with the production Google provider, then bootstrap the first Civic moderator using the account ID shown by the dashboard and add it to `public.directory_admins` after confirming it belongs to the owner.
+4. Native Google sign-in / browser-return handling remains unfinished for the installed Android and Electron shells. Civic can be browsed where anonymous directory access is enabled, but native registration and profile management must not be claimed as complete.
+5. Complete physical Android-device tests for Adhan lifecycle, overlay gestures, background playback, permissions and reboot/resume behaviour.
+6. Decide whether to retain the vulnerable, end-of-life Electron 22 runtime for Windows 8/8.1 or drop those legacy OS versions and move to a supported Electron runtime.
+
+- Production Neon branch protection is unavailable on the current plan; a manual snapshot was created before applying the Civic schema. Email/password sign-up is disabled; Civic currently uses Google sign-in only.

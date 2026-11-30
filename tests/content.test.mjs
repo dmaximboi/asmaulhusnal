@@ -1,0 +1,244 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const context = { window: {} };
+vm.runInNewContext(readFileSync(new URL('../web/rabbana.js', import.meta.url), 'utf8'), context);
+const entries = context.window.AsmaRabbana;
+
+assert.ok(Array.isArray(entries), 'Rabbana data must be an array');
+assert.equal(entries.length, 40, 'The collection must contain 40 entries');
+assert.equal(new Set(entries.map(item => item.id)).size, 40, 'Every entry must have a unique ID');
+for (const item of entries) {
+  assert.ok(item.ar && item.tr && item.en && item.fr && item.ref, `Entry ${item.id} is missing required content`);
+  assert.match(item.ref, /^Qur'an \d+:\d+$/, `Entry ${item.id} needs a Qur'an verse reference`);
+}
+const games = JSON.parse(readFileSync(new URL('../web/content/games.json', import.meta.url), 'utf8'));
+const wordById = new Map(games.words.map(word => [word.id, word]));
+assert.ok(games.cross.length >= 30, 'Arabic Word Cross must contain at least 30 levels');
+for (const level of games.cross) {
+  assert.ok(level.words.length >= 2, `Cross level ${level.n} must contain multiple words`);
+  const cells = new Map();
+  for (const placement of level.words) {
+    const word = wordById.get(placement.id);
+    assert.ok(word, `Cross level ${level.n} references missing word ${placement.id}`);
+    for (let i = 0; i < word.letters.length; i++) {
+      const row = placement.dir === 'v' ? placement.r + i : placement.r;
+      const col = placement.dir === 'h' ? placement.c + i : placement.c;
+      assert.ok(row >= 0 && row < level.h && col >= 0 && col < level.w, `Cross level ${level.n} has an out-of-bounds cell`);
+      const key = row + ',' + col;
+      if (cells.has(key)) assert.equal(cells.get(key), word.letters[i], `Cross level ${level.n} has an invalid crossing`);
+      cells.set(key, word.letters[i]);
+    }
+  }
+}
+const schema = readFileSync(new URL('../db/migrations/001_civic_directory.sql', import.meta.url), 'utf8');
+const appSource = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+for (const table of ['directory_profiles', 'directory_private_locations', 'directory_services', 'directory_reports', 'directory_admins']) {
+  assert.ok(schema.includes(`alter table public.${table} enable row level security`), `${table} must have RLS enabled`);
+}
+assert.ok(schema.includes('auth.user_id()'), 'Ownership must use the authenticated Neon user ID');
+assert.ok(schema.includes('directory_protect_profile_moderation'), 'Profile approval must be moderator-controlled');
+assert.ok(schema.includes('directory_protect_service_moderation'), 'Service approval must be moderator-controlled');
+const saveRpc = schema.slice(schema.indexOf('create or replace function public.directory_save_profile'), schema.indexOf('revoke all on function public.directory_save_profile'));
+assert.ok(saveRpc.includes('security definer') && saveRpc.includes('auth.user_id()'), 'The save RPC must use a narrow privileged function while binding writes to the authenticated owner');
+const publicViewsStart = schema.indexOf('create or replace view public.directory_public_profiles');
+const publicViewsEnd = schema.indexOf('-- Remove inherited/default grants', publicViewsStart);
+const publicViews = schema.slice(publicViewsStart, publicViewsEnd);
+assert.ok(!/latitude|longitude/i.test(publicViews), 'Public views must not expose precise coordinates');
+assert.ok(publicViews.includes("case when contact_visibility = 'public'"), 'Phone details must be opt-in public');
+assert.ok(publicViews.includes("case when p.contact_visibility = 'public'"), 'Service cards must respect contact visibility');
+assert.ok(!/grant select on public\.directory_profiles, public\.directory_services to anonymous/i.test(schema), 'Anonymous users must not read base tables');
+
+assert.ok(schema.includes('social_platform text') && schema.includes('social_handle text'), 'Civic profiles must support a named social platform and handle');
+assert.ok(schema.includes('private_address text'), 'A submitted street-address label must be stored in the private location table');
+assert.ok(schema.includes('search_terms text[]'), 'Service listings must support searchable related keywords');
+assert.ok(schema.includes('directory_search_services('), 'Civic must provide a database-backed service search function');
+assert.ok(schema.includes("when c.distance_km < 2 then '0–2 km'"), 'Proximity search must return coarse distance bands');
+const searchFunction = schema.slice(schema.indexOf('returns table ('), schema.indexOf('language plpgsql', schema.indexOf('returns table (')));
+assert.ok(!/\blatitude double precision|\blongitude double precision/i.test(searchFunction), 'The Civic search function must never return exact provider coordinates');
+assert.ok(searchFunction.includes('map_latitude double precision') && searchFunction.includes('map_longitude double precision') && schema.includes('round(loc.latitude::numeric, 2)'), 'Public Civic map pins must be rounded approximate coordinates');
+assert.ok(schema.includes("case when p.contact_visibility = 'public' then p.contact_phone else null end"), 'Search results must keep phone visibility opt-in');
+
+const html = readFileSync(new URL('../web/app.html', import.meta.url), 'utf8');
+const sw = readFileSync(new URL('../web/sw.js', import.meta.url), 'utf8');
+assert.ok(html.includes('<script src="rabbana.js"></script>'), 'The app must load Rabbana data');
+assert.ok(sw.includes("'rabbana.js'"), 'The service worker must cache Rabbana data offline');
+
+const gameSource = readFileSync(new URL('../web/games.js', import.meta.url), 'utf8');
+const islandSource = readFileSync(new URL('../web/island.js', import.meta.url), 'utf8');
+const islandCss = readFileSync(new URL('../web/island.css', import.meta.url), 'utf8');
+const appCss = readFileSync(new URL('../web/style.css', import.meta.url), 'utf8');
+assert.ok(gameSource.includes('Math.min(50, 32 + Math.floor((n - 1) / 10) * 2)'), 'Word Cross should scale from 32 to 50 words as levels advance');
+
+function seededShuffle(input, seed) {
+  const values = input.slice();
+  let state = seed >>> 0 || 1;
+  for (let i = values.length - 1; i > 0; i--) {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    const j = state % (i + 1);
+    [values[i], values[j]] = [values[j], values[i]];
+  }
+  return values;
+}
+function crossPlacementCount(levelNumber) {
+  const bank = games.words.filter(word => word && word.id != null && Array.from(word.letters || '').length >= 3 && Array.from(word.letters || '').length <= 8);
+  const size = Math.min(22, 18 + Math.floor((levelNumber - 1) / 25)), grid = Array.from({ length: size }, () => Array(size).fill(''));
+  const directions = [[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]];
+  const seed = (levelNumber * 7919 + 104729) >>> 0;
+  const targetCount = Math.min(50, 32 + Math.floor((levelNumber - 1) / 10) * 2);
+  const chosen = seededShuffle(bank, seed).slice(0, Math.min(targetCount, bank.length)).sort((a,b) => Array.from(b.letters).length - Array.from(a.letters).length);
+  let placed = 0;
+  chosen.forEach((word, wordIndex) => {
+    const chars = Array.from(word.letters);
+    for (let attempt = 0; attempt < 900; attempt++) {
+      const direction = seededShuffle(directions, seed + wordIndex * 131 + attempt)[0];
+      const row = (Math.imul(seed + wordIndex * 97 + attempt * 17, 1664525) >>> 0) % size;
+      const col = (Math.imul(seed + wordIndex * 193 + attempt * 31, 1013904223) >>> 0) % size;
+      const endRow = row + direction[0] * (chars.length - 1), endCol = col + direction[1] * (chars.length - 1);
+      if (endRow < 0 || endRow >= size || endCol < 0 || endCol >= size) continue;
+      let valid = true;
+      for (let j = 0; j < chars.length; j++) {
+        const rr = row + direction[0] * j, cc = col + direction[1] * j;
+        if (grid[rr][cc] && grid[rr][cc] !== chars[j]) { valid = false; break; }
+      }
+      if (!valid) continue;
+      for (let j = 0; j < chars.length; j++) grid[row + direction[0] * j][col + direction[1] * j] = chars[j];
+      placed++;
+      break;
+    }
+  });
+  return placed;
+}
+const crossCounts = Array.from({ length: 100 }, (_, index) => crossPlacementCount(index + 1));
+assert.ok(Math.min(...crossCounts) >= 32, 'Each of the first 100 generated Word Cross levels must contain at least 32 words');
+assert.equal(crossCounts[0], 32, 'The first Word Cross level should start with 32 words');
+assert.equal(crossCounts[99], 50, 'Word Cross should scale up to 50 words by level 100');
+assert.ok(gameSource.includes('Math.min(50, 32 + Math.floor((n - 1) / 10) * 2)') && gameSource.includes('Math.min(22, 18 + Math.floor((n - 1) / 25))'), 'Word Cross word count and grid size must scale with level');
+
+assert.ok(gameSource.includes('lv.grid'), 'Word Cross should render a full letter-search grid');
+assert.ok(gameSource.includes('const dirs = [[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]]'), 'Word placement must support horizontal, vertical and diagonal directions');
+assert.ok(gameSource.includes('const twice = 2 * error') && gameSource.includes('Pointer events can skip cells'), 'Fast finger movement must interpolate skipped Word Cross cells');
+assert.ok(gameSource.includes("k === 'cross' ? 9999"), 'Word Cross should continue beyond the original fixed level pack');
+assert.ok(islandSource.includes("t('stopAdhan')"), 'The Island must expose an explicit Stop Adhan action');
+assert.ok(islandSource.includes('function finishIslandGesture'), 'Island swipe navigation must have a shared pointer completion handler');
+assert.ok(islandSource.includes('mode === \'e\' && dy > 32'), 'Swiping up should move to the next Island page');
+assert.ok(islandCss.includes('touch-action:none'), 'Island must accept touch swipes without browser gesture interception');
+assert.ok(appCss.includes('.game-trace-grid.word-search .game-cell'), 'Word-search tiles must be compact');
+assert.ok(sw.includes('asma-v50'), 'Offline cache must refresh after the game and Island changes');
+
+
+const adhkarContext = { window: {} };
+vm.runInNewContext(readFileSync(new URL('../web/adhkar.js', import.meta.url), 'utf8'), adhkarContext);
+const adhkar = adhkarContext.window.AsmaAdhkar;
+assert.ok(Array.isArray(adhkar), 'Morning and evening adhkar must load as an array');
+assert.equal(adhkar.length, 37, 'The supplied adhkar collection must contain exactly 37 entries');
+assert.equal(new Set(adhkar.map(item => item.id)).size, 37, 'Adhkar IDs must be unique');
+for (const item of adhkar) {
+  const morning = item.morning || item;
+  const evening = item.evening || item;
+  assert.ok(item.title && item.en && item.ref, `Adhkar ${item.id} needs a title, meaning and source note`);
+  assert.ok(morning.ar && morning.tr, `Morning adhkar ${item.id} needs Arabic and transliteration`);
+  assert.ok(evening.ar && evening.tr, `Evening adhkar ${item.id} needs Arabic and transliteration`);
+}
+assert.ok(adhkar.find(item => item.id === 12).evening.ar.includes('أَمْسَيْنَا'), 'The evening dominion dhikr must use its evening wording');
+assert.ok(adhkar.find(item => item.id === 14).evening.tr.includes('amsayna'), 'The bika dhikr must use the reported evening variant');
+assert.ok(adhkar.find(item => item.id === 25).evening.tr.includes('amsaytu'), 'The witness dhikr must use its evening form');
+assert.ok(adhkar.find(item => item.id === 15).evening.tr.includes('amsaytu'), 'The disputed blessing report must use its evening wording');
+assert.equal(adhkar.find(item => item.id === 15).count, 3, 'The disputed report itself specifies three repetitions');
+assert.ok(adhkar.find(item => item.id === 30).note.includes('disputed'), 'The Abu Dawud 5084 grading disagreement must be disclosed');
+assert.ok(!adhkar.find(item => item.id === 27).tr.includes('wa rasoolaa'), 'The contentment dhikr must match the cited nabiyyan wording');
+assert.equal(adhkar.find(item => item.id === 35).count, 100, 'The general istighfar report specifies 100 repetitions during the day');
+assert.equal(adhkar.find(item => item.id === 23).morningCount, 3, 'The Fajr-specific dhikr count must appear only in the morning tab');
+assert.equal(adhkar.find(item => item.id === 23).eveningCount, null, 'The Fajr-specific dhikr must not show an evening count');
+assert.equal(adhkar.find(item => item.id === 33).eveningCount, null, 'The 100-count morning formula must not be presented as an evening repetition');
+assert.equal(adhkar.find(item => item.id === 15).eveningCount, 3, 'The disputed blessing report itself states three repetitions in the evening as well as morning');
+assert.equal(adhkar.find(item => item.id === 28).eveningCount, undefined, 'The place-stopping refuge dua must not be assigned an unsupported evening repetition count');
+assert.match(adhkar.find(item => item.id === 30).note, /da.if|weak/i, 'The weak Abu Dawud 5084 report must be clearly labelled');
+assert.match(adhkar.find(item => item.id === 15).note, /fabricated|weak/i, 'Unverified wording must not be presented as authenticated');
+assert.ok(html.includes('<script src="adhkar.js"></script>'), 'The app must load the adhkar collection');
+assert.ok(sw.includes("'adhkar.js'"), 'The service worker must cache adhkar data offline');
+assert.ok(sw.includes('asma-v50'), 'Offline cache must refresh after adding the adhkar collection');
+assert.ok(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8').includes("duaTab === 'morning' || duaTab === 'evening'"), 'Both morning and evening tabs must render the adhkar collection');
+
+
+const civicSource = readFileSync(new URL('../web/civic.js', import.meta.url), 'utf8');
+const civicConfig = readFileSync(new URL('../netlify/functions/civic-config.js', import.meta.url), 'utf8');
+const civicImageUpload = readFileSync(new URL('../netlify/functions/civic-image-upload.js', import.meta.url), 'utf8');
+const headersSource = readFileSync(new URL('../web/_headers', import.meta.url), 'utf8');
+const desktopMain = readFileSync(new URL('../desktop/main.js', import.meta.url), 'utf8');
+assert.ok(html.includes('id="v-civic"') && html.includes('data-tab="civic"'), 'Civic must be a first-class app tab');
+assert.ok(html.includes('<script src="civic.js"></script>'), 'Civic client must load in the shared web app');
+assert.ok(headersSource.includes('https://esm.sh') && headersSource.includes('https://*.neon.tech') && headersSource.includes('https://unpkg.com') && headersSource.includes('https://*.tile.openstreetmap.org'), 'The deployed HTTP Content Security Policy must permit Civic SDK, Neon and map resources');
+assert.ok(desktopMain.includes('contextIsolation: true') && desktopMain.includes('nodeIntegration: false') && desktopMain.includes('sandbox: true'), 'Electron windows must use context isolation, disabled Node integration and renderer sandboxing');
+assert.ok(appSource.includes("tab === 'civic'") && appSource.includes("tabCivic"), 'Civic navigation must be wired in all app languages');
+assert.ok(appSource.includes('sourceHisnLink') && appSource.includes('sourceDorarLink') && appSource.includes('Dua & Adhkar App'), 'Settings must credit the Qur’an, hadith, Hisn al-Muslim, grading and Dua & Adhkar app sources');
+assert.ok(appSource.includes('aboutTitle') && appSource.includes('aboutBody') && appSource.includes('about-app'), 'Settings must include a multilingual About Asma Clock section before the source credits');
+assert.ok(sw.includes("'civic.js'") && sw.includes('asma-v50'), 'Civic client must be cached and invalidate the previous offline cache');
+
+const rootPackage = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+const desktopPackage = JSON.parse(readFileSync(new URL('../desktop/package.json', import.meta.url), 'utf8'));
+assert.equal(rootPackage.dependencies['@capacitor/android'], '6.2.2', 'Capacitor Android must remain on the patched 6.2.2 release');
+assert.equal(rootPackage.dependencies['@capacitor/core'], '6.2.2', 'Capacitor core must match the patched Android runtime');
+assert.equal(rootPackage.devDependencies['@capacitor/cli'], '6.2.2', 'Capacitor CLI must match the patched runtime');
+assert.equal(rootPackage.overrides.tar, '7.5.24', 'Capacitor tooling must use patched node-tar');
+assert.equal(rootPackage.overrides.glob, '14.0.3', 'Capacitor tooling must use patched glob');
+assert.equal(desktopPackage.devDependencies['electron-builder'], '26.18.1', 'Windows packaging must use the patched electron-builder line');
+const appVersion = JSON.parse(readFileSync(new URL('../web/version.json', import.meta.url), 'utf8'));
+const androidBuild = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
+assert.equal(appVersion.apkCode, 14, 'Web update manifest and Android build code must advance together');
+assert.equal(appVersion.apkName, '1.10', 'The update manifest must expose the new app version');
+assert.ok(androidBuild.includes('versionCode 14') && androidBuild.includes('versionName "1.10"'), 'Android version metadata must match the web update manifest');
+assert.ok(appSource.includes('const APP_BUILD = 14;') && appSource.includes("const APP_NAME = '1.10';"), 'The app runtime must use the same version metadata');
+
+assert.ok(civicSource.includes('@neondatabase/neon-js@0.9.0-beta'), 'Civic must use the official Neon Auth and Data API client');
+assert.ok(civicSource.includes("location.hostname.endsWith('.netlify.app')") && civicSource.includes("NETLIFY_HOST ? '/.netlify/functions'"), 'Netlify deploy previews must use their own functions rather than writing to the production Civic backend');
+assert.ok(civicSource.includes("client.rpc('directory_search_services'"), 'Civic search must query the database, not mock listings');
+assert.ok(civicSource.includes("client.rpc('directory_save_profile'"), 'Civic profile and services must be submitted through the atomic RLS-protected RPC');
+assert.ok(civicSource.includes("client.rpc('directory_my_profile')"), 'Civic private contact fields must be fetched through the owner-only RPC');
+assert.ok(civicSource.includes('client.auth.token()'), 'ImageKit signing must use the Neon JWT endpoint, not the opaque session cookie');
+assert.ok(civicSource.includes('tile.openstreetmap.org') && civicSource.includes('leaflet.circleMarker'), 'Civic must provide a selectable map pin');
+assert.ok(civicSource.includes('renderResultsMap') && civicSource.includes('map_latitude'), 'Civic search must plot only the approximate public service areas');
+assert.ok(civicSource.includes('id="civic-results-map"'), 'The Civic search page must render its approximate location map container');
+assert.ok(civicSource.includes('function groupResults(items)') && civicSource.includes('grouped.get(key).services.push'), 'Civic search results must group multiple services under one person');
+assert.ok(civicSource.includes('service_category:item.service_category') && civicSource.includes('service_description:item.service_description'), 'Grouped Civic cards must map the actual service_category and service_description RPC fields');
+assert.ok(civicSource.includes('limit_count:100'), 'Civic must fetch a broad result set before grouping multiple services per member');
+assert.ok(civicSource.includes('private_address') && civicSource.includes('distance_band'), 'Civic must store the private address and show only approximate distance');
+assert.ok(civicSource.includes("contact_visibility:fd.get('contact_visibility')==='public'?'public':'private'"), 'Civic phone visibility must be opt-in');
+assert.ok(civicConfig.includes('NEON_DATA_API_URL') && !civicConfig.includes('DATABASE_URL'), 'The public config endpoint must expose only the Data API URL, never database credentials');
+assert.ok(civicConfig.includes('NEON_AUTH_JWKS_URL') && civicConfig.includes('IMAGEKIT_URL_ENDPOINT'), 'Photo-upload readiness must require all server-side ImageKit and Neon JWT verification settings');
+assert.ok(civicImageUpload.includes("payload.iss !== issuer") && civicImageUpload.includes("tokenHeader.alg !== 'EdDSA'"), 'Image uploads must verify the Neon Auth issuer and supported signing algorithm');
+assert.ok(civicImageUpload.includes("key.kty === 'OKP'") && civicImageUpload.includes("key.crv === 'Ed25519'"), 'Image uploads must reject signing keys with an unexpected key type or curve');
+assert.ok(civicImageUpload.includes('verifyUserToken') && civicImageUpload.includes('NEON_AUTH_JWKS_URL'), 'Image uploads must require a verified Neon Auth JWT');
+assert.ok(civicImageUpload.includes('4 * 1024 * 1024') && civicImageUpload.includes('upload.imagekit.io'), 'Image uploads must be size-limited and sent server-side to ImageKit');
+assert.ok(civicImageUpload.includes("Buffer.from(privateKey + ':').toString('base64')"), 'ImageKit private credentials must remain server-side');
+assert.ok(!civicSource.includes('IMAGEKIT_PRIVATE_KEY'), 'The browser must never contain the ImageKit private key');
+assert.ok(schema.includes('directory_save_profile(') && schema.includes('security definer'), 'Civic submissions must use the owner-bound, atomic save RPC');
+assert.ok(schema.includes('directory_my_profile()') && schema.includes('from public.directory_profiles p') && schema.includes('where p.user_id = auth.user_id()'), 'Private profile fields must be exposed only through the owner-scoped profile RPC');
+
+const sqlFunctions = [...schema.matchAll(/create or replace function public\.([a-z_]+)/g)].map(match => match[1]);
+assert.equal(sqlFunctions.length, new Set(sqlFunctions).size, 'Civic SQL functions must not be duplicated');
+assert.equal((schema.match(/as \$\$/g) || []).length, (schema.match(/^\$\$;/gm) || []).length, 'Every Civic SQL dollar quote must be closed');
+assert.ok(!/as \$(?!\$)/.test(schema), 'Civic SQL functions must not contain malformed single-dollar delimiters');
+assert.ok(schema.includes('whatsapp_phone text check'), 'Civic profiles must retain a validated WhatsApp number field');
+assert.ok(schema.includes("contact_visibility in ('private', 'public')"), 'Civic phone visibility must default to private rather than imply an unbuilt in-app chat');
+assert.ok(schema.includes("Provide both latitude and longitude, or neither"), 'Civic proximity search must validate coordinate pairs');
+assert.ok(schema.includes("jsonb_typeof(services_payload) is distinct from 'array'"), 'Civic atomic submission must validate JSON arrays safely');
+
+assert.ok(civicSource.includes("client.rpc('is_directory_admin')") && civicSource.includes("client.rpc('directory_moderation_queue')") && civicSource.includes("client.rpc('directory_review_profile'"), 'Civic must include a real moderator review workflow');
+assert.ok(civicSource.includes("location.protocol==='capacitor:'") && civicSource.includes('nativeAuth'), 'The app must not launch broken embedded Google OAuth on native shells');
+assert.ok(civicSource.includes('price_type:priceType'), 'Additional Civic services must use the selected price settings');
+assert.ok(civicSource.includes("cuisine:['cook'") && civicSource.includes('mécanicien') && civicSource.includes('طبخ'), 'Civic keyword matching must support French and Arabic service terms');
+assert.ok(schema.includes('directory_moderation_queue()') && schema.includes('directory_review_profile('), 'Civic moderation must be implemented in protected database functions');
+assert.ok(schema.includes('directory_owns_profile(target_profile_id uuid)') && schema.includes('directory_profile_is_approved(target_profile_id uuid)') && schema.includes('public.directory_owns_profile(profile_id)'), 'Civic RLS must use safe ownership helpers instead of broad profile-table reads');
+
+const saveProfileFunction = schema.slice(schema.indexOf('create or replace function public.directory_save_profile'), schema.indexOf('-- Return private contact fields'));
+assert.ok(saveProfileFunction.includes('security definer') && saveProfileFunction.includes('user_id, display_name') && saveProfileFunction.includes('current_user_id'), 'Civic writes must run through an owner-locked RPC');
+assert.ok(!schema.includes('grant delete on public.directory_profiles to authenticated') && !schema.includes('grant delete on public.directory_services to authenticated') && !schema.includes('grant delete on public.directory_private_locations to authenticated'), 'Civic base tables must not expose direct write grants');
+
+assert.ok(!schema.includes('grant select on public.directory_services to authenticated'), 'Civic users must not read private moderation notes from service rows');
+assert.ok(schema.includes('moderation_note text') && schema.includes('reviewed_by text'), 'Civic moderation decisions must be auditable');
+
+
+
+console.log("Qur’anic content, 37-item adhkar, Arabic word search, Island gestures and Civic integration safety checks passed.");

@@ -6,9 +6,14 @@ on:
     paths:
       - "android/**"
       - "web/**"
+      - "tests/**"
+      - "scripts/**"
+      - "db/**"
       - "package.json"
       - "package-lock.json"
       - "capacitor.config.json"
+      - "netlify/**"
+      - "netlify.toml"
       - ".github/workflows/build-android.yml"
 
 permissions:
@@ -27,6 +32,8 @@ jobs:
           distribution: temurin
           java-version: "17"
       - run: npm ci
+      - name: Validate Qur'anic content and offline assets
+        run: npm test
       - run: npx cap sync android
       - name: Write upload keystore
         env:

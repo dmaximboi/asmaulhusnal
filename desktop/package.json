@@ -1,6 +1,6 @@
 {
   "name": "asma-island",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Asma Island: Arabic clock, Hijri calendar and prayer times in a floating island",
   "main": "main.js",
   "author": "Digital26",
@@ -9,12 +9,12 @@
   "scripts": {
     "sync": "node scripts/sync-web.js",
     "start": "npm run sync && electron .",
-    "dist": "npm run sync && npm run prepare:windows-icon && electron-builder --win --x64",
+    "dist": "npm run sync && npm run prepare:windows-icon && electron-builder --win --x64 --publish never",
     "prepare:windows-icon": "python scripts/create-windows-icon.py"
   },
   "devDependencies": {
     "electron": "22.3.27",
-    "electron-builder": "24.13.3"
+    "electron-builder": "26.18.1"
   },
   "build": {
     "appId": "online.digital26.asmaisland",
@@ -36,9 +36,7 @@
         "nsis",
         "zip"
       ],
-      "icon": "build/icon.ico",
-      "signAndEditExecutable": false,
-      "signDlls": false
+      "icon": "build/icon.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -49,7 +47,6 @@
       "shortcutName": "Asma Island",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico"
-    },
-    "publish": null
+    }
   }
 }

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://esm.sh; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org https://ik.imagekit.io https://unpkg.com; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://raw.githubusercontent.com https://*.neon.build https://*.neon.tech https://esm.sh https://unpkg.com https://*.tile.openstreetmap.org https://upload.imagekit.io; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141414">
+<title>Civic moderation | Asma Clock</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="admin.css">
+<script src="admin.js" defer></script>
+</head>
+<body>
+<main class="admin-wrap">
+  <header class="admin-header">
+    <a class="admin-brand" href="app.html">ASMA CLOCK</a>
+    <span class="sm">DIGITAL26 · CIVIC</span>
+    <h1>Civic moderation</h1>
+    <p>Sign in with the Google account registered as a Civic moderator. Google sign-in alone does not grant moderator access.</p>
+  </header>
+
+  <div class="admin-status" id="admin-status" role="status" aria-live="polite">Connecting to Civic…</div>
+
+  <section class="card admin-card" aria-labelledby="admin-account-title">
+    <div class="chead">
+      <h3 id="admin-account-title">Account</h3>
+      <a class="admin-back" href="app.html">Back to Asma Clock</a>
+    </div>
+    <p class="admin-account" id="admin-account">Checking your sign-in session…</p>
+    <div class="admin-actions">
+      <button class="btn pri" type="button" data-admin="signin">Continue with Google</button>
+      <button class="btn" type="button" data-admin="signout" hidden>Sign out</button>
+    </div>
+  </section>
+
+  <section class="card admin-card" id="admin-access" hidden>
+    <h3>Moderator access</h3>
+    <p id="admin-access-message" class="note"></p>
+    <div id="admin-account-id" class="admin-id" hidden></div>
+    <p id="admin-bootstrap-note" class="note" hidden>Your account is signed in, but it is not yet registered as a moderator. Send the account ID above to the project owner for activation. Do not try to add yourself through the browser.</p>
+  </section>
+
+  <section class="card admin-card" id="admin-queue-card" hidden>
+    <div class="chead">
+      <h3>Pending submissions</h3>
+      <button class="btn" type="button" data-admin="refresh">Refresh</button>
+    </div>
+    <div id="admin-queue"><p class="note">Loading moderation queue…</p></div>
+  </section>
+
+  <footer class="admin-footer">
+    <p>Moderator actions are checked by Neon database functions. The browser does not receive direct database administrator credentials.</p>
+  </footer>
+</main>
+</body>
+</html>

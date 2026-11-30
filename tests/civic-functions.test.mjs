@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { generateKeyPairSync, sign } from 'node:crypto';
+
+const require = createRequire(import.meta.url);
+const civicConfig = require('../netlify/functions/civic-config.js');
+const civicUpload = require('../netlify/functions/civic-image-upload.js');
+
+const envKeys = [
+  'NEON_AUTH_BASE_URL', 'NEON_AUTH_JWKS_URL', 'NEON_DATA_API_URL',
+  'IMAGEKIT_PRIVATE_KEY', 'IMAGEKIT_URL_ENDPOINT'
+];
+const savedEnv = Object.fromEntries(envKeys.map(key => [key, process.env[key]]));
+const originalFetch = globalThis.fetch;
+
+try {
+  process.env.NEON_AUTH_BASE_URL = 'https://auth.example.neon.tech/neondb/auth';
+  process.env.NEON_DATA_API_URL = 'https://data.example.neon.tech/rest/v1';
+  process.env.IMAGEKIT_PRIVATE_KEY = 'test-private-key';
+  process.env.IMAGEKIT_URL_ENDPOINT = 'https://ik.imagekit.io/test';
+
+  delete process.env.NEON_AUTH_JWKS_URL;
+  let configResponse = await civicConfig.handler({ httpMethod: 'GET', headers: {} });
+  let config = JSON.parse(configResponse.body);
+  assert.equal(config.ready, true, 'Civic auth and Data API can be ready without photo uploads');
+  assert.equal(config.imageUploadReady, false, 'Photo uploads must remain disabled until JWT verification is configured');
+
+  const jwksUrl = 'https://auth.example.neon.tech/.well-known/jwks.json';
+  process.env.NEON_AUTH_JWKS_URL = jwksUrl;
+  configResponse = await civicConfig.handler({ httpMethod: 'GET', headers: {} });
+  config = JSON.parse(configResponse.body);
+  assert.equal(config.imageUploadReady, true, 'Photo upload readiness requires ImageKit and both Neon JWT settings');
+
+  const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+  const jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'civic-test-key', alg: 'EdDSA', use: 'sig', key_ops: ['verify'] };
+  let imageUploads = 0;
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    if (url === jwksUrl) return { ok: true, json: async () => ({ keys: [jwk] }) };
+    if (url === 'https://upload.imagekit.io/api/v1/files/upload') {
+      imageUploads++;
+      assert.ok(init.headers && init.headers.Authorization.startsWith('Basic '), 'ImageKit credentials must be sent server-side');
+      return { ok: true, json: async () => ({ url: 'https://ik.imagekit.io/test/civic-profile.png' }) };
+    }
+    throw new Error('Unexpected outbound request: ' + url);
+  };
+
+  function token(overrides = {}, headerOverrides = {}) {
+    const header = { alg: 'EdDSA', typ: 'JWT', kid: 'civic-test-key', ...headerOverrides };
+    const payload = {
+      sub: 'civic-user-123',
+      role: 'authenticated',
+      iss: 'https://auth.example.neon.tech',
+      aud: 'https://auth.example.neon.tech',
+      exp: Math.floor(Date.now() / 1000) + 300,
+      ...overrides
+    };
+    const first = Buffer.from(JSON.stringify(header)).toString('base64url');
+    const second = Buffer.from(JSON.stringify(payload)).toString('base64url');
+    const input = first + '.' + second;
+    return input + '.' + sign(null, Buffer.from(input), privateKey).toString('base64url');
+  }
+
+  const png = Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]).toString('base64');
+  async function upload(jwt) {
+    return civicUpload.handler({
+      httpMethod: 'POST',
+      headers: { authorization: 'Bearer ' + jwt },
+      body: JSON.stringify({ mimeType: 'image/png', fileBase64: png })
+    });
+  }
+
+  const accepted = await upload(token());
+  assert.equal(accepted.statusCode, 200, 'A correctly signed, current Neon Auth JWT should permit an image upload; got ' + accepted.statusCode + ': ' + accepted.body);
+  assert.equal(JSON.parse(accepted.body).url, 'https://ik.imagekit.io/test/civic-profile.png');
+  assert.equal(imageUploads, 1);
+
+  const wrongIssuer = await upload(token({ iss: 'https://attacker.example' }));
+  assert.equal(wrongIssuer.statusCode, 401, 'A valid signature from the wrong issuer must be rejected');
+  assert.equal(imageUploads, 1, 'Rejected tokens must never reach ImageKit');
+
+  const wrongAudience = await upload(token({ aud: 'https://attacker.example' }));
+  assert.equal(wrongAudience.statusCode, 401, 'A valid signature for the wrong audience must be rejected');
+  assert.equal(imageUploads, 1, 'Wrong-audience tokens must never reach ImageKit');
+
+  const expired = await upload(token({ exp: Math.floor(Date.now() / 1000) - 1 }));
+  assert.equal(expired.statusCode, 401, 'Expired tokens must be rejected');
+
+  const wrongAlgorithm = await upload(token({}, { alg: 'HS256' }));
+  assert.equal(wrongAlgorithm.statusCode, 401, 'Unexpected JWT algorithms must be rejected');
+
+  const noToken = await civicUpload.handler({ httpMethod: 'POST', headers: {}, body: '{}' });
+  assert.equal(noToken.statusCode, 401, 'Anonymous image uploads must be rejected');
+
+  console.log('Civic config readiness and Neon JWT upload verification tests passed.');
+} finally {
+  globalThis.fetch = originalFetch;
+  for (const key of envKeys) {
+    if (savedEnv[key] === undefined) delete process.env[key];
+    else process.env[key] = savedEnv[key];
+  }
+}
