@@ -7,16 +7,23 @@
 <meta name="theme-color" content="#141414">
 <title>Civic moderation | Asma Clock</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="civic.css">
 <link rel="stylesheet" href="admin.css">
 <script src="admin.js" defer></script>
 </head>
-<body>
+<body class="civic-page">
+<header class="civic-sitebar">
+  <a class="civic-logo" href="app.html" aria-label="Asma Clock home">
+    <span class="civic-logo-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 3 29.5 18.5 45 24 29.5 29.5 24 45 18.5 29.5 3 24 18.5 18.5Z"/><circle cx="24" cy="24" r="4"/></svg></span>
+    <span><strong>ASMA CLOCK</strong><small>COMMUNITY · CIVIC</small></span>
+  </a>
+  <nav class="civic-site-nav"><a href="civic.html">Directory</a><a href="app.html">Asma Clock</a></nav>
+</header>
 <main class="admin-wrap">
   <header class="admin-header">
-    <a class="admin-brand" href="app.html">ASMA CLOCK</a>
-    <span class="sm">DIGITAL26 · CIVIC</span>
-    <h1>Civic moderation</h1>
-    <p>Sign in with the Google account registered as a Civic moderator. Google sign-in alone does not grant moderator access.</p>
+    <span class="admin-eyebrow">CIVIC · SECURE ACCESS</span>
+    <h1>Moderator workspace</h1>
+    <p>Sign in with the Google account authorised to review community listings. Access is checked securely against the Civic moderator registry.</p>
   </header>
 
   <div class="admin-status" id="admin-status" role="status" aria-live="polite">Connecting to Civic…</div>
