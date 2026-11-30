@@ -599,26 +599,6 @@
     } catch (err) { status(t('saveError')+' '+(err.message||''),true); }
   }
   function bind() {
-    if (!document.documentElement.dataset.civicModeratorBound) {
-      document.documentElement.dataset.civicModeratorBound='1';
-      document.addEventListener('click',async event=>{
-        const link=event.target.closest('[data-open-moderator]');
-        if(!link) return;
-        const cap=window.Capacitor;
-        if(cap && typeof cap.isNativePlatform==='function' && cap.isNativePlatform()) {
-          event.preventDefault();
-          const nativeAuth=nativePlugin('GoogleCredential');
-          if(cap.getPlatform && cap.getPlatform()==='android' && nativeAuth && nativeAuth.openModerator) {
-            try { await nativeAuth.openModerator(); } catch (_) { status(t('signInError'),true); }
-          } else if(window.asmaDesktop && window.asmaDesktop.openUrl) {
-            window.asmaDesktop.openUrl('https://asmaulhusnal.netlify.app/admin.html');
-          }
-        } else if(window.asmaDesktop && window.asmaDesktop.openUrl) {
-          event.preventDefault();
-          window.asmaDesktop.openUrl('https://asmaulhusnal.netlify.app/admin.html');
-        }
-      });
-    }
     const el=root(); if(!el || el.dataset.civicBound) return;
     el.dataset.civicBound='1';
     el.addEventListener('click',event=>{
@@ -658,5 +638,27 @@
     el.innerHTML=htmlShell(); rendered=true; bind();
     boot();
   }
+  function bindModeratorLinks() {
+    if (document.documentElement.dataset.civicModeratorBound) return;
+    document.documentElement.dataset.civicModeratorBound='1';
+    document.addEventListener('click',async event=>{
+      const link=event.target.closest('[data-open-moderator]');
+      if(!link) return;
+      const cap=window.Capacitor;
+      if(cap && typeof cap.isNativePlatform==='function' && cap.isNativePlatform()) {
+        event.preventDefault();
+        const nativeAuth=nativePlugin('GoogleCredential');
+        if(cap.getPlatform && cap.getPlatform()==='android' && nativeAuth && nativeAuth.openModerator) {
+          try { await nativeAuth.openModerator(); } catch (_) { status(t('signInError'),true); }
+        } else if(window.asmaDesktop && window.asmaDesktop.openUrl) {
+          window.asmaDesktop.openUrl('https://asmaulhusnal.netlify.app/admin.html');
+        }
+      } else if(window.asmaDesktop && window.asmaDesktop.openUrl) {
+        event.preventDefault();
+        window.asmaDesktop.openUrl('https://asmaulhusnal.netlify.app/admin.html');
+      }
+    });
+  }
+  bindModeratorLinks();
   window.AsmaCivic={render};
 })();
