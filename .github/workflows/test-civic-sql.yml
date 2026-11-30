@@ -46,6 +46,13 @@ jobs:
           CREATE ROLE anonymous NOLOGIN;
           CREATE ROLE authenticated NOLOGIN;
           CREATE SCHEMA auth;
+          CREATE SCHEMA neon_auth;
+          CREATE TABLE neon_auth.\"user\" (
+            id uuid PRIMARY KEY,
+            email text NOT NULL,
+            \"emailVerified\" boolean NOT NULL DEFAULT false,
+            banned boolean NOT NULL DEFAULT false
+          );
           CREATE FUNCTION auth.user_id()
           RETURNS text
           LANGUAGE sql
@@ -59,5 +66,9 @@ jobs:
           SQL
       - name: Apply Civic migration to disposable PostgreSQL
         run: psql -v ON_ERROR_STOP=1 -f db/migrations/001_civic_directory.sql
+      - name: Apply moderator email allowlist migration
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/002_civic_admin_email_allowlist.sql
+      - name: Exercise moderator email allowlist
+        run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_admin_allowlist_smoke.sql
       - name: Exercise registration, moderation, public search and privacy
         run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_migration_smoke.sql
