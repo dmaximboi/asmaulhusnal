@@ -661,4 +661,5 @@
   }
   bindModeratorLinks();
   window.AsmaCivic={render};
+  if (document.getElementById('v-civic')) render();
 })();
