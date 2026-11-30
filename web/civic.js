@@ -46,7 +46,7 @@
       signInError:'Google sign-in could not start. Check that Google OAuth is enabled in Neon Auth.',
       saveError:'Could not submit your profile. Check the database migration and sign-in status.',
       photoError:'The photo upload failed. Check ImageKit configuration or continue without a picture.', otherServices:'Other services / skills', extraPriceNote:'Add up to eight more services. They share the main service description and price settings.',
-      all:'All services', trust:'Profiles are user-submitted and reviewed before publication; Civic does not verify a person’s religion, identity or background, and cannot guarantee service quality.', adminAccess:'Moderator sign-in', adminTitle:'Moderation queue', adminNone:'No profiles are waiting for review.', adminApprove:'Approve', adminReject:'Reject', adminVerified:'Mark verified only after manual checks', adminNote:'Private moderator note', adminLoading:'Loading review queue…', adminSuccess:'The listing has been reviewed.', adminError:'Could not review this listing.', nativeAuth:'Google sign-in on Android/Windows needs a native browser-return flow that is not configured yet. Use the web app for Civic for now.', profilePending:'Your profile is awaiting review.', profileApproved:'Your profile is approved.', profileRejected:'Your profile was not approved. Please update your details and resubmit.', profileSuspended:'Your profile is currently suspended.', servicesPending:'Your profile is approved; newly submitted services are awaiting review.', resubmittedPending:'Your updated submission is awaiting moderator review.', profileVerified:'Your profile is approved and moderator-verified.'
+      all:'All services', trust:'Profiles are user-submitted and reviewed before publication; Civic does not verify a person’s religion, identity or background, and cannot guarantee service quality.', adminAccess:'Moderator sign-in', adminTitle:'Moderation queue', adminNone:'No profiles are waiting for review.', adminApprove:'Approve', adminReject:'Reject', adminVerified:'Mark verified only after manual checks', adminNote:'Private moderator note', adminLoading:'Loading review queue…', adminSuccess:'The listing has been reviewed.', adminError:'Could not review this listing.', nativeAuth:'Google sign-in is opening in your secure browser.', profilePending:'Your profile is awaiting review.', profileApproved:'Your profile is approved.', profileRejected:'Your profile was not approved. Please update your details and resubmit.', profileSuspended:'Your profile is currently suspended.', servicesPending:'Your profile is approved; newly submitted services are awaiting review.', resubmittedPending:'Your updated submission is awaiting moderator review.', profileVerified:'Your profile is approved and moderator-verified.'
     },
     fr: {
       title:'Civic', lead:'Trouvez des personnes utiles et des services près de vous.',
@@ -80,7 +80,7 @@
       signInError:'Connexion Google impossible. Vérifiez Google OAuth dans Neon Auth.',
       saveError:'Envoi impossible. Vérifiez la migration et votre connexion.',
       photoError:'Échec de l’envoi de la photo. Vérifiez ImageKit ou continuez sans photo.', otherServices:'Autres services / compétences', extraPriceNote:'Ajoutez jusqu’à huit autres services. Ils utilisent la description et le prix du service principal.',
-      all:'Tous les services', trust:'Les profils sont fournis par les utilisateurs et examinés avant publication ; Civic ne vérifie ni la religion, ni l’identité, ni les antécédents d’une personne et ne garantit pas la qualité du service.', adminAccess:'Accès modérateur', adminTitle:'File de modération', adminNone:'Aucun profil en attente de validation.', adminApprove:'Approuver', adminReject:'Refuser', adminVerified:'Marquer comme vérifié uniquement après contrôle manuel', adminNote:'Note privée du modérateur', adminLoading:'Chargement de la file…', adminSuccess:'L’annonce a été examinée.', adminError:'Impossible d’examiner cette annonce.', nativeAuth:'La connexion Google sur Android/Windows nécessite un retour OAuth natif qui n’est pas encore configuré. Utilisez provisoirement la version web.', profilePending:'Votre profil est en attente de validation.', profileApproved:'Votre profil est approuvé.', profileRejected:'Votre profil n’a pas été approuvé. Modifiez vos informations puis renvoyez-le.', profileSuspended:'Votre profil est suspendu.', servicesPending:'Votre profil est approuvé ; les nouveaux services attendent une validation.', resubmittedPending:'Votre nouvelle soumission attend la validation d’un modérateur.', profileVerified:'Votre profil est approuvé et vérifié par un modérateur.'
+      all:'Tous les services', trust:'Les profils sont fournis par les utilisateurs et examinés avant publication ; Civic ne vérifie ni la religion, ni l’identité, ni les antécédents d’une personne et ne garantit pas la qualité du service.', adminAccess:'Accès modérateur', adminTitle:'File de modération', adminNone:'Aucun profil en attente de validation.', adminApprove:'Approuver', adminReject:'Refuser', adminVerified:'Marquer comme vérifié uniquement après contrôle manuel', adminNote:'Note privée du modérateur', adminLoading:'Chargement de la file…', adminSuccess:'L’annonce a été examinée.', adminError:'Impossible d’examiner cette annonce.', nativeAuth:'La connexion Google va s’ouvrir dans votre navigateur sécurisé.', profilePending:'Votre profil est en attente de validation.', profileApproved:'Votre profil est approuvé.', profileRejected:'Votre profil n’a pas été approuvé. Modifiez vos informations puis renvoyez-le.', profileSuspended:'Votre profil est suspendu.', servicesPending:'Votre profil est approuvé ; les nouveaux services attendent une validation.', resubmittedPending:'Votre nouvelle soumission attend la validation d’un modérateur.', profileVerified:'Votre profil est approuvé et vérifié par un modérateur.'
     },
     ar: {
       title:'Civic', lead:'اعثر على أصحاب المهارات والخدمات القريبة منك.',
@@ -114,7 +114,7 @@
       signInError:'تعذر بدء تسجيل الدخول عبر Google. تحقق من إعداد Google OAuth في Neon Auth.',
       saveError:'تعذر إرسال الملف. تحقق من ترحيل قاعدة البيانات وتسجيل الدخول.',
       photoError:'فشل رفع الصورة. تحقق من إعداد ImageKit أو تابع دون صورة.', otherServices:'خدمات أو مهارات أخرى', extraPriceNote:'يمكنك إضافة ثماني خدمات أخرى؛ وستستخدم وصف الخدمة الرئيسية وسعرها.',
-      all:'كل الخدمات', trust:'يقدم المستخدمون الملفات وتتم مراجعتها قبل النشر؛ ولا يتحقق Civic من الدين أو الهوية أو الخلفية الشخصية، ولا يضمن جودة الخدمة.', adminAccess:'دخول المشرف', adminTitle:'قائمة المراجعة', adminNone:'لا توجد ملفات بانتظار المراجعة.', adminApprove:'موافقة', adminReject:'رفض', adminVerified:'ضع علامة موثّق بعد التحقق اليدوي فقط', adminNote:'ملاحظة خاصة للمشرف', adminLoading:'جارٍ تحميل قائمة المراجعة…', adminSuccess:'تمت مراجعة الإعلان.', adminError:'تعذرت مراجعة هذا الإعلان.', nativeAuth:'يتطلب تسجيل الدخول عبر Google على Android وWindows إعداد العودة من المتصفح الأصلي، وهو غير مهيأ بعد. استخدم نسخة الويب مؤقتًا.', profilePending:'ملفك بانتظار المراجعة.', profileApproved:'تمت الموافقة على ملفك.', profileRejected:'لم تتم الموافقة على ملفك. حدّث بياناتك ثم أعد الإرسال.', profileSuspended:'ملفك موقوف حاليًا.', servicesPending:'تمت الموافقة على ملفك، لكن الخدمات الجديدة بانتظار المراجعة.', resubmittedPending:'طلبك المحدّث بانتظار مراجعة المشرف.', profileVerified:'ملفك معتمد وتم التحقق منه بواسطة مشرف.'
+      all:'كل الخدمات', trust:'يقدم المستخدمون الملفات وتتم مراجعتها قبل النشر؛ ولا يتحقق Civic من الدين أو الهوية أو الخلفية الشخصية، ولا يضمن جودة الخدمة.', adminAccess:'دخول المشرف', adminTitle:'قائمة المراجعة', adminNone:'لا توجد ملفات بانتظار المراجعة.', adminApprove:'موافقة', adminReject:'رفض', adminVerified:'ضع علامة موثّق بعد التحقق اليدوي فقط', adminNote:'ملاحظة خاصة للمشرف', adminLoading:'جارٍ تحميل قائمة المراجعة…', adminSuccess:'تمت مراجعة الإعلان.', adminError:'تعذرت مراجعة هذا الإعلان.', nativeAuth:'سيتم فتح تسجيل الدخول عبر Google في متصفحك الآمن.', profilePending:'ملفك بانتظار المراجعة.', profileApproved:'تمت الموافقة على ملفك.', profileRejected:'لم تتم الموافقة على ملفك. حدّث بياناتك ثم أعد الإرسال.', profileSuspended:'ملفك موقوف حاليًا.', servicesPending:'تمت الموافقة على ملفك، لكن الخدمات الجديدة بانتظار المراجعة.', resubmittedPending:'طلبك المحدّث بانتظار مراجعة المشرف.', profileVerified:'ملفك معتمد وتم التحقق منه بواسطة مشرف.'
     }
   };
   function lang() { try { const saved=JSON.parse(localStorage.getItem('asma.v1')||'{}'); return saved.lang || 'en'; } catch (_) { return 'en'; } }
@@ -216,11 +216,43 @@
       status(t('notReady')+' '+(err && err.message ? err.message : ''),true);
     } finally { booting=false; }
   }
-  async function signIn() {
+  function nativePlugin(name) {
     try {
       const cap=window.Capacitor;
-      if ((cap && typeof cap.isNativePlatform==='function' && cap.isNativePlatform()) || location.protocol==='file:' || location.protocol==='capacitor:') { status(t('nativeAuth'),true); return; }
+      if (!cap || (typeof cap.isNativePlatform==='function' && !cap.isNativePlatform())) return null;
+      if (cap.Plugins && cap.Plugins[name]) return cap.Plugins[name];
+      if (typeof cap.registerPlugin==='function') {
+        cap.Plugins=cap.Plugins||{};
+        cap.Plugins[name]=cap.registerPlugin(name);
+        return cap.Plugins[name];
+      }
+    } catch (_) {}
+    return null;
+  }
+  async function signIn() {
+    try {
       if (!client) await ensureSdk();
+      const cap=window.Capacitor;
+      const isNative=cap && typeof cap.isNativePlatform==='function' && cap.isNativePlatform();
+      if (isNative && cap.getPlatform && cap.getPlatform()==='android') {
+        const nativeAuth=nativePlugin('GoogleCredential');
+        if (!nativeAuth || typeof nativeAuth.signIn!=='function') throw new Error('Native Google sign-in is missing from this APK. Install the latest build.');
+        const credential=await nativeAuth.signIn({webClientId:'1065021645538-smbot3si87mdf5t8bk36vhitgbrlrvon.apps.googleusercontent.com'});
+        if (!credential || !credential.idToken) throw new Error('Google did not return an ID token.');
+        const result=await client.auth.signIn.social({provider:'google',idToken:{token:credential.idToken}});
+        if (result && result.error) throw result.error;
+        await refreshUser();
+        status(t('statusReady'));
+        return;
+      }
+      if (window.asmaDesktop && typeof window.asmaDesktop.openUrl==='function') {
+        window.asmaDesktop.openUrl('https://asmaulhusnal.netlify.app/civic.html#directory');
+        status(t('nativeAuth'));
+        return;
+      }
+      if (isNative || location.protocol==='file:' || location.protocol==='capacitor:') {
+        throw new Error('Native Google sign-in is not available on this platform yet. Open Civic in a browser.');
+      }
       await client.auth.signIn.social({provider:'google',callbackURL:window.location.href});
     } catch (err) { status(t('signInError')+' '+(err.message||''),true); }
   }
@@ -567,6 +599,26 @@
     } catch (err) { status(t('saveError')+' '+(err.message||''),true); }
   }
   function bind() {
+    if (!document.documentElement.dataset.civicModeratorBound) {
+      document.documentElement.dataset.civicModeratorBound='1';
+      document.addEventListener('click',async event=>{
+        const link=event.target.closest('[data-open-moderator]');
+        if(!link) return;
+        const cap=window.Capacitor;
+        if(cap && typeof cap.isNativePlatform==='function' && cap.isNativePlatform()) {
+          event.preventDefault();
+          const nativeAuth=nativePlugin('GoogleCredential');
+          if(cap.getPlatform && cap.getPlatform()==='android' && nativeAuth && nativeAuth.openModerator) {
+            try { await nativeAuth.openModerator(); } catch (_) { status(t('signInError'),true); }
+          } else if(window.asmaDesktop && window.asmaDesktop.openUrl) {
+            window.asmaDesktop.openUrl('https://asmaulhusnal.netlify.app/admin.html');
+          }
+        } else if(window.asmaDesktop && window.asmaDesktop.openUrl) {
+          event.preventDefault();
+          window.asmaDesktop.openUrl('https://asmaulhusnal.netlify.app/admin.html');
+        }
+      });
+    }
     const el=root(); if(!el || el.dataset.civicBound) return;
     el.dataset.civicBound='1';
     el.addEventListener('click',event=>{
