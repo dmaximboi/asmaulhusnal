@@ -189,10 +189,10 @@ assert.equal(rootPackage.overrides.glob, '14.0.3', 'Capacitor tooling must use p
 assert.equal(desktopPackage.devDependencies['electron-builder'], '26.18.1', 'Windows packaging must use the patched electron-builder line');
 const appVersion = JSON.parse(readFileSync(new URL('../web/version.json', import.meta.url), 'utf8'));
 const androidBuild = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
-assert.equal(appVersion.apkCode, 14, 'Web update manifest and Android build code must advance together');
-assert.equal(appVersion.apkName, '1.10', 'The update manifest must expose the new app version');
-assert.ok(androidBuild.includes('versionCode 14') && androidBuild.includes('versionName "1.10"'), 'Android version metadata must match the web update manifest');
-assert.ok(appSource.includes('const APP_BUILD = 14;') && appSource.includes("const APP_NAME = '1.10';"), 'The app runtime must use the same version metadata');
+assert.equal(appVersion.apkCode, 15, 'Web update manifest and Android build code must advance together');
+assert.equal(appVersion.apkName, '1.11', 'The update manifest must expose the new app version');
+assert.ok(androidBuild.includes('versionCode 15') && androidBuild.includes('versionName "1.11"'), 'Android version metadata must match the web update manifest');
+assert.ok(appSource.includes('const APP_BUILD = 15;') && appSource.includes("const APP_NAME = '1.11';"), 'The app runtime must use the same version metadata');
 
 assert.ok(civicSource.includes('@neondatabase/neon-js@0.9.0-beta'), 'Civic must use the official Neon Auth and Data API client');
 assert.ok(civicSource.includes("location.hostname.endsWith('.netlify.app')") && civicSource.includes("NETLIFY_HOST ? '/.netlify/functions'"), 'Netlify deploy previews must use their own functions rather than writing to the production Civic backend');
