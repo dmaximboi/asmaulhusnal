@@ -189,10 +189,10 @@ assert.equal(rootPackage.overrides.glob, '14.0.3', 'Capacitor tooling must use p
 assert.equal(desktopPackage.devDependencies['electron-builder'], '26.18.1', 'Windows packaging must use the patched electron-builder line');
 const appVersion = JSON.parse(readFileSync(new URL('../web/version.json', import.meta.url), 'utf8'));
 const androidBuild = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
-assert.equal(appVersion.apkCode, 15, 'Web update manifest and Android build code must advance together');
-assert.equal(appVersion.apkName, '1.11', 'The update manifest must expose the new app version');
-assert.ok(androidBuild.includes('versionCode 15') && androidBuild.includes('versionName "1.11"'), 'Android version metadata must match the web update manifest');
-assert.ok(appSource.includes('const APP_BUILD = 15;') && appSource.includes("const APP_NAME = '1.11';"), 'The app runtime must use the same version metadata');
+assert.equal(appVersion.apkCode, 16, 'Web update manifest and Android build code must advance together');
+assert.equal(appVersion.apkName, '1.12', 'The update manifest must expose the new app version');
+assert.ok(androidBuild.includes('versionCode 16') && androidBuild.includes('versionName "1.12"'), 'Android version metadata must match the web update manifest');
+assert.ok(appSource.includes('const APP_BUILD = 16;') && appSource.includes("const APP_NAME = '1.12';"), 'The app runtime must use the same version metadata');
 
 assert.ok(civicSource.includes('@neondatabase/neon-js@0.9.0-beta'), 'Civic must use the official Neon Auth and Data API client');
 assert.ok(civicSource.includes("location.hostname.endsWith('.netlify.app')") && civicSource.includes("NETLIFY_HOST ? '/.netlify/functions'"), 'Netlify deploy previews must use their own functions rather than writing to the production Civic backend');
@@ -250,9 +250,9 @@ const civicLanding = readFileSync(new URL('../web/civic.html', import.meta.url),
 const civicLandingCss = readFileSync(new URL('../web/civic.css', import.meta.url), 'utf8');
 assert.ok(civicLanding.includes('id="v-civic"') && civicLanding.includes('civic.js') && !civicLanding.includes('window.AsmaCivic.render()'), 'Standalone Civic landing page must mount through the CSP-safe Civic client');
 assert.ok(civicSource.includes("if (document.getElementById('v-civic')) render();"), 'Civic client must auto-render its standalone page without an inline script blocked by CSP');
-assert.ok(civicLanding.includes('admin.html') && civicLanding.includes('CIVIC'), 'Standalone Civic landing page must expose moderator access and brand identity');
+assert.ok(civicLanding.includes('CIVIC') && !civicLanding.includes('admin.html'), 'Civic landing page must hide moderator route details');
 assert.ok(civicLandingCss.includes('.civic-logo-mark') && civicLandingCss.includes('.civic-intro'), 'Civic landing page must include its branded visual system');
-assert.ok(html.includes('href="civic.html"') && html.includes('admin.html'), 'Asma Clock home must expose Civic and moderator entry points');
+assert.ok(html.includes('href="civic.html"') && !html.includes('admin.html') && !html.includes('Moderator'), 'Asma Clock home must expose Civic without moderator shortcut');
 
 const civicNativePlugin = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/GoogleCredentialPlugin.java', import.meta.url), 'utf8');
 const civicAdminAllowlist = readFileSync(new URL('../db/migrations/002_civic_admin_email_allowlist.sql', import.meta.url), 'utf8');
@@ -260,7 +260,7 @@ const androidGradle = readFileSync(new URL('../android/app/build.gradle', import
 const mainActivity = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/MainActivity.java', import.meta.url), 'utf8');
 assert.ok(civicNativePlugin.includes('CredentialManager') && civicNativePlugin.includes('GoogleIdTokenCredential'), 'Android Civic auth must use the native Google Credential Manager');
 assert.ok(civicNativePlugin.includes('setFilterByAuthorizedAccounts(false)'), 'Native Google sign-in must permit selecting an account not previously authorised');
-assert.ok(civicNativePlugin.includes('MODERATOR_URL') && civicNativePlugin.includes('Intent.ACTION_VIEW'), 'Android moderator access must open the secure browser');
+assert.ok(civicNativePlugin.includes('civic-review-portal-7m4q9x.html') && civicNativePlugin.includes('Intent.ACTION_VIEW'), 'Native moderator route must remain behind a session gate');
 assert.ok(mainActivity.includes('registerPlugin(GoogleCredentialPlugin.class)'), 'Android must register the native Google credential bridge');
 assert.ok(androidGradle.includes('androidx.credentials:credentials:1.3.0') && androidGradle.includes('googleid:1.1.1'), 'Android must include Credential Manager and Google ID dependencies');
 assert.ok(civicAdminAllowlist.includes('mztasmith@gmail.com') && civicAdminAllowlist.includes('dmaximboi@gmail.com'), 'The approved moderator email allowlist must include both owner-approved accounts');
