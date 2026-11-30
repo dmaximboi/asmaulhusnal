@@ -38,6 +38,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22.12.0"
+      - name: Install root dependencies for shared validation
+        run: npm ci
       - name: Validate Qur'anic content and offline assets
         run: npm test
       - name: Validate JavaScript syntax
