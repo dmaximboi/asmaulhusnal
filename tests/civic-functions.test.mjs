@@ -25,6 +25,23 @@ try {
   assert.equal(config.ready, true, 'Civic auth and Data API can be ready without photo uploads');
   assert.equal(config.imageUploadReady, false, 'Photo uploads must remain disabled until JWT verification is configured');
 
+  // Missing Netlify runtime variables must fall back to the public Neon branch URLs.
+  delete process.env.NEON_AUTH_BASE_URL;
+  delete process.env.NEON_DATA_API_URL;
+  configResponse = await civicConfig.handler({ httpMethod: 'GET', headers: { host: 'asmaulhusnal.netlify.app' } });
+  config = JSON.parse(configResponse.body);
+  assert.equal(config.ready, true, 'Production Civic config must resolve from safe public Neon defaults');
+  assert.match(config.authUrl, /ep-frosty-poetry-bhy1c2x8/);
+  assert.match(config.dataApiUrl, /ep-frosty-poetry-bhy1c2x8/);
+  configResponse = await civicConfig.handler({ httpMethod: 'GET', headers: { host: 'deploy-preview-2--asmaulhusnal.netlify.app' } });
+  config = JSON.parse(configResponse.body);
+  assert.equal(config.environment, 'preview');
+  assert.match(config.authUrl, /ep-silent-bread-bhkkvr8b/);
+  assert.match(config.dataApiUrl, /ep-silent-bread-bhkkvr8b/);
+
+  process.env.NEON_AUTH_BASE_URL = 'https://auth.example.neon.tech/neondb/auth';
+  process.env.NEON_DATA_API_URL = 'https://data.example.neon.tech/rest/v1';
+
   const jwksUrl = 'https://auth.example.neon.tech/.well-known/jwks.json';
   process.env.NEON_AUTH_JWKS_URL = jwksUrl;
   configResponse = await civicConfig.handler({ httpMethod: 'GET', headers: {} });
