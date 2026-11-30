@@ -46,7 +46,8 @@
       "createStartMenuShortcut": true,
       "shortcutName": "Asma Island",
       "installerIcon": "build/icon.ico",
-      "uninstallerIcon": "build/icon.ico"
+      "uninstallerIcon": "build/icon.ico",
+      "include": "build/installer.nsh"
     }
   },
   "overrides": {
