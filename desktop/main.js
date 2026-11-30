@@ -1,4 +1,4 @@
-/* Asma Island: Electron shell. Built on Electron 22 so it still runs on Windows 8, 8.1, 10 and 11. */
+/* Asma Island: Electron 45 shell. Windows 10 (version 1809 / build 17763) or later is required. */
 const { app, BrowserWindow, Tray, Menu, ipcMain, screen, globalShortcut, dialog, nativeImage, powerSaveBlocker, shell } = require('electron');
 const path = require('path');
 const https = require('https');

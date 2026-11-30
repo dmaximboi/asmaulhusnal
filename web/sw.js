@@ -1,7 +1,7 @@
 /* Service worker: offline cache + notification display */
-const CACHE = 'asma-v51';
+const CACHE = 'asma-v55';
 const ASSETS = [
-  'app.html', 'admin.html', 'admin.css', 'admin.js', 'style.css', 'app.js', 'dial.js', 'core.js', 'content.js', 'rabbana.js', 'adhkar.js', 'learn-salah.js', 'names.js', 'games.js', 'civic.js',
+  'app.html', 'civic.html', 'civic.css', 'civic-review-portal-7m4q9x.html', 'civic-review-portal.css', 'civic-review-portal.js', 'style.css', 'app.js', 'dial.js', 'core.js', 'content.js', 'rabbana.js', 'adhkar.js', 'learn-salah.js', 'names.js', 'games.js', 'civic.js',
   'content/dict.json', 'content/roots.json', 'content/games.json',
   'manifest.webmanifest', 'fonts/amiri-arabic-400-normal.woff2', 'fonts/amiri-arabic-700-normal.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',

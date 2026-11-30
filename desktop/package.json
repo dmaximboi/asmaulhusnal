@@ -1,6 +1,6 @@
 {
   "name": "asma-island",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Asma Island: Arabic clock, Hijri calendar and prayer times in a floating island",
   "main": "main.js",
   "author": "Digital26",
@@ -13,7 +13,7 @@
     "prepare:windows-icon": "python scripts/create-windows-icon.py"
   },
   "devDependencies": {
-    "electron": "22.3.27",
+    "electron": "45.5.0",
     "electron-builder": "26.18.1"
   },
   "build": {
@@ -46,7 +46,11 @@
       "createStartMenuShortcut": true,
       "shortcutName": "Asma Island",
       "installerIcon": "build/icon.ico",
-      "uninstallerIcon": "build/icon.ico"
+      "uninstallerIcon": "build/icon.ico",
+      "include": "build/installer.nsh"
     }
+  },
+  "overrides": {
+    "extract-zip": "2.0.2"
   }
 }

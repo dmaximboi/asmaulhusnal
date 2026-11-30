@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src 'self' https://app.netlify.com; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Asma Clock</title>
 <meta name="description" content="Asma Clock: the 99 Names dial, prayer times, fasting, duas, island overlay and home widget. Free on Android, Windows and the web.">
@@ -19,6 +19,7 @@
     <a href="#prayer" data-t="navPrayer">Prayer</a>
     <a href="#island" data-t="navIsland">Island</a>
     <a href="#soon" data-t="navSoon">Soon</a>
+    <a href="civic.html">Civic</a>
   </div>
   <div class="langs" role="group" aria-label="Language">
     <button type="button" data-lang="en">EN</button>
@@ -37,6 +38,7 @@
       <a class="btn pri" id="dlApk" href="https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/asma-clock.apk" data-t="apk">Download Android</a>
       <a class="btn gold" id="dlWin" href="https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/Asma-Island-Setup.exe" data-t="win">Download Windows</a>
       <a class="btn ghost" id="openApp" href="app.html" data-t="open">Open in this browser</a>
+      <a class="btn ghost" href="civic.html">Explore Civic</a>
     </div>
     <p class="note" id="landHint" data-t="hint">The phone and Windows files are one tap. After you open the clock in the browser, use the browser menu to install the web app on the home screen.</p>
     <p class="ver" id="landVer"></p>

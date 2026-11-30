@@ -1,20 +1,25 @@
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-
-const html = fs.readFileSync('web/admin.html', 'utf8');
-const js = fs.readFileSync('web/admin.js', 'utf8');
-const civic = fs.readFileSync('web/civic.js', 'utf8');
-
-assert.match(html, /Content-Security-Policy/);
-assert.match(html, /<script src="admin\.js" defer><\/script>/);
-assert.doesNotMatch(html, /<script(?:\s[^>]*)?>\s*[^<]/i, 'The admin page must not contain inline scripts.');
-assert.match(js, /client\.auth\.signIn\.social\(\{\s*provider:\s*'google'/);
-assert.match(js, /function isNativeShell\(\)/, 'Installed shells must not attempt the unfinished native OAuth flow.');
-assert.match(js, /showWebOnly\(\)/, 'Installed shells must direct moderators to the web dashboard.');
-assert.match(js, /client\.rpc\('is_directory_admin'\)/, 'Moderator status must be checked by the database.');
-assert.match(js, /if \(!isAdmin\)/, 'A signed-in non-moderator must not see the queue.');
-assert.match(js, /directory_moderation_queue/);
-assert.match(js, /directory_review_profile/);
-assert.match(civic, /href="admin\.html"/, 'Civic must link to the standalone moderator dashboard.');
-
-console.log('Civic moderator dashboard security and wiring tests passed.');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const html=fs.readFileSync('web/civic-review-portal-7m4q9x.html','utf8');
+const js=fs.readFileSync('web/civic-review-portal.js','utf8');
+const civic=fs.readFileSync('web/civic.js','utf8');
+const landing=fs.readFileSync('web/civic.html','utf8');
+const home=fs.readFileSync('web/index.html','utf8');
+const app=fs.readFileSync('web/app.html','utf8');
+assert.ok(html.includes('Content-Security-Policy'));
+assert.ok(html.includes('<script src="civic-review-portal.js" defer></script>'));
+assert.ok(html.includes('noindex,nofollow,noarchive'));
+assert.ok(!/admin\.html|Moderator sign in|data-action="signin"/i.test(html));
+assert.ok(js.includes('client.auth.getSession()'));
+assert.ok(js.includes("client.rpc('is_directory_admin')"));
+assert.ok(js.includes("returnToCivic('denied')"));
+assert.ok(js.includes("returnToCivic('signin')"));
+assert.ok(js.includes("client.rpc('directory_moderation_queue')"));
+assert.ok(js.includes("client.rpc('directory_review_profile'"));
+assert.ok(civic.includes("client.auth.signIn.social({provider:'google'"));
+assert.ok(civic.includes('civic-review-portal-7m4q9x.html'));
+assert.ok(!/admin\.html|Moderator access|Moderator sign in/i.test(landing));
+assert.ok(!/admin\.html|Moderator/i.test(home+app));
+assert.ok(landing.includes("frame-src 'self' https://app.netlify.com"));
+assert.ok(fs.readFileSync('web/_headers','utf8').includes("frame-src 'self' https://app.netlify.com"));
+console.log('Civic protected moderator route and CSP tests passed.');

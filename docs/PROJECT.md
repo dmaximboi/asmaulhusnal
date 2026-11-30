@@ -219,16 +219,39 @@ Stop after each task and wait for the owner to test.
 - Civic's image-upload function now validates the Neon Auth issuer and audience, EdDSA algorithm, Ed25519 JWK type/curve, key ID, signature, role and token expiry. Its public readiness flag requires the ImageKit private key/endpoint and the Neon Auth base/JWKS URLs before it reports profile-photo uploads as ready. No ImageKit public key is needed: the Netlify function uploads server-side using the private key.
 - Netlify's HTTP CSP now allows the resources needed by Civic (Neon, esm.sh, Leaflet/unpkg, OpenStreetMap and ImageKit); the app's page-level CSP remains the tighter policy for each page. Netlify deploy previews call their own same-origin functions so preview testing does not write to the production Civic backend. Runtime Neon variables must be entered in Netlify's Functions-scoped environment settings; `netlify.toml` values are build-only and are not available inside functions.
 - Civic search cards now map the database RPC's actual `service_category` and `service_description` response fields.
-- Added `web/admin.html`, `web/admin.js` and `web/admin.css` as a standalone Google sign-in moderator dashboard. It checks `is_directory_admin()` before exposing the queue; Google sign-in alone does not confer admin rights. Civic links to the dashboard.
+- Added an unlisted Civic moderation workspace at `/civic-review-portal-7m4q9x.html`. The only sign-in entry point is Google sign-in on Civic; authorised accounts are redirected to the workspace, while non-moderators are returned to Civic.
 - Runtime tests exercise Civic readiness and valid/invalid Neon JWT upload requests. The normal test command runs both content checks and these runtime tests.
 
 ### Still requires account configuration or a product decision
 
 1. The owner reports that the production Neon variables have now been added in Netlify. Verify them through a fresh production function deployment. Add the QA Neon values separately under Deploy Previews. Add `IMAGEKIT_PRIVATE_KEY` and `IMAGEKIT_URL_ENDPOINT` in Netlify Functions scope when photo uploads are required. No ImageKit public key is required, and the private key must never be exposed to the browser. Exact Neon URLs are in `db/README.md`.
 2. Replace the shared development Google provider with the project's own Google OAuth client ID and client secret in production and QA Neon Auth. The current Neon provider type is still `shared`; the project owner updated its shared key, but this is not an owned production OAuth client. The production and QA origins are already allowlisted.
-3. Open `/admin.html`, sign in once with the production Google provider, then bootstrap the first Civic moderator using the account ID shown by the dashboard and add it to `public.directory_admins` after confirming it belongs to the owner.
+3. Sign in with Google from the Civic page. The database checks the verified account against the private moderator allowlist and `public.directory_admins` before granting access.
 4. Native Google sign-in / browser-return handling remains unfinished for the installed Android and Electron shells. Civic can be browsed where anonymous directory access is enabled, but native registration and profile management must not be claimed as complete.
 5. Complete physical Android-device tests for Adhan lifecycle, overlay gestures, background playback, permissions and reboot/resume behaviour.
 6. Decide whether to retain the vulnerable, end-of-life Electron 22 runtime for Windows 8/8.1 or drop those legacy OS versions and move to a supported Electron runtime.
 
 - Production Neon branch protection is unavailable on the current plan; a manual snapshot was created before applying the Civic schema. Email/password sign-up is disabled; Civic currently uses Google sign-in only.
+
+
+## Civic connection and public entry points (November 2026)
+
+- Production Neon Auth now uses the project's own Google OAuth provider (standard), and the production Neon Data API is active. The Civic public config function supplies the known public production Auth/Data API URLs when Netlify Functions variables are absent; Netlify runtime variables still override those defaults. Deploy-preview hostnames use the isolated QA branch defaults. These endpoint URLs are public client configuration, not secrets.
+- Civic now has a standalone branded landing and directory page at /civic.html, in addition to the in-app Civic tab. Public pages link to Civic only; moderator access is not advertised.
+- The service worker cache is bumped to asma-v52 and includes the Civic landing assets.
+- Native Google sign-in is still a separate implementation requirement. The installed Android shell currently detects native context and blocks the web OAuth redirect because Google rejects embedded WebView OAuth. Android requires a native Google Sign-In plugin, the web OAuth client ID as the server client ID, and an Android OAuth client registered with the exact package name and SHA-1 for each signing certificate. The Electron desktop shell needs its own system-browser/deep-link or native token flow. Do not claim either installed shell has working Google sign-in until those flows are implemented and tested on real signed builds.
+
+
+## Native Google sign-in and Civic moderator access
+
+- Production Neon Google OAuth provider is the project-owned standard provider. Its public Web Client ID is `1065021645538-smbot3si87mdf5t8bk36vhitgbrlrvon.apps.googleusercontent.com`. Do not place the OAuth client secret in the app.
+- Android now includes a small native Capacitor bridge backed by AndroidX Credential Manager and Google ID. It requests an ID token with the Web Client ID and exchanges that token through Neon Auth's Better Auth social sign-in endpoint. The Android OAuth client must be created in the same Google Cloud project using package `online.digital26.asmaclock` and the release SHA-1 supplied for the latest release: `0D:BB:4B:B8:F7:66:0A:D5:87:B2:3D:35:54:C2:1C:E8:C1:EE:70:B7`. Register a separate debug SHA-1 if debug APKs are to be tested. Register Play App Signing SHA-1 if distributing through Play.
+- Civic Google sign-in remains available in the Civic web experience. Windows Electron opens the Civic website in the system browser for sign-in; Windows does not use an embedded WebView OAuth flow.
+- Migration `002_civic_admin_email_allowlist.sql` creates a private, RLS-enabled email allowlist for `mztasmith@gmail.com` and `dmaximboi@gmail.com`. The database checks the authenticated Neon user record, requires verified email and an unbanned account, and keeps the allowlist inaccessible through the Data API. Both production and QA branches have had the additive migration applied. The two accounts must sign in once with Google before Neon creates their user records; moderator access then resolves automatically.
+- Android CSP allows the production Netlify Civic configuration endpoint. The service-worker cache is `asma-v54`.
+- Native authentication has not yet been validated on a physical Android device with the Google Cloud Android OAuth client registered. CI compilation and tests are necessary but do not replace that real-device OAuth test.
+
+
+### Desktop runtime baseline
+
+The Windows desktop shell is upgraded to Electron 45.5.0 and requires Windows 10 version 1809 (build 17763) or later. Windows 7, 8 and 8.1 are no longer supported. The dependency audit must pass before publishing the Windows installer.

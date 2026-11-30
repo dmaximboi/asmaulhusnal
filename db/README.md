@@ -14,23 +14,15 @@ The first migration is in `migrations/001_civic_directory.sql`.
 - Profile and service approval fields are protected by triggers. The Civic tab includes an admin-only queue backed by `directory_moderation_queue` and `directory_review_profile`; moderators can approve, reject and optionally mark a profile verified.
 - Do not put `DATABASE_URL`, ImageKit private keys, or any privileged database credential in `web/`, Android assets, or the Windows installer.
 
-The Civic client and Netlify endpoints are implemented. The migration is now applied to the Asmaulhusnal production branch and to the isolated `civic-integration-qa` branch. Neon Data API is enabled on both branches with Neon Auth JWT validation, only the `public` schema exposed, a 100-row response cap, and no default broad table grants. The production and QA Neon endpoints are known and the Auth origins are allowlisted on both branches. Netlify runtime variables must be entered in the Netlify UI or API with the Functions scope; values in `netlify.toml` are build-only and are not visible to serverless functions. PostgreSQL migration and disposable Neon Data API anonymous-search/privacy smoke tests passed. The anonymous role can read only the public views and execute the approved-service search RPC; it cannot read base profile tables or submit a profile. Authenticated writes are limited to the owner-bound RPCs and moderator-only RPCs. Profile photo uploads require `IMAGEKIT_PRIVATE_KEY` and `IMAGEKIT_URL_ENDPOINT`; no ImageKit public key is needed because uploads are sent from the Netlify server function using the private key. The browser never receives that key. The upload function verifies a Neon Auth JWT and enforces a 4 MB image limit. Production Google OAuth still needs the project's own Google OAuth client ID and secret (Neon's shared Google provider is for development). Native Android/Electron OAuth return handling still needs implementation and device testing. Civic is a user-submitted community directory: Google sign-in and moderation do not verify a member's religion, identity or background.
+The Civic client and Netlify endpoints are implemented. The migration is now applied to the Asmaulhusnal production branch and to the isolated `civic-integration-qa` branch. Neon Data API is enabled on both branches with Neon Auth JWT validation, only the `public` schema exposed, a 100-row response cap, and no default broad table grants. The production and QA Neon endpoints are known and the Auth origins are allowlisted on both branches. Netlify runtime variables must be entered in the Netlify UI or API with the Functions scope; values in `netlify.toml` are build-only and are not visible to serverless functions. PostgreSQL migration and disposable Neon Data API anonymous-search/privacy smoke tests passed. The anonymous role can read only the public views and execute the approved-service search RPC; it cannot read base profile tables or submit a profile. Authenticated writes are limited to the owner-bound RPCs and moderator-only RPCs. Profile photo uploads require `IMAGEKIT_PRIVATE_KEY` and `IMAGEKIT_URL_ENDPOINT`; no ImageKit public key is needed because uploads are sent from the Netlify server function using the private key. The browser never receives that key. The upload function verifies a Neon Auth JWT and enforces a 4 MB image limit. Production Neon Auth now uses the project's own standard Google OAuth provider. Android Civic uses a native Google Credential Manager bridge and exchanges the returned ID token with Neon Auth; Windows opens Civic in the system browser instead of attempting OAuth in Electron. The Android bridge still requires an Android OAuth client in the same Google Cloud project, registered with package `online.digital26.asmaclock` and release SHA-1 `0D:BB:4B:B8:F7:66:0A:D5:87:B2:3D:35:54:C2:1C:E8:C1:EE:70:B7`, followed by a physical-device sign-in test. Civic is a user-submitted community directory: Google sign-in and moderation do not verify a member's religion, identity or background.
 
-## Web moderator dashboard
+## Protected Civic moderator workspace
 
-The standalone moderator page is available at `https://asmaulhusnal.netlify.app/admin.html`. It uses the same Neon Auth Google sign-in as Civic, then calls `is_directory_admin()` before showing the moderation queue. Google sign-in alone never grants moderator access. A signed-in non-moderator sees their Neon user ID so the project owner can add it to `public.directory_admins` after verifying the account. The queue and review actions remain protected by database functions and row-level permissions.
+The unlisted moderator workspace is served at `https://asmaulhusnal.netlify.app/civic-review-portal-7m4q9x.html`. It has no separate login form: moderators sign in with Google from the Civic page. Civic checks `is_directory_admin()` and redirects authorised accounts to the workspace; a non-moderator who opens the route directly is sent back to Civic. The database remains the authority for queue and review permissions. Two approved emails are allowlisted in the private `directory_admin_email_allowlist` table; only a matching verified, unbanned Neon Auth user is granted moderator access. Other moderators can still be added by authenticated user ID to `public.directory_admins`.
 
-## First moderator bootstrap
+## Approved moderator accounts
 
-1. Open `https://asmaulhusnal.netlify.app/admin.html` and sign in with the Google account that should own moderation.
-2. If the account is not yet a moderator, the page displays its Neon user ID. Copy that exact ID and give it to the project owner for activation.
-3. The project owner adds the verified ID in the production Neon SQL editor:
-
-   `insert into public.directory_admins (user_id) values ('YOUR USER ID') on conflict do nothing;`
-
-4. Sign out and sign back in. The dashboard will then display the moderation queue.
-
-Do not add an account to `directory_admins` based only on an unverified message or display name.
+The private email allowlist is applied to both production and QA for `mztasmith@gmail.com` and `dmaximboi@gmail.com`. Each account must sign in once with Google so Neon Auth creates its user record; the database then recognises the verified email automatically. If Google OAuth consent is still in Testing mode, add both accounts under Google Auth Platform → Audience → Test users. Other moderators can be added by their verified Neon user ID to `public.directory_admins` after checking the account.
 
 Never expose `DATABASE_URL`, a service-role credential, or an ImageKit private key in web, Android or Windows assets.
 
@@ -80,3 +72,13 @@ Keep the keystore and passwords in GitHub Actions secrets, never in the reposito
 ### Not an environment variable
 
 The first Civic moderator is bootstrapped by inserting the moderator's authenticated Neon user ID into `public.directory_admins`, as described above. Google OAuth credentials are configured in Neon Auth's provider settings, not in the Netlify browser-visible config endpoint.
+
+
+### Android OAuth client registration
+
+The Android package is `online.digital26.asmaclock`. In the same Google Cloud project as the Web OAuth client, create an OAuth client of type Android and register the release SHA-1 `0D:BB:4B:B8:F7:66:0A:D5:87:B2:3D:35:54:C2:1C:E8:C1:EE:70:B7`. The native plugin uses the Web Client ID as its `webClientId`; never substitute the Android client ID there. Add the local debug signing fingerprint separately only if testing locally signed debug builds, and add the Play App Signing SHA-1 if distributing through Google Play.
+
+
+### QA Google OAuth preview branch
+
+The QA branch uses its own Neon Auth issuer and must have a standard Google OAuth provider configured independently. The QA deploy preview host `https://deploy-preview-4--asmaulhusnal.netlify.app` has been added to its trusted domains. In Neon Console, switch to the QA branch, open Settings → Better Auth → OAuth providers → Google, and configure the same Web OAuth Client ID and Client Secret used by production. Register the QA callback URI `https://ep-silent-bread-bhkkvr8b.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth/callback/google` in Google Cloud Console. The production branch remains separate and unchanged. Do not use shared Google keys for QA sign-in.
