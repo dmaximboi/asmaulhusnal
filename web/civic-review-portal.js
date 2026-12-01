@@ -12,10 +12,10 @@
     if(location.protocol==='file:'||location.protocol==='capacitor:'){status('Open Civic in your web browser to review submissions.',true);return;}
     status('Verifying your Google session…');
     const response=await fetch(API+'/civic-config',{headers:{Accept:'application/json'},cache:'no-store'});
-    if(!response.ok)throw new Error('Civic configuration returned HTTP '+response.status);
+    if(!response.ok)throw new Error('unavailable');
     const config=await response.json();
-    if(!config.authUrl||!config.dataApiUrl)throw new Error('Neon Auth or Data API is not configured.');
-    const sdk=await import('https://esm.sh/@neondatabase/neon-js@0.9.0-beta?bundle');
+    if(!config.authUrl||!config.dataApiUrl)throw new Error('unavailable');
+    const sdk=await import('./vendor/neon-js.js');
     client=sdk.createClient({auth:{url:config.authUrl,allowAnonymous:true},dataApi:{url:config.dataApiUrl}});
     const session=await client.auth.getSession();
     const user=userFrom(session);
@@ -36,7 +36,7 @@
       const result=await client.rpc('directory_moderation_queue');
       if(result.error)throw result.error;
       renderQueue(result.data||[]);
-    }catch(error){out.textContent='Could not load the moderation queue. '+(error.message||'');status('The moderation queue could not be loaded.',true);}
+    }catch(error){try{console.error(error);}catch(_){ }out.textContent='Could not load the moderation queue.';status('The moderation queue could not be loaded.',true);}
   }
   function renderQueue(items){
     const out=$('admin-queue');
@@ -56,7 +56,7 @@
       const result=await client.rpc('directory_review_profile',{target_profile_id:button.dataset.profile,decision:button.dataset.decision,mark_verified:!!(verified&&verified.checked),moderator_note:note?note.value.trim()||null:null});
       if(result.error)throw result.error;
       status('Submission reviewed successfully.');await loadQueue();
-    }catch(error){button.disabled=false;status('Could not review this submission: '+(error.message||'Unknown error'),true);}
+    }catch(error){button.disabled=false;try{console.error(error);}catch(_){ }status('Could not review this submission.',true);}
   }
   document.addEventListener('click',event=>{
     const button=event.target.closest('[data-action]');if(!button)return;
@@ -64,5 +64,8 @@
     if(button.dataset.action==='signout'&&client){client.auth.signOut().finally(()=>location.replace('civic.html'));}
     if(button.dataset.action==='review')review(button);
   });
-  initialise().catch(error=>status('Access check failed: '+(error.message||'Unknown error'),true));
+  window.addEventListener('error',event=>{status('This workspace could not be opened. Please try again shortly.',true);try{console.error(event.error||event.message);}catch(_){}});
+  window.addEventListener('unhandledrejection',event=>{status('This workspace could not be opened. Please try again shortly.',true);try{console.error(event.reason);}catch(_){}});
+  window.AsmaBack=function(){ location.replace('civic.html'); return true; };
+  initialise().catch(error=>{try{console.error(error);}catch(_){ }status('This workspace could not be opened. Please try again shortly.',true);});
 })();

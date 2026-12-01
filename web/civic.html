@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10130f">
 <meta name="description" content="Civic by Asma Clock — discover trusted local skills, useful services and people in your community.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src 'self' https://app.netlify.com; script-src 'self' https://esm.sh; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org https://ik.imagekit.io https://unpkg.com; font-src 'self'; connect-src 'self' https://*.neon.tech https://esm.sh https://unpkg.com https://*.tile.openstreetmap.org https://upload.imagekit.io; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src 'self' https://app.netlify.com; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://ik.imagekit.io; font-src 'self'; connect-src 'self' https://asmaulhusnal.netlify.app https://*.neon.build https://*.neon.tech https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://nominatim.openstreetmap.org https://upload.imagekit.io; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>Civic — Asma Clock</title>
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="stylesheet" href="style.css">
@@ -25,18 +25,33 @@
 </header>
 <main class="civic-main">
   <section class="civic-intro">
-    <div class="civic-eyebrow"><span></span> A COMMUNITY DIRECTORY</div>
-    <h1>Good people.<br><em>Useful connections.</em></h1>
-    <p>Discover local skills and services, find the help you need, or make your own work easier to find.</p>
-    <div class="civic-intro-links">
-      <a href="#directory" class="civic-primary">Explore the directory <span>↘</span></a>
+    <div class="civic-intro-copy">
+      <div class="civic-eyebrow"><span></span> A COMMUNITY DIRECTORY</div>
+      <h1>Good people.<br><em>Useful connections.</em></h1>
+      <p>Find nearby skills in your city, or list your own work. Every public listing is reviewed before it appears on the map.</p>
+      <div class="civic-intro-links">
+        <a href="#directory" class="civic-primary">Open the directory <span>↘</span></a>
+        <a href="app.html" class="civic-secondary">Back to Asma Clock</a>
+      </div>
     </div>
-    <div class="civic-principles">
-      <div><b>01</b><span>Discover nearby services</span></div>
-      <div><b>02</b><span>Offer your skills</span></div>
-      <div><b>03</b><span>Reviewed before listing</span></div>
-    </div>
+    <aside class="civic-intro-panel" aria-hidden="true">
+      <div class="civic-panel-card">
+        <span>NEARBY</span>
+        <strong>Local services on a live map</strong>
+        <p>Search by skill, then sort by approximate distance. Exact pins stay private.</p>
+      </div>
+      <div class="civic-panel-card">
+        <span>REVIEWED</span>
+        <strong>Listings are reviewed first</strong>
+        <p>Only emails the owner added on Neon can publish. New Google accounts stay ordinary users.</p>
+      </div>
+    </aside>
   </section>
+  <div class="civic-principles">
+    <div><b>01</b><span>Discover nearby services</span></div>
+    <div><b>02</b><span>Offer your skills</span></div>
+    <div><b>03</b><span>Reviewed before listing</span></div>
+  </div>
   <section class="civic-directory-section" id="directory">
     <div class="civic-section-heading">
       <div><span class="civic-eyebrow">THE DIRECTORY</span><h2>Find your next connection</h2></div>

@@ -71,12 +71,22 @@ BEGIN
 END;
 $$;
 
+RESET ROLE;
+INSERT INTO public.directory_admins (user_id)
+VALUES ('civic-moderator')
+ON CONFLICT (user_id) DO NOTHING;
+
+SET ROLE authenticated;
+SET request.jwt.claim.sub = 'civic-moderator';
+
 SELECT public.directory_review_profile(
   :'profile_id'::uuid,
   'approved',
   true,
   'PostgreSQL migration smoke test'
 );
+
+SET request.jwt.claim.sub = 'civic-test-user';
 
 DO $$
 DECLARE
@@ -95,8 +105,6 @@ $$;
 
 RESET ROLE;
 
--- Anonymous search must find the approved service, but must not expose exact
--- coordinates or the phone number while contact visibility remains private.
 SET ROLE anonymous;
 SET request.jwt.claim.sub = '';
 
@@ -116,6 +124,69 @@ BEGIN
   END IF;
   IF result.map_latitude <> 5.32 OR result.map_longitude <> -4.08 THEN
     RAISE EXCEPTION 'Public map coordinates were not rounded to the expected coarse location';
+  END IF;
+END;
+$$;
+
+RESET ROLE;
+SET ROLE authenticated;
+SET request.jwt.claim.sub = 'civic-test-user';
+
+SELECT public.directory_save_profile(
+  '{
+    "display_name":"Civic Test Member",
+    "category":"Cook",
+    "description":"Updated kitchen services",
+    "city":"Abidjan",
+    "neighbourhood":"Yopougon",
+    "service_area":"Yopougon",
+    "contact_phone":"+2250700000000",
+    "whatsapp_phone":"+2250700000000",
+    "contact_visibility":"private"
+  }'::jsonb,
+  '{
+    "latitude":5.321,
+    "longitude":-4.081,
+    "private_address":"Private test address"
+  }'::jsonb,
+  '[
+    {
+      "title":"Cook",
+      "category":"Food",
+      "description":"Kitchen meals",
+      "search_terms":["kitchen","cook"],
+      "price_type":"negotiable",
+      "currency_code":"XOF"
+    }
+  ]'::jsonb
+);
+
+DO $$
+DECLARE
+  member_status text;
+  verified boolean;
+BEGIN
+  SELECT moderation_status, is_verified
+    INTO member_status, verified
+  FROM public.directory_my_profile();
+
+  IF member_status <> 'pending' OR verified IS TRUE THEN
+    RAISE EXCEPTION 'Owner edits of an approved profile must return to pending and drop verification';
+  END IF;
+END;
+$$;
+
+RESET ROLE;
+
+SET ROLE anonymous;
+SET request.jwt.claim.sub = '';
+
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM public.directory_search_services('kitchen', 5.321, -4.081, 50)
+  ) THEN
+    RAISE EXCEPTION 'Edited listings must leave public search until they are reviewed again';
   END IF;
 END;
 $$;

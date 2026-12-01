@@ -27,7 +27,7 @@ create table if not exists public.directory_profiles (
   display_name text not null check (char_length(trim(display_name)) between 2 and 80),
   category text not null check (char_length(trim(category)) between 2 and 60),
   description text not null default '' check (char_length(description) <= 1200),
-  avatar_url text check (avatar_url is null or avatar_url ~ '^https://'),
+  avatar_url text check (avatar_url is null or (avatar_url ~ '^https://ik\.imagekit\.io/' and char_length(avatar_url) <= 400)),
   city text not null check (char_length(trim(city)) between 2 and 100),
   neighbourhood text check (neighbourhood is null or char_length(neighbourhood) <= 100),
   service_area text check (service_area is null or char_length(service_area) <= 160),
@@ -156,10 +156,15 @@ security definer
 set search_path = public, pg_temp
 as $$
 begin
-  if (
-    new.moderation_status is distinct from old.moderation_status
-    or new.is_verified is distinct from old.is_verified
-  ) and not public.is_directory_admin() then
+  if new.is_verified is true
+     and old.is_verified is distinct from true
+     and not public.is_directory_admin() then
+    raise exception 'Only directory moderators may verify a profile'
+      using errcode = '42501';
+  end if;
+  if new.moderation_status is distinct from old.moderation_status
+     and not public.is_directory_admin()
+     and new.moderation_status is distinct from 'pending' then
     raise exception 'Only directory moderators may change verification or moderation status'
       using errcode = '42501';
   end if;
@@ -175,7 +180,8 @@ set search_path = public, pg_temp
 as $$
 begin
   if new.moderation_status is distinct from old.moderation_status
-     and not public.is_directory_admin() then
+     and not public.is_directory_admin()
+     and new.moderation_status is distinct from 'pending' then
     raise exception 'Only directory moderators may change service moderation status'
       using errcode = '42501';
   end if;
@@ -616,7 +622,12 @@ begin
     social_handle = excluded.social_handle,
     contact_phone = excluded.contact_phone,
     whatsapp_phone = excluded.whatsapp_phone,
-    contact_visibility = excluded.contact_visibility
+    contact_visibility = excluded.contact_visibility,
+    moderation_status = 'pending',
+    is_verified = false,
+    is_active = false,
+    reviewed_by = null,
+    reviewed_at = null
   returning id into saved_profile_id;
 
   insert into public.directory_private_locations (

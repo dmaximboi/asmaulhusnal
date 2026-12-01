@@ -6,3 +6,7 @@ desktop/app/
 .env
 .env.*
 local.properties
+.neon
+
+# Local Netlify folder
+.netlify

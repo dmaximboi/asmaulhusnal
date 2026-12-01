@@ -1,0 +1,9 @@
+Vendored Civic clients. Do not load these from a CDN at runtime.
+
+Leaflet 1.9.4
+https://unpkg.com/leaflet@1.9.4/dist/
+License: BSD-2-Clause (https://github.com/Leaflet/Leaflet)
+
+@neondatabase/neon-js 0.9.0-beta (browser bundle)
+https://esm.sh/@neondatabase/neon-js@0.9.0-beta/es2022/neon-js.bundle.mjs
+License: Apache-2.0 (https://github.com/neondatabase/neon-js)

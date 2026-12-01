@@ -5,6 +5,22 @@ const HEADERS = {
   'Cache-Control': 'no-store'
 };
 
+const healthHits = new Map();
+function healthAllowed(request) {
+  const headers = request && request.headers ? request.headers : {};
+  const forwarded = headers['x-forwarded-for'] || headers['X-Forwarded-For'] || '';
+  const ip = String(forwarded).split(',')[0].trim() || 'local';
+  const now = Date.now();
+  const list = (healthHits.get(ip) || []).filter(stamp => now - stamp < 60 * 1000);
+  if (list.length >= 30) {
+    healthHits.set(ip, list);
+    return false;
+  }
+  list.push(now);
+  healthHits.set(ip, list);
+  return true;
+}
+
 function json(statusCode, body) {
   return {
     statusCode,
@@ -28,6 +44,9 @@ function defaultSql(connectionString) {
 export async function handleHealth(request = {}, { sqlFactory = defaultSql } = {}) {
   if (methodOf(request) !== 'GET') {
     return json(405, { ok: false, error: 'Method not allowed' });
+  }
+  if (!healthAllowed(request)) {
+    return json(429, { ok: false, error: 'Service unavailable' });
   }
 
   const connectionString = process.env.DATABASE_URL;

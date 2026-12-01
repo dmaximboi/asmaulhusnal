@@ -1,4 +1,24 @@
 const { createPublicKey, verify, randomUUID } = require('node:crypto');
+const { corsHeaders } = require('./_cors.js');
+
+const uploadHits = new Map();
+function allowUpload(key, max, windowMs) {
+  const now = Date.now();
+  const list = (uploadHits.get(key) || []).filter(stamp => now - stamp < windowMs);
+  if (list.length >= max) {
+    uploadHits.set(key, list);
+    return false;
+  }
+  list.push(now);
+  uploadHits.set(key, list);
+  return true;
+}
+function clientIp(event) {
+  const headers = event.headers || {};
+  const forwarded = headers['x-forwarded-for'] || headers['X-Forwarded-For'] || '';
+  const first = String(forwarded).split(',')[0].trim();
+  return first || headers['x-nf-client-connection-ip'] || headers['client-ip'] || 'unknown';
+}
 
 let jwksCache = null;
 let jwksFetchedAt = 0;
@@ -67,13 +87,12 @@ async function verifyUserToken(event) {
   } catch (_) { return null; }
 }
 exports.handler = async (event) => {
-  const headers = {
-    'Access-Control-Allow-Origin': '*',
+  const headers = corsHeaders(event, {
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Cache-Control': 'no-store',
     'Content-Type': 'application/json; charset=utf-8'
-  };
+  });
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers, body: '' };
   if (event.httpMethod !== 'POST') return { statusCode: 405, headers, body: JSON.stringify({ error: 'Method not allowed' }) };
 
@@ -85,6 +104,9 @@ exports.handler = async (event) => {
   try { user = await verifyUserToken(event); }
   catch (_) { return { statusCode: 503, headers, body: JSON.stringify({ error: 'Could not verify the signed-in account.' }) }; }
   if (!user) return { statusCode: 401, headers, body: JSON.stringify({ error: 'A valid signed-in Civic account is required.' }) };
+  if (!allowUpload('sub:' + user.sub, 8, 10 * 60 * 1000) || !allowUpload('ip:' + clientIp(event), 20, 10 * 60 * 1000)) {
+    return { statusCode: 429, headers, body: JSON.stringify({ error: 'Too many photo uploads. Try again later.' }) };
+  }
 
   let input;
   try { input = JSON.parse(event.body || '{}'); }
@@ -93,12 +115,15 @@ exports.handler = async (event) => {
   if (!allowed[input.mimeType] || typeof input.fileBase64 !== 'string') {
     return { statusCode: 415, headers, body: JSON.stringify({ error: 'Only JPG, PNG and WebP images are accepted.' }) };
   }
-  if (input.fileBase64.length > 5_600_000) {
-    return { statusCode: 413, headers, body: JSON.stringify({ error: 'Profile images must be 4 MB or smaller.' }) };
+  if (input.fileBase64.length > 1_400_000) {
+    return { statusCode: 413, headers, body: JSON.stringify({ error: 'Profile images must be 1 MB or smaller.' }) };
   }
   const bytes = Buffer.from(input.fileBase64, 'base64');
-  if (!bytes.length || bytes.length > 4 * 1024 * 1024 || bytes.toString('base64') !== input.fileBase64) {
-    return { statusCode: 413, headers, body: JSON.stringify({ error: 'Invalid image or image exceeds 4 MB.' }) };
+  if (!bytes.length || bytes.length > 1024 * 1024 || bytes.toString('base64') !== input.fileBase64) {
+    return { statusCode: 413, headers, body: JSON.stringify({ error: 'Invalid image or image exceeds 1 MB.' }) };
+  }
+  if (bytes.includes(0) && input.mimeType !== 'image/png' && input.mimeType !== 'image/jpeg' && input.mimeType !== 'image/webp') {
+    return { statusCode: 415, headers, body: JSON.stringify({ error: 'The uploaded file is not a valid JPEG, PNG or WebP image.' }) };
   }
   const isJpeg = input.mimeType === 'image/jpeg' && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
   const isPng = input.mimeType === 'image/png' && bytes.subarray(0, 8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]));

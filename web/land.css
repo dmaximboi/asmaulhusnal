@@ -202,6 +202,13 @@ a.btn.ghost{background:var(--paper);color:var(--ink);border-color:var(--line)}
 .foot .actions{justify-content:center;margin:0 auto}
 .foot .note{margin-top:28px}
 
+.civic-band{background:#10130f;color:#f3f1e8}
+.civic-band .kicker{color:#d6df8c}
+.civic-band .copy p{color:#b7beb0;max-width:36em;margin-top:12px}
+.civic-mock{min-height:240px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;background:radial-gradient(circle at 72% 28%,rgba(214,223,140,.28),transparent 55%),#171c16}
+.civic-mock-title{font-size:22px;letter-spacing:-.03em;margin:0}
+.civic-mock-note{color:#a8b0a4;font-size:14px;margin:0;max-width:28em}
+
 .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
 .reveal.in{opacity:1;transform:none}
 .rise{animation:rise 5s var(--ease) infinite}

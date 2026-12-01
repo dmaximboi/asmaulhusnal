@@ -16,6 +16,7 @@ assert.ok(js.includes("returnToCivic('denied')"));
 assert.ok(js.includes("returnToCivic('signin')"));
 assert.ok(js.includes("client.rpc('directory_moderation_queue')"));
 assert.ok(js.includes("client.rpc('directory_review_profile'"));
+assert.ok(js.includes('./vendor/neon-js.js') && !js.includes('esm.sh'));
 assert.ok(civic.includes("client.auth.signIn.social({provider:'google'"));
 assert.ok(civic.includes('civic-review-portal-7m4q9x.html'));
 assert.ok(!/admin\.html|Moderator access|Moderator sign in/i.test(landing));

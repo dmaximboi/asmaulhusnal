@@ -36,14 +36,14 @@ jobs:
       - name: Audit root Capacitor dependencies
         run: |
           npm ci --ignore-scripts
+          npm audit --audit-level=high
           npm audit --json > root-audit.json || true
-          node -e "const a=require('./root-audit.json'); console.log('Root dependency vulnerability summary:', JSON.stringify(a.metadata?.vulnerabilities || {}, null, 2)); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(name + ': ' + v.severity + ' — ' + (v.via || []).map(x => typeof x === 'string' ? x : x.title).join('; '));"
       - name: Audit Electron and Windows packaging dependencies
         working-directory: desktop
         run: |
           npm install --ignore-scripts --no-audit --no-fund
+          npm audit --audit-level=high
           npm audit --json > ../desktop-audit.json || true
-          node -e "const a=require('../desktop-audit.json'); console.log('Desktop dependency vulnerability summary:', JSON.stringify(a.metadata?.vulnerabilities || {}, null, 2)); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(name + ': ' + v.severity + ' — ' + (v.via || []).map(x => typeof x === 'string' ? x : x.title).join('; '));"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

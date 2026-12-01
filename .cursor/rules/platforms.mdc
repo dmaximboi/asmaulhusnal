@@ -1,0 +1,13 @@
+---
+description: Cross-platform rules for web, Android, and Windows
+alwaysApply: true
+---
+Asmaul Husna ships on three clients: Netlify web, Capacitor 6 Android (Kotlin, APK/AAB), and Electron Windows. Design every feature, including Neon Auth, profiles, Civic Services, Dua, Adhkar, games, and backend calls, for all three unless the owner explicitly approves a browser-only exception.
+
+- Keep `web/` as the shared frontend. Do not put npm packages or frameworks in `web/`.
+- Preserve Android and Windows build pipelines. Propagate `web/` changes through Capacitor sync and `desktop/scripts/sync-web.js`. Never edit `desktop/app` by hand.
+- Do not use browser-only APIs without an Android WebView and Electron alternative. Handle Google OAuth redirects and sessions on all three clients.
+- All clients use the same Netlify backend and Neon database. Never embed database credentials or private API keys in APKs, installers, or frontend files.
+- Preserve offline use and `asma.v1`. Do not break Android alarms, widgets, or overlay island, or Windows notifications and installer behaviour.
+- Before changing `android/` or `desktop/`, inspect the existing implementation.
+- A feature is not cross-platform complete because it works in a browser. For significant work report web, Android (APK), and Windows (installer) results and any platform limits.

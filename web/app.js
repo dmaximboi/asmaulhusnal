@@ -23,8 +23,8 @@ Object.assign(D.T.ar, { secLbl: '(الثواني)', secUp: 'الثواني', min
 
 /* ---------- state ---------- */
 const SKEY = 'asma.v1';
-const APP_BUILD = 16;
-const APP_NAME = '1.12';
+const APP_BUILD = 18;
+const APP_NAME = '1.14';
 const SITE_URL = 'https://asmaulhusnal.netlify.app/';
 const UPDATE_URLS = [
   'https://raw.githubusercontent.com/dmaximboi/asmaulhusnal/main/web/version.json',
@@ -51,6 +51,7 @@ function load() {
   if (!o.fasting || typeof o.fasting !== 'object') o.fasting = {};
   if (!s.adhanMaghrib && s.adhanOther) o.adhanMaghrib = s.adhanOther;
   if (!s.lang) { const nl = (navigator.language || 'en').slice(0, 2); if (nl === 'fr' || nl === 'ar') o.lang = nl; }
+  if (o.tab === 'civic') o.tab = 'clock';
   return o;
 }
 let saveT = 0;
@@ -152,7 +153,7 @@ let lastIdx = -1, lastSec = -1, lastMinKey = '', lastDay = dkey(new Date());
 let cal = null;
 
 function renderNavLabels() {
-  const keys = ['tabClock', 'tabPrayer', 'tabCalendar', 'tabRoutine', 'tabDuas', 'tabLearn', 'tabGames', 'tabCivic'];
+  const keys = ['tabClock', 'tabPrayer', 'tabCalendar', 'tabRoutine', 'tabDuas', 'tabLearn', 'tabGames'];
   $$('#nav button').forEach((b, i) => { $('span', b).textContent = t(keys[i]); b.classList.toggle('on', b.dataset.tab === S.tab); });
   $('#brand').textContent = t('appName');
   $('#btnSettings').setAttribute('aria-label', t('settings'));
@@ -1645,6 +1646,7 @@ function renderTab(tab) {
   else if (tab === 'civic' && window.AsmaCivic) window.AsmaCivic.render();
 }
 function showTab(tab) {
+  if (tab === 'civic') { location.href = 'civic.html'; return; }
   if (S.tab === 'duas') duaY[duaCat] = window.scrollY;
   setDuaSide(false);
   S.tab = tab; save();
@@ -1833,6 +1835,12 @@ document.addEventListener('touchend', ev => {
 
 /* ---------- start ---------- */
 applyLang();
+window.AsmaBack = function () {
+  const sheet = $('#sheet');
+  if (sheet && !sheet.hidden) { closeSheet(); return true; }
+  if (S.tab && S.tab !== 'clock') { showTab('clock'); return true; }
+  return false;
+};
 showTab(S.tab || 'clock');
 dailyCheck(false);
 checkAppUpdate(false);

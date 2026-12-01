@@ -109,6 +109,33 @@ try {
   const noToken = await civicUpload.handler({ httpMethod: 'POST', headers: {}, body: '{}' });
   assert.equal(noToken.statusCode, 401, 'Anonymous image uploads must be rejected');
 
+  const allowedOrigin = 'https://asmaulhusnal.netlify.app';
+  const allowed = await civicUpload.handler({
+    httpMethod: 'POST',
+    headers: { authorization: 'Bearer ' + token(), origin: allowedOrigin },
+    body: JSON.stringify({ mimeType: 'image/png', fileBase64: png })
+  });
+  assert.equal(allowed.statusCode, 200, 'Uploads from the production origin must succeed');
+  assert.equal(allowed.headers['Access-Control-Allow-Origin'], allowedOrigin);
+
+  const blocked = await civicUpload.handler({
+    httpMethod: 'OPTIONS',
+    headers: { origin: 'https://evil.example' }
+  });
+  assert.equal(blocked.headers['Access-Control-Allow-Origin'], undefined, 'Upload CORS must not reflect unknown origins');
+
+  const siteConfig = await civicConfig.handler({ httpMethod: 'GET', headers: { origin: allowedOrigin } });
+  assert.equal(siteConfig.headers['Access-Control-Allow-Origin'], allowedOrigin, 'Config CORS must allow the production origin');
+  const foreignConfig = await civicConfig.handler({ httpMethod: 'GET', headers: { origin: 'https://evil.example' } });
+  assert.equal(foreignConfig.headers['Access-Control-Allow-Origin'], undefined, 'Config CORS must not use a wildcard');
+
+  let limited = 0;
+  for (let i = 0; i < 12; i++) {
+    const response = await upload(token());
+    if (response.statusCode === 429) limited++;
+  }
+  assert.ok(limited > 0, 'Repeated authenticated uploads must be rate-limited');
+
   console.log('Civic config readiness and Neon JWT upload verification tests passed.');
 } finally {
   globalThis.fetch = originalFetch;

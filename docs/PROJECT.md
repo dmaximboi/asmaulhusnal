@@ -26,6 +26,7 @@ Languages everywhere: English, French, Arabic (RTL must work).
 9. No em dashes and no emojis in any text the user sees or in documents we write.
 10. If something is unclear, ask a question instead of assuming.
 11. Add or update a test when changing prayer-time or calendar maths (core.js). Run the tests before saying a change is done.
+12. Design every new feature for all three platforms (web, Android, Windows). Do not implement a feature only for the browser unless the owner approves that. A browser test is not enough to call a feature complete.
 
 ## 3. Repo structure
 
@@ -70,10 +71,13 @@ Next, in this order:
 
 ## 5. Platform notes
 
-- Web: static hosting on Netlify. Works offline through sw.js.
-- Windows: Electron 22.3.27 on purpose (last version that supports Windows 7 to 8.1). Do not upgrade Electron without asking. Installer is unsigned for now, so Windows SmartScreen shows a warning.
-- Android: Capacitor wraps web/. Needs Local Notifications with exact alarms (SCHEDULE_EXACT_ALARM, or USE_EXACT_ALARM on Android 14), notification permission on Android 13 and up, and a custom sound channel. Tecno, Infinix and Xiaomi kill background work, so the app must guide users to turn off battery optimisation. The widget and the island are native, they cannot be plain HTML.
+- Web: static hosting on Netlify. Works offline through sw.js. Backend is Netlify Functions plus Neon. All three clients must use this same backend. Never put database credentials or private API keys in web/, APKs, or the Windows installer.
+- Windows: Electron 22.3.27 on purpose (last version that supports Windows 7 to 8.1). Do not upgrade Electron without asking. Installer is unsigned for now, so Windows SmartScreen shows a warning. Keep notifications, the installer, and other desktop behaviour working. Copy `web/` into `desktop/app` with `desktop/scripts/sync-web.js`; never edit `desktop/app` by hand.
+- Android: Capacitor 6 wraps web/. Needs Local Notifications with exact alarms (SCHEDULE_EXACT_ALARM, or USE_EXACT_ALARM on Android 14), notification permission on Android 13 and up, and a custom sound channel. Tecno, Infinix and Xiaomi kill background work, so the app must guide users to turn off battery optimisation. The widget and the island are native, they cannot be plain HTML. Keep native alarms, widgets, and the overlay island working.
 - We do not run Android Studio on the owner's PC. Builds happen in the cloud (GitHub Actions) and produce an APK for direct install and an AAB for Google Play.
+- Shared frontend: `web/` is the source of truth for UI on all three platforms. Avoid browser-only APIs unless there is a WebView and Electron alternative. Google OAuth redirects and auth sessions must work on web, Android, and Windows.
+- Before changing `android/` or `desktop/`, inspect the existing code and keep working behaviour.
+- For every significant feature, report: (1) web compatibility and tests, (2) Android compatibility and APK build or test results, (3) Windows compatibility and installer or build test results, (4) any platform-specific limits. Do not claim cross-platform completeness from a browser-only check.
 
 ## 6. Premium and licensing
 
@@ -194,7 +198,7 @@ Rules:
 
 ## 11. Build and release
 
-- Web: push to GitHub, Netlify deploys web/ (publish directory web, functions directory api when added).
+- Web: push to GitHub, Netlify deploys web/ (publish directory web, functions directory netlify/functions; api/ remains the planned home for payment and licence functions).
 - Windows: GitHub Action on a Windows runner runs npm ci and npm run dist inside desktop/ and uploads the installer.
 - Android: GitHub Action runs the Capacitor sync and Gradle build, signs with a keystore stored as a GitHub secret, and uploads the APK and AAB. Back up the keystore in two places, losing it means the app cannot be updated.
 - Release notes go in docs/.
@@ -217,7 +221,7 @@ Stop after each task and wait for the owner to test.
 - Windows packaging uses `electron-builder` 26.18.1. The Electron runtime remains 22.3.27 because it is the legacy line retained for Windows 8/8.1 compatibility. Electron 22 is end-of-life; the current Windows dependency audit still reports two high and six moderate findings, including Electron runtime advisories and the unpatched `extract-zip` dependency. Do not describe the legacy Windows build as fully security-clean.
 - Both Electron windows now set `contextIsolation: true`, `nodeIntegration: false` and `sandbox: true`. The preload only exposes the narrow IPC bridge.
 - Civic's image-upload function now validates the Neon Auth issuer and audience, EdDSA algorithm, Ed25519 JWK type/curve, key ID, signature, role and token expiry. Its public readiness flag requires the ImageKit private key/endpoint and the Neon Auth base/JWKS URLs before it reports profile-photo uploads as ready. No ImageKit public key is needed: the Netlify function uploads server-side using the private key.
-- Netlify's HTTP CSP now allows the resources needed by Civic (Neon, esm.sh, Leaflet/unpkg, OpenStreetMap and ImageKit); the app's page-level CSP remains the tighter policy for each page. Netlify deploy previews call their own same-origin functions so preview testing does not write to the production Civic backend. Runtime Neon variables must be entered in Netlify's Functions-scoped environment settings; `netlify.toml` values are build-only and are not available inside functions.
+- Netlify's HTTP CSP allows same-origin Civic scripts, Neon, OpenStreetMap tiles and ImageKit. Leaflet and neon-js are vendored under `web/vendor/`. Netlify deploy previews call their own same-origin functions so preview testing does not write to the production Civic backend. Runtime Neon variables must be entered in Netlify's Functions-scoped environment settings; `netlify.toml` values are build-only and are not available inside functions.
 - Civic search cards now map the database RPC's actual `service_category` and `service_description` response fields.
 - Added an unlisted Civic moderation workspace at `/civic-review-portal-7m4q9x.html`. The only sign-in entry point is Google sign-in on Civic; authorised accounts are redirected to the workspace, while non-moderators are returned to Civic.
 - Runtime tests exercise Civic readiness and valid/invalid Neon JWT upload requests. The normal test command runs both content checks and these runtime tests.

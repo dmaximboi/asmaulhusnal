@@ -1,4 +1,6 @@
--- Grant moderator access only to these explicitly approved, Google-verified accounts.
+-- Grant moderator access only when the owner has already inserted that email on Neon.
+-- New Google accounts are ordinary Civic users. They never become moderators by default.
+-- Banned or unverified accounts never match, even if the email was allowlisted.
 -- The allowlist is not readable or writable through the public Data API.
 create table if not exists public.directory_admin_email_allowlist (
   email text primary key check (email = lower(btrim(email)) and position('@' in email) > 1),
@@ -8,9 +10,7 @@ create table if not exists public.directory_admin_email_allowlist (
 alter table public.directory_admin_email_allowlist enable row level security;
 revoke all on table public.directory_admin_email_allowlist from public;
 
-insert into public.directory_admin_email_allowlist (email)
-values ('mztasmith@gmail.com'), ('dmaximboi@gmail.com')
-on conflict (email) do nothing;
+-- Production moderator emails are inserted by the owner on Neon, not stored in git.
 
 create or replace function public.is_directory_admin()
 returns boolean

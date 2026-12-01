@@ -4,6 +4,7 @@ alwaysApply: true
 ---
 Read docs/PROJECT.md first and follow it. Key rules:
 - web/ is plain HTML, CSS and vanilla JS only. No frameworks, no npm packages, no inline or external scripts (CSP).
+- Ship features for web (Netlify), Android (Capacitor 6), and Windows (Electron). Do not treat browser-only success as complete.
 - desktop/app is generated from web/. Never edit it by hand.
 - Small steps, one feature per change. Tell the owner which files changed and how to test.
 - Never put secrets in the repo. Never invent Quran, hadith, dua or Arabic root content. Cite sources.
