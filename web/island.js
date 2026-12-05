@@ -269,13 +269,22 @@ function noteTouch() {
 }
 function setHover(inside) {
   if (inside) {
-    setIgnore(false); hover = true; clearTimeout(collapseT); collapseT = 0;
+    setIgnore(false);
+    hover = true;
+    clearTimeout(collapseT);
+    collapseT = 0;
     if (mode === 'c' && !dwellT) dwellT = setTimeout(() => { dwellT = 0; if (hover && mode === 'c') expand(0); }, 140);
-  } else {
-    hover = false; clearTimeout(dwellT); dwellT = 0;
-    setIgnore(true);
-    if (mode === 'e' || mode === 'al') scheduleCollapse();
+    return;
   }
+
+  // The Windows cursor poll runs continuously. Only start the leave timer once;
+  // resetting it on every outside sample (every 90 ms) prevents it ever firing.
+  const wasInside = hover;
+  hover = false;
+  clearTimeout(dwellT);
+  dwellT = 0;
+  setIgnore(true);
+  if ((wasInside || !collapseT) && (mode === 'e' || mode === 'al')) scheduleCollapse();
 }
 if (desk && typeof desk.cursor === 'function' && !desk.noCursor) {
   setInterval(async () => {
