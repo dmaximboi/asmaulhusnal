@@ -161,7 +161,7 @@ assert.match(adhkar.find(item => item.id === 30).note, /da.if|weak/i, 'The weak 
 assert.match(adhkar.find(item => item.id === 15).note, /fabricated|weak/i, 'Unverified wording must not be presented as authenticated');
 assert.ok(html.includes('<script src="adhkar.js"></script>'), 'The app must load the adhkar collection');
 assert.ok(sw.includes("'adhkar.js'"), 'The service worker must cache adhkar data offline');
-assert.ok(sw.includes('asma-v61'), 'Offline cache must refresh after adding the adhkar collection');
+assert.ok(sw.includes('asma-v62'), 'Offline cache must refresh after adding the adhkar collection');
 assert.ok(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8').includes("duaTab === 'morning' || duaTab === 'evening'"), 'Both morning and evening tabs must render the adhkar collection');
 
 
@@ -178,7 +178,7 @@ assert.ok(desktopMain.includes('contextIsolation: true') && desktopMain.includes
 assert.ok(appSource.includes("tab === 'civic'") && appSource.includes('civic.html') && appSource.includes('window.AsmaBack'), 'The header Civic page must return to Asma Clock on hardware back');
 assert.ok(appSource.includes('sourceHisnLink') && appSource.includes('sourceDorarLink') && appSource.includes('Dua & Adhkar App'), 'Settings must credit the Qur’an, hadith, Hisn al-Muslim, grading and Dua & Adhkar app sources');
 assert.ok(appSource.includes('aboutTitle') && appSource.includes('aboutBody') && appSource.includes('about-app'), 'Settings must include a multilingual About Asma Clock section before the source credits');
-assert.ok(sw.includes("'civic.js'") && sw.includes("'civic.html'") && sw.includes("'civic.css'") && sw.includes('asma-v61') && sw.includes('vendor/leaflet/leaflet.js') && sw.includes('vendor/neon-js.js') && sw.includes('icons/civic-logo.jpg'), 'Civic client, map assets and standalone landing page must be cached and invalidate the previous offline cache');
+assert.ok(sw.includes("'civic.js'") && sw.includes("'civic.html'") && sw.includes("'civic.css'") && sw.includes('asma-v62') && sw.includes('vendor/leaflet/leaflet.js') && sw.includes('vendor/neon-js.js') && sw.includes('icons/civic-logo.jpg'), 'Civic client, map assets and standalone landing page must be cached and invalidate the previous offline cache');
 
 const rootPackage = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const desktopPackage = JSON.parse(readFileSync(new URL('../desktop/package.json', import.meta.url), 'utf8'));
