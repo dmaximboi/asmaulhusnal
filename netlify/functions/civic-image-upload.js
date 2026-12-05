@@ -71,14 +71,12 @@ function clientIp(event) {
   return String(
     headers['x-nf-client-connection-ip'] ||
     headers['X-Nf-Client-Connection-Ip'] ||
-    headers['client-ip'] ||
-    headers['Client-Ip'] ||
     'unknown'
   ).trim().slice(0, 80) || 'unknown';
 }
 
 function hashQuotaKey(databaseUrl, value) {
-  return createHash('sha256').update(databaseUrl).update('\\0').update(String(value)).digest('hex');
+  return createHash('sha256').update(databaseUrl).update(String.fromCharCode(0)).update(String(value)).digest('hex');
 }
 
 // A database-backed quota is shared by all serverless instances. Fail closed if
