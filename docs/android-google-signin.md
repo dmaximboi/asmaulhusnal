@@ -20,7 +20,10 @@ The Android path does **not** use a browser redirect URI or an Android deep-link
 The Google Cloud project that owns Civic's Web OAuth client must also contain an **Android OAuth client** with:
 
 - Package name: `online.digital26.asmaclock`
-- SHA-1 signing certificate fingerprint: use the value printed by the Android release workflow step named **Report public signing certificate fingerprints**.
+- SHA-1 signing certificate fingerprint for the current GitHub-signed APK:
+  `0D:BB:4B:B8:F7:66:0A:D5:87:B2:3D:35:54:C2:1C:E8:C1:EE:70:B7`
+
+The Android release workflow also prints this fingerprint on every build. If the app is distributed through Google Play App Signing, register the Play App Signing certificate SHA-1 as an additional Android OAuth client fingerprint.
 
 If the app is distributed through Google Play App Signing, also register the Play App Signing certificate SHA-1. The upload/release certificate and Play app-signing certificate can differ.
 
