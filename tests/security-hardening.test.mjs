@@ -50,7 +50,7 @@ assert.ok(islandWeb.includes('function emitIslandNotice(') && islandWeb.includes
 assert.ok(netlifyConfig.includes('from = "/civic"') && netlifyConfig.includes('to = "/civic.html"'), 'The public web directory must have a clean /civic route');
 assert.ok(civicScript.includes("location.pathname === '/civic'"), 'Civic moderator routing must recognise the clean route');
 assert.ok(civicScript.includes("civicLogo.href = SITE + '/civic'"), 'Civic must use the clean web route while retaining file-compatible links in Windows');
-assert.ok(appSource.includes("civicShortcut.href = SITE_URL + 'civic'"), 'The app header must use the clean web route without breaking the Windows local Civic page');
+assert.ok(appSource.includes("civicShortcut.href = 'https://asmaulhusnal.netlify.app/civic'"), 'The app header must use the clean web route without breaking the Windows local Civic page');
 assert.ok(civicPage.includes("style-src-attr 'unsafe-inline'"), 'Civic CSP must permit its existing style attributes');
 assert.ok(appSource.includes('const APP_BUILD = 21;'), 'Shared app update code must advance when shipping the Windows release');
 assert.ok(appSource.includes("const updateKind = isWindows ? 'win' : 'apk'") && appSource.includes("t('updWinBody')"), 'Windows users must receive a Windows installer update prompt, not APK instructions');
