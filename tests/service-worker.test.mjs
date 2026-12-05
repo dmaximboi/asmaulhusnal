@@ -1,9 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const source = readFileSync(new URL('../web/sw.js', import.meta.url), 'utf8');
+
+test('every declared offline asset exists in the web bundle', () => {
+  for (const name of ['CORE_ASSETS', 'OPTIONAL_ASSETS']) {
+    const match = new RegExp('const ' + name + ' = \\[([\\s\\S]*?)\\];').exec(source);
+    assert.ok(match, name + ' must be declared');
+    const assets = [...match[1].matchAll(/'([^']+)'/g)].map(item => item[1]);
+    assert.ok(assets.length > 0, name + ' must not be empty');
+    for (const asset of assets) {
+      assert.ok(existsSync(new URL('../web/' + asset, import.meta.url)), 'Missing offline asset: ' + asset);
+    }
+  }
+});
 
 function makeResponse(body, status = 200) {
   return {
