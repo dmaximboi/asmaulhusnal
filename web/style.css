@@ -196,9 +196,13 @@ input,select{font:inherit;color:var(--fg)}
 .nrow .a{font-family:var(--ar);font-size:26px;direction:rtl}
 .search{width:100%;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);outline:none}
 .search:focus{border-color:var(--acc)}
-.dict-letters{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.dict-letters button{min-width:32px;height:32px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--card2);font-size:14px}
-.dict-letters button.on{border-color:var(--acc);color:var(--acc)}
+.dict-wrap{position:relative;padding-inline-end:22px}
+.dict-list{min-height:40vh}
+.dict-hay{position:sticky;top:52px;z-index:8;margin:18px 0 0;padding:6px 0;font-family:var(--ar);font-size:22px;line-height:1;color:var(--acc);background:var(--bg)}
+.dict-index{position:fixed;inset-block:88px calc(var(--nav) + 12px);inset-inline-end:2px;z-index:18;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;width:22px;padding:6px 0;border-radius:12px;background:rgba(30,30,30,.72);touch-action:none}
+.dict-index button{flex:1;min-height:0;width:22px;padding:0;font-family:var(--ar);font-size:11px;line-height:1;color:var(--mut)}
+.dict-index button.on{color:var(--acc)}
+.dict-pop{position:fixed;inset:40% 0 auto;z-index:19;margin:0 auto;width:72px;height:72px;border-radius:16px;background:rgba(20,20,20,.88);color:var(--acc);font-family:var(--ar);font-size:40px;display:grid;place-items:center;pointer-events:none}
 .dict-card .a{font-size:40px;line-height:1.7}
 .dict-card .tx{white-space:normal;line-height:1.7;font-size:16px}
 .dict-rep{margin-top:10px}

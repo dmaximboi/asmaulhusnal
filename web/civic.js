@@ -980,11 +980,19 @@
       if (y-startY>72) location.reload();
     },{passive:true});
   })();
-  const civicLogo = document.querySelector('.civic-logo');
-  if (civicLogo) {
-    if (window.asmaDesktop) civicLogo.href = SITE + '/civic';
-    else if (location.protocol !== 'file:') civicLogo.href = '/civic';
+  function civicHref() {
+    try {
+      if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) {
+        return 'civic.html';
+      }
+    } catch (_) {}
+    if (window.asmaDesktop) return SITE + '/civic';
+    if (location.protocol === 'file:' || location.protocol === 'capacitor:') return 'civic.html';
+    if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return 'civic.html';
+    return '/civic';
   }
+  const civicLogo = document.querySelector('.civic-logo');
+  if (civicLogo) civicLogo.href = civicHref();
   window.AsmaCivic={render};
   if (document.body && document.body.classList.contains('civic-page')) {
     window.AsmaBack=function(){

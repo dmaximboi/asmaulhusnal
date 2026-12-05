@@ -4,11 +4,19 @@
 
 const D = window.AsmaData, C = window.AsmaCore, NAMES = window.NAMES;
 const $ = (s, r) => (r || document).querySelector(s);
-const civicShortcut = document.querySelector('.civic-home-link');
-if (civicShortcut) {
-  if (window.asmaDesktop) civicShortcut.href = 'https://asmaulhusnal.netlify.app/civic';
-  else if (location.protocol !== 'file:') civicShortcut.href = '/civic';
+function civicHref() {
+  try {
+    if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) {
+      return 'civic.html';
+    }
+  } catch (e) { /* ignore */ }
+  if (window.asmaDesktop) return 'https://asmaulhusnal.netlify.app/civic';
+  if (location.protocol === 'file:' || location.protocol === 'capacitor:') return 'civic.html';
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return 'civic.html';
+  return '/civic';
 }
+const civicShortcut = document.querySelector('.civic-home-link');
+if (civicShortcut) civicShortcut.href = civicHref();
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -28,8 +36,8 @@ Object.assign(D.T.ar, { secLbl: '(الثواني)', secUp: 'الثواني', min
 
 /* ---------- state ---------- */
 const SKEY = 'asma.v1';
-const APP_BUILD = 21;
-const APP_NAME = '1.17';
+const APP_BUILD = 22;
+const APP_NAME = '1.18';
 const SITE_URL = 'https://asmaulhusnal.netlify.app/';
 const UPDATE_URLS = [
   'https://raw.githubusercontent.com/dmaximboi/asmaulhusnal/main/web/version.json',
@@ -822,9 +830,14 @@ function bindAccSwipe() {
     }, { passive: true });
   });
 }
+const DICT_ORDER = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
 function dictLetterOf(w) {
   const r = String((w && w.root) || '').replace(/\s+/g, '');
   let ch = r.charAt(0);
+  if ('أإآٱ'.indexOf(ch) >= 0) ch = 'ا';
+  if (ch && DICT_ORDER.indexOf(ch) >= 0) return ch;
+  const ar = String((w && w.ar) || '').replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/^ال/, '');
+  ch = ar.charAt(0);
   if ('أإآٱ'.indexOf(ch) >= 0) ch = 'ا';
   return ch;
 }
@@ -835,48 +848,115 @@ function foldSearch(s) {
     .replace(/[أإآٱ]/g, 'ا')
     .replace(/ة/g, 'ه')
     .replace(/ى/g, 'ي')
-    .toLowerCase();
+    .toLowerCase()
+    .replace(/[''`ʼʾʿ‘’]/g, '')
+    .replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 function dictHay(w) {
   const extra = Array.isArray(w.also) ? w.also.join(' ') : '';
   return foldSearch([w.ar, w.tr, w.root, w.en, w.fr, extra, w.src].join(' '));
 }
+function dictMatch(w, q) {
+  if (!q) return true;
+  const hay = dictHay(w);
+  if (hay.indexOf(q) !== -1) return true;
+  const compact = s => s.replace(/\s+/g, '');
+  if (compact(hay).indexOf(compact(q)) !== -1) return true;
+  return q.split(' ').filter(Boolean).every(tok => hay.indexOf(tok) !== -1);
+}
+function dictCardHtml(w) {
+  let s = '<div class="card dua dict-card">';
+  s += '<div class="a">' + esc(w.ar || '') + '</div>';
+  if (w.tr) s += '<div class="tl">' + esc(w.tr) + '</div>';
+  if (w.root) s += '<div class="tag">' + esc(t('learnDictRoot')) + ': ' + esc(w.root) + '</div>';
+  s += '<p class="tx">' + esc(S.lang === 'fr' ? (w.fr || w.en || '') : (w.en || '')) + '</p>';
+  if (S.lang === 'ar' && w.en) s += '<p class="tx f">' + esc(w.en) + '</p>';
+  if (w.src) s += '<div class="sr">' + esc(t('source')) + ': ' + esc(w.src) + '</div>';
+  s += '<button type="button" class="btn sm dict-rep" data-act="reportDict" data-ar="' + esc(w.ar || '') + '">' + esc(t('learnDictReport')) + '</button>';
+  s += '</div>';
+  return s;
+}
+function dictListHtml() {
+  const words = dictWords || [];
+  const q = foldSearch(dictQ.trim());
+  if (!words.length) return '<p class="note">' + esc(t('learnDictEmpty')) + '</p>';
+  if (q) {
+    const shown = words.filter(w => dictMatch(w, q));
+    if (!shown.length) return '<p class="note">' + esc(t('learnDictEmpty')) + '</p>';
+    return shown.map(dictCardHtml).join('');
+  }
+  const groups = {};
+  words.forEach(w => {
+    const Ltr = dictLetterOf(w);
+    if (!groups[Ltr]) groups[Ltr] = [];
+    groups[Ltr].push(w);
+  });
+  let s = '';
+  DICT_ORDER.split('').forEach(ch => {
+    const list = groups[ch];
+    if (!list || !list.length) return;
+    s += '<h3 class="dict-hay" id="dict-h-' + esc(ch) + '">' + esc(ch) + '</h3>';
+    s += list.map(dictCardHtml).join('');
+  });
+  return s;
+}
+function dictIndexLetters() {
+  const have = {};
+  (dictWords || []).forEach(w => { const Ltr = dictLetterOf(w); if (Ltr) have[Ltr] = true; });
+  return DICT_ORDER.split('').filter(ch => have[ch]);
+}
 function renderDictLearn() {
   let s = '<div class="pagehead"><h2>' + esc(t('learnDictTitle')) + '</h2><p>' + esc(t('learnDictHint')) + '</p></div>';
   const words = dictWords || [];
   if (words.length) s += '<p class="note">' + esc(t('learnDictCount').replace('%n', nA(words.length))) + '</p>';
-  s += '<input class="search" id="dictQ" type="search" placeholder="' + esc(t('learnDictSearch')) + '" value="' + esc(dictQ) + '">';
-  const order = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
-  const have = {};
-  words.forEach(w => { const Ltr = dictLetterOf(w); if (Ltr) have[Ltr] = true; });
-  const letters = order.split('').filter(ch => have[ch]);
-  if (letters.length) {
-    s += '<div class="dict-letters">';
-    s += '<button type="button" class="' + (!dictLetter ? 'on' : '') + '" data-act="dictLetter" data-l="">' + esc(t('learnDictAll')) + '</button>';
+  s += '<div class="dict-wrap">';
+  s += '<input class="search" id="dictQ" type="search" enterkeyhint="search" placeholder="' + esc(t('learnDictSearch')) + '" value="' + esc(dictQ) + '" autocomplete="off" autocapitalize="off" spellcheck="false">';
+  const letters = dictIndexLetters();
+  const searching = !!foldSearch(dictQ.trim());
+  s += '<div class="dict-list" id="dictList">' + dictListHtml() + '</div>';
+  if (letters.length && !searching) {
+    s += '<nav class="dict-index" id="dictIndex" aria-label="' + esc(t('learnDictLetters')) + '">';
     letters.forEach(ch => {
-      s += '<button type="button" class="' + (dictLetter === ch ? 'on' : '') + '" data-act="dictLetter" data-l="' + esc(ch) + '">' + esc(ch) + '</button>';
+      s += '<button type="button" data-act="dictJump" data-l="' + esc(ch) + '">' + esc(ch) + '</button>';
     });
-    s += '</div>';
+    s += '</nav>';
   }
-  const q = foldSearch(dictQ.trim());
-  const shown = words.filter(w => {
-    if (dictLetter && dictLetterOf(w) !== dictLetter) return false;
-    if (!q) return true;
-    return dictHay(w).indexOf(q) !== -1;
-  });
-  if (!words.length) s += '<p class="note">' + esc(t('learnDictEmpty')) + '</p>';
-  shown.forEach(w => {
-    s += '<div class="card dua dict-card">';
-    s += '<div class="a">' + esc(w.ar || '') + '</div>';
-    if (w.tr) s += '<div class="tl">' + esc(w.tr) + '</div>';
-    if (w.root) s += '<div class="tag">' + esc(t('learnDictRoot')) + ': ' + esc(w.root) + '</div>';
-    s += '<p class="tx">' + esc(S.lang === 'fr' ? (w.fr || w.en || '') : (w.en || '')) + '</p>';
-    if (S.lang === 'ar' && w.en) s += '<p class="tx f">' + esc(w.en) + '</p>';
-    if (w.src) s += '<div class="sr">' + esc(t('source')) + ': ' + esc(w.src) + '</div>';
-    s += '<button type="button" class="btn sm dict-rep" data-act="reportDict" data-ar="' + esc(w.ar || '') + '">' + esc(t('learnDictReport')) + '</button>';
-    s += '</div>';
-  });
+  s += '<div class="dict-pop" id="dictPop" hidden></div>';
+  s += '</div>';
   return s;
+}
+function jumpDictLetter(ch, y) {
+  dictLetter = ch || '';
+  const el = ch && document.getElementById('dict-h-' + ch);
+  if (el) {
+    const top = el.getBoundingClientRect().top + window.scrollY - 72;
+    window.scrollTo(0, Math.max(0, top));
+  }
+  const pop = $('#dictPop');
+  if (pop && ch) {
+    pop.textContent = ch;
+    pop.hidden = false;
+    clearTimeout(jumpDictLetter._t);
+    jumpDictLetter._t = setTimeout(() => { pop.hidden = true; }, 700);
+  }
+  $$('#dictIndex button').forEach(b => b.classList.toggle('on', b.dataset.l === ch));
+  if (y != null) { /* keep finger on the rail */ }
+}
+function bindDictIndex() {
+  const rail = $('#dictIndex');
+  if (!rail) return;
+  const fromY = y => {
+    const btns = $$('#dictIndex button');
+    if (!btns.length) return;
+    const rect = rail.getBoundingClientRect();
+    const t = (y - rect.top) / Math.max(1, rect.height);
+    const i = Math.max(0, Math.min(btns.length - 1, Math.floor(t * btns.length)));
+    jumpDictLetter(btns[i].dataset.l);
+  };
+  rail.addEventListener('touchstart', e => { if (e.touches[0]) fromY(e.touches[0].clientY); }, { passive: true });
+  rail.addEventListener('touchmove', e => { if (e.touches[0]) fromY(e.touches[0].clientY); }, { passive: true });
 }
 function renderRootLearn() {
   let s = '<div class="pagehead"><h2>' + esc(t('learnRootTitle')) + '</h2><p>' + esc(t('learnRootHint')) + '</p></div>';
@@ -907,8 +987,15 @@ function renderLearn() {
   else s += renderSalahLearn();
   $('#v-learn').innerHTML = s;
   if (learnTab === 'salah') bindAccSwipe();
+  if (learnTab === 'dict') bindDictIndex();
   const dq = $('#dictQ');
-  if (dq) dq.addEventListener('input', e => { dictQ = e.target.value; renderLearn(); const n = $('#dictQ'); if (n) { n.focus(); if (typeof n.setSelectionRange === 'function') n.setSelectionRange(n.value.length, n.value.length); } });
+  if (dq) dq.addEventListener('input', e => {
+    dictQ = e.target.value;
+    const list = $('#dictList');
+    const rail = $('#dictIndex');
+    if (list) list.innerHTML = dictListHtml();
+    if (rail) rail.hidden = !!foldSearch(dictQ.trim());
+  });
   if (learnTab === 'dict' && dictWords === null) {
     readBundledJson('content/dict.json').then(j => { dictWords = (j && j.words) || []; renderLearn(); }).catch(() => { dictWords = []; renderLearn(); });
   }
@@ -1798,7 +1885,8 @@ document.addEventListener('click', ev => {
     case 'duaSide': setDuaSide(true); break;
     case 'duaSideClose': setDuaSide(false); break;
     case 'learnTab': learnTab = b.dataset.v; renderLearn(); window.scrollTo(0, 0); break;
-    case 'dictLetter': dictLetter = b.dataset.l || ''; renderLearn(); break;
+    case 'dictLetter': dictLetter = b.dataset.l || ''; jumpDictLetter(dictLetter); break;
+    case 'dictJump': jumpDictLetter(b.dataset.l || ''); break;
     case 'reportDict': {
       openHttp(issueUrl('Dictionary report', 'Word: ' + (b.dataset.ar || '') + '\n(describe the error in the meaning or the source)'));
       break;
@@ -1927,7 +2015,7 @@ let swipeX = 0, swipeY = 0, swipeOn = false;
 function swipeBlocked(el) {
   if (!$('#sheet').hidden) return true;
   if ($('#duaSide') && $('#duaSide').classList.contains('on')) return true;
-  return !!(el && el.closest && el.closest('input, textarea, select, .nav, .sheet, .dua-side, .dua-mask, .acc-track, .acc-head, .acc-nav, .dict-letters, #v-games, .game-ring, .game-grid, .game-bank, .civic-map, .leaflet-container'));
+  return !!(el && el.closest && el.closest('input, textarea, select, .nav, .sheet, .dua-side, .dua-mask, .acc-track, .acc-head, .acc-nav, .dict-letters, .dict-index, #v-games, .game-ring, .game-grid, .game-bank, .civic-map, .leaflet-container'));
 }
 document.addEventListener('touchstart', ev => {
   if (ev.touches.length !== 1) { swipeOn = false; return; }

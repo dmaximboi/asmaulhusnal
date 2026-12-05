@@ -188,7 +188,7 @@ a.btn.ghost{background:var(--paper);color:var(--ink);border-color:var(--line)}
 }
 
 .soon{padding-bottom:48px}
-.soon-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:32px}
+.soon-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:32px;padding-inline:28px;max-width:1120px;margin-inline:auto}
 .soon-grid article{
   background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;
 }
@@ -226,6 +226,9 @@ html[dir=rtl] .split.rev .copy{order:1}
 html[dir=rtl] .split.rev .stage{order:2}
 html[dir=rtl] .nav-links{margin-inline-start:0;margin-inline-end:auto}
 
+@media (max-width:1100px){
+  .soon-grid{grid-template-columns:repeat(2,1fr)}
+}
 @media (max-width:900px){
   .hero,.split,.soon-grid{grid-template-columns:1fr}
   .split.rev .copy,.split.rev .stage{order:unset}

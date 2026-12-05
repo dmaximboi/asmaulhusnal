@@ -1,21 +1,28 @@
 # Git deploys must publish web/, not the repo root.
 # Root has no app index; that is why GET / and GET /sw.js were 404.
 [build]
+  command = "node -e \"process.stdout.write('asma web publish')\""
   publish = "web"
   functions = "netlify/functions"
 
 [functions]
   directory = "netlify/functions"
 
-# Clean public route for Civic. Keep the slashless route as the canonical URL.
+# Pretty URL plus an explicit rewrite so /civic works even if Pretty URLs are off.
 [[redirects]]
-  from = "/civic/"
-  to = "/civic"
-  status = 301
+  from = "/civic"
+  to = "/civic.html"
+  status = 200
   force = true
 
 [[redirects]]
-  from = "/civic"
+  from = "/civic/"
+  to = "/civic.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/Civic"
   to = "/civic.html"
   status = 200
   force = true

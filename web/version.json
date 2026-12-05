@@ -1,8 +1,8 @@
 {
-  "apkCode": 21,
-  "apkName": "1.17",
+  "apkCode": 22,
+  "apkName": "1.18",
   "apkUrl": "https://asmaulhusnal.netlify.app/#download",
   "apkFile": "https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/asma-clock.apk",
   "winFile": "https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/Asma-Island-Setup.exe",
-  "notes": "Asma Clock 1.17: live Qibla compass on supported phones, in-app bug reports for Civic review, Google sign-in through neon-js, and Civic at /civic."
+  "notes": "Asma Clock 1.18: Civic opens from the APK as civic.html, /civic is rewritten on the website, the landing lists shipped features including Civic, and the dictionary grows with English search and a side letter rail."
 }

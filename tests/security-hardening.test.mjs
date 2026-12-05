@@ -55,21 +55,22 @@ assert.ok(islandWeb.includes('function emitIslandNotice(') && islandWeb.includes
 assert.ok(islandWeb.includes("if (mode === 'al' && wantPlay && alertItem && alertItem.it && alertItem.it.adhan)"), 'A routine alert must not stop an Adhan that is already playing');
 assert.ok(netlifyConfig.includes('from = "/civic"') && netlifyConfig.includes('to = "/civic.html"'), 'The public web directory must have a clean /civic route');
 assert.ok(civicScript.includes("location.pathname === '/civic'"), 'Civic moderator routing must recognise the clean route');
-assert.ok(civicScript.includes("civicLogo.href = SITE + '/civic'"), 'Civic must use the clean web route while retaining file-compatible links in Windows');
-assert.ok(appSource.includes("civicShortcut.href = 'https://asmaulhusnal.netlify.app/civic'"), 'The app header must use the clean web route without breaking the Windows local Civic page');
+assert.ok(civicScript.includes("return SITE + '/civic'"), 'Civic must use the clean web route while retaining file-compatible links in Windows');
+assert.ok(appSource.includes("return 'https://asmaulhusnal.netlify.app/civic'"), 'The app header must use the clean web route without breaking the Windows local Civic page');
+assert.ok(appSource.includes("return 'civic.html'") && appSource.includes("hostname === 'localhost'"), 'The APK origin https://localhost must open bundled civic.html');
 assert.ok(civicPage.includes("style-src-attr 'unsafe-inline'"), 'Civic CSP must permit its existing style attributes');
-assert.ok(appSource.includes('const APP_BUILD = 21;'), 'Shared app update code must advance when shipping the Windows release');
+assert.ok(appSource.includes('const APP_BUILD = 22;'), 'Shared app update code must advance when shipping the Windows release');
 assert.ok(appSource.includes("const updateKind = isWindows ? 'win' : 'apk'") && appSource.includes("t('updWinBody')"), 'Windows users must receive a Windows installer update prompt, not APK instructions');
 assert.ok(contentSource.includes('updWinBody:"An updated Windows installer is available.'), 'Windows update instructions must be defined in the shared language content');
-assert.equal(releaseVersion.apkCode, 21, 'Published release metadata must match the shared app build');
-assert.ok(androidGradle.includes('versionCode 21') && androidGradle.includes('versionName "1.17"'), 'Android release metadata must match the shared app build');
+assert.equal(releaseVersion.apkCode, 22, 'Published release metadata must match the shared app build');
+assert.ok(androidGradle.includes('versionCode 22') && androidGradle.includes('versionName "1.18"'), 'Android release metadata must match the shared app build');
 assert.ok(islandAndroid.includes('s.allowContentAccess = false'), 'Android Island WebView must not load content-provider URLs');
 assert.ok(islandAndroid.includes('assetPath.startsWith("/android_asset/public/")'), 'Android Island WebView must be restricted to its bundled public asset directory');
 assert.ok(islandAndroid.includes('it == ".."'), 'Android Island WebView must reject path traversal');
 assert.ok(headers.includes("style-src-attr 'unsafe-inline'"), 'CSP must explicitly permit the app’s existing style attributes');
 assert.ok(appHtml.includes("style-src-attr 'unsafe-inline'"), 'Meta CSP must match the deployed header policy');
 assert.ok(appHtml.includes('https://api.github.com'), 'Meta CSP must allow the app’s GitHub API update check');
-assert.ok(serviceWorker.includes("const CACHE = 'asma-v62'"), 'Offline cache must be versioned');
+assert.ok(serviceWorker.includes("const CACHE = 'asma-v64'"), 'Offline cache must be versioned');
 for (const asset of ['island.html', 'island.css', 'island.js', 'android-bridge.js', 'audio/adhan-1.m4a', 'civic.html', 'civic-review-portal.js']) {
   assert.ok(serviceWorker.includes(`'${asset}'`), `Offline cache must include ${asset}`);
 }
