@@ -14,6 +14,7 @@ const civicPage = readFileSync(new URL('../web/civic.html', import.meta.url), 'u
 const civicScript = readFileSync(new URL('../web/civic.js', import.meta.url), 'utf8');
 const netlifyConfig = readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8');
 const appSource = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+const contentSource = readFileSync(new URL('../web/content.js', import.meta.url), 'utf8');
 const releaseVersion = JSON.parse(readFileSync(new URL('../web/version.json', import.meta.url), 'utf8'));
 const androidGradle = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
 const headers = readFileSync(new URL('../web/_headers', import.meta.url), 'utf8');
@@ -49,6 +50,8 @@ assert.ok(netlifyConfig.includes('from = "/civic"') && netlifyConfig.includes('t
 assert.ok(civicScript.includes("location.pathname === '/civic'"), 'Civic moderator routing must recognise the clean route');
 assert.ok(civicPage.includes("style-src-attr 'unsafe-inline'"), 'Civic CSP must permit its existing style attributes');
 assert.ok(appSource.includes('const APP_BUILD = 21;'), 'Shared app update code must advance when shipping the Windows release');
+assert.ok(appSource.includes("const updateKind = isWindows ? 'win' : 'apk'") && appSource.includes("t('updWinBody')"), 'Windows users must receive a Windows installer update prompt, not APK instructions');
+assert.ok(contentSource.includes('updWinBody:"An updated Windows installer is available.'), 'Windows update instructions must be defined in the shared language content');
 assert.equal(releaseVersion.apkCode, 21, 'Published release metadata must match the shared app build');
 assert.ok(androidGradle.includes('versionCode 21') && androidGradle.includes('versionName "1.17"'), 'Android release metadata must match the shared app build');
 assert.ok(islandAndroid.includes('s.allowContentAccess = false'), 'Android Island WebView must not load content-provider URLs');
