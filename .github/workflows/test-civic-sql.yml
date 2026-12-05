@@ -80,3 +80,5 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_admin_allowlist_smoke.sql
       - name: Exercise registration, moderation, public search and privacy
         run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_migration_smoke.sql
+      - name: Exercise Civic abuse controls and report permissions
+        run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_security_smoke.sql
