@@ -373,7 +373,13 @@ async function start() {
       await appWin.webContents.executeJavaScript(`document.querySelector('[data-act="tab"][data-tab="learn"]').click(); document.querySelector('[data-act="learnTab"][data-v="dict"]').click()`);
       await waitForCondition(appWin.webContents, "document.querySelectorAll('#v-learn .dict-card').length > 0", 'the Arabic dictionary data');
       await appWin.webContents.executeJavaScript(`document.querySelector('[data-act="learnTab"][data-v="root"]').click()`);
-      await waitForCondition(appWin.webContents, "document.querySelectorAll('#v-learn .card.dua').length > 0", 'the Arabic root data');
+      const rootDataState = await appWin.webContents.executeJavaScript(`(async () => {
+        const raw = await window.asmaDesktop.readBundledData('content/roots.json');
+        const data = JSON.parse(raw || '{}');
+        return typeof data.note === 'string' && Array.isArray(data.entries) && data.entries.length === 0;
+      })()`);
+      const rootEmptyNote = await appWin.webContents.executeJavaScript("!!document.querySelector('#v-learn .note')?.textContent.trim()");
+      if (!rootDataState || !rootEmptyNote) throw new Error('Windows root learning data did not load its intentionally empty, source-pending state');
       fs.writeFileSync(process.env.ASMA_SELFTEST + '.app.png', (await appWin.webContents.capturePage()).toPNG());
       if (failures.length) throw new Error(failures.join('\n'));
       console.log('[selftest] Main app checks passed:', JSON.stringify(appCheck));
