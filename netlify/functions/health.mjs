@@ -55,10 +55,10 @@ export async function handleHealth(request = {}, { sqlFactory = defaultSql } = {
     // One database round-trip performs the shared quota check and the health probe.
     // The database stores only a salted hash, never the raw client IP.
     const keyHash = privacyPreservingKey(connectionString, clientIp(request));
-    const rows = await sql\`SELECT
-      public.asma_consume_health_quota(\${keyHash}) AS allowed,
+    const rows = await sql`SELECT
+      public.asma_consume_health_quota(${keyHash}) AS allowed,
       1 AS ok
-    \`;
+    `;
     const row = rows && rows[0];
     if (!row || row.allowed !== true) {
       if (row && row.allowed === false) {
