@@ -628,6 +628,7 @@ window.__island = {
     const it = S.routine.find(x => x.key === np.key && x.adhan) || { id: np.key, key: np.key, adhan: true, on: true };
     showAlert(it, np.at || new Date());
   },
-  state: () => ({ mode, cur })
+  state: () => ({ mode, cur }),
+  testChime: () => { playSound('chime', {}); return { playing, wantPlay }; }
 };
 })();
