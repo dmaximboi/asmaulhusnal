@@ -951,7 +951,10 @@
     },{passive:true});
   })();
   const civicLogo = document.querySelector('.civic-logo');
-  if (civicLogo && location.protocol !== 'file:') civicLogo.href = '/civic';
+  if (civicLogo) {
+    if (window.asmaDesktop) civicLogo.href = SITE + '/civic';
+    else if (location.protocol !== 'file:') civicLogo.href = '/civic';
+  }
   window.AsmaCivic={render};
   if (document.body && document.body.classList.contains('civic-page')) {
     window.AsmaBack=function(){
