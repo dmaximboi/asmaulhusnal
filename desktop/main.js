@@ -274,7 +274,7 @@ async function start() {
         const detail = args[1];
         const level = detail && typeof detail === 'object' ? detail.level : detail;
         const message = detail && typeof detail === 'object' ? detail.message : args[2];
-        if (level === 'error' || level === 2 || level === 3) {
+        if (level === 'error' || level === 3) {
           failures.push(label + ' console error: ' + String(message || 'unknown'));
         }
       });
