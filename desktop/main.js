@@ -194,7 +194,7 @@ ipcMain.on('setIsland', (e, o) => {
 ipcMain.handle('getIslandCfg', (event) => isTrustedIpc(event) ? readCfg() : {});
 ipcMain.handle('readBundledData', (event, asset) => {
   if (!isTrustedIpc(event)) return null;
-  const name = String(asset || '').replace(/\\\\/g, '/');
+  const name = String(asset || '');
   if (!BUNDLED_DATA_FILES.has(name)) return null;
   try {
     return fs.readFileSync(path.join(__dirname, 'app', ...name.split('/')), 'utf8');
