@@ -525,6 +525,55 @@ function checkAlerts(now) {
       }
     }
   }
+  checkDayNotices(now);
+  checkFastIftar(now);
+}
+
+function checkDayNotices(now) {
+  const tm = timesFor(now);
+  if (tm.fajr && now >= tm.fajr && now.getTime() - tm.fajr.getTime() <= 90000) {
+    const key = dkey(now) + '|dayMorn';
+    if (!firedKeys.has(key)) {
+      firedKeys.add(key);
+      const info = fastInfo(now);
+      if (info.forbidden) {
+        showAlert({ id: 'eid-morning', name: t('eidNoticeTitle'), fast: true, on: true }, tm.fajr);
+      } else if (info.ramadan || info.tags.length) {
+        showAlert({ id: 'fast-morning', name: info.ramadan ? t('ramadan') : t('fastMornTitle'), fast: true, on: true }, tm.fajr);
+      }
+    }
+  }
+  if (tm.maghrib && now >= tm.maghrib && now.getTime() - tm.maghrib.getTime() <= 90000) {
+    const key = dkey(now) + '|dayEve';
+    if (!firedKeys.has(key)) {
+      firedKeys.add(key);
+      const tomorrow = fastInfo(addDays(now, 1));
+      if (tomorrow.forbidden) {
+        showAlert({ id: 'eid-evening', name: t('eidNoticeTitle'), fast: true, on: true }, tm.maghrib);
+      } else if (tomorrow.ramadan || tomorrow.tags.length) {
+        showAlert({ id: 'fast-evening', name: tomorrow.ramadan ? t('ramadan') : t('fastEveTitle'), fast: true, on: true }, tm.maghrib);
+      }
+    }
+  }
+}
+
+function checkFastIftar(now) {
+  if (!isFasting(now)) return;
+  const tm = timesFor(now);
+  if (!tm.maghrib) return;
+  const at = tm.maghrib.getTime();
+  if (now.getTime() < at || now.getTime() - at > 90000) return;
+  const key = dkey(now) + '|fast-iftar';
+  if (firedKeys.has(key)) return;
+  firedKeys.add(key);
+  const dua = (D.DUAS || []).find(item => item.id === 'iftar');
+  showAlert({
+    id: 'fast-iftar',
+    name: t('fastAcceptNotif'),
+    dua: dua ? dua.id : null,
+    fast: true,
+    on: true
+  }, new Date(at));
 }
 function showAlert(it, at) {
   alertItem = { it, at };
