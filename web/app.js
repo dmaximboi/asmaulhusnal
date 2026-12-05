@@ -1613,10 +1613,13 @@ function checkAppUpdate(force) {
         return;
       }
       if (!force && S.updateDismissed === code) return;
+      const isWindows = !!window.asmaDesktop;
       let url = j.apkFile || j.apkUrl || (SITE_URL + '#download');
-      if (window.asmaDesktop) url = j.winFile || 'https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/Asma-Island-Setup.exe';
+      if (isWindows) url = j.winFile || 'https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/Asma-Island-Setup.exe';
       else if (capPlugin('AsmaAlarms')) url = j.apkFile || j.apkUrl || url;
-      showUpd('apk', url, code, t('updApkBody') + (j.apkName ? ' (' + j.apkName + ')' : ''));
+      const updateKind = isWindows ? 'win' : 'apk';
+      const updateBody = isWindows ? t('updWinBody') : t('updApkBody');
+      showUpd(updateKind, url, code, updateBody + (j.apkName ? ' (' + j.apkName + ')' : ''));
     }).catch(() => { if (force) toast(t('updFail')); });
     return;
   }
