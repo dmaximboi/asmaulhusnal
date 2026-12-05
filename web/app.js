@@ -4,6 +4,8 @@
 
 const D = window.AsmaData, C = window.AsmaCore, NAMES = window.NAMES;
 const $ = (s, r) => (r || document).querySelector(s);
+const civicShortcut = document.querySelector('.civic-home-link');
+if (civicShortcut && location.protocol !== 'file:') civicShortcut.href = '/civic';
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
