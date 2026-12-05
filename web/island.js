@@ -286,7 +286,8 @@ function setHover(inside) {
   setIgnore(true);
   if ((wasInside || !collapseT) && (mode === 'e' || mode === 'al')) scheduleCollapse();
 }
-if (desk && typeof desk.cursor === 'function' && !desk.noCursor) {
+const selfTestMode = new URLSearchParams(location.search).get('selftest') === '1';
+if (desk && typeof desk.cursor === 'function' && !desk.noCursor && !selfTestMode) {
   setInterval(async () => {
     try {
       const p = await desk.cursor();
@@ -716,6 +717,16 @@ window.__island = {
     showAlert(it, np.at || new Date());
   },
   state: () => ({ mode, cur }),
-  testChime: () => { playSound('chime', {}); return { playing, wantPlay }; }
+  testChime: () => { playSound('chime', {}); return { playing, wantPlay }; },
+  testHoverExit: async () => {
+    expand(0);
+    setHover(true);
+    setHover(false);
+    for (let i = 0; i < 5; i++) {
+      await new Promise(resolve => setTimeout(resolve, 90));
+      setHover(false);
+    }
+    return { mode, cur, hover };
+  }
 };
 })();
