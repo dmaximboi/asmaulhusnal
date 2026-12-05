@@ -7,7 +7,8 @@ const civicConfig = require('../netlify/functions/civic-config.js');
 const civicUpload = require('../netlify/functions/civic-image-upload.js');
 
 const envKeys = [
-  'NEON_AUTH_BASE_URL', 'NEON_AUTH_JWKS_URL', 'NEON_DATA_API_URL',
+  'NEON_AUTH_BASE_URL', 'NEON_AUTH_JWKS_URL', 'NEON_DATA_API_URL', 'DATABASE_URL',
+  'NEON_PREVIEW_AUTH_BASE_URL', 'NEON_PREVIEW_AUTH_JWKS_URL', 'NEON_PREVIEW_DATA_API_URL', 'NEON_PREVIEW_DATABASE_URL',
   'IMAGEKIT_PRIVATE_KEY', 'IMAGEKIT_URL_ENDPOINT'
 ];
 const savedEnv = Object.fromEntries(envKeys.map(key => [key, process.env[key]]));
@@ -16,6 +17,7 @@ const originalFetch = globalThis.fetch;
 try {
   process.env.NEON_AUTH_BASE_URL = 'https://auth.example.neon.tech/neondb/auth';
   process.env.NEON_DATA_API_URL = 'https://data.example.neon.tech/rest/v1';
+  process.env.DATABASE_URL = 'postgres://test:test@localhost/test';
   process.env.IMAGEKIT_PRIVATE_KEY = 'test-private-key';
   process.env.IMAGEKIT_URL_ENDPOINT = 'https://ik.imagekit.io/test';
 
@@ -25,19 +27,25 @@ try {
   assert.equal(config.ready, true, 'Civic auth and Data API can be ready without photo uploads');
   assert.equal(config.imageUploadReady, false, 'Photo uploads must remain disabled until JWT verification is configured');
 
-  // Missing Netlify runtime variables must fall back to the public Neon branch URLs.
+  // Missing environment-specific values must fail closed rather than fall back to production.
   delete process.env.NEON_AUTH_BASE_URL;
   delete process.env.NEON_DATA_API_URL;
   configResponse = await civicConfig.handler({ httpMethod: 'GET', headers: { host: 'asmaulhusnal.netlify.app' } });
   config = JSON.parse(configResponse.body);
-  assert.equal(config.ready, true, 'Production Civic config must resolve from safe public Neon defaults');
-  assert.match(config.authUrl, /ep-frosty-poetry-bhy1c2x8/);
-  assert.match(config.dataApiUrl, /ep-frosty-poetry-bhy1c2x8/);
+  assert.equal(config.ready, false, 'Production Civic must not silently use hard-coded database endpoints');
   configResponse = await civicConfig.handler({ httpMethod: 'GET', headers: { host: 'deploy-preview-2--asmaulhusnal.netlify.app' } });
   config = JSON.parse(configResponse.body);
   assert.equal(config.environment, 'preview');
-  assert.match(config.authUrl, /ep-silent-bread-bhkkvr8b/);
-  assert.match(config.dataApiUrl, /ep-silent-bread-bhkkvr8b/);
+  assert.equal(config.ready, false, 'Preview Civic must not inherit production configuration');
+  process.env.NEON_PREVIEW_AUTH_BASE_URL = 'https://preview-auth.example.neon.tech/neondb/auth';
+  process.env.NEON_PREVIEW_AUTH_JWKS_URL = 'https://preview-auth.example.neon.tech/.well-known/jwks.json';
+  process.env.NEON_PREVIEW_DATA_API_URL = 'https://preview-data.example.neon.tech/rest/v1';
+  process.env.NEON_PREVIEW_DATABASE_URL = 'postgres://preview:test@localhost/preview';
+  configResponse = await civicConfig.handler({ httpMethod: 'GET', headers: { host: 'deploy-preview-2--asmaulhusnal.netlify.app' } });
+  config = JSON.parse(configResponse.body);
+  assert.equal(config.ready, true);
+  assert.match(config.authUrl, /preview-auth/);
+  assert.match(config.dataApiUrl, /preview-data/);
 
   process.env.NEON_AUTH_BASE_URL = 'https://auth.example.neon.tech/neondb/auth';
   process.env.NEON_DATA_API_URL = 'https://data.example.neon.tech/rest/v1';
@@ -79,12 +87,12 @@ try {
   }
 
   const png = Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]).toString('base64');
-  async function upload(jwt) {
+  async function upload(jwt, dependencies = { consumeQuota: async () => true }) {
     return civicUpload.handler({
       httpMethod: 'POST',
       headers: { authorization: 'Bearer ' + jwt },
       body: JSON.stringify({ mimeType: 'image/png', fileBase64: png })
-    });
+    }, dependencies);
   }
 
   const accepted = await upload(token());
@@ -114,7 +122,7 @@ try {
     httpMethod: 'POST',
     headers: { authorization: 'Bearer ' + token(), origin: allowedOrigin },
     body: JSON.stringify({ mimeType: 'image/png', fileBase64: png })
-  });
+  }, { consumeQuota: async () => true });
   assert.equal(allowed.statusCode, 200, 'Uploads from the production origin must succeed');
   assert.equal(allowed.headers['Access-Control-Allow-Origin'], allowedOrigin);
 
@@ -137,8 +145,9 @@ try {
   assert.equal(cors.originAllowed('https://asmaulhusnal.other.netlify.app'), false);
 
   let limited = 0;
+  let quotaCalls = 0;
   for (let i = 0; i < 12; i++) {
-    const response = await upload(token());
+    const response = await upload(token(), { consumeQuota: async () => ++quotaCalls <= 8 });
     if (response.statusCode === 429) limited++;
   }
   assert.ok(limited > 0, 'Repeated authenticated uploads must be rate-limited');

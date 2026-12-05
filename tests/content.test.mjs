@@ -167,6 +167,7 @@ assert.ok(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8').includ
 
 const civicSource = readFileSync(new URL('../web/civic.js', import.meta.url), 'utf8');
 const civicConfig = readFileSync(new URL('../netlify/functions/civic-config.js', import.meta.url), 'utf8');
+const civicEnv = readFileSync(new URL('../netlify/functions/_civic-env.js', import.meta.url), 'utf8');
 const civicImageUpload = readFileSync(new URL('../netlify/functions/civic-image-upload.js', import.meta.url), 'utf8');
 const headersSource = readFileSync(new URL('../web/_headers', import.meta.url), 'utf8');
 const desktopMain = readFileSync(new URL('../desktop/main.js', import.meta.url), 'utf8');
@@ -226,11 +227,11 @@ assert.ok(civicSource.includes('service_category:item.service_category') && civi
 assert.ok(civicSource.includes('limit_count:100'), 'Civic must fetch a broad result set before grouping multiple services per member');
 assert.ok(civicSource.includes('private_address') && civicSource.includes('distance_band'), 'Civic must store the private address and show only approximate distance');
 assert.ok(civicSource.includes("contact_visibility:fd.get('contact_visibility')==='public'?'public':'private'"), 'Civic phone visibility must be opt-in');
-assert.ok(civicConfig.includes('NEON_DATA_API_URL') && !civicConfig.includes('DATABASE_URL'), 'The public config endpoint must expose only the Data API URL, never database credentials');
-assert.ok(civicConfig.includes('NEON_AUTH_JWKS_URL') && civicConfig.includes('IMAGEKIT_URL_ENDPOINT'), 'Photo-upload readiness must require all server-side ImageKit and Neon JWT verification settings');
+assert.ok(civicConfig.includes('getCivicEnvironment') && civicEnv.includes('DATA_API_URL') && civicEnv.includes('NEON_PREVIEW_DATABASE_URL'), 'The public config endpoint must resolve environment-specific public endpoints without exposing database credentials');
+assert.ok(civicEnv.includes('AUTH_JWKS_URL') && civicConfig.includes('IMAGEKIT_URL_ENDPOINT'), 'Photo-upload readiness must require server-side ImageKit and environment-specific Neon JWT verification settings');
 assert.ok(civicImageUpload.includes("payload.iss !== issuer") && civicImageUpload.includes("tokenHeader.alg !== 'EdDSA'"), 'Image uploads must verify the Neon Auth issuer and supported signing algorithm');
 assert.ok(civicImageUpload.includes("key.kty === 'OKP'") && civicImageUpload.includes("key.crv === 'Ed25519'"), 'Image uploads must reject signing keys with an unexpected key type or curve');
-assert.ok(civicImageUpload.includes('verifyUserToken') && civicImageUpload.includes('NEON_AUTH_JWKS_URL'), 'Image uploads must require a verified Neon Auth JWT');
+assert.ok(civicImageUpload.includes('verifyUserToken') && civicImageUpload.includes('env.jwksUrl'), 'Image uploads must require a verified environment-specific Neon Auth JWT');
 assert.ok(civicImageUpload.includes('1024 * 1024') && civicImageUpload.includes('upload.imagekit.io'), 'Image uploads must be size-limited and sent server-side to ImageKit');
 assert.ok(civicImageUpload.includes("Buffer.from(privateKey + ':').toString('base64')"), 'ImageKit private credentials must remain server-side');
 assert.ok(!civicSource.includes('IMAGEKIT_PRIVATE_KEY'), 'The browser must never contain the ImageKit private key');
@@ -296,5 +297,8 @@ assert.ok(civicSource.includes('idToken:{token:credential.idToken}'), 'Native Go
 assert.ok(civicSource.includes("y-startY>72") && civicLanding.includes('civic-account'), 'Civic must offer pull-to-refresh and a visible account control');
 assert.ok(!civicSource.includes("window.addEventListener('error'"), 'Leaflet map zoom must not mark Civic unavailable through window error');
 assert.ok(readFileSync(new URL('../android/app/src/main/res/xml/clock_widget_info.xml', import.meta.url), 'utf8').includes('targetCellHeight="2"'), 'Home-screen widget must pin as a 2 by 2 cell');
-assert.ok(readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/IslandOverlayService.kt', import.meta.url), 'utf8').includes('KEYCODE_BACK'), 'Expanded island overlay must collapse on hardware back');
+const islandService = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/IslandOverlayService.kt', import.meta.url), 'utf8');
+const islandExpandedFlags = islandService.slice(islandService.indexOf('private fun expandedFlags()'), islandService.indexOf('private fun showWeb()'));
+assert.ok(islandExpandedFlags.includes('FLAG_NOT_FOCUSABLE'), 'Expanded island must not take keyboard focus away from the app');
+assert.ok(!islandService.includes('KEYCODE_BACK'), 'Expanded island must not consume Android hardware Back');
 assert.ok(readFileSync(new URL('../web/names.js', import.meta.url), 'utf8').includes('الرَّحْمَٰنُ'), 'The 99 Names must use conventional harakat, not unvowelled Arabic');

@@ -8,10 +8,22 @@ const HEADERS = {
 const healthHits = new Map();
 function healthAllowed(request) {
   const headers = request && request.headers ? request.headers : {};
-  const forwarded = headers['x-forwarded-for'] || headers['X-Forwarded-For'] || '';
-  const ip = String(forwarded).split(',')[0].trim() || 'local';
+  // Only trust Netlify's connection metadata, not caller-controlled X-Forwarded-For.
+  const ip = String(headers['x-nf-client-connection-ip'] || 'unknown').trim().slice(0, 80) || 'unknown';
   const now = Date.now();
-  const list = (healthHits.get(ip) || []).filter(stamp => now - stamp < 60 * 1000);
+  const windowMs = 60 * 1000;
+
+  // Bound memory even if a large number of distinct client addresses visit this instance.
+  if (healthHits.size >= 5000 && !healthHits.has(ip)) {
+    for (const [key, stamps] of healthHits) {
+      const recent = stamps.filter(stamp => now - stamp < windowMs);
+      if (recent.length) healthHits.set(key, recent);
+      else healthHits.delete(key);
+    }
+    if (healthHits.size >= 5000) healthHits.delete(healthHits.keys().next().value);
+  }
+
+  const list = (healthHits.get(ip) || []).filter(stamp => now - stamp < windowMs);
   if (list.length >= 30) {
     healthHits.set(ip, list);
     return false;
