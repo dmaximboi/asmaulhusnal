@@ -95,7 +95,7 @@ SELECT public.directory_report_listing(
   (SELECT id FROM public.directory_services WHERE profile_id = :'profile_id'::uuid LIMIT 1)
 );
 
-DO $
+DO $report$
 DECLARE
   owned_profile uuid;
 BEGIN
@@ -115,9 +115,9 @@ BEGIN
     NULL;
   END;
 END;
-$;
+$report$;
 
-DO $
+DO $verify$
 DECLARE
   member_status text;
   verified boolean;
@@ -130,7 +130,7 @@ BEGIN
     RAISE EXCEPTION 'Moderator review did not approve and verify the profile';
   END IF;
 END;
-$;
+$verify$;
 
 RESET ROLE;
 
