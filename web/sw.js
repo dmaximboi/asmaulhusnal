@@ -1,13 +1,17 @@
 /* Service worker: versioned offline shell + notification display */
 const CACHE = 'asma-v61';
-const ASSETS = [
+const CORE_ASSETS = [
   'index.html', 'land.css', 'land.js', 'boot.js',
   'app.html', 'style.css', 'app.js', 'dial.js', 'core.js', 'content.js',
   'rabbana.js', 'adhkar.js', 'learn-salah.js', 'names.js', 'games.js',
   'island.html', 'island.css', 'island.js', 'island-themes.js', 'android-bridge.js',
+  'manifest.webmanifest'
+];
+
+const OPTIONAL_ASSETS = [
   'civic.html', 'civic.css', 'civic.js',
   'civic-review-portal-7m4q9x.html', 'civic-review-portal.css', 'civic-review-portal.js',
-  'sw.js', 'manifest.webmanifest', 'version.json',
+  'sw.js', 'version.json',
   'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', 'vendor/neon-js.js',
   'vendor/leaflet/images/marker-icon.png',
   'vendor/leaflet/images/marker-icon-2x.png',
@@ -22,9 +26,13 @@ const ASSETS = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => Promise.all(ASSETS.map(asset =>
-        cache.add(asset).catch(() => undefined)
-      )))
+      .then(async cache => {
+        // The core clock and Island shell must be cached successfully before an update activates.
+        await cache.addAll(CORE_ASSETS);
+        await Promise.all(OPTIONAL_ASSETS.map(asset =>
+          cache.add(asset).catch(() => undefined)
+        ));
+      })
       .then(() => self.skipWaiting())
   );
 });
@@ -61,7 +69,7 @@ self.addEventListener('fetch', event => {
         if (response && response.ok) {
           const copy = response.clone();
           const cache = await caches.open(CACHE);
-          await cache.put(cacheKey, copy);
+          try { await cache.put(cacheKey, copy); } catch { /* keep the live response even if caching fails */ }
         }
         if (response && response.status >= 500) {
           const cached = await caches.match(cacheKey, { ignoreSearch: true });
@@ -83,7 +91,7 @@ self.addEventListener('fetch', event => {
     const network = fetch(request).then(async response => {
       if (response && response.ok) {
         const cache = await caches.open(CACHE);
-        await cache.put(request, response.clone());
+        try { await cache.put(request, response.clone()); } catch { /* keep the live response even if caching fails */ }
       }
       return response;
     }).catch(() => cached || Response.error());
