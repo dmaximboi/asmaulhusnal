@@ -9,6 +9,7 @@ const { fileURLToPath } = require('url');
 const WIN_SETUP = 'https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/Asma-Island-Setup.exe';
 
 const W = 520, H = 340;
+const BUNDLED_DATA_FILES = new Set(['content/games.json', 'content/dict.json', 'content/roots.json']);
 let islandHeight = H;
 let island = null, appWin = null, tray = null, userHidden = false, quitting = false;
 
@@ -191,6 +192,16 @@ ipcMain.on('setIsland', (e, o) => {
   setIslandCfg(next);
 });
 ipcMain.handle('getIslandCfg', (event) => isTrustedIpc(event) ? readCfg() : {});
+ipcMain.handle('readBundledData', (event, asset) => {
+  if (!isTrustedIpc(event)) return null;
+  const name = String(asset || '').replace(/\\\\/g, '/');
+  if (!BUNDLED_DATA_FILES.has(name)) return null;
+  try {
+    return fs.readFileSync(path.join(__dirname, 'app', ...name.split('/')), 'utf8');
+  } catch (_) {
+    return null;
+  }
+});
 ipcMain.on('ignore', (e, v) => { if (!isTrustedIpc(e)) return; if (island) island.setIgnoreMouseEvents(!!v, { forward: true }); });
 ipcMain.on('show', (e) => { if (!isTrustedIpc(e)) return; if (island && !island.isVisible()) island.showInactive(); });
 ipcMain.on('resize', (e, mode, page) => {
