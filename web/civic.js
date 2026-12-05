@@ -950,6 +950,8 @@
       if (y-startY>72) location.reload();
     },{passive:true});
   })();
+  const civicLogo = document.querySelector('.civic-logo');
+  if (civicLogo && location.protocol !== 'file:') civicLogo.href = '/civic';
   window.AsmaCivic={render};
   if (document.body && document.body.classList.contains('civic-page')) {
     window.AsmaBack=function(){
