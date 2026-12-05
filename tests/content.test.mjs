@@ -128,7 +128,7 @@ assert.ok(islandSource.includes('function finishIslandGesture'), 'Island swipe n
 assert.ok(islandSource.includes('mode === \'e\' && dy > 32'), 'Swiping up should move to the next Island page');
 assert.ok(islandCss.includes('touch-action:none'), 'Island must accept touch swipes without browser gesture interception');
 assert.ok(appCss.includes('.game-trace-grid.word-search .game-cell'), 'Word-search tiles must be compact');
-assert.ok(sw.includes('asma-v60'), 'Offline cache must refresh after the game and Island changes');
+assert.ok(sw.includes('asma-v61'), 'Offline cache must refresh after the game and Island changes');
 
 
 const adhkarContext = { window: {} };
