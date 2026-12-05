@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const envSource = readFileSync(new URL('../netlify/functions/_civic-env.js', import.meta.url), 'utf8');
 const uploadSource = readFileSync(new URL('../netlify/functions/civic-image-upload.js', import.meta.url), 'utf8');
+const healthSource = readFileSync(new URL('../netlify/functions/health.mjs', import.meta.url), 'utf8');
 const migration = readFileSync(new URL('../db/migrations/006_civic_security_hardening.sql', import.meta.url), 'utf8');
 const desktop = readFileSync(new URL('../desktop/main.js', import.meta.url), 'utf8');
 const headers = readFileSync(new URL('../web/_headers', import.meta.url), 'utf8');
@@ -13,6 +14,8 @@ assert.ok(envSource.includes('NEON_PREVIEW_DATABASE_URL'), 'Preview must use a s
 assert.ok(envSource.includes('NEON_PREVIEW_') && envSource.includes('AUTH_BASE_URL'), 'Preview must use a separate auth endpoint');
 assert.ok(envSource.includes('return value.endsWith'), 'Environment routing must be based on the deploy host');
 assert.ok(!uploadSource.includes('x-forwarded-for'), 'Upload limiter must not trust caller-supplied X-Forwarded-For');
+assert.ok(!healthSource.includes('x-forwarded-for'), 'Health limiter must not trust caller-supplied X-Forwarded-For');
+assert.ok(healthSource.includes('healthHits.size >= 5000'), 'Health limiter must bound per-instance memory');
 assert.ok(uploadSource.includes('civic_consume_upload_quota'), 'Upload rate limiting must use a shared database function');
 assert.ok(uploadSource.includes('return { statusCode: 503'), 'Quota failures must fail closed');
 assert.ok(migration.includes('revoke insert on public.directory_reports from authenticated'), 'Direct report inserts must be revoked');
