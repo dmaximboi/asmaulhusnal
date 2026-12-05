@@ -6,7 +6,7 @@ const D = window.AsmaData, C = window.AsmaCore, NAMES = window.NAMES;
 const $ = (s, r) => (r || document).querySelector(s);
 const civicShortcut = document.querySelector('.civic-home-link');
 if (civicShortcut) {
-  if (window.asmaDesktop) civicShortcut.href = SITE_URL + 'civic';
+  if (window.asmaDesktop) civicShortcut.href = 'https://asmaulhusnal.netlify.app/civic';
   else if (location.protocol !== 'file:') civicShortcut.href = '/civic';
 }
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
