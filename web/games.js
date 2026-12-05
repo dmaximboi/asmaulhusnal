@@ -116,7 +116,10 @@
     if (pack) { done(); return; }
     if (loading) return;
     loading = true;
-    fetch('content/games.json').then(r => r.ok ? r.json() : null).then(j => {
+    const source = window.asmaDesktop && typeof window.asmaDesktop.readBundledData === 'function'
+      ? window.asmaDesktop.readBundledData('content/games.json').then(raw => raw ? JSON.parse(raw) : null)
+      : fetch('content/games.json').then(r => r.ok ? r.json() : null);
+    source.then(j => {
       pack = j || { words: [], connect: [], cross: [], puzzle: [] };
       loading = false;
       done();
@@ -467,6 +470,7 @@
   }
 
   window.AsmaGames = {
+    isReady: function () { return !!(pack && Array.isArray(pack.words) && pack.words.length); },
     render: function () { paused = false; paint(); },
     onAct: onAct,
     onTick: onTick
