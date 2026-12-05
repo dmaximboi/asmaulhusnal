@@ -19,7 +19,7 @@ async function getJwks(url) {
 async function verifyUserToken(event, env) {
   const headers = event.headers || {};
   const header = headers.authorization || headers.Authorization || '';
-  const match = /^Bearer\\s+([A-Za-z0-9._~-]+)$/i.exec(header);
+  const match = /^Bearer\s+([A-Za-z0-9._~-]+)$/i.exec(header);
   if (!match || !env.authUrl || !env.jwksUrl) return null;
   const parts = match[1].split('.');
   if (parts.length !== 3) return null;
@@ -156,7 +156,7 @@ exports.handler = async (event, dependencies = {}) => {
       body: form
     });
     const result = await response.json();
-    const endpoint = String(process.env.IMAGEKIT_URL_ENDPOINT || '').replace(/\\/$/, '');
+    const endpoint = String(process.env.IMAGEKIT_URL_ENDPOINT || '').replace(/\/$/, '');
     const stored = result && typeof result.url === 'string' ? result.url : '';
     if (
       !response.ok ||
