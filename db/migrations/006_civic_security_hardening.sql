@@ -77,6 +77,8 @@ revoke all on function public.civic_consume_upload_quota(text, text)
 -- inserts bypass the listing/service relationship checks and are not needed by
 -- the client, which already calls directory_report_listing().
 revoke insert on public.directory_reports from authenticated;
+revoke insert (profile_id, service_id, reason, details)
+  on public.directory_reports from authenticated;
 
 create or replace function public.directory_report_listing(
   target_profile_id uuid,
