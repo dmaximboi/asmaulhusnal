@@ -53,12 +53,22 @@ assert.ok(islandWeb.includes('function checkDayNotices(now)') && islandWeb.inclu
 assert.ok(islandWeb.includes('checkDayNotices(now);') && islandWeb.includes('checkFastIftar(now);'), 'The Windows island alert loop must run fasting and iftar reminders');
 assert.ok(islandWeb.includes('function emitIslandNotice(') && islandWeb.includes('if (!(mode === \'al\' && wantPlay))'), 'Information notices must not interrupt an Adhan already playing');
 assert.ok(islandWeb.includes("if (mode === 'al' && wantPlay && alertItem && alertItem.it && alertItem.it.adhan)"), 'A routine alert must not stop an Adhan that is already playing');
+assert.ok(islandWeb.includes("const wasInside = hover;") && islandWeb.includes("(wasInside || !collapseT)"), 'Windows hover polling must not reset the leave-collapse timer on every outside sample');
+assert.ok(islandWeb.includes('// resetting it on every outside sample (every 90 ms) prevents it ever firing.'), 'The Windows hover regression must remain documented beside the state transition');
+assert.ok(civicScript.includes('async function refreshUser(preferredUser)') && civicScript.includes('user=found.user || preferredUser || null'), 'A verified native sign-in identity must survive an immediate stale session-cache read');
+assert.ok(civicScript.includes('const signedInUser=authData.user || (authData.session && authData.session.user) || null;') && civicScript.includes('!signedInUser || !authData.session'), 'Android Civic sign-in must reject incomplete or guest-only authentication results');
+assert.ok(civicScript.includes('const nativePlugins=Object.create(null);') && civicScript.includes('nativePlugins[name]=cap.registerPlugin(name)'), 'Native Capacitor plugins must be registered and cached without mutating the Capacitor Plugins object');
+
 assert.ok(netlifyConfig.includes('from = "/civic"') && netlifyConfig.includes('to = "/civic.html"'), 'The public web directory must have a clean /civic route');
 assert.ok(civicScript.includes("location.pathname === '/civic'"), 'Civic moderator routing must recognise the clean route');
 assert.ok(civicScript.includes("return SITE + '/civic'"), 'Civic must use the clean web route while retaining file-compatible links in Windows');
 assert.ok(appSource.includes("return 'https://asmaulhusnal.netlify.app/civic'"), 'The app header must use the clean web route without breaking the Windows local Civic page');
 assert.ok(appSource.includes("return 'civic.html'") && appSource.includes("hostname === 'localhost'"), 'The APK origin https://localhost must open bundled civic.html');
 assert.ok(civicPage.includes("style-src-attr 'unsafe-inline'"), 'Civic CSP must permit its existing style attributes');
+assert.ok(civicScript.includes("signInWithIdToken({provider:'google',token:credential.idToken,nonce:nonce})"), 'Android must exchange its Google ID token directly with Neon Auth instead of relying on a browser redirect');
+assert.ok(civicScript.includes("options:{redirectTo:window.location.href}"), 'Browser OAuth must retain an explicit web callback URL');
+assert.ok(civicScript.includes("location.protocol==='capacitor:'"), 'Native apps must not accidentally fall through to browser OAuth redirects');
+
 assert.ok(appSource.includes('const APP_BUILD = 22;'), 'Shared app update code must advance when shipping the Windows release');
 assert.ok(appSource.includes("const updateKind = isWindows ? 'win' : 'apk'") && appSource.includes("t('updWinBody')"), 'Windows users must receive a Windows installer update prompt, not APK instructions');
 assert.ok(contentSource.includes('updWinBody:"An updated Windows installer is available.'), 'Windows update instructions must be defined in the shared language content');
