@@ -828,6 +828,15 @@ function renderRootLearn() {
   });
   return s;
 }
+function readBundledJson(asset) {
+  if (window.asmaDesktop && typeof window.asmaDesktop.readBundledData === 'function') {
+    return window.asmaDesktop.readBundledData(asset).then(raw => {
+      if (typeof raw !== 'string' || !raw) throw new Error('Bundled data unavailable');
+      return JSON.parse(raw);
+    });
+  }
+  return fetch(asset).then(response => response.ok ? response.json() : Promise.reject(new Error('Data unavailable')));
+}
 function renderLearn() {
   let s = learnNavHtml();
   if (learnTab === 'dict') s += renderDictLearn();
@@ -838,10 +847,10 @@ function renderLearn() {
   const dq = $('#dictQ');
   if (dq) dq.addEventListener('input', e => { dictQ = e.target.value; renderLearn(); const n = $('#dictQ'); if (n) { n.focus(); if (typeof n.setSelectionRange === 'function') n.setSelectionRange(n.value.length, n.value.length); } });
   if (learnTab === 'dict' && dictWords === null) {
-    fetch('content/dict.json').then(r => r.ok ? r.json() : { words: [] }).then(j => { dictWords = (j && j.words) || []; renderLearn(); }).catch(() => { dictWords = []; renderLearn(); });
+    readBundledJson('content/dict.json').then(j => { dictWords = (j && j.words) || []; renderLearn(); }).catch(() => { dictWords = []; renderLearn(); });
   }
   if (learnTab === 'root' && rootEntries === null) {
-    fetch('content/roots.json').then(r => r.ok ? r.json() : { entries: [] }).then(j => { rootEntries = (j && j.entries) || []; renderLearn(); }).catch(() => { rootEntries = []; renderLearn(); });
+    readBundledJson('content/roots.json').then(j => { rootEntries = (j && j.entries) || []; renderLearn(); }).catch(() => { rootEntries = []; renderLearn(); });
   }
 }
 
