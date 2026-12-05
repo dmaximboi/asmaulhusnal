@@ -69,11 +69,11 @@ assert.ok(civicScript.includes("signInWithIdToken({provider:'google',token:crede
 assert.ok(civicScript.includes("options:{redirectTo:window.location.href}"), 'Browser OAuth must retain an explicit web callback URL');
 assert.ok(civicScript.includes("location.protocol==='capacitor:'"), 'Native apps must not accidentally fall through to browser OAuth redirects');
 
-assert.ok(appSource.includes('const APP_BUILD = 22;'), 'Shared app update code must advance when shipping the Windows release');
+assert.ok(appSource.includes('const APP_BUILD = 23;'), 'Shared app update code must advance when shipping the Windows release');
 assert.ok(appSource.includes("const updateKind = isWindows ? 'win' : 'apk'") && appSource.includes("t('updWinBody')"), 'Windows users must receive a Windows installer update prompt, not APK instructions');
 assert.ok(contentSource.includes('updWinBody:"An updated Windows installer is available.'), 'Windows update instructions must be defined in the shared language content');
-assert.equal(releaseVersion.apkCode, 22, 'Published release metadata must match the shared app build');
-assert.ok(androidGradle.includes('versionCode 22') && androidGradle.includes('versionName "1.18"'), 'Android release metadata must match the shared app build');
+assert.equal(releaseVersion.apkCode, 23, 'Published release metadata must match the shared app build');
+assert.ok(androidGradle.includes('versionCode 23') && androidGradle.includes('versionName "1.19"'), 'Android release metadata must match the shared app build');
 assert.ok(islandAndroid.includes('s.allowContentAccess = false'), 'Android Island WebView must not load content-provider URLs');
 assert.ok(islandAndroid.includes('assetPath.startsWith("/android_asset/public/")'), 'Android Island WebView must be restricted to its bundled public asset directory');
 assert.ok(islandAndroid.includes('it == ".."'), 'Android Island WebView must reject path traversal');
