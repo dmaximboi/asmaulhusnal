@@ -603,6 +603,11 @@ function emitIslandNotice(title, body, tag, duaId) {
 }
 
 function showAlert(it, at) {
+  if (mode === 'al' && wantPlay && alertItem && alertItem.it && alertItem.it.adhan) {
+    const dua = it.dua ? (D.DUAS || []).find(item => item.id === it.dua) : null;
+    emitIslandNotice(itemLabel(it), dua ? dua.ar : t('timeFor'), 'asma-' + String(it.id || 'queued-alert'), it.dua || null);
+    return;
+  }
   alertItem = { it, at };
   mode = 'al';
   playing = false;
