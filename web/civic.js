@@ -359,7 +359,7 @@
       // signInWithIdToken returns only after Neon has verified the Google token
       // and persisted a session. Keep that verified identity if a second
       // immediate getSession read races the SDK's local session cache.
-      user=found.user || preferredUser || null;
+      user=preferredUser || found.user || null;
     } catch (err) {
       user=preferredUser || null;
       if (!user) status(t('signInError'),true);
