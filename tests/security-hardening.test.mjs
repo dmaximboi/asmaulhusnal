@@ -52,6 +52,7 @@ assert.ok(islandWeb.includes("if (!it.adhan) {") && islandWeb.includes('}, 12000
 assert.ok(islandWeb.includes('function checkDayNotices(now)') && islandWeb.includes('function checkFastIftar(now)'), 'Windows must retain the morning/evening fasting and iftar reminders handled by the web app');
 assert.ok(islandWeb.includes('checkDayNotices(now);') && islandWeb.includes('checkFastIftar(now);'), 'The Windows island alert loop must run fasting and iftar reminders');
 assert.ok(islandWeb.includes('function emitIslandNotice(') && islandWeb.includes('if (!(mode === \'al\' && wantPlay))'), 'Information notices must not interrupt an Adhan already playing');
+assert.ok(islandWeb.includes("if (mode === 'al' && wantPlay && alertItem && alertItem.it && alertItem.it.adhan)"), 'A routine alert must not stop an Adhan that is already playing');
 assert.ok(netlifyConfig.includes('from = "/civic"') && netlifyConfig.includes('to = "/civic.html"'), 'The public web directory must have a clean /civic route');
 assert.ok(civicScript.includes("location.pathname === '/civic'"), 'Civic moderator routing must recognise the clean route');
 assert.ok(civicScript.includes("civicLogo.href = SITE + '/civic'"), 'Civic must use the clean web route while retaining file-compatible links in Windows');
