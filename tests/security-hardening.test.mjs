@@ -43,6 +43,8 @@ assert.ok(desktopPreload.includes("resize: (mode, page) => ipcRenderer.send('res
 assert.ok(islandWeb.includes("if (kind !== 'adhan' || S.sound === 'chime')"), 'Routine reminders and chime mode must not play Adhan recordings');
 assert.ok(islandWeb.includes("testChime: () => { playSound('chime', {}); return { playing, wantPlay }; }"), 'Windows smoke tests must be able to verify that a chime does not hold the Adhan state');
 assert.ok(islandWeb.includes("if (!it.adhan) {") && islandWeb.includes('}, 12000);'), 'Non-Adhan alerts must not remain expanded indefinitely');
+assert.ok(islandWeb.includes('function checkDayNotices(now)') && islandWeb.includes('function checkFastIftar(now)'), 'Windows must retain the morning/evening fasting and iftar reminders handled by the web app');
+assert.ok(islandWeb.includes('checkDayNotices(now);') && islandWeb.includes('checkFastIftar(now);'), 'The Windows island alert loop must run fasting and iftar reminders');
 assert.ok(netlifyConfig.includes('from = "/civic"') && netlifyConfig.includes('to = "/civic.html"'), 'The public web directory must have a clean /civic route');
 assert.ok(civicScript.includes("location.pathname === '/civic'"), 'Civic moderator routing must recognise the clean route');
 assert.ok(civicPage.includes("style-src-attr 'unsafe-inline'"), 'Civic CSP must permit its existing style attributes');
