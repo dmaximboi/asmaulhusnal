@@ -1,65 +1,113 @@
-/* Service worker: offline cache + notification display */
-const CACHE = 'asma-v60';
-const ASSETS = [
-  'app.html', 'civic.html', 'civic.css', 'civic-review-portal-7m4q9x.html', 'civic-review-portal.css', 'civic-review-portal.js', 'style.css', 'app.js', 'dial.js', 'core.js', 'content.js', 'rabbana.js', 'adhkar.js', 'learn-salah.js', 'names.js', 'games.js', 'civic.js',
-  'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', 'vendor/neon-js.js',
-  'content/dict.json', 'content/roots.json', 'content/games.json',
-  'manifest.webmanifest', 'fonts/amiri-arabic-400-normal.woff2', 'fonts/amiri-arabic-700-normal.woff2',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/civic-logo.jpg',
-  'index.html', 'land.css', 'land.js', 'boot.js', 'island-themes.js'
+/* Service worker: versioned offline shell + notification display */
+const CACHE = 'asma-v61';
+const CORE_ASSETS = [
+  'index.html', 'land.css', 'land.js', 'boot.js',
+  'app.html', 'style.css', 'app.js', 'dial.js', 'core.js', 'content.js',
+  'rabbana.js', 'adhkar.js', 'learn-salah.js', 'names.js', 'games.js',
+  'island.html', 'island.css', 'island.js', 'island-themes.js', 'android-bridge.js',
+  'manifest.webmanifest'
 ];
 
-self.addEventListener('install', e => {
-  e.waitUntil(
-    caches.open(CACHE).then(c =>
-      Promise.all(ASSETS.map(u => c.add(u).catch(() => undefined)))
-    ).then(() => self.skipWaiting())
+const OPTIONAL_ASSETS = [
+  'civic.html', 'civic.css', 'civic.js',
+  'civic-review-portal-7m4q9x.html', 'civic-review-portal.css', 'civic-review-portal.js',
+  'sw.js', 'version.json',
+  'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', 'vendor/neon-js.js',
+  'vendor/leaflet/images/marker-icon.png',
+  'vendor/leaflet/images/marker-icon-2x.png',
+  'vendor/leaflet/images/marker-shadow.png',
+  'content/dict.json', 'content/roots.json', 'content/games.json',
+  'fonts/amiri-arabic-400-normal.woff2', 'fonts/amiri-arabic-700-normal.woff2',
+  'audio/adhan-1.m4a', 'audio/adhan-2.m4a', 'audio/adhan-3.m4a',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
+  'icons/apple-touch-icon.png', 'icons/civic-logo.jpg'
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE)
+      .then(async cache => {
+        // The core clock and Island shell must be cached successfully before an update activates.
+        await cache.addAll(CORE_ASSETS);
+        await Promise.all(OPTIONAL_ASSETS.map(asset =>
+          cache.add(asset).catch(() => undefined)
+        ));
+      })
+      .then(() => self.skipWaiting())
   );
 });
 
-self.addEventListener('activate', e => {
-  e.waitUntil(
+self.addEventListener('activate', event => {
+  event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(
+        keys.filter(key => key.startsWith('asma-') && key !== CACHE)
+          .map(key => caches.delete(key))
+      ))
       .then(() => self.clients.claim())
   );
 });
 
-self.addEventListener('fetch', e => {
-  const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  const path = new URL(req.url).pathname;
-  const isApp = /app\.html$/.test(path);
-  if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req, { cache: 'no-store' }).then(r => {
-        if (r && r.ok) {
-          const copy = r.clone();
-          const key = isApp ? 'app.html' : (path === '/' || /index\.html$/.test(path) ? 'index.html' : req);
-          caches.open(CACHE).then(c => c.put(key, copy));
-          return r;
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
+  const requestUrl = new URL(request.url);
+  if (requestUrl.origin !== self.location.origin) return;
+
+  if (request.mode === 'navigate') {
+    const scopePath = new URL(self.registration.scope).pathname;
+    const relativePath = requestUrl.pathname.startsWith(scopePath)
+      ? requestUrl.pathname.slice(scopePath.length)
+      : requestUrl.pathname.split('/').pop();
+    const cacheKey = relativePath || 'index.html';
+    const isApp = /(^|\/)app\.html$/.test(requestUrl.pathname);
+
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request, { cache: 'no-store' });
+        if (response && response.ok) {
+          const copy = response.clone();
+          const cache = await caches.open(CACHE);
+          try { await cache.put(cacheKey, copy); } catch { /* keep the live response even if caching fails */ }
         }
-        return caches.match(isApp ? 'app.html' : 'index.html').then(hit => hit || r);
-      }).catch(() => caches.match(isApp ? 'app.html' : 'index.html'))
-    );
+        if (response && response.status >= 500) {
+          const cached = await caches.match(cacheKey, { ignoreSearch: true });
+          if (cached) return cached;
+        }
+        return response;
+      } catch {
+        const exactPage = await caches.match(cacheKey, { ignoreSearch: true });
+        if (exactPage) return exactPage;
+        const fallback = await caches.match(isApp ? 'app.html' : 'index.html');
+        return fallback || Response.error();
+      }
+    })());
     return;
   }
-  e.respondWith(
-    caches.match(req).then(hit => {
-      const net = fetch(req).then(r => {
-        if (r && r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
-        return r;
-      }).catch(() => hit);
-      return hit || net;
-    })
-  );
+
+  event.respondWith((async () => {
+    const cached = await caches.match(request, { ignoreSearch: true });
+    const network = fetch(request).then(async response => {
+      if (response && response.ok) {
+        const cache = await caches.open(CACHE);
+        try { await cache.put(request, response.clone()); } catch { /* keep the live response even if caching fails */ }
+      }
+      return response;
+    }).catch(() => cached || Response.error());
+
+    // Cached assets render immediately while a fresh copy is fetched in the background.
+    return cached || network;
+  })());
 });
 
-self.addEventListener('notificationclick', e => {
-  e.notification.close();
-  e.waitUntil(
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-      for (const c of list) { if ('focus' in c) return c.focus(); }
+      for (const client of list) {
+        if ('focus' in client) return client.focus();
+      }
       return self.clients.openWindow('app.html');
     })
   );

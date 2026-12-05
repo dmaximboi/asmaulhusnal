@@ -1,48 +1,26 @@
-const { createPublicKey, verify, randomUUID } = require('node:crypto');
+const { createPublicKey, verify, randomUUID, createHash } = require('node:crypto');
 const { corsHeaders } = require('./_cors.js');
+const { getCivicEnvironment } = require('./_civic-env.js');
 
-const uploadHits = new Map();
-function allowUpload(key, max, windowMs) {
-  const now = Date.now();
-  const list = (uploadHits.get(key) || []).filter(stamp => now - stamp < windowMs);
-  if (list.length >= max) {
-    uploadHits.set(key, list);
-    return false;
-  }
-  list.push(now);
-  uploadHits.set(key, list);
-  return true;
-}
-function clientIp(event) {
-  const headers = event.headers || {};
-  const forwarded = headers['x-forwarded-for'] || headers['X-Forwarded-For'] || '';
-  const first = String(forwarded).split(',')[0].trim();
-  return first || headers['x-nf-client-connection-ip'] || headers['client-ip'] || 'unknown';
-}
-
-let jwksCache = null;
-let jwksFetchedAt = 0;
-async function getJwks() {
-  if (jwksCache && Date.now() - jwksFetchedAt < 5 * 60 * 1000) return jwksCache;
-  const url = process.env.NEON_AUTH_JWKS_URL;
+const jwksCache = new Map();
+async function getJwks(url) {
+  const cached = jwksCache.get(url);
+  if (cached && Date.now() - cached.fetchedAt < 5 * 60 * 1000) return cached.value;
   if (!url) throw new Error('Neon Auth JWKS URL is not configured');
-  let parsed;
-  try { parsed = new URL(url); } catch (_) { throw new Error('Neon Auth JWKS URL is invalid'); }
-  if (parsed.protocol !== 'https:') throw new Error('Neon Auth JWKS URL must use HTTPS');
-  const response = await fetch(parsed, { headers: { Accept: 'application/json' } });
+  const response = await fetch(url, { headers: { Accept: 'application/json' } });
   if (!response.ok) throw new Error('Could not load Neon Auth signing keys');
   const body = await response.json();
   if (!body || !Array.isArray(body.keys)) throw new Error('Neon Auth JWKS response is invalid');
-  jwksCache = body;
-  jwksFetchedAt = Date.now();
-  return jwksCache;
+  if (jwksCache.size >= 4 && !jwksCache.has(url)) jwksCache.delete(jwksCache.keys().next().value);
+  jwksCache.set(url, { value: body, fetchedAt: Date.now() });
+  return body;
 }
 
-async function verifyUserToken(event) {
+async function verifyUserToken(event, env) {
   const headers = event.headers || {};
   const header = headers.authorization || headers.Authorization || '';
   const match = /^Bearer\s+([A-Za-z0-9._~-]+)$/i.exec(header);
-  if (!match) return null;
+  if (!match || !env.authUrl || !env.jwksUrl) return null;
   const parts = match[1].split('.');
   if (parts.length !== 3) return null;
 
@@ -50,7 +28,7 @@ async function verifyUserToken(event) {
   try {
     tokenHeader = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
     payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
-    issuer = new URL(process.env.NEON_AUTH_BASE_URL || '').origin;
+    issuer = new URL(env.authUrl).origin;
   } catch (_) { return null; }
 
   const now = Math.floor(Date.now() / 1000);
@@ -67,7 +45,7 @@ async function verifyUserToken(event) {
     (payload.nbf != null && (!Number.isFinite(payload.nbf) || payload.nbf > now))
   ) return null;
 
-  const jwks = await getJwks();
+  const jwks = await getJwks(env.jwksUrl);
   const jwk = jwks.keys.find(key =>
     key.kid === tokenHeader.kid &&
     key.kty === 'OKP' &&
@@ -86,7 +64,36 @@ async function verifyUserToken(event) {
     return verify(null, input, publicKey, signature) ? payload : null;
   } catch (_) { return null; }
 }
-exports.handler = async (event) => {
+
+// Only trust Netlify's client-connection header, never a caller-supplied X-Forwarded-For value.
+function clientIp(event) {
+  const headers = event.headers || {};
+  return String(
+    headers['x-nf-client-connection-ip'] ||
+    headers['X-Nf-Client-Connection-Ip'] ||
+    'unknown'
+  ).trim().slice(0, 80) || 'unknown';
+}
+
+function hashQuotaKey(databaseUrl, value) {
+  return createHash('sha256').update(databaseUrl).update(String.fromCharCode(0)).update(String(value)).digest('hex');
+}
+
+// A database-backed quota is shared by all serverless instances. Fail closed if
+// the migration or database connection is unavailable; do not silently fall
+// back to an instance-local Map.
+async function consumeUploadQuota(databaseUrl, userId, ip) {
+  if (!databaseUrl) throw new Error('Civic upload database is not configured');
+  const { neon } = await import('@neondatabase/serverless');
+  const sql = neon(databaseUrl);
+  const userHash = hashQuotaKey(databaseUrl, 'user:' + userId);
+  const ipHash = hashQuotaKey(databaseUrl, 'ip:' + ip);
+  const rows = await sql`SELECT public.civic_consume_upload_quota(${userHash}, ${ipHash}) AS allowed`;
+  return Boolean(rows && rows[0] && rows[0].allowed === true);
+}
+
+exports.handler = async (event, dependencies = {}) => {
+  const env = getCivicEnvironment(event);
   const headers = corsHeaders(event, {
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
@@ -101,12 +108,9 @@ exports.handler = async (event) => {
     return { statusCode: 503, headers, body: JSON.stringify({ error: 'Profile photo upload is not configured.' }) };
   }
   let user;
-  try { user = await verifyUserToken(event); }
+  try { user = await verifyUserToken(event, env); }
   catch (_) { return { statusCode: 503, headers, body: JSON.stringify({ error: 'Could not verify the signed-in account.' }) }; }
   if (!user) return { statusCode: 401, headers, body: JSON.stringify({ error: 'A valid signed-in Civic account is required.' }) };
-  if (!allowUpload('sub:' + user.sub, 8, 10 * 60 * 1000) || !allowUpload('ip:' + clientIp(event), 20, 10 * 60 * 1000)) {
-    return { statusCode: 429, headers, body: JSON.stringify({ error: 'Too many photo uploads. Try again later.' }) };
-  }
 
   let input;
   try { input = JSON.parse(event.body || '{}'); }
@@ -122,15 +126,22 @@ exports.handler = async (event) => {
   if (!bytes.length || bytes.length > 1024 * 1024 || bytes.toString('base64') !== input.fileBase64) {
     return { statusCode: 413, headers, body: JSON.stringify({ error: 'Invalid image or image exceeds 1 MB.' }) };
   }
-  if (bytes.includes(0) && input.mimeType !== 'image/png' && input.mimeType !== 'image/jpeg' && input.mimeType !== 'image/webp') {
-    return { statusCode: 415, headers, body: JSON.stringify({ error: 'The uploaded file is not a valid JPEG, PNG or WebP image.' }) };
-  }
-  const isJpeg = input.mimeType === 'image/jpeg' && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-  const isPng = input.mimeType === 'image/png' && bytes.subarray(0, 8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]));
-  const isWebp = input.mimeType === 'image/webp' && bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP';
+  const isJpeg = input.mimeType === 'image/jpeg' && bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  const isPng = input.mimeType === 'image/png' && bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]));
+  const isWebp = input.mimeType === 'image/webp' && bytes.length >= 12 && bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP';
   if (!isJpeg && !isPng && !isWebp) {
     return { statusCode: 415, headers, body: JSON.stringify({ error: 'The uploaded file is not a valid JPEG, PNG or WebP image.' }) };
   }
+
+  try {
+    const quota = dependencies.consumeQuota || consumeUploadQuota;
+    if (!await quota(env.databaseUrl, user.sub, clientIp(event))) {
+      return { statusCode: 429, headers, body: JSON.stringify({ error: 'Too many photo uploads. Try again later.' }) };
+    }
+  } catch (_) {
+    return { statusCode: 503, headers, body: JSON.stringify({ error: 'Photo uploads are temporarily unavailable. Please try again later.' }) };
+  }
+
   const filename = 'civic-' + String(user.sub).slice(0, 10) + '-' + randomUUID() + '.' + allowed[input.mimeType];
   const form = new FormData();
   form.append('file', new Blob([bytes], { type: input.mimeType }), filename);

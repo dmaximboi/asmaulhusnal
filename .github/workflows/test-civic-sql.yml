@@ -72,7 +72,17 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f db/migrations/003_civic_resubmit_moderation.sql
       - name: Apply Civic avatar URL limits
         run: psql -v ON_ERROR_STOP=1 -f db/migrations/004_civic_upload_and_avatar_limits.sql
+      - name: Apply Civic privacy and moderation migration
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/005_civic_privacy_moderation.sql
+      - name: Apply Civic abuse-control and report-permission migration
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/006_civic_security_hardening.sql
       - name: Exercise moderator email allowlist
         run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_admin_allowlist_smoke.sql
       - name: Exercise registration, moderation, public search and privacy
         run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_migration_smoke.sql
+      - name: Exercise Civic abuse controls and report permissions
+        run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_security_smoke.sql
+      - name: Apply shared health endpoint rate limit
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/007_health_rate_limit.sql
+      - name: Exercise shared health endpoint rate limit
+        run: psql -v ON_ERROR_STOP=1 -f db/tests/health_rate_limit_smoke.sql
