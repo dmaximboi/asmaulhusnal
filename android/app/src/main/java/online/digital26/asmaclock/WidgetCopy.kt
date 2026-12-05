@@ -36,7 +36,7 @@ object WidgetCopy {
             val hh = if (h < 10) "0$h" else "$h"
             return arDigits("$hh:$mm")
         }
-        val p = if (h < 12) "ص" else "م"
+        val p = if (h < 12) "صباح" else "مساء"
         h = h % 12
         if (h == 0) h = 12
         return arDigits("$h:$mm $p")

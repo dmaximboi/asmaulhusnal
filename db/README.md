@@ -1,6 +1,6 @@
 # Civic directory database
 
-Migrations live in `migrations/001_civic_directory.sql` through `004_civic_upload_and_avatar_limits.sql`. Apply them in order on production and on `civic-integration-qa`.
+Migrations live in `migrations/001_civic_directory.sql` through `005_civic_privacy_moderation.sql`. Apply them in order on production and on `civic-integration-qa`. Apply `005` on the QA branch and prove the pin-rounding test before production.
 
 ## Important
 
@@ -8,7 +8,7 @@ Migrations live in `migrations/001_civic_directory.sql` through `004_civic_uploa
 - Neon Auth created the `anonymous` and `authenticated` roles and the `auth.user_id()` helper before migration application.
 - Public directory reads must use `directory_public_profiles` and `directory_public_services`, not the base tables.
 - Phone and WhatsApp values are returned by the public views only when the profile owner sets `contact_visibility = 'public'`.
-- Exact latitude, longitude and the optional street-address label live in `directory_private_locations`. Public search never returns the exact pin: it returns a two-decimal approximate map point (roughly a kilometre in scale) and a coarse distance band.
+- Exact latitude, longitude and the optional street-address label live in `directory_private_locations`. Public search rounds those coordinates to two decimals before distance sorting and ordering, then returns only that approximate map point and a coarse distance band.
 - Profiles store a social platform and handle; service records store searchable keyword terms so related work (for example, kitchen, cooking and catering) can be discovered together.
 - `directory_search_services(search_text, viewer_lat, viewer_lon, limit_count)` returns approved listings, applies keyword matching, sorts by proximity when a location is supplied, and returns a coarse distance band rather than a provider's coordinates.
 - Profile and service approval fields are protected by triggers. The Civic tab includes an admin-only queue backed by `directory_moderation_queue` and `directory_review_profile`; moderators can approve, reject and optionally mark a profile verified.

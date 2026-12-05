@@ -1,8 +1,8 @@
 {
-  "apkCode": 18,
-  "apkName": "1.14",
+  "apkCode": 20,
+  "apkName": "1.16",
   "apkUrl": "https://asmaulhusnal.netlify.app/#download",
   "apkFile": "https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/asma-clock.apk",
   "winFile": "https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/Asma-Island-Setup.exe",
-  "notes": "Asma Clock 1.14: Civic from the header, hardware back returns to the clock, 1 MB photo uploads, and live map addresses."
+  "notes": "Asma Clock 1.16: Civic search uses rounded pins only, signed Android release APK, and listing reports."
 }

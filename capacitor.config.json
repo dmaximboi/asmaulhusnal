@@ -6,8 +6,7 @@
     "path": "android"
   },
   "server": {
-    "allowNavigation": [
-      "asmaulhusnal.netlify.app"
-    ]
+    "hostname": "localhost",
+    "androidScheme": "https"
   }
 }

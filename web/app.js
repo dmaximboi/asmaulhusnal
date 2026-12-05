@@ -23,8 +23,8 @@ Object.assign(D.T.ar, { secLbl: '(الثواني)', secUp: 'الثواني', min
 
 /* ---------- state ---------- */
 const SKEY = 'asma.v1';
-const APP_BUILD = 18;
-const APP_NAME = '1.14';
+const APP_BUILD = 20;
+const APP_NAME = '1.16';
 const SITE_URL = 'https://asmaulhusnal.netlify.app/';
 const UPDATE_URLS = [
   'https://raw.githubusercontent.com/dmaximboi/asmaulhusnal/main/web/version.json',
@@ -73,7 +73,7 @@ const pad = C.pad;
 const dkey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-const period = h => S.lang === 'ar' ? (h < 12 ? 'ص' : 'م') : (h < 12 ? 'AM' : 'PM');
+const period = h => S.lang === 'ar' ? (h < 12 ? 'صباح' : 'مساء') : (h < 12 ? 'AM' : 'PM');
 
 function fmtHM(d, num) {
   if (!(d instanceof Date) || isNaN(d)) return t('noTime');
@@ -110,6 +110,16 @@ function nextPrayer(now) {
   for (const k of keys) if (today[k] > now) return { key: k, at: today[k], tomorrow: false };
   const tm = timesFor(addDays(now, 1));
   return { key: 'fajr', at: tm.fajr, tomorrow: true };
+}
+function prayerOnScreen(now) {
+  const keys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  const today = timesFor(now);
+  const hold = 20 * 60 * 1000;
+  for (let i = keys.length - 1; i >= 0; i--) {
+    const at = today[keys[i]];
+    if (at && now >= at && (now - at) < hold) return { key: keys[i], at, tomorrow: false, current: true };
+  }
+  return Object.assign(nextPrayer(now), { current: false });
 }
 function hijriNow(now) {
   let adj = S.hijriAdj;
@@ -258,7 +268,7 @@ function tick(force) {
   }
   if (S.tab === 'prayer') updatePrayerCountdown(now);
   if (S.tab === 'games' && window.AsmaGames && window.AsmaGames.onTick) {
-    const np = nextPrayer(now);
+    const np = prayerOnScreen(now);
     window.AsmaGames.onTick(now.getTime(), np && np.at ? np.at.getTime() : 0);
   }
 }
@@ -266,8 +276,8 @@ function tick(force) {
 /* live cards under the clock */
 function renderLive(now) {
   const el = $('#live'); if (!el) return;
-  const np = nextPrayer(now), today = timesFor(now);
-  let s = '<div class="card"><div class="nextcard"><div><span class="sm">' + esc(t('nextPrayerLbl')) + '</span><div class="pn">' + esc(t(np.key)) + '</div><div class="pt">' + (np.tomorrow ? esc(t('tomorrow')) + ' ' : '') + fmtHM(np.at) + '</div></div><div class="cd">' + dur(np.at - now) + '</div></div></div>';
+  const np = prayerOnScreen(now), today = timesFor(now);
+  let s = '<div class="card"><div class="nextcard"><div><span class="sm">' + esc(np.current ? t('timeFor') : t('nextPrayerLbl')) + '</span><div class="pn">' + esc(t(np.key)) + '</div><div class="pt">' + (np.tomorrow ? esc(t('tomorrow')) + ' ' : '') + fmtHM(np.at) + '</div></div><div class="cd">' + (np.current ? esc(t('timeFor')) : dur(np.at - now)) + '</div></div></div>';
 
   const fi = fastInfo(now), fasting = isFasting(now);
   s += '<div class="card fast"><div class="chead"><h3>' + esc(t('fastTitle')) + '</h3>';
@@ -301,11 +311,11 @@ function renderLive(now) {
 /* ---------- prayer view ---------- */
 const RAK = { fajr: 2, dhuhr: 4, asr: 4, maghrib: 3, isha: 4 };
 function renderPrayer() {
-  const now = new Date(), tm = timesFor(now), np = nextPrayer(now);
+  const now = new Date(), tm = timesFor(now), np = prayerOnScreen(now);
   const y = timesFor(addDays(now, -1));
   const rows = [['imsak', 1], ['fajr'], ['sunrise', 1], ['duha', 1], ['dhuhr'], ['asr'], ['maghrib'], ['isha']];
   let s = '<div class="pagehead"><h2>' + esc(t('timesTitle')) + '</h2><p>' + esc(S.loc.name) + ' · ' + esc(fmtGreg(now, true)) + '</p></div>';
-  s += '<div class="card"><div class="nextcard"><div><span class="sm">' + esc(t('nextPrayerLbl')) + '</span><div class="pn">' + esc(t(np.key)) + '</div></div><div class="cd" id="pcd">' + dur(np.at - now) + '</div></div></div>';
+  s += '<div class="card"><div class="nextcard"><div><span class="sm">' + esc(np.current ? t('timeFor') : t('nextPrayerLbl')) + '</span><div class="pn">' + esc(t(np.key)) + '</div></div><div class="cd" id="pcd">' + (np.current ? esc(t('timeFor')) : dur(np.at - now)) + '</div></div></div>';
   rows.forEach(r => {
     const k = r[0], minor = r[1], isNext = !np.tomorrow && np.key === k;
     const past = tm[k] < now;
@@ -326,8 +336,12 @@ function renderPrayer() {
 }
 function updatePrayerCountdown(now) {
   const el = $('#pcd'); if (!el) return;
-  const np = nextPrayer(now);
-  el.textContent = dur(np.at - now);
+  const np = prayerOnScreen(now);
+  el.textContent = np.current ? t('timeFor') : dur(np.at - now);
+  const sm = el.closest('.nextcard') && el.closest('.nextcard').querySelector('.sm');
+  if (sm) sm.textContent = np.current ? t('timeFor') : t('nextPrayerLbl');
+  const pn = el.closest('.nextcard') && el.closest('.nextcard').querySelector('.pn');
+  if (pn) pn.textContent = t(np.key);
 }
 
 /* ---------- calendar ---------- */
@@ -746,6 +760,19 @@ function dictLetterOf(w) {
   if ('أإآٱ'.indexOf(ch) >= 0) ch = 'ا';
   return ch;
 }
+function foldSearch(s) {
+  return String(s || '')
+    .normalize('NFD')
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u0300-\u036f]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .toLowerCase();
+}
+function dictHay(w) {
+  const extra = Array.isArray(w.also) ? w.also.join(' ') : '';
+  return foldSearch([w.ar, w.tr, w.root, w.en, w.fr, extra, w.src].join(' '));
+}
 function renderDictLearn() {
   let s = '<div class="pagehead"><h2>' + esc(t('learnDictTitle')) + '</h2><p>' + esc(t('learnDictHint')) + '</p></div>';
   const words = dictWords || [];
@@ -763,11 +790,11 @@ function renderDictLearn() {
     });
     s += '</div>';
   }
-  const q = dictQ.trim().toLowerCase();
+  const q = foldSearch(dictQ.trim());
   const shown = words.filter(w => {
     if (dictLetter && dictLetterOf(w) !== dictLetter) return false;
     if (!q) return true;
-    return [w.ar, w.tr, w.root, w.en, w.fr, w.src].join(' ').toLowerCase().indexOf(q) !== -1;
+    return dictHay(w).indexOf(q) !== -1;
   });
   if (!words.length) s += '<p class="note">' + esc(t('learnDictEmpty')) + '</p>';
   shown.forEach(w => {
@@ -1810,7 +1837,7 @@ let swipeX = 0, swipeY = 0, swipeOn = false;
 function swipeBlocked(el) {
   if (!$('#sheet').hidden) return true;
   if ($('#duaSide') && $('#duaSide').classList.contains('on')) return true;
-  return !!(el && el.closest && el.closest('input, textarea, select, .nav, .sheet, .dua-side, .dua-mask, .acc-track, .acc-head, .acc-nav, .dict-letters'));
+  return !!(el && el.closest && el.closest('input, textarea, select, .nav, .sheet, .dua-side, .dua-mask, .acc-track, .acc-head, .acc-nav, .dict-letters, #v-games, .game-ring, .game-grid, .game-bank, .civic-map, .leaflet-container'));
 }
 document.addEventListener('touchstart', ev => {
   if (ev.touches.length !== 1) { swipeOn = false; return; }

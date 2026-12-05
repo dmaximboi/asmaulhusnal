@@ -166,7 +166,7 @@ input,select{font:inherit;color:var(--fg)}
 
 /* duas */
 .dua .tt{font-size:14px;color:var(--mut);margin-bottom:8px}
-.dua .a{font-family:var(--ar);font-size:27px;line-height:1.9;direction:rtl;text-align:right}
+.dua .a{font-family:var(--ar);font-size:32px;line-height:2;direction:rtl;text-align:right;white-space:normal;overflow-wrap:anywhere}
 .dua .tx{font-size:15px;margin-top:8px}
 .dua .tx.f{color:#cfcfca}
 .dua .nt{font-size:13px;color:var(--acc);margin-top:8px}
@@ -199,12 +199,13 @@ input,select{font:inherit;color:var(--fg)}
 .dict-letters{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .dict-letters button{min-width:32px;height:32px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--card2);font-size:14px}
 .dict-letters button.on{border-color:var(--acc);color:var(--acc)}
-.dict-card .tx{white-space:normal;line-height:1.65}
+.dict-card .a{font-size:40px;line-height:1.7}
+.dict-card .tx{white-space:normal;line-height:1.7;font-size:16px}
 .dict-rep{margin-top:10px}
 
 /* nav */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-wrap:nowrap;justify-content:center;overflow:hidden;background:rgba(20,20,20,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.nav .in{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;max-width:560px;min-width:0}
+.nav .in{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));width:100%;max-width:560px;min-width:0}
 .nav button{height:var(--nav);min-width:0;width:100%;padding:0 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mut);font-size:10px;overflow:hidden;flex-shrink:0}
 .nav button span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15}
 .nav button.on{color:var(--acc)}
@@ -257,7 +258,7 @@ select{min-width:140px}
 
 .game-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0 12px;font-size:14px}
 .game-path{min-height:44px;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;font-size:22px;font-family:var(--ar);direction:rtl}
-.game-ring,.game-bank{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0}
+.game-ring,.game-bank{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0;touch-action:none}
 .game-ch,.game-cell{min-width:0;min-height:36px;aspect-ratio:1;border-radius:9px;border:1px solid var(--line);background:var(--card2);font-size:19px;font-family:var(--ar);touch-action:none;user-select:none;-webkit-user-select:none}.game-cell.trace{background:var(--acc);color:#141414;border-color:var(--acc);transform:scale(.94)}
 .game-ch.on,.game-cell.pick{border-color:var(--acc);color:var(--acc)}
 .game-cell.ok{background:var(--acc);color:#141414;border-color:var(--acc)}
@@ -269,7 +270,7 @@ select{min-width:140px}
 .game-clue{margin-top:8px;color:var(--mut);line-height:1.5}
 .game-win{margin-top:16px}
 .toast{pointer-events:auto;background:#f1f1ee;color:#141414;border-radius:14px;padding:11px 16px;font-size:14px;max-width:420px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:fade .2s ease;display:flex;gap:12px;align-items:center}
-.toast.big{background:var(--acc);font-size:16px;font-weight:600}
+.toast.big{background:var(--acc);font-size:16px;font-weight:600;flex-wrap:wrap;align-items:flex-start;white-space:normal;line-height:1.45;max-width:min(440px,calc(100vw - 24px))}
 .toast button{background:#141414;color:#f1f1ee;border-radius:9px;padding:6px 12px;font-size:13px}
 
 @media (max-width:370px){
@@ -301,7 +302,8 @@ select{min-width:140px}
 
 
 /* Civic entry points in the main app header */
-.home-shortcut{min-height:36px;padding:0 11px;border:1px solid var(--line);border-radius:11px;display:inline-flex;align-items:center;justify-content:center;color:var(--fg);font:600 10px var(--mono);letter-spacing:.07em;text-decoration:none;white-space:nowrap}
+.home-shortcut{min-height:36px;padding:0 11px;border:1px solid var(--line);border-radius:11px;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--fg);font:600 10px var(--mono);letter-spacing:.07em;text-decoration:none;white-space:nowrap}
+.home-shortcut img{width:18px;height:18px;border-radius:5px;object-fit:cover;background:#fff}
 .home-shortcut:active{background:var(--card2)}
 .moderator-shortcut{border-color:rgba(214,223,140,.45);color:var(--acc)}
 .top .acts{align-items:center;gap:6px}

@@ -5,7 +5,7 @@
   const SKEY = 'asma.v1';
   let pack = null, loading = false, kind = '', level = 1, paused = false, won = false;
   let path = [], found = [], bankPick = null, fills = {}, puzzlePath = [];
-  let crossGesture = [], crossPointerId = null;
+  let crossGesture = [], crossPointerId = null, connectPointerId = null;
   let onTickHook = null;
 
   function T() {
@@ -377,26 +377,55 @@
     if (keys.length > 1 && kind === 'cross' && !won) tryCrossTrace(keys);
   }
 
+  function connectIndexFromPoint(x, y) {
+    const el = document.elementFromPoint(x, y);
+    const btn = el && el.closest ? el.closest('.game-ring [data-act="gameTap"]') : null;
+    return btn ? +btn.dataset.i : -1;
+  }
+  function finishConnectSlide() {
+    if (connectPointerId === null) return;
+    connectPointerId = null;
+    if (kind === 'connect' && path.length) tryConnectEnter();
+  }
   document.addEventListener('pointerdown', event => {
-    if (kind !== 'cross' || won) return;
-    const cell = event.target && event.target.closest ? event.target.closest('.game-trace-grid [data-trace-cell]') : null;
-    if (!cell) return;
-    event.preventDefault();
-    crossPointerId = event.pointerId;
-    crossGesture = [];
-    updateCrossGesture(cell.dataset.k);
+    if (won) return;
+    if (kind === 'cross') {
+      const cell = event.target && event.target.closest ? event.target.closest('.game-trace-grid [data-trace-cell]') : null;
+      if (!cell) return;
+      event.preventDefault();
+      crossPointerId = event.pointerId;
+      crossGesture = [];
+      updateCrossGesture(cell.dataset.k);
+      return;
+    }
+    if (kind === 'connect') {
+      const btn = event.target && event.target.closest ? event.target.closest('.game-ring [data-act="gameTap"]') : null;
+      if (!btn) return;
+      event.preventDefault();
+      connectPointerId = event.pointerId;
+      path = [+btn.dataset.i];
+      paint();
+    }
   }, { passive: false });
 
   document.addEventListener('pointermove', event => {
-    if (crossPointerId === null || event.pointerId !== crossPointerId) return;
-    event.preventDefault();
-    updateCrossGesture(cellKeyFromPoint(event.clientX, event.clientY));
+    if (crossPointerId !== null && event.pointerId === crossPointerId) {
+      event.preventDefault();
+      updateCrossGesture(cellKeyFromPoint(event.clientX, event.clientY));
+      return;
+    }
+    if (connectPointerId !== null && event.pointerId === connectPointerId && kind === 'connect') {
+      event.preventDefault();
+      const i = connectIndexFromPoint(event.clientX, event.clientY);
+      if (i >= 0 && path.indexOf(i) < 0) { path.push(i); paint(); }
+    }
   }, { passive: false });
 
   document.addEventListener('pointerup', event => {
     if (crossPointerId !== null && event.pointerId === crossPointerId) finishCrossGesture();
+    if (connectPointerId !== null && event.pointerId === connectPointerId) finishConnectSlide();
   });
-  document.addEventListener('pointercancel', finishCrossGesture);
+  document.addEventListener('pointercancel', () => { finishCrossGesture(); finishConnectSlide(); });
 
   function onAct(a, el) {
     if (a === 'gameOpen') { startKind(el.dataset.kind, games()[el.dataset.kind]); return true; }

@@ -63,7 +63,12 @@ const pad = C.pad;
 const dkey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-const period = h => S.lang === 'ar' ? (h < 12 ? 'ص' : 'م') : (h < 12 ? 'AM' : 'PM');
+const period = h => S.lang === 'ar' ? (h < 12 ? 'صباح' : 'مساء') : (h < 12 ? 'AM' : 'PM');
+function dayNightIcon(h) {
+  return h >= 6 && h < 18
+    ? '<svg class="sky" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+    : '<svg class="sky" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+}
 function fmtHM(d) {
   if (!(d instanceof Date) || isNaN(d)) return t('noTime');
   let h = d.getHours(); const m = pad(d.getMinutes());
@@ -87,6 +92,16 @@ function nextPrayer(now) {
   const today = timesFor(now);
   for (const k of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) if (today[k] > now) return { key: k, at: today[k], tomorrow: false };
   return { key: 'fajr', at: timesFor(addDays(now, 1)).fajr, tomorrow: true };
+}
+function prayerOnScreen(now) {
+  const keys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  const today = timesFor(now);
+  const hold = 20 * 60 * 1000;
+  for (let i = keys.length - 1; i >= 0; i--) {
+    const at = today[keys[i]];
+    if (at && now >= at && (now - at) < hold) return { key: keys[i], at, tomorrow: false, current: true };
+  }
+  return Object.assign(nextPrayer(now), { current: false });
 }
 const hijriOf = d => C.hijri(d, S.hijriAdj);
 function hijriNow(now) { let a = S.hijriAdj; if (S.hijriMaghrib && now >= timesFor(now).maghrib) a += 1; return C.hijri(now, a); }
@@ -133,10 +148,10 @@ function timeHTML(now) {
   return nC(hs + ':' + pad(now.getMinutes())) + '<span class="s">' + nC(pad(now.getSeconds())) + '</span>' + (S.h24 ? '' : '<span class="p">' + period(h) + '</span>');
 }
 function pg0(now) {
-  const n = NAMES[(now.getHours() * 60 + now.getMinutes()) % 99], np = nextPrayer(now);
+  const n = NAMES[(now.getHours() * 60 + now.getMinutes()) % 99], np = prayerOnScreen(now);
   return '<div class="p0"><div class="l"><div class="big">' + timeHTML(now) + '</div><div class="dg">' + esc(fmtGreg(now, true)) + '</div><div class="dh">' + esc(fmtHijri(hijriNow(now))) + '</div></div>' +
     '<div class="r"><div class="nar">' + esc(n[1]) + '</div><div class="ntr">' + esc(n[0]) + '</div><div class="nmn">' + esc(S.lang === 'fr' ? n[3] : n[2]) + '</div></div>' +
-    '<div class="foot"><span>' + esc(t('nextPrayerLbl')) + ' <b>' + esc(t(np.key)) + '</b> ' + (np.tomorrow ? esc(t('tomorrow')) + ' ' : '') + fmtHM(np.at) + '</span><span class="cd">' + dur(np.at - now) + '</span></div></div>';
+    '<div class="foot"><span>' + esc(np.current ? t('timeFor') : t('nextPrayerLbl')) + ' <b>' + esc(t(np.key)) + '</b> ' + (np.tomorrow ? esc(t('tomorrow')) + ' ' : '') + fmtHM(np.at) + '</span><span class="cd">' + (np.current ? '' : dur(np.at - now)) + '</span></div></div>';
 }
 function pg1(now) {
   const first = hijriMonthStart(cal.hy, cal.hm); let len = 0, d = first;
@@ -159,13 +174,13 @@ function pg1(now) {
   return s;
 }
 function pg2(now) {
-  const tm = timesFor(now), np = nextPrayer(now);
+  const tm = timesFor(now), np = prayerOnScreen(now);
   let s = '<div class="pp"><div class="pt">' + esc(t('timesTitle')) + ' · ' + esc(S.loc.name) + '</div><div class="pgrid">';
   ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(k => {
-    const nx = !np.tomorrow && np.key === k;
+    const nx = np.key === k;
     s += '<div class="tile' + (nx ? ' n' : (tm[k] < now ? ' p' : '')) + '"><small>' + esc(t(k)) + '</small><b>' + fmtHM(tm[k]) + '</b></div>';
   });
-  s += '</div><div class="foot"><span>' + esc(t('nextPrayerLbl')) + ' <b>' + esc(t(np.key)) + '</b></span><span class="cd">' + dur(np.at - now) + '</span></div></div>';
+  s += '</div><div class="foot"><span>' + esc(np.current ? t('timeFor') : t('nextPrayerLbl')) + ' <b>' + esc(t(np.key)) + '</b></span><span class="cd">' + (np.current ? '' : dur(np.at - now)) + '</span></div></div>';
   return s;
 }
 function pg3(now) {
@@ -516,6 +531,7 @@ function tick(force) {
   if (dk !== lastDay) { lastDay = dk; dailyCheck(true); calDirty = true; }
   checkAlerts(now);
   const h = now.getHours(), hs = S.h24 ? pad(h) : String(h % 12 || 12);
+  const sky = $('#sky'); if (sky) sky.innerHTML = dayNightIcon(h);
   $('#ct').innerHTML = nC(hs + ':' + pad(now.getMinutes())) + '<small>' + nC(pad(sec)) + '</small>';
   if (mode === 'e') renderActive();
 }

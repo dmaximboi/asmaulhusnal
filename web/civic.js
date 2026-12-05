@@ -49,11 +49,20 @@
       verified:'Verified', pending:'Pending review', negotiablePrice:'Negotiable',
       upload:'Upload photo', uploading:'Uploading…', chooseFile:'Choose image',
       profile:'Your Civic profile', results:'Nearby services', statusReady:'Civic is connected.',
-      report:'Report listing', locationRequired:'Location permission is needed for distance sorting; you can still search without it.',
+      report:'Report listing', reportHint:'Choose a reason, then add a short note if needed.', reportPrompt:'Type a reason: spam, fraud, incorrect, abuse, or other', reportSent:'Thank you. Moderators will review this report.', reportNeedSignIn:'Sign in to report a listing.', adminReports:'Member reports', adminSuspend:'Suspend listing', adminDismiss:'Dismiss report', adminReportsNone:'No open reports.', profileSuspendedSave:'This listing is suspended and cannot be edited.', locationRequired:'Location permission is needed for distance sorting; you can still search without it.',
       signInError:'Google sign-in could not start. Please try again.',
       saveError:'Could not submit your profile. Please try again.',
-      photoError:'The photo could not be uploaded. You can continue without a picture.', otherServices:'Other services / skills', extraPriceNote:'Add up to eight more services. They share the main service description and price settings.',
-      all:'All services', trust:'Profiles are user-submitted and reviewed before publication; Civic does not verify a person’s religion, identity or background, and cannot guarantee service quality.', adminAccess:'Moderator sign-in', adminTitle:'Moderation queue', adminNone:'No profiles are waiting for review.', adminApprove:'Approve', adminReject:'Reject', adminVerified:'Mark verified only after manual checks', adminNote:'Private moderator note', adminLoading:'Loading review queue…', adminSuccess:'The listing has been reviewed.', adminError:'Could not review this listing.', nativeAuth:'Google sign-in is opening in your secure browser.', profilePending:'Your profile is awaiting review.', profileApproved:'Your profile is approved.', profileRejected:'Your profile was not approved. Please update your details and resubmit.', profileSuspended:'Your profile is currently suspended.', servicesPending:'Your profile is approved; newly submitted services are awaiting review.', resubmittedPending:'Your updated submission is awaiting moderator review.', profileVerified:'Your profile is approved and moderator-verified.'
+      photoError:'The photo could not be uploaded. You can continue without a picture.', otherServices:'Other services / skills', extraPriceNote:'Add up to eight more services. New extras use the main price; saved extras keep their own prices and keywords.',
+      all:'All services', trust:'Profiles are user-submitted and reviewed before publication; Civic does not verify a person’s religion, identity or background, and cannot guarantee service quality.', adminAccess:'Moderator sign-in', adminTitle:'Moderation queue', adminNone:'No profiles are waiting for review.', adminApprove:'Approve', adminReject:'Reject', adminVerified:'Mark verified only after manual checks', adminNote:'Private moderator note', adminLoading:'Loading review queue…', adminSuccess:'The listing has been reviewed.', adminError:'Could not review this listing.', nativeAuth:'Google sign-in is opening in your secure browser.', profilePending:'Your profile is awaiting review.', profileApproved:'Your profile is approved.', profileRejected:'Your profile was not approved. Please update your details and resubmit.', profileSuspended:'Your profile is currently suspended.', servicesPending:'Your profile is approved; newly submitted services are awaiting review.', resubmittedPending:'Your updated submission is awaiting moderator review.', profileVerified:'Your profile is approved and moderator-verified.',
+      guest:'Guest', welcome:'Welcome', welcomeHint:'See people nearby and across your region: the work they offer, what they do, and how to reach them.', signInGoogle:'Sign in with Google', chipNearby:'Nearby', chipSearch:'Search', chipMap:'Map', chipOffer:'Offer work', chipProfile:'Profile', chipClock:'Clock',
+      tileNearK:'NEARBY', tileNearT:'People around you', tileNearP:'Listings close to your location, then others in the same region.',
+      tileWorkK:'WORK', tileWorkT:'Jobs and skills', tileWorkP:'See what people do, the work they offer, and their public details.',
+      tileMapK:'MAP', tileMapT:'Same region', tileMapP:'Approximate pins. Exact addresses stay private until you choose to share.',
+      tileOfferK:'OFFER', tileOfferT:'List your work', tileOfferP:'Sign in, describe what you do, and submit for review before it is public.',
+      tileReachK:'REACH', tileReachT:'Find them in the app', tileReachP:'Search by skill, then open a listing to call or message when they allow it.',
+      tileYouK:'YOU', tileYouT:'Your Civic profile', tileYouP:'Manage your name, services, photo and how people can contact you.',
+      tileClockK:'CLOCK', tileClockT:'Asma Clock', tileClockP:'Prayer times, Names, duas and the rest of the app sit one tap away.',
+      dirTitle:'People and the work they offer'
     },
     fr: {
       title:'Civic', lead:'Trouvez des personnes utiles et des services près de vous.',
@@ -90,11 +99,20 @@
       verified:'Vérifié', pending:'En attente', negotiablePrice:'À négocier',
       upload:'Téléverser la photo', uploading:'Téléversement…', chooseFile:'Choisir une image',
       profile:'Votre profil Civic', results:'Services à proximité', statusReady:'Civic est connecté.',
-      report:'Signaler', locationRequired:'La position permet de trier par distance ; vous pouvez rechercher sans elle.',
+      report:'Signaler', reportHint:'Choisissez un motif, puis ajoutez une note si besoin.', reportPrompt:'Indiquez un motif : spam, fraud, incorrect, abuse ou other', reportSent:'Merci. Les modérateurs examineront ce signalement.', reportNeedSignIn:'Connectez-vous pour signaler une fiche.', adminReports:'Signalements', adminSuspend:'Suspendre la fiche', adminDismiss:'Rejeter le signalement', adminReportsNone:'Aucun signalement ouvert.', profileSuspendedSave:'Cette fiche est suspendue et ne peut pas être modifiée.', locationRequired:'La position permet de trier par distance ; vous pouvez rechercher sans elle.',
       signInError:'Connexion Google impossible. Réessayez.',
       saveError:'Envoi impossible. Réessayez.',
-      photoError:'Échec de l’envoi de la photo. Vous pouvez continuer sans photo.', otherServices:'Autres services / compétences', extraPriceNote:'Ajoutez jusqu’à huit autres services. Ils utilisent la description et le prix du service principal.',
-      all:'Tous les services', trust:'Les profils sont fournis par les utilisateurs et examinés avant publication ; Civic ne vérifie ni la religion, ni l’identité, ni les antécédents d’une personne et ne garantit pas la qualité du service.', adminAccess:'Accès modérateur', adminTitle:'File de modération', adminNone:'Aucun profil en attente de validation.', adminApprove:'Approuver', adminReject:'Refuser', adminVerified:'Marquer comme vérifié uniquement après contrôle manuel', adminNote:'Note privée du modérateur', adminLoading:'Chargement de la file…', adminSuccess:'L’annonce a été examinée.', adminError:'Impossible d’examiner cette annonce.', nativeAuth:'La connexion Google va s’ouvrir dans votre navigateur sécurisé.', profilePending:'Votre profil est en attente de validation.', profileApproved:'Votre profil est approuvé.', profileRejected:'Votre profil n’a pas été approuvé. Modifiez vos informations puis renvoyez-le.', profileSuspended:'Votre profil est suspendu.', servicesPending:'Votre profil est approuvé ; les nouveaux services attendent une validation.', resubmittedPending:'Votre nouvelle soumission attend la validation d’un modérateur.', profileVerified:'Votre profil est approuvé et vérifié par un modérateur.'
+      photoError:'Échec de l’envoi de la photo. Vous pouvez continuer sans photo.', otherServices:'Autres services / compétences', extraPriceNote:'Ajoutez jusqu’à huit autres services. Les nouveaux reprennent le prix principal ; les services deja enregistres gardent leur prix et leurs mots-cles.',
+      all:'Tous les services', trust:'Les profils sont fournis par les utilisateurs et examinés avant publication ; Civic ne vérifie ni la religion, ni l’identité, ni les antécédents d’une personne et ne garantit pas la qualité du service.', adminAccess:'Accès modérateur', adminTitle:'File de modération', adminNone:'Aucun profil en attente de validation.', adminApprove:'Approuver', adminReject:'Refuser', adminVerified:'Marquer comme vérifié uniquement après contrôle manuel', adminNote:'Note privée du modérateur', adminLoading:'Chargement de la file…', adminSuccess:'L’annonce a été examinée.', adminError:'Impossible d’examiner cette annonce.', nativeAuth:'La connexion Google va s’ouvrir dans votre navigateur sécurisé.', profilePending:'Votre profil est en attente de validation.', profileApproved:'Votre profil est approuvé.', profileRejected:'Votre profil n’a pas été approuvé. Modifiez vos informations puis renvoyez-le.', profileSuspended:'Votre profil est suspendu.', servicesPending:'Votre profil est approuvé ; les nouveaux services attendent une validation.', resubmittedPending:'Votre nouvelle soumission attend la validation d’un modérateur.', profileVerified:'Votre profil est approuvé et vérifié par un modérateur.',
+      guest:'Invité', welcome:'Bienvenue', welcomeHint:'Voyez les personnes près de vous et dans la même région : leur travail, ce qu’elles font, et comment les joindre.', signInGoogle:'Connexion avec Google', chipNearby:'Proche', chipSearch:'Recherche', chipMap:'Carte', chipOffer:'Proposer', chipProfile:'Profil', chipClock:'Horloge',
+      tileNearK:'PROCHE', tileNearT:'Personnes autour de vous', tileNearP:'D’abord les fiches près de vous, puis celles de la même région.',
+      tileWorkK:'TRAVAIL', tileWorkT:'Métiers et compétences', tileWorkP:'Voyez ce que les gens font, le travail proposé et les détails publics.',
+      tileMapK:'CARTE', tileMapT:'Même région', tileMapP:'Repères approximatifs. L’adresse exacte reste privée tant que vous ne la partagez pas.',
+      tileOfferK:'OFFRIR', tileOfferT:'Publier votre travail', tileOfferP:'Connectez-vous, décrivez votre activité, puis envoyez-la pour validation.',
+      tileReachK:'CONTACT', tileReachT:'Les trouver dans l’app', tileReachP:'Cherchez une compétence, puis ouvrez une fiche pour appeler ou écrire.',
+      tileYouK:'VOUS', tileYouT:'Votre profil Civic', tileYouP:'Gérez votre nom, vos services, votre photo et le contact public.',
+      tileClockK:'HORLOGE', tileClockT:'Asma Clock', tileClockP:'Horaires de prière, Noms, douas et le reste de l’app sont à un toucher.',
+      dirTitle:'Les personnes et le travail qu’elles proposent'
     },
     ar: {
       title:'Civic', lead:'اعثر على أصحاب المهارات والخدمات القريبة منك.',
@@ -131,15 +149,105 @@
       verified:'موثّق', pending:'قيد المراجعة', negotiablePrice:'قابل للتفاوض',
       upload:'رفع الصورة', uploading:'جارٍ الرفع…', chooseFile:'اختر صورة',
       profile:'ملفك في Civic', results:'خدمات قريبة', statusReady:'تم الاتصال بـ Civic.',
-      report:'إبلاغ', locationRequired:'يساعد الموقع على ترتيب النتائج حسب المسافة؛ ويمكنك البحث بدونه.',
+      report:'إبلاغ', reportHint:'اختر سببا ثم أضف ملاحظة إن لزم.', reportPrompt:'اكتب السبب: spam أو fraud أو incorrect أو abuse أو other', reportSent:'شكرا. سيراجع المشرفون هذا البلاغ.', reportNeedSignIn:'سجّل الدخول للإبلاغ عن إعلان.', adminReports:'بلاغات الأعضاء', adminSuspend:'إيقاف الإعلان', adminDismiss:'صرف البلاغ', adminReportsNone:'لا توجد بلاغات مفتوحة.', profileSuspendedSave:'هذا الإعلان موقوف ولا يمكن تعديله.', locationRequired:'يساعد الموقع على ترتيب النتائج حسب المسافة؛ ويمكنك البحث بدونه.',
       signInError:'تعذر بدء تسجيل الدخول عبر Google. حاول مرة أخرى.',
       saveError:'تعذر إرسال الملف. حاول مرة أخرى.',
-      photoError:'فشل رفع الصورة. يمكنك المتابعة دون صورة.', otherServices:'خدمات أو مهارات أخرى', extraPriceNote:'يمكنك إضافة ثماني خدمات أخرى؛ وستستخدم وصف الخدمة الرئيسية وسعرها.',
-      all:'كل الخدمات', trust:'يقدم المستخدمون الملفات وتتم مراجعتها قبل النشر؛ ولا يتحقق Civic من الدين أو الهوية أو الخلفية الشخصية، ولا يضمن جودة الخدمة.', adminAccess:'دخول المشرف', adminTitle:'قائمة المراجعة', adminNone:'لا توجد ملفات بانتظار المراجعة.', adminApprove:'موافقة', adminReject:'رفض', adminVerified:'ضع علامة موثّق بعد التحقق اليدوي فقط', adminNote:'ملاحظة خاصة للمشرف', adminLoading:'جارٍ تحميل قائمة المراجعة…', adminSuccess:'تمت مراجعة الإعلان.', adminError:'تعذرت مراجعة هذا الإعلان.', nativeAuth:'سيتم فتح تسجيل الدخول عبر Google في متصفحك الآمن.', profilePending:'ملفك بانتظار المراجعة.', profileApproved:'تمت الموافقة على ملفك.', profileRejected:'لم تتم الموافقة على ملفك. حدّث بياناتك ثم أعد الإرسال.', profileSuspended:'ملفك موقوف حاليًا.', servicesPending:'تمت الموافقة على ملفك، لكن الخدمات الجديدة بانتظار المراجعة.', resubmittedPending:'طلبك المحدّث بانتظار مراجعة المشرف.', profileVerified:'ملفك معتمد وتم التحقق منه بواسطة مشرف.'
+      photoError:'فشل رفع الصورة. يمكنك المتابعة دون صورة.', otherServices:'خدمات أو مهارات أخرى', extraPriceNote:'يمكنك إضافة ثماني خدمات أخرى. الجديدة تأخذ سعر الخدمة الرئيسية، والمسجلة سابقا تحتفظ بسعرها وكلماتها.',
+      all:'كل الخدمات', trust:'يقدم المستخدمون الملفات وتتم مراجعتها قبل النشر؛ ولا يتحقق Civic من الدين أو الهوية أو الخلفية الشخصية، ولا يضمن جودة الخدمة.', adminAccess:'دخول المشرف', adminTitle:'قائمة المراجعة', adminNone:'لا توجد ملفات بانتظار المراجعة.', adminApprove:'موافقة', adminReject:'رفض', adminVerified:'ضع علامة موثّق بعد التحقق اليدوي فقط', adminNote:'ملاحظة خاصة للمشرف', adminLoading:'جارٍ تحميل قائمة المراجعة…', adminSuccess:'تمت مراجعة الإعلان.', adminError:'تعذرت مراجعة هذا الإعلان.', nativeAuth:'سيتم فتح تسجيل الدخول عبر Google في متصفحك الآمن.', profilePending:'ملفك بانتظار المراجعة.', profileApproved:'تمت الموافقة على ملفك.', profileRejected:'لم تتم الموافقة على ملفك. حدّث بياناتك ثم أعد الإرسال.', profileSuspended:'ملفك موقوف حاليًا.', servicesPending:'تمت الموافقة على ملفك، لكن الخدمات الجديدة بانتظار المراجعة.', resubmittedPending:'طلبك المحدّث بانتظار مراجعة المشرف.', profileVerified:'ملفك معتمد وتم التحقق منه بواسطة مشرف.',
+      guest:'زائر', welcome:'مرحبا', welcomeHint:'شاهد الأشخاص القريبين ومن منطقتك: عملهم وما يقدمونه وكيف تتواصل معهم.', signInGoogle:'تسجيل الدخول عبر Google', chipNearby:'قريب', chipSearch:'بحث', chipMap:'خريطة', chipOffer:'اعرض عملا', chipProfile:'الملف', chipClock:'الساعة',
+      tileNearK:'قريب', tileNearT:'أشخاص حولك', tileNearP:'الإعلانات الأقرب إليك ثم بقية المنطقة.',
+      tileWorkK:'عمل', tileWorkT:'مهن ومهارات', tileWorkP:'اطلع على عمل الناس وما يقدمونه والتفاصيل العامة.',
+      tileMapK:'خريطة', tileMapT:'نفس المنطقة', tileMapP:'علامات تقريبية. العنوان الدقيق يبقى خاصا حتى تشاركه.',
+      tileOfferK:'عرض', tileOfferT:'أدرج عملك', tileOfferP:'سجّل الدخول وصف عملك ثم أرسله للمراجعة قبل النشر.',
+      tileReachK:'تواصل', tileReachT:'اعثر عليهم في التطبيق', tileReachP:'ابحث بالمهارة ثم افتح البطاقة للاتصال إن سمحوا.',
+      tileYouK:'أنت', tileYouT:'ملفك في Civic', tileYouP:'أدِر اسمك وخدماتك وصورتك وطريقة التواصل.',
+      tileClockK:'الساعة', tileClockT:'Asma Clock', tileClockP:'أوقات الصلاة والأسماء والأدعية وبقية التطبيق بلمسة واحدة.',
+      dirTitle:'الأشخاص والعمل الذي يقدمونه'
     }
   };
   function lang() { try { const saved=JSON.parse(localStorage.getItem('asma.v1')||'{}'); return saved.lang || 'en'; } catch (_) { return 'en'; } }
   function t(key) { const l=lang(); return (copy[l] && copy[l][key]) || copy.en[key] || key; }
+  function civicName() {
+    if (profile && profile.display_name) return String(profile.display_name);
+    if (user && user.name) return String(user.name);
+    if (user && user.email) return String(user.email).split('@')[0];
+    return '';
+  }
+  function civicFirst() {
+    const n=civicName().trim();
+    if (!n) return '';
+    return n.split(/\s+/)[0];
+  }
+  function paintChrome() {
+    if (!document.body.classList.contains('civic-page')) return;
+    const l=lang();
+    document.documentElement.lang=l;
+    document.documentElement.dir=l==='ar'?'rtl':'ltr';
+    document.querySelectorAll('[data-civic-copy]').forEach(el=>{
+      const key=el.getAttribute('data-civic-copy');
+      if (key) el.textContent=t(key);
+    });
+    const who=civicName();
+    const first=civicFirst();
+    const nameEl=document.getElementById('civic-user-name');
+    if (nameEl) nameEl.textContent=who || t('guest');
+    const lead=document.getElementById('civic-welcome-lead');
+    if (lead) lead.textContent=t('welcome');
+    const greet=document.getElementById('civic-welcome-name');
+    if (greet) greet.textContent=first ? ', '+first : '';
+    const hint=document.getElementById('civic-welcome-hint');
+    if (hint) hint.textContent=t('welcomeHint');
+    const heading=document.querySelector('.civic-section-heading h2');
+    if (heading) heading.textContent=t('dirTitle');
+    const account=document.getElementById('civic-account');
+    const g=account && account.querySelector('.civic-google');
+    const p=account && account.querySelector('.civic-person');
+    const out=document.getElementById('civic-signout');
+    if (account) {
+      account.classList.toggle('on', !!user);
+      account.dataset.civicChrome=user ? 'profile' : 'google';
+      account.setAttribute('aria-label', user ? t('chipProfile') : t('signInGoogle'));
+      if (g) g.hidden=!!user;
+      if (p) p.hidden=!user;
+    }
+    if (out) {
+      out.hidden=!user;
+      out.textContent=t('signOut');
+    }
+  }
+  function jumpCivic(kind) {
+    const dir=document.getElementById('directory');
+    if (dir) dir.scrollIntoView({behavior:'smooth',block:'start'});
+    if (kind==='nearby') locate(false);
+    if (kind==='search') {
+      const q=$('#civic-query'); if (q) { q.focus(); q.scrollIntoView({behavior:'smooth',block:'center'}); }
+    }
+    if (kind==='map') {
+      const m=$('#civic-results-map'); if (m) m.scrollIntoView({behavior:'smooth',block:'center'});
+    }
+    if (kind==='offer' || kind==='profile') {
+      if (!user) { signIn(); return; }
+      const r=$('#civic-register');
+      if (r) { r.hidden=false; r.scrollIntoView({behavior:'smooth',block:'start'}); }
+    }
+  }
+  function bindChrome() {
+    if (!document.body.classList.contains('civic-page') || document.body.dataset.civicChrome) return;
+    document.body.dataset.civicChrome='1';
+    document.body.addEventListener('click', event=>{
+      const button=event.target.closest('[data-civic-chrome]');
+      if (!button) return;
+      const action=button.dataset.civicChrome;
+      if (action==='google') { event.preventDefault(); signIn(); }
+      if (action==='signout') { event.preventDefault(); signOut(); }
+      if (action==='profile') { event.preventDefault(); jumpCivic('profile'); }
+      if (action==='jump') {
+        event.preventDefault();
+        jumpCivic(button.dataset.jump);
+      }
+    });
+    paintChrome();
+  }
   function status(message, bad) {
     const el=$('#civic-status'); if (!el) return;
     el.textContent=message; el.classList.toggle('bad',!!bad);
@@ -151,8 +259,11 @@
     hideFault(err);
     status(t('unavailable'), true);
   }
-  window.addEventListener('error', event => { if (root()) civicBoundary(event.error || event.message); });
-  window.addEventListener('unhandledrejection', event => { if (root()) civicBoundary(event.reason); });
+  window.addEventListener('unhandledrejection', event => {
+    const reason = event && event.reason;
+    const text = String(reason && (reason.message || reason) || '');
+    if (root() && /unavailable|civic-config|authUrl|dataApi/i.test(text)) civicBoundary(reason);
+  });
   function htmlShell() {
     const l=lang();
     return '<div class="civic-wrap" dir="'+(l==='ar'?'rtl':'ltr')+'">' +
@@ -184,7 +295,7 @@
       '<label class="civic-check"><input name="contact_visibility" type="checkbox" value="public"> '+esc(t('publicPhone'))+'</label>' +
       '<h4>'+esc(t('mapTitle'))+'</h4><p class="note">'+esc(t('mapHint'))+'</p><div id="civic-map" class="civic-map"></div><div class="civic-coords" id="civic-coords">No pin selected</div>' +
       '<button class="btn pri block" type="submit">'+esc(t('save'))+'</button></form></section>' +
-      '<section class="card civic-admin" id="civic-admin" hidden><h3>'+esc(t('adminTitle'))+'</h3><div id="civic-admin-queue"><p class="note">'+esc(t('adminLoading'))+'</p></div></section>' +
+      '<section class="card civic-admin" id="civic-admin" hidden><h3>'+esc(t('adminTitle'))+'</h3><div id="civic-admin-queue"><p class="note">'+esc(t('adminLoading'))+'</p></div><h3>'+esc(t('adminReports'))+'</h3><div id="civic-admin-reports"><p class="note">'+esc(t('adminLoading'))+'</p></div></section>' +
       '</div>';
   }
   async function getConfig() {
@@ -218,7 +329,8 @@
       if (google) google.hidden=!!user;
       if (signout) signout.hidden=!user;
       if (form) form.hidden=!user;
-      if (user) { await loadOwnProfile(); await loadMap(); if (map) setTimeout(()=>map && map.invalidateSize(),150); await loadAdminPanel(); }
+      paintChrome();
+      if (user) { await loadOwnProfile(); paintChrome(); await loadMap(); if (map) setTimeout(()=>map && map.invalidateSize(),150); await loadAdminPanel(); }
       else { const admin=$('#civic-admin'); if(admin) admin.hidden=true; }
     } catch (err) {
       user=null;
@@ -381,9 +493,10 @@
     if (mapReady || !$('#civic-map')) return;
     try {
       await loadLeaflet();
-      map=leaflet.map('civic-map',{scrollWheelZoom:false}).setView([5.35,-4.0],11);
+      map=leaflet.map('civic-map',{scrollWheelZoom:false,touchZoom:true,bounceAtZoomLimits:true}).setView([5.35,-4.0],11);
       leaflet.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
       map.on('click',e=>{setLocation(e.latlng.lat,e.latlng.lng,true);});
+      map.on('zoomend',()=>{ try { map.invalidateSize(); } catch (_) {} });
       mapReady=true;
       setTimeout(()=>map && map.invalidateSize(),100);
     } catch (err) {
@@ -464,7 +577,7 @@
         '<div class="civic-result-main"><div class="civic-result-person">'+esc(item.display_name)+(item.is_verified?' · '+esc(t('verified')):'')+'</div>'+
         '<div class="civic-result-meta">'+esc(item.neighbourhood||item.service_area||item.city||'')+(item.distance_band?' · '+esc(item.distance_band):'')+'</div>'+
         '<div class="civic-service-list">'+services+'</div>'+
-        '<div class="civic-actions">'+(phone?'<a class="btn" href="tel:'+esc(phone)+'">Call</a>':'')+(whatsapp?'<a class="btn" href="https://wa.me/'+esc(whatsapp)+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'')+(social?'<a class="btn" href="'+esc(social)+'" target="_blank" rel="noopener noreferrer">'+esc(item.social_platform||'Social')+'</a>':'')+'</div></div></article>';
+        '<div class="civic-actions">'+(phone?'<a class="btn" href="tel:'+esc(phone)+'">Call</a>':'')+(whatsapp?'<a class="btn" href="https://wa.me/'+esc(whatsapp)+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'')+(social?'<a class="btn" href="'+esc(social)+'" target="_blank" rel="noopener noreferrer">'+esc(item.social_platform||'Social')+'</a>':'')+(item.profile_id?'<button class="btn" type="button" data-civic="report" data-profile="'+esc(item.profile_id)+'">'+esc(t('report'))+'</button>':'')+'</div></div></article>';
     }).join('');
   }
   function setPin(lat,lon) {
@@ -558,7 +671,7 @@
         return;
       }
       panel.hidden=!isAdmin;
-      if (isAdmin) await loadModerationQueue();
+      if (isAdmin) { await loadModerationQueue(); await loadModerationReports(); }
     } catch (_) { panel.hidden=true; }
   }
   async function loadModerationQueue() {
@@ -572,25 +685,82 @@
       out.innerHTML='<p class="note">'+esc(t('adminError'))+'</p>';
     }
   }
+  function formatQueueService(service) {
+    const price=service.price_type==='negotiable'?t('negotiablePrice'):
+      (Number(service.price_min||0).toLocaleString()+(service.price_type==='range'?' – '+Number(service.price_max||0).toLocaleString():'')+' '+esc(service.currency_code||'XOF'));
+    const terms=Array.isArray(service.search_terms)?service.search_terms.join(', '):(service.search_terms||'');
+    return '<li><strong>'+esc(service.title)+'</strong> · '+esc(service.category||'')+' · '+price+
+      '<div class="note">'+esc(service.description||'')+'</div>'+
+      (terms?'<div class="note">'+esc(t('keywords'))+': '+esc(terms)+'</div>':'')+'</li>';
+  }
   function renderAdminQueue(items) {
     const out=$('#civic-admin-queue'); if(!out) return;
     if (!items.length) { out.innerHTML='<p class="note">'+esc(t('adminNone'))+'</p>'; return; }
     out.innerHTML=items.map(item=>{
       const services=Array.isArray(item.services)?item.services:[];
-      const serviceHtml=services.map(service=>{
-        const price=service.price_type==='negotiable'?'Negotiable':
-          (Number(service.price_min||0).toLocaleString()+(service.price_type==='range'?' – '+Number(service.price_max||0).toLocaleString():'')+' '+esc(service.currency_code||'XOF'));
-        return '<li><strong>'+esc(service.title)+'</strong> · '+esc(service.category)+' · '+price+'<div class="note">'+esc(service.description||'')+'</div></li>';
-      }).join('');
+      const photo=safeLink(item.avatar_url);
+      const site=safeLink(item.website_url);
+      const social=safeLink(item.social_url);
       return '<article class="civic-admin-item" data-profile="'+esc(item.profile_id)+'">'+
+        (photo?'<img class="civic-queue-photo" src="'+esc(photo)+'" alt="">':'')+
         '<div class="civic-result-title">'+esc(item.display_name)+' · '+esc(item.category)+'</div>'+
         '<div class="civic-result-meta">'+esc(item.neighbourhood||'')+(item.neighbourhood?' · ':'')+esc(item.city||'')+'</div>'+
-        '<p>'+esc(item.description||'')+'</p><ul class="civic-admin-services">'+serviceHtml+'</ul>'+
-        (safeLink(item.social_url)?'<a href="'+esc(safeLink(item.social_url))+'" target="_blank" rel="noopener noreferrer">'+esc(item.social_platform||'Social page')+'</a>':'')+
+        '<p>'+esc(item.description||'')+'</p>'+
+        '<p class="note">'+esc(t('phone'))+': '+esc(item.contact_phone||'')+' · WhatsApp: '+esc(item.whatsapp_phone||'')+'</p>'+
+        '<ul class="civic-admin-services">'+services.map(formatQueueService).join('')+'</ul>'+
+        (social?'<p><a href="'+esc(social)+'" target="_blank" rel="noopener noreferrer">'+esc(item.social_platform||item.social_handle||'Social page')+'</a></p>':'')+
+        (site?'<p><a href="'+esc(site)+'" target="_blank" rel="noopener noreferrer">'+esc(site)+'</a></p>':'')+
         '<label class="civic-admin-note">'+esc(t('adminNote'))+'<textarea data-civic-note rows="2" maxlength="500"></textarea></label>'+
         '<label class="civic-check"><input type="checkbox" data-civic-verified> '+esc(t('adminVerified'))+'</label>'+
-        '<div class="civic-actions"><button class="btn pri" data-civic="review" data-profile="'+esc(item.profile_id)+'" data-decision="approved">'+esc(t('adminApprove'))+'</button><button class="btn" data-civic="review" data-profile="'+esc(item.profile_id)+'" data-decision="rejected">'+esc(t('adminReject'))+'</button></div></article>';
+        '<div class="civic-actions"><button class="btn pri" data-civic="review" data-profile="'+esc(item.profile_id)+'" data-decision="approved">'+esc(t('adminApprove'))+'</button><button class="btn" data-civic="review" data-profile="'+esc(item.profile_id)+'" data-decision="rejected">'+esc(t('adminReject'))+'</button><button class="btn" data-civic="review" data-profile="'+esc(item.profile_id)+'" data-decision="suspended">'+esc(t('adminSuspend'))+'</button></div></article>';
     }).join('');
+  }
+  async function loadModerationReports() {
+    const out=$('#civic-admin-reports'); if(!out) return;
+    out.innerHTML='<p class="note">'+esc(t('adminLoading'))+'</p>';
+    try {
+      const {data,error}=await client.rpc('directory_moderation_reports');
+      if (error) throw error;
+      renderAdminReports(data||[]);
+    } catch (err) {
+      out.innerHTML='<p class="note">'+esc(t('adminError'))+'</p>';
+    }
+  }
+  function renderAdminReports(items) {
+    const out=$('#civic-admin-reports'); if(!out) return;
+    if (!items.length) { out.innerHTML='<p class="note">'+esc(t('adminReportsNone'))+'</p>'; return; }
+    out.innerHTML=items.map(item=>
+      '<article class="civic-admin-item" data-report="'+esc(item.report_id)+'" data-profile="'+esc(item.profile_id)+'">'+
+      '<div class="civic-result-title">'+esc(item.display_name)+' · '+esc(item.city||'')+'</div>'+
+      '<p>'+esc(item.reason)+'</p><p class="note">'+esc(item.details||'')+'</p>'+
+      '<div class="civic-actions">'+
+      '<button class="btn" data-civic="review" data-profile="'+esc(item.profile_id)+'" data-decision="suspended">'+esc(t('adminSuspend'))+'</button>'+
+      '<button class="btn" data-civic="report-review" data-report="'+esc(item.report_id)+'" data-decision="dismissed">'+esc(t('adminDismiss'))+'</button>'+
+      '</div></article>'
+    ).join('');
+  }
+  async function reviewReport(reportId, decision) {
+    try {
+      const {error}=await client.rpc('directory_review_report',{target_report_id:reportId,decision});
+      if (error) throw error;
+      status(t('adminSuccess'));
+      await loadModerationReports();
+    } catch (err) { hideFault(err); status(t('adminError'),true); }
+  }
+  async function reportListing(profileId) {
+    if (!client || !user) { status(t('reportNeedSignIn'),true); return; }
+    const reasonRaw=window.prompt(t('reportPrompt'),'other');
+    if (reasonRaw==null) return;
+    const allowed=['spam','fraud','incorrect','abuse','other'];
+    const reason=allowed.includes(String(reasonRaw).trim().toLowerCase())?String(reasonRaw).trim().toLowerCase():'other';
+    const details=window.prompt(t('reportHint'),'')||'';
+    try {
+      const {error}=await client.rpc('directory_report_listing',{
+        target_profile_id:profileId, reason, details, target_service_id:null
+      });
+      if (error) throw error;
+      status(t('reportSent'));
+    } catch (err) { hideFault(err); status(t('adminError'),true); }
   }
   async function reviewProfile(profileId, decision, verified, note) {
     try {
@@ -600,6 +770,7 @@
       if (error) throw error;
       status(t('adminSuccess'));
       await loadModerationQueue();
+      await loadModerationReports();
       await search();
     } catch (err) { hideFault(err); status(t('adminError'),true); }
   }
@@ -615,28 +786,40 @@
         if (!services.error) existingServices=services.data || [];
         const pendingServices=existingServices.some(service=>service.moderation_status==='pending');
         if(profile.moderation_status==='pending') status(t('profilePending'));
-        else if(profile.moderation_status==='suspended') status(t('profileSuspended'),true);
+        else if(profile.moderation_status==='suspended') status(t('profileSuspendedSave'),true);
         else if(profile.moderation_status==='rejected' && pendingServices) status(t('resubmittedPending'));
         else if(profile.moderation_status==='rejected') status(t('profileRejected'),true);
         else if(profile.moderation_status==='approved' && pendingServices) status(t('servicesPending'));
         else if(profile.moderation_status==='approved' && profile.is_verified) status(t('profileVerified'));
         else if(profile.moderation_status==='approved') status(t('profileApproved'));
-        const loc=await client.from('directory_private_locations').select('latitude,longitude,private_address').eq('profile_id',profile.id).maybeSingle();
-        if (!loc.error && loc.data) { selectedLat=loc.data.latitude; selectedLon=loc.data.longitude; searchLat=selectedLat; searchLon=selectedLon; }
       }
       const form=$('#civic-form');
       if (profile && form) {
         Object.keys(profile).forEach(key=>{const input=form.elements.namedItem(key);if(input && profile[key]!=null) input.value=profile[key];});
         const otherInput=form.elements.namedItem('other_services'); if(otherInput) otherInput.value=existingServices.slice(1).map(service=>service.title).join(', ');
-        if (existingServices[0]) { const service=existingServices[0]; ['title','category','description','price_type','price_min','price_max','currency_code'].forEach(key=>{const input=form.elements.namedItem(key);if(input && service[key]!=null) input.value=service[key];}); }
+        if (existingServices[0]) {
+          const service=existingServices[0];
+          ['title','category','description','price_type','price_min','price_max','currency_code'].forEach(key=>{const input=form.elements.namedItem(key);if(input && service[key]!=null) input.value=service[key];});
+          const terms=form.elements.namedItem('search_terms');
+          if (terms && Array.isArray(service.search_terms)) terms.value=service.search_terms.join(', ');
+        }
+        const loc=await client.from('directory_private_locations').select('latitude,longitude,private_address').eq('profile_id',profile.id).maybeSingle();
+        if (!loc.error && loc.data) {
+          selectedLat=loc.data.latitude; selectedLon=loc.data.longitude; searchLat=selectedLat; searchLon=selectedLon;
+          const addr=form.elements.namedItem('private_address');
+          if (addr && loc.data.private_address) addr.value=loc.data.private_address;
+        }
         const toggle=form.elements.namedItem('contact_visibility'); if(toggle) toggle.checked=profile.contact_visibility==='public';
         imageUrl=profile.avatar_url||'';
         const statusText=$('#civic-photo-note'); if(statusText && imageUrl) statusText.textContent='Profile picture already saved.';
+        const submit=form.querySelector('[type="submit"]');
+        if (submit) submit.disabled=profile.moderation_status==='suspended';
       }
     } catch (err) { hideFault(err); status(t('saveError'),true); }
   }
   async function saveProfile(form) {
     if (!client || !user) { status(t('auth'),true); return; }
+    if (profile && profile.moderation_status==='suspended') { status(t('profileSuspendedSave'),true); return; }
     const fd=new FormData(form), get=k=>String(fd.get(k)||'').trim();
     const display_name=get('display_name'), contact_phone=get('contact_phone'), city=get('city'), title=get('title'), category=get('category');
     if (!display_name || !contact_phone || !city || !title || !category) { status(t('needName'),true); return; }
@@ -674,14 +857,24 @@
         name,cat,...get('description').split(/\W+/),
         ...get('search_terms').split(',').map(x=>x.trim()),...synonyms(cat)
       ])].map(x=>x.trim().toLowerCase()).filter(x=>x.length>1).slice(0,30);
+      const extrasPrev=existingServices.slice(1);
       const serviceRows=[{
         title,category,description:get('description'),search_terms:makeTerms(title,category),
         price_type:priceType,price_min,price_max,currency_code:get('currency_code')||'XOF'
-      },...other.map(name=>({
-        title:name.slice(0,100),category:name.slice(0,60),description:get('description'),
-        search_terms:makeTerms(name,name),price_type:'negotiable',price_min:null,price_max:null,
-        currency_code:get('currency_code')||'XOF'
-      }))];
+      },...other.map(name=>{
+        const prev=extrasPrev.find(service=>String(service.title||'').toLowerCase()===name.toLowerCase());
+        const terms=prev && Array.isArray(prev.search_terms) && prev.search_terms.length ? prev.search_terms : makeTerms(name,name);
+        return {
+          title:name.slice(0,100),
+          category:(prev && prev.category) || name.slice(0,60),
+          description:(prev && prev.description) || get('description'),
+          search_terms:terms,
+          price_type:(prev && prev.price_type) || priceType,
+          price_min:prev ? (prev.price_min!=null ? Number(prev.price_min) : null) : price_min,
+          price_max:prev ? (prev.price_max!=null ? Number(prev.price_max) : null) : price_max,
+          currency_code:(prev && prev.currency_code) || get('currency_code')||'XOF'
+        };
+      })];
       const {data:profileId,error:saveError}=await client.rpc('directory_save_profile',{
         profile_payload:profilePayload,
         location_payload:{latitude:selectedLat,longitude:selectedLon,private_address:get('private_address')||null},
@@ -710,6 +903,8 @@
         const verified=!!(card && card.querySelector('[data-civic-verified]') && card.querySelector('[data-civic-verified]').checked);
         reviewProfile(button.dataset.profile,button.dataset.decision,verified,note);
       }
+      if(action==='report') reportListing(button.dataset.profile);
+      if(action==='report-review') reviewReport(button.dataset.report,button.dataset.decision);
     });
     el.addEventListener('submit',event=>{
       if(event.target && event.target.id==='civic-form'){event.preventDefault();saveProfile(event.target);}
@@ -742,12 +937,26 @@
     el.innerHTML=htmlShell(); rendered=true; bind();
     boot();
   }
+  (function pullRefresh(){
+    let startY=0, pulling=false;
+    window.addEventListener('touchstart',ev=>{
+      if (!document.body.classList.contains('civic-page')) return;
+      if (window.scrollY>4 || ev.touches.length!==1) return;
+      startY=ev.touches[0].clientY; pulling=true;
+    },{passive:true});
+    window.addEventListener('touchend',ev=>{
+      if (!pulling) return; pulling=false;
+      const y=ev.changedTouches&&ev.changedTouches[0]?ev.changedTouches[0].clientY:0;
+      if (y-startY>72) location.reload();
+    },{passive:true});
+  })();
   window.AsmaCivic={render};
   if (document.body && document.body.classList.contains('civic-page')) {
     window.AsmaBack=function(){
       location.replace('app.html');
       return true;
     };
+    bindChrome();
   }
   if (document.getElementById('v-civic')) render();
 })();

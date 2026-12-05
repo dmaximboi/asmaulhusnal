@@ -1,4 +1,4 @@
-name: Android debug APK
+name: Android release APK
 
 on:
   workflow_dispatch:
@@ -39,7 +39,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -57,18 +57,18 @@ jobs:
             exit 1
           fi
           echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$GITHUB_WORKSPACE/android/app/asma-upload.p12"
-      - name: Build debug APK
+      - name: Build signed release APK
         working-directory: android
         env:
           ANDROID_KEYSTORE_FILE: ${{ github.workspace }}/android/app/asma-upload.p12
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: chmod +x gradlew && ./gradlew assembleDebug
+        run: chmod +x gradlew && ./gradlew assembleRelease
       - uses: actions/upload-artifact@v4
         with:
-          name: asma-clock-debug
-          path: android/app/build/outputs/apk/debug/*.apk
+          name: asma-clock-release
+          path: android/app/build/outputs/apk/release/*.apk
 
   publish:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -79,7 +79,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: asma-clock-debug
+          name: asma-clock-release
           path: apk-in
       - name: Name the APK
         run: |
@@ -89,7 +89,7 @@ jobs:
         with:
           tag_name: app
           name: Asma Clock
-          body: Tap Download Android on the website. This file installs over the previous signed build.
+          body: Tap Download Android on the website. This file is a signed release build and installs over the previous signed build.
           files: dist/asma-clock.apk
           make_latest: true
         env:

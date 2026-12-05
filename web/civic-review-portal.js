@@ -28,6 +28,16 @@
     $('admin-queue-card').hidden=false;
     status('Moderator access confirmed.');
     await loadQueue();
+    await loadReports();
+  }
+  function safeHttps(value){
+    try{const u=new URL(value);return u.protocol==='https:'?u.href:'';}catch(_){return '';}
+  }
+  function formatService(service){
+    const price=service.price_type==='negotiable'?'Negotiable':
+      (Number(service.price_min||0).toLocaleString()+(service.price_type==='range'?' – '+Number(service.price_max||0).toLocaleString():'')+' '+esc(service.currency_code||'XOF'));
+    const terms=Array.isArray(service.search_terms)?service.search_terms.join(', '):(service.search_terms||'');
+    return '<li><strong>'+esc(service.title)+'</strong> · '+esc(service.category||'')+' · '+price+'<p>'+esc(service.description||'')+'</p>'+(terms?'<p>Keywords: '+esc(terms)+'</p>':'')+'</li>';
   }
   async function loadQueue(){
     if(!client||!isAdmin)return;
@@ -42,10 +52,37 @@
     const out=$('admin-queue');
     if(!items.length){out.innerHTML='<p class="note">There are no pending submissions.</p>';return;}
     out.innerHTML=items.map(item=>{
-      const services=(Array.isArray(item.services)?item.services:[]).map(service=>'<li><strong>'+esc(service.title)+'</strong> · '+esc(service.category)+'<p>'+esc(service.description||'')+'</p></li>').join('');
-      const social=item.social_url&&String(item.social_url).startsWith('https://')?'<p><a class="admin-back" href="'+esc(item.social_url)+'" target="_blank" rel="noopener noreferrer">'+esc(item.social_platform||'Social profile')+'</a></p>':'';
-      return '<article class="admin-queue-item" data-profile="'+esc(item.profile_id)+'"><h4>'+esc(item.display_name)+' · '+esc(item.category)+'</h4><p>'+esc(item.neighbourhood||'')+(item.neighbourhood?' · ':'')+esc(item.city||'')+'</p><p>'+esc(item.description||'')+'</p><ul>'+services+'</ul>'+social+'<label>Private moderator note<textarea data-note rows="2" maxlength="500"></textarea></label><label class="admin-check"><input type="checkbox" data-verified> Mark verified after manual checks</label><div class="admin-actions"><button class="btn pri" type="button" data-action="review" data-profile="'+esc(item.profile_id)+'" data-decision="approved">Approve</button><button class="btn" type="button" data-action="review" data-profile="'+esc(item.profile_id)+'" data-decision="rejected">Reject</button></div></article>';
+      const services=(Array.isArray(item.services)?item.services:[]).map(formatService).join('');
+      const photo=safeHttps(item.avatar_url);
+      const social=safeHttps(item.social_url);
+      const site=safeHttps(item.website_url);
+      return '<article class="admin-queue-item" data-profile="'+esc(item.profile_id)+'">'+(photo?'<img class="civic-queue-photo" src="'+esc(photo)+'" alt="">':'')+'<h4>'+esc(item.display_name)+' · '+esc(item.category)+'</h4><p>'+esc(item.neighbourhood||'')+(item.neighbourhood?' · ':'')+esc(item.city||'')+'</p><p>'+esc(item.description||'')+'</p><p>Phone: '+esc(item.contact_phone||'')+' · WhatsApp: '+esc(item.whatsapp_phone||'')+'</p><ul>'+services+'</ul>'+(social?'<p><a class="admin-back" href="'+esc(social)+'" target="_blank" rel="noopener noreferrer">'+esc(item.social_platform||item.social_handle||'Social profile')+'</a></p>':'')+(site?'<p><a class="admin-back" href="'+esc(site)+'" target="_blank" rel="noopener noreferrer">'+esc(site)+'</a></p>':'')+'<label>Private moderator note<textarea data-note rows="2" maxlength="500"></textarea></label><label class="admin-check"><input type="checkbox" data-verified> Mark verified after manual checks</label><div class="admin-actions"><button class="btn pri" type="button" data-action="review" data-profile="'+esc(item.profile_id)+'" data-decision="approved">Approve</button><button class="btn" type="button" data-action="review" data-profile="'+esc(item.profile_id)+'" data-decision="rejected">Reject</button><button class="btn" type="button" data-action="review" data-profile="'+esc(item.profile_id)+'" data-decision="suspended">Suspend listing</button></div></article>';
     }).join('');
+  }
+  async function loadReports(){
+    if(!client||!isAdmin)return;
+    const out=$('admin-reports'); if(!out)return;
+    out.textContent='Loading reports…';
+    try{
+      const result=await client.rpc('directory_moderation_reports');
+      if(result.error)throw result.error;
+      renderReports(result.data||[]);
+    }catch(error){try{console.error(error);}catch(_){ }out.textContent='Could not load reports.';}
+  }
+  function renderReports(items){
+    const out=$('admin-reports'); if(!out)return;
+    if(!items.length){out.innerHTML='<p class="note">No open reports.</p>';return;}
+    out.innerHTML=items.map(item=>'<article class="admin-queue-item" data-profile="'+esc(item.profile_id)+'" data-report="'+esc(item.report_id)+'"><h4>'+esc(item.display_name)+' · '+esc(item.city||'')+'</h4><p>'+esc(item.reason)+'</p><p>'+esc(item.details||'')+'</p><div class="admin-actions"><button class="btn" type="button" data-action="review" data-profile="'+esc(item.profile_id)+'" data-decision="suspended">Suspend listing</button><button class="btn" type="button" data-action="report-review" data-report="'+esc(item.report_id)+'" data-decision="dismissed">Dismiss report</button></div></article>').join('');
+  }
+  async function reviewReport(button){
+    if(!isAdmin||!client)return;
+    button.disabled=true;
+    try{
+      const result=await client.rpc('directory_review_report',{target_report_id:button.dataset.report,decision:button.dataset.decision});
+      if(result.error)throw result.error;
+      status('Report updated.');
+      await loadReports();
+    }catch(error){button.disabled=false;try{console.error(error);}catch(_){ }status('Could not update this report.',true);}
   }
   async function review(button){
     if(!isAdmin||!client){status('Moderator permission is required.',true);return;}
@@ -55,14 +92,15 @@
     try{
       const result=await client.rpc('directory_review_profile',{target_profile_id:button.dataset.profile,decision:button.dataset.decision,mark_verified:!!(verified&&verified.checked),moderator_note:note?note.value.trim()||null:null});
       if(result.error)throw result.error;
-      status('Submission reviewed successfully.');await loadQueue();
+      status('Submission reviewed successfully.');await loadQueue();await loadReports();
     }catch(error){button.disabled=false;try{console.error(error);}catch(_){ }status('Could not review this submission.',true);}
   }
   document.addEventListener('click',event=>{
     const button=event.target.closest('[data-action]');if(!button)return;
-    if(button.dataset.action==='refresh')loadQueue();
+    if(button.dataset.action==='refresh'){loadQueue();loadReports();}
     if(button.dataset.action==='signout'&&client){client.auth.signOut().finally(()=>location.replace('civic.html'));}
     if(button.dataset.action==='review')review(button);
+    if(button.dataset.action==='report-review')reviewReport(button);
   });
   window.addEventListener('error',event=>{status('This workspace could not be opened. Please try again shortly.',true);try{console.error(event.error||event.message);}catch(_){}});
   window.addEventListener('unhandledrejection',event=>{status('This workspace could not be opened. Please try again shortly.',true);try{console.error(event.reason);}catch(_){}});

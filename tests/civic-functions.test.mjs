@@ -57,7 +57,7 @@ try {
     if (url === 'https://upload.imagekit.io/api/v1/files/upload') {
       imageUploads++;
       assert.ok(init.headers && init.headers.Authorization.startsWith('Basic '), 'ImageKit credentials must be sent server-side');
-      return { ok: true, json: async () => ({ url: 'https://ik.imagekit.io/test/civic-profile.png' }) };
+      return { ok: true, json: async () => ({ url: 'https://ik.imagekit.io/test/civic-profiles/civic-profile.png' }) };
     }
     throw new Error('Unexpected outbound request: ' + url);
   };
@@ -89,7 +89,7 @@ try {
 
   const accepted = await upload(token());
   assert.equal(accepted.statusCode, 200, 'A correctly signed, current Neon Auth JWT should permit an image upload; got ' + accepted.statusCode + ': ' + accepted.body);
-  assert.equal(JSON.parse(accepted.body).url, 'https://ik.imagekit.io/test/civic-profile.png');
+  assert.equal(JSON.parse(accepted.body).url, 'https://ik.imagekit.io/test/civic-profiles/civic-profile.png');
   assert.equal(imageUploads, 1);
 
   const wrongIssuer = await upload(token({ iss: 'https://attacker.example' }));
@@ -128,6 +128,13 @@ try {
   assert.equal(siteConfig.headers['Access-Control-Allow-Origin'], allowedOrigin, 'Config CORS must allow the production origin');
   const foreignConfig = await civicConfig.handler({ httpMethod: 'GET', headers: { origin: 'https://evil.example' } });
   assert.equal(foreignConfig.headers['Access-Control-Allow-Origin'], undefined, 'Config CORS must not use a wildcard');
+  const cors = require('../netlify/functions/_cors.js');
+  assert.equal(cors.originAllowed('https://asmaulhusnal.netlify.app'), true);
+  assert.equal(cors.originAllowed('https://localhost'), true);
+  assert.equal(cors.originAllowed('http://127.0.0.1:8765'), true);
+  assert.equal(cors.originAllowed('https://deploy-preview-2--asmaulhusnal.netlify.app'), true);
+  assert.equal(cors.originAllowed('https://evil-asmaulhusnal.netlify.app'), false);
+  assert.equal(cors.originAllowed('https://asmaulhusnal.other.netlify.app'), false);
 
   let limited = 0;
   for (let i = 0; i < 12; i++) {

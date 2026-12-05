@@ -1,16 +1,18 @@
-const SITE_HOST = 'asmaulhusnal.netlify.app';
+const SITE_ORIGIN = 'https://asmaulhusnal.netlify.app';
+const PREVIEW_ORIGIN = /^https:\/\/[a-z0-9-]+--asmaulhusnal\.netlify\.app$/;
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
 function originAllowed(origin) {
   if (!origin) return false;
   try {
     const url = new URL(origin);
     const host = url.hostname.toLowerCase();
-    if (url.protocol !== 'https:' && url.protocol !== 'http:' && url.protocol !== 'capacitor:') {
-      return false;
+    if (url.origin === SITE_ORIGIN) return true;
+    if (PREVIEW_ORIGIN.test(url.origin)) return true;
+    if (url.origin === 'https://localhost') return true;
+    if (LOCAL_HOSTS.has(host) && (url.protocol === 'http:' || url.protocol === 'https:')) {
+      return true;
     }
-    if (host === 'localhost' || host === '127.0.0.1') return true;
-    if (host === SITE_HOST) return true;
-    if (host.endsWith('.netlify.app') && host.includes('asmaulhusnal')) return true;
     return false;
   } catch (_) {
     return false;

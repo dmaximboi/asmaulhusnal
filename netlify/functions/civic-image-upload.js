@@ -143,10 +143,18 @@ exports.handler = async (event) => {
       body: form
     });
     const result = await response.json();
-    if (!response.ok || !result.url || !result.url.startsWith('https://')) {
+    const endpoint = String(process.env.IMAGEKIT_URL_ENDPOINT || '').replace(/\/$/, '');
+    const stored = result && typeof result.url === 'string' ? result.url : '';
+    if (
+      !response.ok ||
+      !stored.startsWith('https://') ||
+      !endpoint ||
+      !stored.startsWith(endpoint + '/') ||
+      !stored.includes('/civic-profiles/')
+    ) {
       return { statusCode: 502, headers, body: JSON.stringify({ error: 'ImageKit could not store this image.' }) };
     }
-    return { statusCode: 200, headers, body: JSON.stringify({ url: result.url }) };
+    return { statusCode: 200, headers, body: JSON.stringify({ url: stored }) };
   } catch (_) {
     return { statusCode: 502, headers, body: JSON.stringify({ error: 'ImageKit upload failed.' }) };
   }

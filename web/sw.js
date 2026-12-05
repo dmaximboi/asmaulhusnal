@@ -1,11 +1,11 @@
 /* Service worker: offline cache + notification display */
-const CACHE = 'asma-v57';
+const CACHE = 'asma-v60';
 const ASSETS = [
   'app.html', 'civic.html', 'civic.css', 'civic-review-portal-7m4q9x.html', 'civic-review-portal.css', 'civic-review-portal.js', 'style.css', 'app.js', 'dial.js', 'core.js', 'content.js', 'rabbana.js', 'adhkar.js', 'learn-salah.js', 'names.js', 'games.js', 'civic.js',
   'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', 'vendor/neon-js.js',
   'content/dict.json', 'content/roots.json', 'content/games.json',
   'manifest.webmanifest', 'fonts/amiri-arabic-400-normal.woff2', 'fonts/amiri-arabic-700-normal.woff2',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/civic-logo.jpg',
   'index.html', 'land.css', 'land.js', 'boot.js', 'island-themes.js'
 ];
 

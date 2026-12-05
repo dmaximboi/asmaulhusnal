@@ -3,6 +3,7 @@ dist/
 desktop/app/
 *.keystore
 *.jks
+*.p12
 .env
 .env.*
 local.properties

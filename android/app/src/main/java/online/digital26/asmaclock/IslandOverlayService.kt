@@ -17,6 +17,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
@@ -121,13 +122,20 @@ class IslandOverlayService : Service() {
             PixelFormat.TRANSLUCENT
         )
         p.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-        p.y = dp(8)
+        p.y = dp(2)
         p.x = 0
         params = p
         val box = object : FrameLayout(this) {
             override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
                 if (ev.actionMasked == MotionEvent.ACTION_DOWN && expanded) armHold()
                 return super.dispatchTouchEvent(ev)
+            }
+            override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+                if (expanded && event.keyCode == KeyEvent.KEYCODE_BACK) {
+                    if (event.action == KeyEvent.ACTION_UP) closeWeb()
+                    return true
+                }
+                return super.dispatchKeyEvent(event)
             }
         }
         box.setBackgroundColor(Color.TRANSPARENT)
@@ -277,23 +285,35 @@ class IslandOverlayService : Service() {
         main.postDelayed(holdRun, 3500)
     }
 
+    @Suppress("DEPRECATION")
+    private fun lockscreenFlags(): Int {
+        return WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+            WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or
+            WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+    }
+
     private fun collapsedFlags(): Int {
         return WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+            lockscreenFlags()
     }
 
     private fun expandedFlags(): Int {
         return WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+            lockscreenFlags()
     }
 
     private fun showWeb() {
         expanded = true
         pill?.visibility = View.GONE
         web?.visibility = View.VISIBLE
+        host?.isFocusable = true
+        host?.isFocusableInTouchMode = true
+        host?.requestFocus()
         applySize("e", 0)
         armHold()
     }
@@ -357,27 +377,28 @@ class IslandOverlayService : Service() {
         when (mode) {
             "c" -> {
                 p.width = dp(176)
-                p.height = dp(48)
+                p.height = dp(43)
                 p.flags = collapsedFlags()
             }
             "al" -> {
                 p.width = min(maxW, dp(448))
-                p.height = dp(158)
+                p.height = dp(210)
                 p.flags = expandedFlags()
             }
             else -> {
                 p.width = min(maxW, dp(428))
                 p.height = when (page) {
-                    1 -> dp(312)
-                    2 -> dp(226)
-                    3 -> dp(216)
-                    else -> dp(180)
+                    1 -> dp(281)
+                    2 -> dp(203)
+                    3 -> dp(194)
+                    else -> dp(162)
                 }
                 p.flags = expandedFlags()
             }
         }
         val max = (resources.displayMetrics.widthPixels - p.width) / 2
         p.x = (shiftAmt() * max).toInt()
+        p.y = (dp(2) - (p.height * 0.10f)).toInt()
         p.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
         try {
             (getSystemService(WINDOW_SERVICE) as WindowManager).updateViewLayout(box, p)

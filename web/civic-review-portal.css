@@ -12,6 +12,7 @@
 .admin-back{color:var(--acc);font-size:12px;text-decoration:none}
 .admin-account{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
 .admin-id{font:12px var(--mono);padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card2);overflow-wrap:anywhere;user-select:all}
+.civic-queue-photo{width:72px;height:72px;object-fit:cover;border-radius:12px;display:block;margin:0 0 10px;background:#111}
 .admin-queue-item{padding:14px 0;border-top:1px solid var(--line)}
 .admin-queue-item:first-child{border-top:0}
 .admin-queue-item h4{font-size:16px;margin:0 0 5px}

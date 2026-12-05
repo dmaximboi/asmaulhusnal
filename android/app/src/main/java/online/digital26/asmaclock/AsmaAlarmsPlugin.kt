@@ -83,14 +83,14 @@ class AsmaAlarmsPlugin : Plugin() {
     fun pinWidget(call: PluginCall) {
         val mgr = AppWidgetManager.getInstance(context)
         val cn = ComponentName(context, ClockWidgetProvider::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && mgr.isRequestPinAppWidgetSupported) {
-            try {
+        try {
+            WidgetTickService.start(context)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && mgr.isRequestPinAppWidgetSupported) {
                 mgr.requestPinAppWidget(cn, null, null)
-                WidgetTickService.start(context)
                 call.resolve(JSObject().put("ok", true))
                 return
-            } catch (_: Exception) { }
-        }
+            }
+        } catch (_: Exception) { }
         call.resolve(JSObject().put("ok", false))
     }
 
