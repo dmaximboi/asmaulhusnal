@@ -171,7 +171,7 @@ const civicEnv = readFileSync(new URL('../netlify/functions/_civic-env.js', impo
 const civicImageUpload = readFileSync(new URL('../netlify/functions/civic-image-upload.js', import.meta.url), 'utf8');
 const headersSource = readFileSync(new URL('../web/_headers', import.meta.url), 'utf8');
 const desktopMain = readFileSync(new URL('../desktop/main.js', import.meta.url), 'utf8');
-assert.ok(html.includes('href="civic.html"') && html.includes('home-shortcut') && !html.includes('data-tab="civic"') && !html.includes('id="v-civic"'), 'Civic must open from the header shortcut, not the bottom nav');
+assert.ok(html.includes('href="/civic"') && html.includes('home-shortcut') && !html.includes('data-tab="civic"') && !html.includes('id="v-civic"'), 'Civic must open from the header shortcut, not the bottom nav');
 assert.ok(html.includes('<script src="civic.js"></script>'), 'Civic client must load in the shared web app');
 assert.ok(!headersSource.includes('https://esm.sh') && !headersSource.includes('https://unpkg.com') && headersSource.includes('https://*.neon.tech') && headersSource.includes('https://tile.openstreetmap.org'), 'The deployed HTTP Content Security Policy must use local Civic scripts and permit Neon and map tiles');
 assert.ok(desktopMain.includes('contextIsolation: true') && desktopMain.includes('nodeIntegration: false') && desktopMain.includes('sandbox: true'), 'Electron windows must use context isolation, disabled Node integration and renderer sandboxing');
