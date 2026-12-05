@@ -276,7 +276,7 @@ assert.ok(civicSource.includes("if (document.getElementById('v-civic')) render()
 assert.ok(civicLanding.includes('CIVIC') && !civicLanding.includes('admin.html'), 'Civic landing page must hide moderator route details');
 assert.ok(civicLandingCss.includes('.civic-logo-mark') && civicLandingCss.includes('.civic-intro-panel') && civicLandingCss.includes('.civic-intro') && civicLandingCss.includes('.civic-tiles'), 'Civic landing page must include its branded visual system');
 assert.ok(civicLanding.includes('icons/civic-logo.jpg') && civicLanding.includes('civic-account') && civicLanding.includes('civic-welcome'), 'Civic home must use the Civic logo, Google account control and welcome banner');
-assert.ok(html.includes('href="civic.html"') && !html.includes('admin.html') && !html.includes('Moderator'), 'Asma Clock home must expose Civic without moderator shortcut');
+assert.ok(html.includes('href="/civic"') && !html.includes('admin.html') && !html.includes('Moderator'), 'Asma Clock home must expose Civic without moderator shortcut');
 
 const civicNativePlugin = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/GoogleCredentialPlugin.java', import.meta.url), 'utf8');
 const civicAdminAllowlist = readFileSync(new URL('../db/migrations/002_civic_admin_email_allowlist.sql', import.meta.url), 'utf8');
