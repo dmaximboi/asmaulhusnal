@@ -267,17 +267,6 @@ class AsmaAlarmsPlugin : Plugin(), SensorEventListener {
         call.resolve(statusObject())
     }
 
-    override fun handleOnResume() {
-        if (IslandOverlayService.prefs(context).getBoolean(IslandOverlayService.KEY_WANT, false) &&
-            Settings.canDrawOverlays(context)
-        ) {
-            IslandOverlayService.start(context)
-        }
-        if (ClockWidgetProvider.ids(context).isNotEmpty()) {
-            WidgetTickService.start(context)
-        }
-    }
-
     private fun openReadyScreens() {
         val act = activity
         if (!ExactAlarmScheduler.canScheduleExact(context) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -420,6 +409,14 @@ class AsmaAlarmsPlugin : Plugin(), SensorEventListener {
 
     override fun handleOnResume() {
         super.handleOnResume()
+        if (IslandOverlayService.prefs(context).getBoolean(IslandOverlayService.KEY_WANT, false) &&
+            Settings.canDrawOverlays(context)
+        ) {
+            IslandOverlayService.start(context)
+        }
+        if (ClockWidgetProvider.ids(context).isNotEmpty()) {
+            WidgetTickService.start(context)
+        }
         if (compassWanted) registerCompass()
     }
 

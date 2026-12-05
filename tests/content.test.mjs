@@ -207,6 +207,7 @@ const redirects = readFileSync(new URL('../web/_redirects', import.meta.url), 'u
 assert.ok(redirects.includes('/civic') && redirects.includes('/civic.html'), 'Netlify must rewrite /civic to civic.html');
 const alarmsPlugin = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/AsmaAlarmsPlugin.kt', import.meta.url), 'utf8');
 assert.ok(alarmsPlugin.includes('fun startCompass') && alarmsPlugin.includes('TYPE_ROTATION_VECTOR') && alarmsPlugin.includes('TYPE_MAGNETIC_FIELD'), 'Android must expose a rotation-vector compass with magnetometer fallback');
+assert.equal((alarmsPlugin.match(/override fun handleOnResume/g) || []).length, 1, 'Android alarms plugin must define handleOnResume only once');
 assert.ok(appSource.includes('prayerOnScreen') && appSource.includes('#v-games'), 'Prayer TIME copy and game swipe must stay on the current prayer and the games tab');
 assert.ok(appSource.includes('function foldSearch') && appSource.includes('dictHay') && appSource.includes('function dictMatch') && appSource.includes('dict-index'), 'Dictionary search must fold harakat, match compact English spellings, and use a side letter rail');
 const dictBatch = JSON.parse(readFileSync(new URL('../web/content/dict.json', import.meta.url), 'utf8'));
