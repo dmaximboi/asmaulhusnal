@@ -14,6 +14,7 @@ const civicPage = readFileSync(new URL('../web/civic.html', import.meta.url), 'u
 const civicScript = readFileSync(new URL('../web/civic.js', import.meta.url), 'utf8');
 const netlifyConfig = readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8');
 const appSource = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
+const gamesSource = readFileSync(new URL('../web/games.js', import.meta.url), 'utf8');
 const contentSource = readFileSync(new URL('../web/content.js', import.meta.url), 'utf8');
 const releaseVersion = JSON.parse(readFileSync(new URL('../web/version.json', import.meta.url), 'utf8'));
 const androidGradle = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
@@ -41,6 +42,10 @@ assert.ok(desktop.includes('event.senderFrame !== event.sender.mainFrame'), 'Ele
 assert.ok(desktop.includes('function resizeIsland(mode, page)'), 'Windows island must resize for collapsed, expanded and alert states');
 assert.ok(desktop.includes("ipcMain.on('resize'"), 'Windows resize IPC must validate the renderer sender');
 assert.ok(desktopPreload.includes("resize: (mode, page) => ipcRenderer.send('resize'"), 'The preload bridge must expose the resize action');
+assert.ok(desktop.includes("ipcMain.handle('readBundledData'") && desktop.includes("new Set(['content/games.json', 'content/dict.json', 'content/roots.json'])"), 'Windows bundled data access must be restricted to the three required JSON assets');
+assert.ok(desktopPreload.includes("readBundledData: asset => ipcRenderer.invoke('readBundledData'"), 'The preload bridge must expose the allowlisted bundled data reader');
+assert.ok(appSource.includes("readBundledJson('content/dict.json')") && appSource.includes("readBundledJson('content/roots.json')"), 'Windows dictionary and root learning data must use the bundled asset bridge');
+assert.ok(gamesSource.includes("readBundledData('content/games.json')") && gamesSource.includes('isReady: function ()'), 'Windows Arabic games must load their bundled pack and expose a readiness check');
 assert.ok(islandWeb.includes("if (kind !== 'adhan' || S.sound === 'chime')"), 'Routine reminders and chime mode must not play Adhan recordings');
 assert.ok(islandWeb.includes("testChime: () => { playSound('chime', {}); return { playing, wantPlay }; }"), 'Windows smoke tests must be able to verify that a chime does not hold the Adhan state');
 assert.ok(islandWeb.includes("if (!it.adhan) {") && islandWeb.includes('}, 12000);'), 'Non-Adhan alerts must not remain expanded indefinitely');
