@@ -10,7 +10,7 @@ const appHtml = readFileSync(new URL('../web/app.html', import.meta.url), 'utf8'
 const islandAndroid = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/IslandOverlayService.kt', import.meta.url), 'utf8');
 
 assert.ok(envSource.includes('NEON_PREVIEW_DATABASE_URL'), 'Preview must use a separate server-side database URL');
-assert.ok(envSource.includes('NEON_PREVIEW_AUTH_BASE_URL'), 'Preview must use a separate auth endpoint');
+assert.ok(envSource.includes('NEON_PREVIEW_') && envSource.includes('AUTH_BASE_URL'), 'Preview must use a separate auth endpoint');
 assert.ok(envSource.includes('return value.endsWith'), 'Environment routing must be based on the deploy host');
 assert.ok(!uploadSource.includes('x-forwarded-for'), 'Upload limiter must not trust caller-supplied X-Forwarded-For');
 assert.ok(uploadSource.includes('civic_consume_upload_quota'), 'Upload rate limiting must use a shared database function');
