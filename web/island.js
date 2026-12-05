@@ -409,30 +409,66 @@ function endAdhan() {
 }
 async function playSound(kind, it) {
   stopSound(false);
-  if (S.sound === 'off') return;
-  if (kind === 'adhan' && desk && desk.nativeAdhan) {
-    wantPlay = true; playing = true; holdAwake(true); renderActive(); return;
+  if (S.sound === 'off') { renderActive(); return; }
+
+  // Only prayer Adhan alerts play the selected Adhan recording. Routine reminders
+  // and the explicit chime setting must never start an Adhan or hold the island open.
+  if (kind !== 'adhan' || S.sound === 'chime') {
+    chime();
+    renderActive();
+    return;
   }
-  if (kind !== 'adhan' || S.sound === 'chime') { chime(); return; }
-  wantPlay = true; playing = true; holdAwake(true);
+
+  if (desk && desk.nativeAdhan) {
+    wantPlay = true;
+    playing = true;
+    holdAwake(true);
+    renderActive();
+    return;
+  }
+
+  wantPlay = true;
+  playing = true;
+  holdAwake(true);
   if (!aud) aud = new Audio();
   aud.preload = 'auto';
   aud.loop = false;
   aud.onended = endAdhan;
   aud.onpause = () => { if (wantPlay && aud && !aud.ended) aud.play().catch(() => {}); };
+
   if (S.sound === 'file') {
     try {
       const b = await idbGet('adhan');
       if (b) {
         if (adhanUrl) URL.revokeObjectURL(adhanUrl);
         adhanUrl = URL.createObjectURL(b);
-        aud.src = adhanUrl; await aud.play(); armKeep(); renderActive(); return;
+        aud.src = adhanUrl;
+        await aud.play();
+        armKeep();
+        renderActive();
+        return;
       }
-    } catch (e) { /* fall back to chime */ }
-    wantPlay = false; playing = false; holdAwake(false); chime();
+    } catch (e) { /* fall back to a short chime */ }
+    wantPlay = false;
+    playing = false;
+    holdAwake(false);
+    chime();
+    renderActive();
     return;
   }
-  try { aud.src = bundledSrc(it); await aud.play(); armKeep(); renderActive(); } catch (e) { wantPlay = false; playing = false; holdAwake(false); chime(); }
+
+  try {
+    aud.src = bundledSrc(it);
+    await aud.play();
+    armKeep();
+    renderActive();
+  } catch (e) {
+    wantPlay = false;
+    playing = false;
+    holdAwake(false);
+    chime();
+    renderActive();
+  }
 }
 function stopSound(stopNative) {
   wantPlay = false; holdAwake(false); clearInterval(keepT); keepT = 0;
@@ -491,11 +527,36 @@ function checkAlerts(now) {
   }
 }
 function showAlert(it, at) {
-  alertItem = { it, at }; mode = 'al'; playing = false; wantPlay = false;
+  alertItem = { it, at };
+  mode = 'al';
+  playing = false;
+  wantPlay = false;
   if (desk) desk.show();
   apply();
   playSound(it.adhan ? 'adhan' : 'chime', it);
+
+  if (S.notif && 'Notification' in window && Notification.permission === 'granted') {
+    const dua = it.dua ? (D.DUAS || []).find(item => item.id === it.dua) : null;
+    const body = dua ? dua.ar : (it.fast ? t('fastAlertBody') : fmtHM(at));
+    try {
+      new Notification(t('timeFor') + ' ' + itemLabel(it), {
+        body,
+        icon: 'icons/icon-192.png',
+        tag: 'asma-' + String(it.id || 'alert'),
+        renotify: true,
+        silent: true,
+        lang: S.lang,
+        dir: S.lang === 'ar' ? 'rtl' : 'ltr'
+      });
+    } catch (e) { /* desktop notifications are optional */ }
+  }
+
   clearTimeout(alertT);
+  if (!it.adhan) {
+    alertT = setTimeout(() => {
+      if (mode === 'al' && !wantPlay && !hover) collapse();
+    }, 12000);
+  }
 }
 
 /* ---------- location and daily check ---------- */
