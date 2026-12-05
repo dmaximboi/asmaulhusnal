@@ -171,7 +171,7 @@ const civicEnv = readFileSync(new URL('../netlify/functions/_civic-env.js', impo
 const civicImageUpload = readFileSync(new URL('../netlify/functions/civic-image-upload.js', import.meta.url), 'utf8');
 const headersSource = readFileSync(new URL('../web/_headers', import.meta.url), 'utf8');
 const desktopMain = readFileSync(new URL('../desktop/main.js', import.meta.url), 'utf8');
-assert.ok(html.includes('href="/civic"') && html.includes('home-shortcut') && !html.includes('data-tab="civic"') && !html.includes('id="v-civic"'), 'Civic must open from the header shortcut, not the bottom nav');
+assert.ok(html.includes('href="civic.html"') && html.includes('home-shortcut') && !html.includes('data-tab="civic"') && !html.includes('id="v-civic"'), 'Civic must open from the header shortcut, not the bottom nav');
 assert.ok(html.includes('<script src="civic.js"></script>'), 'Civic client must load in the shared web app');
 assert.ok(!headersSource.includes('https://esm.sh') && !headersSource.includes('https://unpkg.com') && headersSource.includes('https://*.neon.tech') && headersSource.includes('https://tile.openstreetmap.org'), 'The deployed HTTP Content Security Policy must use local Civic scripts and permit Neon and map tiles');
 assert.ok(desktopMain.includes('contextIsolation: true') && desktopMain.includes('nodeIntegration: false') && desktopMain.includes('sandbox: true'), 'Electron windows must use context isolation, disabled Node integration and renderer sandboxing');
@@ -276,7 +276,7 @@ assert.ok(civicSource.includes("if (document.getElementById('v-civic')) render()
 assert.ok(civicLanding.includes('CIVIC') && !civicLanding.includes('admin.html'), 'Civic landing page must hide moderator route details');
 assert.ok(civicLandingCss.includes('.civic-logo-mark') && civicLandingCss.includes('.civic-intro-panel') && civicLandingCss.includes('.civic-intro') && civicLandingCss.includes('.civic-tiles'), 'Civic landing page must include its branded visual system');
 assert.ok(civicLanding.includes('icons/civic-logo.jpg') && civicLanding.includes('civic-account') && civicLanding.includes('civic-welcome'), 'Civic home must use the Civic logo, Google account control and welcome banner');
-assert.ok(html.includes('href="/civic"') && !html.includes('admin.html') && !html.includes('Moderator'), 'Asma Clock home must expose Civic without moderator shortcut');
+assert.ok(html.includes('href="civic.html"') && !html.includes('admin.html') && !html.includes('Moderator'), 'Asma Clock home must expose Civic without moderator shortcut');
 
 const civicNativePlugin = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/GoogleCredentialPlugin.java', import.meta.url), 'utf8');
 const civicAdminAllowlist = readFileSync(new URL('../db/migrations/002_civic_admin_email_allowlist.sql', import.meta.url), 'utf8');
