@@ -88,7 +88,36 @@ SELECT public.directory_review_profile(
 
 SET request.jwt.claim.sub = 'civic-test-user';
 
-DO $$
+SELECT public.directory_report_listing(
+  :'profile_id'::uuid,
+  'spam',
+  'Approved listing report smoke test',
+  (SELECT id FROM public.directory_services WHERE profile_id = :'profile_id'::uuid LIMIT 1)
+);
+
+DO $
+DECLARE
+  owned_profile uuid;
+BEGIN
+  SELECT id INTO owned_profile
+  FROM public.directory_profiles
+  WHERE user_id = auth.user_id();
+
+  BEGIN
+    PERFORM public.directory_report_listing(
+      owned_profile,
+      'spam',
+      'This mismatched service must be rejected',
+      gen_random_uuid()
+    );
+    RAISE EXCEPTION 'A service belonging to another or no listing must be rejected';
+  EXCEPTION WHEN SQLSTATE '22023' THEN
+    NULL;
+  END;
+END;
+$;
+
+DO $
 DECLARE
   member_status text;
   verified boolean;
@@ -101,7 +130,7 @@ BEGIN
     RAISE EXCEPTION 'Moderator review did not approve and verify the profile';
   END IF;
 END;
-$$;
+$;
 
 RESET ROLE;
 
