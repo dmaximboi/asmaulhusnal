@@ -345,6 +345,11 @@ async function start() {
       if (missing.length || appCheck.civicHref !== 'https://asmaulhusnal.netlify.app/civic' || appCheck.rabbanaCount !== 40 || appCheck.adhkarCount < 1) {
         throw new Error('Main app feature check failed: missing=' + missing.join(',') + ' civicHref=' + appCheck.civicHref + ' content=' + JSON.stringify({rabbana:appCheck.rabbanaCount,adhkar:appCheck.adhkarCount}));
       }
+      for (const tab of ['prayer', 'calendar', 'routine', 'duas', 'learn', 'games']) {
+        await appWin.webContents.executeJavaScript(`document.querySelector('[data-act="tab"][data-tab="${tab}"]').click()`);
+        const active = await appWin.webContents.executeJavaScript(`document.getElementById('v-${tab}').classList.contains('on')`);
+        if (!active) throw new Error('Windows app tab did not activate: ' + tab);
+      }
       fs.writeFileSync(process.env.ASMA_SELFTEST + '.app.png', (await appWin.webContents.capturePage()).toPNG());
       if (failures.length) throw new Error(failures.join('\n'));
       console.log('[selftest] Main app checks passed:', JSON.stringify(appCheck));
