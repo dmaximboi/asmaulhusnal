@@ -232,10 +232,7 @@ function apply() {
   });
   $$('#dots i').forEach(d => d.classList.toggle('on', +d.dataset.d === cur));
   renderActive();
-  if (desk && desk.resize) {
-    if (mode !== 'c') window.__islandDidExpand = true;
-    if (mode !== 'c' || window.__islandDidExpand) desk.resize(mode, cur);
-  }
+  if (desk && desk.resize) desk.resize(mode, cur);
 }
 function expand(p) { mode = 'e'; cur = p || 0; apply(); noteTouch(); }
 function collapse() {
