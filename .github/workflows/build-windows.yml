@@ -57,6 +57,9 @@ jobs:
       - name: Install desktop dependencies
         working-directory: desktop
         run: npm ci --no-audit --no-fund
+      - name: Sync current web app into Electron package
+        working-directory: desktop
+        run: npm run sync
       - name: Run Windows Electron runtime smoke test
         working-directory: desktop
         shell: pwsh
