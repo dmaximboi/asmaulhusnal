@@ -3,6 +3,14 @@
   const SITE = 'https://asmaulhusnal.netlify.app';
   const NETLIFY_HOST = location.hostname === 'asmaulhusnal.netlify.app' || location.hostname.endsWith('.netlify.app');
   const API = window.ASMA_CIVIC_API || (NETLIFY_HOST ? '/.netlify/functions' : SITE + '/.netlify/functions');
+  const GOOGLE_WEB_CLIENT_ID = '1065021645538-smbot3si87mdf5t8bk36vhitgbrlrvon.apps.googleusercontent.com';
+  const PUBLIC_CIVIC = {
+    authUrl: 'https://ep-frosty-poetry-bhy1c2x8.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth',
+    dataApiUrl: 'https://ep-frosty-poetry-bhy1c2x8.apirest.c-10.eu-central-1.aws.neon.tech/neondb/rest/v1',
+    imageUploadReady: false,
+    ready: true,
+    environment: 'production'
+  };
   const root = () => document.getElementById('v-civic');
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const safeLink = value => {
@@ -298,11 +306,27 @@
       '<section class="card civic-admin" id="civic-admin" hidden><h3>'+esc(t('adminTitle'))+'</h3><div id="civic-admin-queue"><p class="note">'+esc(t('adminLoading'))+'</p></div><h3>'+esc(t('adminReports'))+'</h3><div id="civic-admin-reports"><p class="note">'+esc(t('adminLoading'))+'</p></div></section>' +
       '</div>';
   }
+  function makeNonce() {
+    const bytes=new Uint8Array(32);
+    (window.crypto||crypto).getRandomValues(bytes);
+    let bin='';
+    for (let i=0;i<bytes.length;i++) bin+=String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
   async function getConfig() {
     if (config) return config;
-    const response=await fetch(API+'/civic-config',{headers:{Accept:'application/json'}});
-    if (!response.ok) throw new Error('unavailable');
-    config=await response.json(); return config;
+    try {
+      const response=await fetch(API+'/civic-config',{headers:{Accept:'application/json'}});
+      if (response.ok) {
+        const body=await response.json();
+        if (body && body.authUrl && body.dataApiUrl) {
+          config=body;
+          return config;
+        }
+      }
+    } catch (_) {}
+    config=PUBLIC_CIVIC;
+    return config;
   }
   async function ensureSdk() {
     if (client) return client;
@@ -378,29 +402,35 @@
   }
   async function signIn() {
     try {
+      if (!config) await getConfig();
       if (!client) await ensureSdk();
       const cap=window.Capacitor;
       const isNative=cap && typeof cap.isNativePlatform==='function' && cap.isNativePlatform();
       if (isNative && cap.getPlatform && cap.getPlatform()==='android') {
         const nativeAuth=nativePlugin('GoogleCredential');
         if (!nativeAuth || typeof nativeAuth.signIn!=='function') throw new Error('signIn');
-        const credential=await nativeAuth.signIn({webClientId:'1065021645538-smbot3si87mdf5t8bk36vhitgbrlrvon.apps.googleusercontent.com'});
+        const nonce=makeNonce();
+        const credential=await nativeAuth.signIn({webClientId:GOOGLE_WEB_CLIENT_ID,nonce:nonce});
         if (!credential || !credential.idToken) throw new Error('signIn');
-        const result=await client.auth.signIn.social({provider:'google',idToken:{token:credential.idToken}});
+        const result=await client.auth.signInWithIdToken({provider:'google',token:credential.idToken,nonce:nonce});
         if (result && result.error) throw result.error;
         await refreshUser();
         status(t('statusReady'));
         return;
       }
       if (window.asmaDesktop && typeof window.asmaDesktop.openUrl==='function') {
-        window.asmaDesktop.openUrl('https://asmaulhusnal.netlify.app/civic.html#directory');
+        window.asmaDesktop.openUrl('https://asmaulhusnal.netlify.app/civic#directory');
         status(t('nativeAuth'));
         return;
       }
       if (isNative || location.protocol==='file:' || location.protocol==='capacitor:') {
         throw new Error('signIn');
       }
-      await client.auth.signIn.social({provider:'google',callbackURL:window.location.href});
+      const result=await client.auth.signInWithOAuth({
+        provider:'google',
+        options:{redirectTo:window.location.href}
+      });
+      if (result && result.error) throw result.error;
     } catch (err) { hideFault(err); status(t('signInError'),true); }
   }
   async function signOut() {
@@ -666,7 +696,7 @@
       const {data,error}=await client.rpc('is_directory_admin');
       if (error) throw error;
       const isAdmin=data===true || (Array.isArray(data) && data[0]===true);
-      if (isAdmin && document.body.classList.contains('civic-page') && (location.pathname === '/civic' || location.pathname === '/civic/' || location.pathname === '/civic.html')) {
+      if (isAdmin && document.body.classList.contains('civic-page') && /\/civic(\.html)?\/?$/.test(location.pathname)) {
         location.replace('civic-review-portal-7m4q9x.html');
         return;
       }

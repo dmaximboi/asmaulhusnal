@@ -241,7 +241,7 @@ Stop after each task and wait for the owner to test.
 ## Civic connection and public entry points (November 2026)
 
 - Production Neon Auth now uses the project's own Google OAuth provider (standard), and the production Neon Data API is active. The Civic public config function supplies the known public production Auth/Data API URLs when Netlify Functions variables are absent; Netlify runtime variables still override those defaults. Deploy-preview hostnames use the isolated QA branch defaults. These endpoint URLs are public client configuration, not secrets.
-- Civic now has a standalone branded landing and directory page at /civic.html, in addition to the in-app Civic tab. Public pages link to Civic only; moderator access is not advertised.
+- Civic now has a standalone branded landing and directory page at /civic (rewritten to civic.html), in addition to the in-app Civic tab. Public pages link to Civic only; review-workspace access is not advertised.
 - The service worker cache is bumped to asma-v52 and includes the Civic landing assets.
 - Native Google sign-in is still a separate implementation requirement. The installed Android shell currently detects native context and blocks the web OAuth redirect because Google rejects embedded WebView OAuth. Android requires a native Google Sign-In plugin, the web OAuth client ID as the server client ID, and an Android OAuth client registered with the exact package name and SHA-1 for each signing certificate. The Electron desktop shell needs its own system-browser/deep-link or native token flow. Do not claim either installed shell has working Google sign-in until those flows are implemented and tested on real signed builds.
 

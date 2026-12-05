@@ -335,9 +335,10 @@ function renderPrayer() {
   const sg = x => (x > 0 ? '+' : x < 0 ? '−' : '') + nA(Math.abs(x));
   s += '<p class="note">' + esc(t('dailyCheck')) + ': ' + (S.checkedAt ? esc(t('checkedAt')) + ' ' + fmtHM(new Date(S.checkedAt)) : '') + '<br>' + esc(t('fajr')) + ' ' + sg(dF) + ' · ' + esc(t('maghrib')) + ' ' + sg(dM) + ' ' + esc(t('vsYesterday')) + '</p>';
   const q = C.qibla(S.loc.lat, S.loc.lng);
-  s += '<div class="card"><div class="chead"><div><h3>' + esc(t('qibla')) + '</h3><div style="font-size:22px;font-weight:600">' + nA(Math.round(q)) + '° <span class="sm" style="display:inline">' + esc(t('fromNorth')) + '</span></div></div>' +
-    '<svg viewBox="-50 -50 100 100" width="92" height="92" style="direction:ltr"><circle r="44" fill="none" stroke="#3a3a36" stroke-width="1.5"/><text y="-33" text-anchor="middle" font-size="9" fill="#8f8f8a" font-family="Arial">N</text><g transform="rotate(' + q.toFixed(1) + ')"><polygon points="0,-30 6,6 0,2 -6,6" fill="#d6df8c"/></g><circle r="3" fill="#141414" stroke="#d6df8c"/></svg></div></div>';
+  s += '<div class="card"><div class="chead"><div><h3>' + esc(t('qibla')) + '</h3><div style="font-size:22px;font-weight:600">' + nA(Math.round(q)) + '° <span class="sm" style="display:inline">' + esc(t('fromNorth')) + '</span></div><p class="note" id="qibla-live">' + esc(t('qiblaStatic')) + '</p></div>' +
+    '<svg viewBox="-50 -50 100 100" width="92" height="92" style="direction:ltr"><circle r="44" fill="none" stroke="#3a3a36" stroke-width="1.5"/><g id="qibla-rose" transform="rotate(0)"><text y="-33" text-anchor="middle" font-size="9" fill="#8f8f8a" font-family="Arial">N</text><g transform="rotate(' + q.toFixed(1) + ')"><polygon points="0,-30 6,6 0,2 -6,6" fill="#d6df8c"/></g></g><circle r="3" fill="#141414" stroke="#d6df8c"/></svg></div></div>';
   $('#v-prayer').innerHTML = s;
+  startQiblaCompass();
 }
 function updatePrayerCountdown(now) {
   const el = $('#pcd'); if (!el) return;
@@ -556,8 +557,70 @@ function openRoutineEditor(id) {
 let duaTab = 'duas', nameQ = '', duaCat = 'all', duaQ = '', rabbanaQ = '', adhkarQ = '';
 const duaY = {};
 const ISSUE_NEW = 'https://github.com/dmaximboi/asmaulhusnal/issues/new';
+let qiblaListen = null;
 function issueUrl(title, body) {
   return ISSUE_NEW + '?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
+}
+function reportApi() {
+  const host = location.hostname || '';
+  if (host === 'asmaulhusnal.netlify.app' || host.endsWith('.netlify.app')) return '/.netlify/functions/app-report';
+  return 'https://asmaulhusnal.netlify.app/.netlify/functions/app-report';
+}
+function reportPlatform() {
+  try {
+    if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) return 'android';
+  } catch (e) { /* ignore */ }
+  if (window.asmaDesktop) return 'windows';
+  return 'web';
+}
+function submitAppReport(details) {
+  return fetch(reportApi(), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      kind: 'bug',
+      details: details,
+      appBuild: APP_BUILD,
+      appName: APP_NAME,
+      platform: reportPlatform()
+    })
+  }).then(function (res) {
+    return res.json().then(function (body) {
+      if (!res.ok || !body || !body.ok) throw new Error((body && body.error) || 'report failed');
+      return body;
+    });
+  });
+}
+function stopQiblaCompass() {
+  const pl = capPlugin('AsmaAlarms');
+  if (qiblaListen) {
+    try {
+      if (typeof qiblaListen.remove === 'function') qiblaListen.remove();
+    } catch (e) { /* ignore */ }
+    qiblaListen = null;
+  }
+  if (pl && typeof pl.stopCompass === 'function') pl.stopCompass().catch(function () {});
+}
+function startQiblaCompass() {
+  stopQiblaCompass();
+  const pl = capPlugin('AsmaAlarms');
+  if (!pl || typeof pl.startCompass !== 'function') return;
+  pl.startCompass({ lat: S.loc.lat, lng: S.loc.lng }).then(function (st) {
+    if (!st || st.available === false) return;
+    const note = $('#qibla-live');
+    if (note) note.textContent = t('qiblaLive');
+    const attach = function (handle) { qiblaListen = handle; };
+    const onHeading = function (ev) {
+      const h = Number(ev && ev.heading);
+      if (!Number.isFinite(h)) return;
+      const rose = $('#qibla-rose');
+      if (rose) rose.setAttribute('transform', 'rotate(' + (-h).toFixed(1) + ')');
+    };
+    if (typeof pl.addListener !== 'function') return;
+    const maybe = pl.addListener('heading', onHeading);
+    if (maybe && typeof maybe.then === 'function') maybe.then(attach).catch(function () {});
+    else attach(maybe);
+  }).catch(function () {});
 }
 function duaCard(d) {
   return '<div class="card dua"><div class="tt">' + esc(L(d.title)) + '</div><div class="a">' + esc(d.ar) + '</div>' +
@@ -1691,6 +1754,7 @@ function renderTab(tab) {
 }
 function showTab(tab) {
   if (tab === 'civic') { location.href = 'civic.html'; return; }
+  if (tab !== 'prayer') stopQiblaCompass();
   if (S.tab === 'duas') duaY[duaCat] = window.scrollY;
   setDuaSide(false);
   S.tab = tab; save();
@@ -1759,7 +1823,16 @@ document.addEventListener('click', ev => {
       break;
     case 'reportBug': {
       const body = ($('#bugBody') && $('#bugBody').value.trim()) || '';
-      openHttp(issueUrl('Bug or content report', body || '(describe the problem or the dua that needs a correction)'));
+      if (body.length < 8) { toast(t('reportBugNeed')); break; }
+      const btn = b;
+      btn.disabled = true;
+      submitAppReport(body).then(function () {
+        toast(t('reportBugSent'));
+        closeSheet();
+      }).catch(function () {
+        openHttp(issueUrl('Bug or content report', body));
+        toast(t('reportBugFallback'));
+      }).then(function () { btn.disabled = false; });
       break;
     }
     case 'locUpdate': refreshLocation(true).then(() => { if (!$('#sheet').hidden) renderSettings(); }); break;

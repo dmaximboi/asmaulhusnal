@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { handleAppReport } from '../netlify/functions/app-report.mjs';
+
+function restoreDatabaseUrl(previous) {
+  if (previous === undefined) {
+    delete process.env.DATABASE_URL;
+  } else {
+    process.env.DATABASE_URL = previous;
+  }
+}
+
+test('POST stores a report when Neon accepts the insert', async () => {
+  const previous = process.env.DATABASE_URL;
+  process.env.DATABASE_URL = 'postgresql://example.invalid/db';
+  try {
+    const sqlFactory = () => {
+      return async () => [{ id: '11111111-1111-1111-1111-111111111111' }];
+    };
+    const result = await handleAppReport({
+      httpMethod: 'POST',
+      headers: { origin: 'https://localhost' },
+      body: JSON.stringify({
+        kind: 'bug',
+        details: 'The prayer page compass does not turn.',
+        appBuild: 21,
+        appName: '1.17',
+        platform: 'android'
+      })
+    }, { sqlFactory });
+    assert.equal(result.statusCode, 200);
+    assert.equal(result.headers['Access-Control-Allow-Origin'], 'https://localhost');
+    const body = JSON.parse(result.body);
+    assert.equal(body.ok, true);
+    assert.equal(body.id, '11111111-1111-1111-1111-111111111111');
+  } finally {
+    restoreDatabaseUrl(previous);
+  }
+});
+
+test('POST rejects short details without calling the database', async () => {
+  const previous = process.env.DATABASE_URL;
+  process.env.DATABASE_URL = 'postgresql://example.invalid/db';
+  try {
+    let called = false;
+    const sqlFactory = () => {
+      called = true;
+      return async () => [{ id: 'x' }];
+    };
+    const result = await handleAppReport({
+      httpMethod: 'POST',
+      body: JSON.stringify({ details: 'short' })
+    }, { sqlFactory });
+    assert.equal(result.statusCode, 400);
+    assert.equal(called, false);
+  } finally {
+    restoreDatabaseUrl(previous);
+  }
+});
+
+test('POST returns 503 when DATABASE_URL is missing', async () => {
+  const previous = process.env.DATABASE_URL;
+  delete process.env.DATABASE_URL;
+  try {
+    const result = await handleAppReport({
+      httpMethod: 'POST',
+      body: JSON.stringify({ details: 'A long enough bug description.' })
+    });
+    assert.equal(result.statusCode, 503);
+  } finally {
+    restoreDatabaseUrl(previous);
+  }
+});

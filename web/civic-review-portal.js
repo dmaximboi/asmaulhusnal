@@ -7,7 +7,8 @@
   let client=null,isAdmin=false;
   function status(message,error){const el=$('admin-status');if(el){el.textContent=message;el.classList.toggle('error',!!error);}}
   function userFrom(result){const data=result&&result.data?result.data:result;const payload=data&&data.data?data.data:data;const session=payload&&payload.session?payload.session:payload;return (payload&&payload.user)||(session&&session.user)||null;}
-  function returnToCivic(reason){location.replace('civic.html?access='+reason);}
+  function civicHome(){return '/civic';}
+  function returnToCivic(reason){location.replace(civicHome()+'?access='+reason);}
   async function initialise(){
     if(location.protocol==='file:'||location.protocol==='capacitor:'){status('Open Civic in your web browser to review submissions.',true);return;}
     status('Verifying your Google session…');
@@ -29,6 +30,7 @@
     status('Moderator access confirmed.');
     await loadQueue();
     await loadReports();
+    await loadAppReports();
   }
   function safeHttps(value){
     try{const u=new URL(value);return u.protocol==='https:'?u.href:'';}catch(_){return '';}
@@ -84,6 +86,31 @@
       await loadReports();
     }catch(error){button.disabled=false;try{console.error(error);}catch(_){ }status('Could not update this report.',true);}
   }
+  async function loadAppReports(){
+    if(!client||!isAdmin)return;
+    const out=$('admin-app-reports'); if(!out)return;
+    out.textContent='Loading app reports…';
+    try{
+      const result=await client.rpc('asma_moderation_app_reports');
+      if(result.error)throw result.error;
+      renderAppReports(result.data||[]);
+    }catch(error){try{console.error(error);}catch(_){ }out.textContent='Could not load app reports. Apply migration 008 on Neon if this list stays empty.';}
+  }
+  function renderAppReports(items){
+    const out=$('admin-app-reports'); if(!out)return;
+    if(!items.length){out.innerHTML='<p class="note">No open app reports.</p>';return;}
+    out.innerHTML=items.map(item=>'<article class="admin-queue-item" data-report="'+esc(item.report_id)+'"><h4>'+esc(item.kind||'bug')+' · '+esc(item.platform||'')+' · '+esc(item.app_name||'')+'</h4><p>'+esc(item.details||'')+'</p><p class="note">Build '+esc(item.app_build==null?'':item.app_build)+'</p><div class="admin-actions"><button class="btn" type="button" data-action="app-report-review" data-report="'+esc(item.report_id)+'" data-decision="reviewed">Mark reviewed</button><button class="btn" type="button" data-action="app-report-review" data-report="'+esc(item.report_id)+'" data-decision="dismissed">Dismiss</button></div></article>').join('');
+  }
+  async function reviewAppReport(button){
+    if(!isAdmin||!client)return;
+    button.disabled=true;
+    try{
+      const result=await client.rpc('asma_review_app_report',{target_report_id:button.dataset.report,decision:button.dataset.decision});
+      if(result.error)throw result.error;
+      status('App report updated.');
+      await loadAppReports();
+    }catch(error){button.disabled=false;try{console.error(error);}catch(_){ }status('Could not update this app report.',true);}
+  }
   async function review(button){
     if(!isAdmin||!client){status('Moderator permission is required.',true);return;}
     const card=button.closest('.admin-queue-item');if(!card)return;
@@ -97,13 +124,14 @@
   }
   document.addEventListener('click',event=>{
     const button=event.target.closest('[data-action]');if(!button)return;
-    if(button.dataset.action==='refresh'){loadQueue();loadReports();}
-    if(button.dataset.action==='signout'&&client){client.auth.signOut().finally(()=>location.replace('civic.html'));}
+    if(button.dataset.action==='refresh'){loadQueue();loadReports();loadAppReports();}
+    if(button.dataset.action==='signout'&&client){client.auth.signOut().finally(()=>location.replace(civicHome()));}
     if(button.dataset.action==='review')review(button);
     if(button.dataset.action==='report-review')reviewReport(button);
+    if(button.dataset.action==='app-report-review')reviewAppReport(button);
   });
   window.addEventListener('error',event=>{status('This workspace could not be opened. Please try again shortly.',true);try{console.error(event.error||event.message);}catch(_){}});
   window.addEventListener('unhandledrejection',event=>{status('This workspace could not be opened. Please try again shortly.',true);try{console.error(event.reason);}catch(_){}});
-  window.AsmaBack=function(){ location.replace('civic.html'); return true; };
+  window.AsmaBack=function(){ location.replace(civicHome()); return true; };
   initialise().catch(error=>{try{console.error(error);}catch(_){ }status('This workspace could not be opened. Please try again shortly.',true);});
 })();

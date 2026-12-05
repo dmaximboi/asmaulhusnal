@@ -1,6 +1,6 @@
 # Civic directory database
 
-Migrations live in `migrations/001_civic_directory.sql` through `005_civic_privacy_moderation.sql`. Apply them in order on production and on `civic-integration-qa`. Apply `005` on the QA branch and prove the pin-rounding test before production.
+Migrations live in `migrations/001_civic_directory.sql` through `008_app_bug_reports.sql`. Apply them in order on production and on `civic-integration-qa`. Apply `005` on the QA branch and prove the pin-rounding test before production. Apply `008` so Settings bug reports appear in the Civic review workspace.
 
 ## Important
 

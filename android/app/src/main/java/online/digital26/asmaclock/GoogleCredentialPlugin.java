@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.net.Uri;
 import androidx.credentials.Credential;
 import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialOption;
 import androidx.credentials.CustomCredential;
 import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.GetCredentialResponse;
@@ -16,6 +17,7 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import java.util.concurrent.Executor;
 
@@ -32,55 +34,66 @@ public class GoogleCredentialPlugin extends Plugin {
             call.reject("A valid Google Web OAuth client ID is required.");
             return;
         }
+        String nonce = call.getString("nonce");
         try {
-            GetGoogleIdOption option = new GetGoogleIdOption.Builder()
-                .setServerClientId(webClientId)
-                .setFilterByAuthorizedAccounts(false)
-                .setAutoSelectEnabled(false)
-                .build();
-            GetCredentialRequest request = new GetCredentialRequest.Builder()
-                .addCredentialOption(option)
-                .build();
-            CredentialManager manager = CredentialManager.create(getContext());
-            Executor executor = ContextCompat.getMainExecutor(getContext());
-            manager.getCredentialAsync(getActivity(), request, null, executor,
-                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
-                    @Override
-                    public void onResult(GetCredentialResponse response) {
-                        try {
-                            Credential credential = response.getCredential();
-                            if (!(credential instanceof CustomCredential)) {
-                                call.reject("Google returned an unsupported credential type.");
-                                return;
-                            }
-                            CustomCredential custom = (CustomCredential) credential;
-                            if (!GOOGLE_ID_TOKEN_TYPE.equals(custom.getType())) {
-                                call.reject("Google did not return an ID token credential.");
-                                return;
-                            }
-                            GoogleIdTokenCredential google = GoogleIdTokenCredential.createFrom(custom.getData());
-                            String idToken = google.getIdToken();
-                            if (idToken == null || idToken.isEmpty()) {
-                                call.reject("Google returned an empty ID token.");
-                                return;
-                            }
-                            JSObject result = new JSObject();
-                            result.put("idToken", idToken);
-                            result.put("displayName", google.getDisplayName());
-                            result.put("profilePictureUri", google.getProfilePictureUri() == null ? null : google.getProfilePictureUri().toString());
-                            call.resolve(result);
-                        } catch (Exception error) {
-                            call.reject("Could not read the Google credential.", error);
-                        }
-                    }
-                    @Override
-                    public void onError(GetCredentialException error) {
-                            call.reject("Google sign-in could not complete.", error);
-                    }
-                });
-        } catch (Exception error) {
-            call.reject("Could not start Google sign-in.", error);
+            GetSignInWithGoogleOption.Builder button = new GetSignInWithGoogleOption.Builder(webClientId);
+            if (nonce != null && !nonce.isEmpty()) button.setNonce(nonce);
+            requestGoogle(call, button.build());
+        } catch (Exception firstError) {
+            try {
+                GetGoogleIdOption.Builder oneTap = new GetGoogleIdOption.Builder()
+                    .setServerClientId(webClientId)
+                    .setFilterByAuthorizedAccounts(false)
+                    .setAutoSelectEnabled(false);
+                if (nonce != null && !nonce.isEmpty()) oneTap.setNonce(nonce);
+                requestGoogle(call, oneTap.build());
+            } catch (Exception error) {
+                call.reject("Could not start Google sign-in.", error);
+            }
         }
+    }
+
+    private void requestGoogle(PluginCall call, CredentialOption option) {
+        GetCredentialRequest request = new GetCredentialRequest.Builder()
+            .addCredentialOption(option)
+            .build();
+        CredentialManager manager = CredentialManager.create(getContext());
+        Executor executor = ContextCompat.getMainExecutor(getContext());
+        manager.getCredentialAsync(getActivity(), request, null, executor,
+            new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                @Override
+                public void onResult(GetCredentialResponse response) {
+                    try {
+                        Credential credential = response.getCredential();
+                        if (!(credential instanceof CustomCredential)) {
+                            call.reject("Google returned an unsupported credential type.");
+                            return;
+                        }
+                        CustomCredential custom = (CustomCredential) credential;
+                        if (!GOOGLE_ID_TOKEN_TYPE.equals(custom.getType())) {
+                            call.reject("Google did not return an ID token credential.");
+                            return;
+                        }
+                        GoogleIdTokenCredential google = GoogleIdTokenCredential.createFrom(custom.getData());
+                        String idToken = google.getIdToken();
+                        if (idToken == null || idToken.isEmpty()) {
+                            call.reject("Google returned an empty ID token.");
+                            return;
+                        }
+                        JSObject result = new JSObject();
+                        result.put("idToken", idToken);
+                        result.put("displayName", google.getDisplayName());
+                        result.put("profilePictureUri", google.getProfilePictureUri() == null ? null : google.getProfilePictureUri().toString());
+                        call.resolve(result);
+                    } catch (Exception error) {
+                        call.reject("Could not read the Google credential.", error);
+                    }
+                }
+                @Override
+                public void onError(GetCredentialException error) {
+                    call.reject("Google sign-in could not complete.", error);
+                }
+            });
     }
 
     @PluginMethod

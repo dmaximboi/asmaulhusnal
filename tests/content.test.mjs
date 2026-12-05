@@ -201,6 +201,11 @@ assert.equal(appVersion.apkCode, 21, 'Web update manifest and Android build code
 assert.equal(appVersion.apkName, '1.17', 'The update manifest must expose the new app version');
 assert.ok(androidBuild.includes('versionCode 21') && androidBuild.includes('versionName "1.17"'), 'Android version metadata must match the web update manifest');
 assert.ok(appSource.includes('const APP_BUILD = 21;') && appSource.includes("const APP_NAME = '1.17';"), 'The app runtime must use the same version metadata');
+assert.ok(appSource.includes('startQiblaCompass') && appSource.includes('startCompass') && appSource.includes('submitAppReport'), 'Prayer times must use the native compass when present and Settings must post bug reports');
+const redirects = readFileSync(new URL('../web/_redirects', import.meta.url), 'utf8');
+assert.ok(redirects.includes('/civic') && redirects.includes('/civic.html'), 'Netlify must rewrite /civic to civic.html');
+const alarmsPlugin = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/AsmaAlarmsPlugin.kt', import.meta.url), 'utf8');
+assert.ok(alarmsPlugin.includes('fun startCompass') && alarmsPlugin.includes('TYPE_ROTATION_VECTOR') && alarmsPlugin.includes('TYPE_MAGNETIC_FIELD'), 'Android must expose a rotation-vector compass with magnetometer fallback');
 assert.ok(appSource.includes('prayerOnScreen') && appSource.includes('#v-games'), 'Prayer TIME copy and game swipe must stay on the current prayer and the games tab');
 assert.ok(appSource.includes('function foldSearch') && appSource.includes('dictHay'), 'Dictionary search must fold harakat and match English, French and aliases');
 const dictBatch = JSON.parse(readFileSync(new URL('../web/content/dict.json', import.meta.url), 'utf8'));
@@ -276,13 +281,16 @@ assert.ok(civicSource.includes("if (document.getElementById('v-civic')) render()
 assert.ok(civicLanding.includes('CIVIC') && !civicLanding.includes('admin.html'), 'Civic landing page must hide moderator route details');
 assert.ok(civicLandingCss.includes('.civic-logo-mark') && civicLandingCss.includes('.civic-intro-panel') && civicLandingCss.includes('.civic-intro') && civicLandingCss.includes('.civic-tiles'), 'Civic landing page must include its branded visual system');
 assert.ok(civicLanding.includes('icons/civic-logo.jpg') && civicLanding.includes('civic-account') && civicLanding.includes('civic-welcome'), 'Civic home must use the Civic logo, Google account control and welcome banner');
-assert.ok(html.includes('href="civic.html"') && !html.includes('admin.html') && !html.includes('Moderator'), 'Asma Clock home must expose Civic without moderator shortcut');
+assert.ok(readFileSync(new URL('../web/index.html', import.meta.url), 'utf8').includes('href="/civic"') && !html.includes('admin.html') && !html.includes('Moderator'), 'Asma Clock home must expose Civic without moderator shortcut');
 
 const civicNativePlugin = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/GoogleCredentialPlugin.java', import.meta.url), 'utf8');
 const civicAdminAllowlist = readFileSync(new URL('../db/migrations/002_civic_admin_email_allowlist.sql', import.meta.url), 'utf8');
 const androidGradle = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
 const mainActivity = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/MainActivity.java', import.meta.url), 'utf8');
 assert.ok(civicNativePlugin.includes('CredentialManager') && civicNativePlugin.includes('GoogleIdTokenCredential'), 'Android Civic auth must use the native Google Credential Manager');
+assert.ok(civicNativePlugin.includes('GetSignInWithGoogleOption'), 'Android Google sign-in must use the explicit Sign in with Google button flow');
+assert.ok(civicSource.includes('signInWithOAuth') && civicSource.includes('signInWithIdToken'), 'Civic must call the neon-js OAuth and ID-token methods, not Better Auth internals');
+assert.ok(civicSource.includes('PUBLIC_CIVIC') && civicSource.includes('ep-frosty-poetry-bhy1c2x8'), 'Civic must keep public Neon Auth URLs when civic-config is missing');
 assert.ok(civicNativePlugin.includes('setFilterByAuthorizedAccounts(false)'), 'Native Google sign-in must permit selecting an account not previously authorised');
 assert.ok(civicNativePlugin.includes('civic-review-portal-7m4q9x.html') && civicNativePlugin.includes('Intent.ACTION_VIEW'), 'Native moderator route must remain behind a session gate');
 assert.ok(mainActivity.includes('registerPlugin(GoogleCredentialPlugin.class)'), 'Android must register the native Google credential bridge');
@@ -293,7 +301,7 @@ assert.ok(civicAdminAllowlist.includes('never become moderators by default') && 
 assert.ok(civicSource.includes('nominatim.openstreetmap.org') && civicSource.includes('store_here') && civicSource.includes('1024*1024'), 'Civic registration must reverse-geocode stored location and cap photos at 1 MB');
 assert.ok(mainActivity.includes('AsmaBack') && mainActivity.includes('OnBackPressedCallback'), 'Android hardware back must ask the web app before leaving Asma Clock');
 assert.ok(html.includes('https://asmaulhusnal.netlify.app') && html.includes('connect-src') && html.includes('nominatim.openstreetmap.org'), 'Android CSP must allow the Civic Netlify configuration endpoint and Nominatim');
-assert.ok(civicSource.includes('idToken:{token:credential.idToken}'), 'Native Google ID tokens must be exchanged through Neon Auth, not trusted locally');
+assert.ok(civicSource.includes("signInWithIdToken({provider:'google',token:credential.idToken"), 'Native Google ID tokens must be exchanged through Neon Auth, not trusted locally');
 assert.ok(civicSource.includes("y-startY>72") && civicLanding.includes('civic-account'), 'Civic must offer pull-to-refresh and a visible account control');
 assert.ok(!civicSource.includes("window.addEventListener('error'"), 'Leaflet map zoom must not mark Civic unavailable through window error');
 assert.ok(readFileSync(new URL('../android/app/src/main/res/xml/clock_widget_info.xml', import.meta.url), 'utf8').includes('targetCellHeight="2"'), 'Home-screen widget must pin as a 2 by 2 cell');

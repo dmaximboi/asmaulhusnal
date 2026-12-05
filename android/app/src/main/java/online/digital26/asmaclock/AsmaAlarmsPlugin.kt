@@ -6,6 +6,11 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.hardware.GeomagneticField
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -16,6 +21,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
+import android.view.Surface
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.getcapacitor.JSObject
@@ -46,7 +52,19 @@ import java.util.function.Consumer
         )
     ]
 )
-class AsmaAlarmsPlugin : Plugin() {
+class AsmaAlarmsPlugin : Plugin(), SensorEventListener {
+
+    private var compassWanted = false
+    private var compassLat = Double.NaN
+    private var compassLng = Double.NaN
+    private var lastHeadingMs = 0L
+    private val gravity = FloatArray(3)
+    private val magnetic = FloatArray(3)
+    private var haveGravity = false
+    private var haveMagnetic = false
+    private val rotation = FloatArray(9)
+    private val remapped = FloatArray(9)
+    private val orientation = FloatArray(3)
 
     @PluginMethod
     fun schedule(call: PluginCall) {
@@ -76,6 +94,21 @@ class AsmaAlarmsPlugin : Plugin() {
     fun pushStore(call: PluginCall) {
         val json = call.getString("json") ?: ""
         AsmaStore.write(context, json)
+        call.resolve()
+    }
+
+    @PluginMethod
+    fun startCompass(call: PluginCall) {
+        compassLat = call.getDouble("lat") ?: Double.NaN
+        compassLng = call.getDouble("lng") ?: Double.NaN
+        compassWanted = true
+        call.resolve(JSObject().put("available", registerCompass()))
+    }
+
+    @PluginMethod
+    fun stopCompass(call: PluginCall) {
+        compassWanted = false
+        unregisterCompass()
         call.resolve()
     }
 
@@ -378,6 +411,132 @@ class AsmaAlarmsPlugin : Plugin() {
         o.put("lat", loc.latitude)
         o.put("lng", loc.longitude)
         return o
+    }
+
+    override fun handleOnPause() {
+        super.handleOnPause()
+        unregisterCompass()
+    }
+
+    override fun handleOnResume() {
+        super.handleOnResume()
+        if (compassWanted) registerCompass()
+    }
+
+    override fun handleOnDestroy() {
+        compassWanted = false
+        unregisterCompass()
+        super.handleOnDestroy()
+    }
+
+    private fun registerCompass(): Boolean {
+        val sm = context.getSystemService(android.content.Context.SENSOR_SERVICE) as? SensorManager
+            ?: return false
+        unregisterCompass()
+        val rotationVector = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+        if (rotationVector != null) {
+            sm.registerListener(this, rotationVector, SensorManager.SENSOR_DELAY_GAME)
+            return true
+        }
+        val acc = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        val mag = sm.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)
+        if (acc == null || mag == null) return false
+        sm.registerListener(this, acc, SensorManager.SENSOR_DELAY_GAME)
+        sm.registerListener(this, mag, SensorManager.SENSOR_DELAY_GAME)
+        return true
+    }
+
+    private fun unregisterCompass() {
+        haveGravity = false
+        haveMagnetic = false
+        try {
+            val sm = context.getSystemService(android.content.Context.SENSOR_SERVICE) as? SensorManager
+            sm?.unregisterListener(this)
+        } catch (_: Exception) { }
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) { }
+
+    override fun onSensorChanged(event: SensorEvent?) {
+        if (!compassWanted || event == null) return
+        when (event.sensor.type) {
+            Sensor.TYPE_ROTATION_VECTOR -> {
+                SensorManager.getRotationMatrixFromVector(rotation, event.values)
+                emitHeading()
+            }
+            Sensor.TYPE_ACCELEROMETER -> {
+                System.arraycopy(event.values, 0, gravity, 0, 3)
+                haveGravity = true
+                if (haveMagnetic && SensorManager.getRotationMatrix(rotation, null, gravity, magnetic)) {
+                    emitHeading()
+                }
+            }
+            Sensor.TYPE_MAGNETIC_FIELD -> {
+                System.arraycopy(event.values, 0, magnetic, 0, 3)
+                haveMagnetic = true
+                if (haveGravity && SensorManager.getRotationMatrix(rotation, null, gravity, magnetic)) {
+                    emitHeading()
+                }
+            }
+        }
+    }
+
+    private fun emitHeading() {
+        val now = System.currentTimeMillis()
+        if (now - lastHeadingMs < 80L) return
+        lastHeadingMs = now
+        val rotationIndex = screenRotation()
+        val xAxis: Int
+        val yAxis: Int
+        when (rotationIndex) {
+            Surface.ROTATION_90 -> {
+                xAxis = SensorManager.AXIS_Y
+                yAxis = SensorManager.AXIS_MINUS_X
+            }
+            Surface.ROTATION_180 -> {
+                xAxis = SensorManager.AXIS_MINUS_X
+                yAxis = SensorManager.AXIS_MINUS_Y
+            }
+            Surface.ROTATION_270 -> {
+                xAxis = SensorManager.AXIS_MINUS_Y
+                yAxis = SensorManager.AXIS_X
+            }
+            else -> {
+                xAxis = SensorManager.AXIS_X
+                yAxis = SensorManager.AXIS_Y
+            }
+        }
+        SensorManager.remapCoordinateSystem(rotation, xAxis, yAxis, remapped)
+        SensorManager.getOrientation(remapped, orientation)
+        var heading = Math.toDegrees(orientation[0].toDouble())
+        if (!compassLat.isNaN() && !compassLng.isNaN()) {
+            try {
+                val field = GeomagneticField(
+                    compassLat.toFloat(),
+                    compassLng.toFloat(),
+                    0f,
+                    System.currentTimeMillis()
+                )
+                heading += field.declination.toDouble()
+            } catch (_: Exception) { }
+        }
+        heading = (heading + 360.0) % 360.0
+        val payload = JSObject()
+        payload.put("heading", heading)
+        notifyListeners("heading", payload)
+    }
+
+    private fun screenRotation(): Int {
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                activity?.display?.rotation ?: Surface.ROTATION_0
+            } else {
+                @Suppress("DEPRECATION")
+                activity?.windowManager?.defaultDisplay?.rotation ?: Surface.ROTATION_0
+            }
+        } catch (_: Exception) {
+            Surface.ROTATION_0
+        }
     }
 
     private fun statusObject(): JSObject {

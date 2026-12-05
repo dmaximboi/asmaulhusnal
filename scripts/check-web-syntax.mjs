@@ -9,7 +9,10 @@ const files = [];
 function collect(directory) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const fullPath = join(directory, entry.name);
-    if (entry.isDirectory()) collect(fullPath);
+    if (entry.isDirectory()) {
+      if (entry.name === 'vendor') continue;
+      collect(fullPath);
+    }
     else if (entry.isFile() && entry.name.endsWith('.js')) files.push(fullPath);
   }
 }
