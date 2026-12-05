@@ -9,6 +9,7 @@ const { fileURLToPath } = require('url');
 const WIN_SETUP = 'https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/Asma-Island-Setup.exe';
 
 const W = 520, H = 340;
+let islandHeight = H;
 let island = null, appWin = null, tray = null, userHidden = false, quitting = false;
 
 const gotLock = app.requestSingleInstanceLock();
@@ -61,7 +62,17 @@ function placeIsland() {
   shift = Math.max(-1, Math.min(1, shift));
   const max = Math.max(0, (b.width - W) / 2);
   const x = Math.round(b.x + (b.width - W) / 2 + shift * max);
-  island.setBounds({ x: x, y: b.y, width: W, height: H });
+  island.setBounds({ x: x, y: b.y, width: W, height: islandHeight });
+}
+
+function resizeIsland(mode, page) {
+  if (!island || island.isDestroyed()) return;
+  const heights = [180, 300, 220, 210];
+  if (mode === 'c') islandHeight = 64;
+  else if (mode === 'al') islandHeight = 240;
+  else if (mode === 'e') islandHeight = heights[Math.max(0, Math.min(3, Number(page) || 0))];
+  else return;
+  placeIsland();
 }
 
 function createIsland() {
@@ -182,6 +193,10 @@ ipcMain.on('setIsland', (e, o) => {
 ipcMain.handle('getIslandCfg', (event) => isTrustedIpc(event) ? readCfg() : {});
 ipcMain.on('ignore', (e, v) => { if (!isTrustedIpc(e)) return; if (island) island.setIgnoreMouseEvents(!!v, { forward: true }); });
 ipcMain.on('show', (e) => { if (!isTrustedIpc(e)) return; if (island && !island.isVisible()) island.showInactive(); });
+ipcMain.on('resize', (e, mode, page) => {
+  if (!isTrustedIpc(e)) return;
+  resizeIsland(String(mode || ''), page);
+});
 ipcMain.on('openApp', (e) => { if (isTrustedIpc(e)) openFullApp(); });
 ipcMain.on('openUrl', (e, url) => { if (isTrustedIpc(e)) openExternal(url); });
 
@@ -253,25 +268,92 @@ async function start() {
   globalShortcut.register('CommandOrControl+Alt+I', toggleIsland);
 
   if (process.env.ASMA_SELFTEST) {
-    const wc = island.webContents;
-    wc.on('console-message', (e, level, msg) => console.log('[island console]', level, msg));
-    wc.on('did-fail-load', (e, code, desc) => console.log('[island] LOAD FAIL', code, desc));
-    setTimeout(async () => {
-      try {
-        console.log('[selftest] bridge:', await wc.executeJavaScript('typeof window.asmaDesktop + "/" + typeof window.__island + "/" + document.getElementById("ct").textContent'));
-        console.log('[selftest] cursor:', JSON.stringify(await wc.executeJavaScript('window.asmaDesktop.cursor()')));
-        console.log('[selftest] ip:', JSON.stringify(await wc.executeJavaScript('window.asmaDesktop.ipLocation()')));
-        await wc.executeJavaScript('window.__island.expand(0)');
-        await new Promise(r => setTimeout(r, 900));
-        fs.writeFileSync(process.env.ASMA_SELFTEST, (await wc.capturePage()).toPNG());
-        console.log('[selftest] bounds:', JSON.stringify(island.getBounds()), 'onTop:', island.isAlwaysOnTop(), 'visible:', island.isVisible());
-        openFullApp();
-        await new Promise(r => setTimeout(r, 2500));
-        console.log('[selftest] fullapp title:', appWin && appWin.getTitle());
-        fs.writeFileSync(process.env.ASMA_SELFTEST + '.app.png', (await appWin.webContents.capturePage()).toPNG());
-      } catch (err) { console.log('[selftest] ERROR', err.message); }
-      quitting = true; app.quit();
-    }, 3500);
+    const failures = [];
+    const watch = (wc, label) => {
+      wc.on('console-message', (...args) => {
+        const detail = args[1];
+        const level = detail && typeof detail === 'object' ? detail.level : detail;
+        const message = detail && typeof detail === 'object' ? detail.message : args[2];
+        if (level === 'error' || level === 2 || level === 3) {
+          failures.push(label + ' console error: ' + String(message || 'unknown'));
+        }
+      });
+      wc.on('did-fail-load', (event, code, description) => {
+        if (code !== -3) failures.push(label + ' failed to load: ' + code + ' ' + description);
+      });
+      wc.on('render-process-gone', (event, details) => {
+        failures.push(label + ' renderer exited: ' + JSON.stringify(details || {}));
+      });
+    };
+    const waitForDocument = async wc => {
+      for (let attempt = 0; attempt < 150; attempt++) {
+        if (wc.isDestroyed()) throw new Error('Renderer was destroyed before load completed');
+        try {
+          if (await wc.executeJavaScript('document.readyState') === 'complete') return;
+        } catch (_) { /* document is still navigating */ }
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      throw new Error('Timed out waiting for renderer document');
+    };
+
+    const islandWc = island.webContents;
+    watch(islandWc, 'Island');
+    try {
+      await waitForDocument(islandWc);
+      const islandCheck = await islandWc.executeJavaScript(`(() => ({
+        bridge: !!window.asmaDesktop,
+        resizeBridge: !!(window.asmaDesktop && window.asmaDesktop.resize),
+        island: !!window.__island,
+        clock: !!document.getElementById('ct'),
+        overlay: !!document.getElementById('isl')
+      }))()`);
+      if (!islandCheck.bridge || !islandCheck.resizeBridge || !islandCheck.island || !islandCheck.clock || !islandCheck.overlay) {
+        throw new Error('Island feature check failed: ' + JSON.stringify(islandCheck));
+      }
+      const chimeState = await islandWc.executeJavaScript('window.__island.testChime()');
+      if (chimeState.playing || chimeState.wantPlay) throw new Error('A short chime incorrectly kept the Adhan state active');
+      await islandWc.executeJavaScript('window.__island.expand(0); window.__island.go(1)');
+      const expanded = await islandWc.executeJavaScript('window.__island.state()');
+      if (expanded.mode !== 'e' || expanded.cur !== 1) throw new Error('Island slide navigation failed: ' + JSON.stringify(expanded));
+      await islandWc.executeJavaScript('window.__island.collapse()');
+      const collapsed = await islandWc.executeJavaScript('window.__island.state()');
+      if (collapsed.mode !== 'c') throw new Error('Island collapse failed');
+      fs.writeFileSync(process.env.ASMA_SELFTEST, (await islandWc.capturePage()).toPNG());
+      console.log('[selftest] Island checks passed:', JSON.stringify(islandCheck), 'bounds:', JSON.stringify(island.getBounds()));
+
+      openFullApp();
+      watch(appWin.webContents, 'Main app');
+      await waitForDocument(appWin.webContents);
+      const appCheck = await appWin.webContents.executeJavaScript(`(() => ({
+        title: document.title,
+        clock: !!document.getElementById('v-clock'),
+        prayer: !!document.getElementById('v-prayer'),
+        calendar: !!document.getElementById('v-calendar'),
+        routine: !!document.getElementById('v-routine'),
+        duas: !!document.getElementById('v-duas'),
+        learning: !!document.getElementById('v-learn'),
+        games: !!document.getElementById('v-games'),
+        civicLink: !!document.querySelector('.civic-home-link'),
+        civicModule: !!(window.AsmaCivic && window.AsmaCivic.render),
+        gamesModule: !!(window.AsmaGames && window.AsmaGames.render),
+        rabbanaCount: Array.isArray(window.AsmaRabbana) ? window.AsmaRabbana.length : 0,
+        adhkarCount: Array.isArray(window.AsmaAdhkar) ? window.AsmaAdhkar.length : 0
+      }))()`);
+      const required = ['clock','prayer','calendar','routine','duas','learning','games','civicLink','civicModule','gamesModule'];
+      const missing = required.filter(key => !appCheck[key]);
+      if (missing.length || appCheck.rabbanaCount !== 40 || appCheck.adhkarCount < 1) {
+        throw new Error('Main app feature check failed: missing=' + missing.join(',') + ' content=' + JSON.stringify({rabbana:appCheck.rabbanaCount,adhkar:appCheck.adhkarCount}));
+      }
+      fs.writeFileSync(process.env.ASMA_SELFTEST + '.app.png', (await appWin.webContents.capturePage()).toPNG());
+      if (failures.length) throw new Error(failures.join('\n'));
+      console.log('[selftest] Main app checks passed:', JSON.stringify(appCheck));
+    } catch (err) {
+      failures.push(err && err.stack ? err.stack : String(err));
+      console.error('[selftest] FAIL', failures.join('\n'));
+    }
+    quitting = true;
+    process.exitCode = failures.length ? 1 : 0;
+    app.quit();
     return;
   }
 
