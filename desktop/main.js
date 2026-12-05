@@ -158,7 +158,8 @@ function isTrustedIpc(event) {
   }
 }
 
-ipcMain.handle('cursor', (event) => {\n  if (!isTrustedIpc(event)) return { x: -9999, y: -9999 };
+ipcMain.handle('cursor', (event) => {
+  if (!isTrustedIpc(event)) return { x: -9999, y: -9999 };
   const p = screen.getCursorScreenPoint();
   if (!island) return { x: -9999, y: -9999 };
   const b = island.getBounds();
@@ -171,7 +172,8 @@ function setIslandCfg(o) {
     try { island.webContents.send('islandCfg', readCfg()); } catch (e) { /* ignore */ }
   }
 }
-ipcMain.on('setIsland', (e, o) => {\n  if (!isTrustedIpc(e)) return;
+ipcMain.on('setIsland', (e, o) => {
+  if (!isTrustedIpc(e)) return;
   const next = {};
   if (o && o.theme) next.theme = String(o.theme);
   if (o && isFinite(o.shift)) next.shift = Math.max(-1, Math.min(1, +o.shift));
@@ -213,7 +215,8 @@ function wireExternal(win) {
   });
 }
 let awakeId = 0;
-ipcMain.on('holdAwake', (e, on) => {\n  if (!isTrustedIpc(e)) return;
+ipcMain.on('holdAwake', (e, on) => {
+  if (!isTrustedIpc(e)) return;
   if (on) {
     if (!awakeId || !powerSaveBlocker.isStarted(awakeId)) {
       awakeId = powerSaveBlocker.start('prevent-app-suspension');
@@ -236,7 +239,8 @@ function getJSON(url) {
   });
 }
 /* approximate location from the network address (city level), since Electron has no OS location service */
-ipcMain.handle('ipLocation', async (event) => {\n  if (!isTrustedIpc(event)) return null;
+ipcMain.handle('ipLocation', async (event) => {
+  if (!isTrustedIpc(event)) return null;
   try { const j = await getJSON('https://ipwho.is/'); if (j && j.success !== false && isFinite(j.latitude) && isFinite(j.longitude)) return { lat: +j.latitude, lng: +j.longitude, city: j.city || '' }; } catch (e) { /* try next */ }
   try { const j = await getJSON('https://ipapi.co/json/'); if (j && isFinite(j.latitude) && isFinite(j.longitude)) return { lat: +j.latitude, lng: +j.longitude, city: j.city || '' }; } catch (e) { /* give up */ }
   return null;
