@@ -10,6 +10,7 @@ import android.content.pm.ServiceInfo
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -222,6 +223,7 @@ class IslandOverlayService : Service() {
         s.javaScriptEnabled = true
         s.domStorageEnabled = true
         s.allowFileAccess = true
+        s.allowContentAccess = false
         s.mediaPlaybackRequiresUserGesture = true
         s.cacheMode = WebSettings.LOAD_NO_CACHE
         s.blockNetworkImage = true
@@ -235,7 +237,16 @@ class IslandOverlayService : Service() {
         view.addJavascriptInterface(Bridge(), "AsmaBridge")
         view.webViewClient = object : WebViewClient() {
             private fun assetOk(url: String?): Boolean {
-                return url != null && url.startsWith("file:///android_asset/")
+                if (url.isNullOrBlank()) return false
+                return try {
+                    val uri = Uri.parse(url)
+                    if (uri.scheme != "file" || !uri.authority.isNullOrEmpty()) return false
+                    val assetPath = uri.path ?: return false
+                    assetPath.startsWith("/android_asset/public/") &&
+                        assetPath.split('/').none { it == "." || it == ".." }
+                } catch (_: Exception) {
+                    false
+                }
             }
 
             override fun shouldOverrideUrlLoading(v: WebView?, url: String?): Boolean {
