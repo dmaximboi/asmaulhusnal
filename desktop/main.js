@@ -91,7 +91,7 @@ function createIsland() {
   island.setAlwaysOnTop(true, 'screen-saver');
   island.setIgnoreMouseEvents(true, { forward: true });
   placeIsland();
-  island.loadFile(path.join(__dirname, 'app', 'island.html'));
+  island.loadFile(path.join(__dirname, 'app', 'island.html'), process.env.ASMA_SELFTEST ? { query: { selftest: '1' } } : undefined);
   island.once('ready-to-show', () => { if (!userHidden) island.showInactive(); });
   island.on('closed', () => { island = null; });
   screen.on('display-metrics-changed', placeIsland);
@@ -336,6 +336,8 @@ async function start() {
       await islandWc.executeJavaScript('window.__island.collapse()');
       const collapsed = await islandWc.executeJavaScript('window.__island.state()');
       if (collapsed.mode !== 'c') throw new Error('Island collapse failed');
+      const hoverExit = await islandWc.executeJavaScript('window.__island.testHoverExit()');
+      if (hoverExit.mode !== 'c' || hoverExit.hover) throw new Error('Windows pointer-exit did not collapse after repeated outside cursor samples: ' + JSON.stringify(hoverExit));
       fs.writeFileSync(process.env.ASMA_SELFTEST, (await islandWc.capturePage()).toPNG());
       console.log('[selftest] Island checks passed:', JSON.stringify(islandCheck), 'bounds:', JSON.stringify(island.getBounds()));
 
