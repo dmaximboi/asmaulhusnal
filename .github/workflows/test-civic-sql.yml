@@ -82,3 +82,7 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_migration_smoke.sql
       - name: Exercise Civic abuse controls and report permissions
         run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_security_smoke.sql
+      - name: Apply shared health endpoint rate limit
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/007_health_rate_limit.sql
+      - name: Exercise shared health endpoint rate limit
+        run: psql -v ON_ERROR_STOP=1 -f db/tests/health_rate_limit_smoke.sql
