@@ -22,10 +22,12 @@ If the preview variables are absent, Civic deliberately reports itself as not re
 
 ## Database migration
 
-Review and apply `db/migrations/006_civic_security_hardening.sql` to each Neon branch used by Civic (production and preview). This migration:
+Review and apply migrations `db/migrations/006_civic_security_hardening.sql` and `db/migrations/007_health_rate_limit.sql` to each Neon branch used by the app, in numerical order. Migration 006:
 - creates a shared, atomic database-backed rate limiter for profile photo uploads;
 - removes direct authenticated INSERT permission on reports, forcing use of the validated report RPC;
 - rejects reports targeting a service that is not active and approved.
+
+Migration 007 adds a shared database-backed limit of 30 health checks per client IP per minute. It stores only a salted hash of the client IP. Until migration 007 is applied, the health endpoint intentionally returns a generic unavailable response rather than bypassing the shared limit.
 
 The GitHub PostgreSQL workflow applies migrations to a disposable PostgreSQL service only. It does not modify either live Neon branch.
 
