@@ -68,6 +68,10 @@ assert.ok(civicPage.includes("style-src-attr 'unsafe-inline'"), 'Civic CSP must 
 assert.ok(civicScript.includes("signInWithIdToken({provider:'google',token:credential.idToken,nonce:nonce})"), 'Android must exchange its Google ID token directly with Neon Auth instead of relying on a browser redirect');
 assert.ok(civicScript.includes("options:{redirectTo:window.location.href}"), 'Browser OAuth must retain an explicit web callback URL');
 assert.ok(civicScript.includes("location.protocol==='capacitor:'"), 'Native apps must not accidentally fall through to browser OAuth redirects');
+assert.ok(readFileSync(new URL('../netlify/functions/_cors.js', import.meta.url), 'utf8').includes("url.origin === 'https://localhost'"), 'The Capacitor Android origin must be allowed to fetch Civic configuration');
+assert.ok(readFileSync(new URL('../capacitor.config.json', import.meta.url), 'utf8').includes('"androidScheme": "https"'), 'Android auth origin must remain https://localhost');
+assert.ok(readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/MainActivity.java', import.meta.url), 'utf8').includes('registerPlugin(GoogleCredentialPlugin.class)'), 'Android must register the native Google Credential Manager plugin');
+assert.ok(readFileSync(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8').includes('android:launchMode="singleTask"'), 'Capacitor Android activity must preserve a single native auth activity');
 
 assert.ok(appSource.includes('const APP_BUILD = 23;'), 'Shared app update code must advance when shipping the Windows release');
 assert.ok(appSource.includes("const updateKind = isWindows ? 'win' : 'apk'") && appSource.includes("t('updWinBody')"), 'Windows users must receive a Windows installer update prompt, not APK instructions');
