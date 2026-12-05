@@ -31,7 +31,7 @@ test('GET returns 200 when Neon answers SELECT 1', async () => {
   process.env.DATABASE_URL = 'postgresql://example.invalid/db';
   try {
     const sqlFactory = () => {
-      return async () => [{ ok: 1 }];
+      return async () => [{ allowed: true, ok: 1 }];
     };
     const result = await handleHealth({ httpMethod: 'GET' }, { sqlFactory });
     const body = assertSafeJson(result);
@@ -78,6 +78,49 @@ test('GET returns 503 when the database connection fails', async () => {
     assert.equal(body.error, 'Service unavailable');
     assert.equal(result.body.includes('ECONNREFUSED'), false);
     assert.equal(result.body.includes('secret-host'), false);
+  } finally {
+    restoreDatabaseUrl(previous);
+  }
+});
+
+test('health quota uses a hashed trusted client IP and returns 429 when shared quota is exhausted', async () => {
+  const previous = process.env.DATABASE_URL;
+  process.env.DATABASE_URL = 'postgresql://example.invalid/db';
+  try {
+    let receivedHash = '';
+    const sqlFactory = () => async (strings, keyHash) => {
+      receivedHash = keyHash;
+      return [{ allowed: false, ok: 1 }];
+    };
+    const result = await handleHealth({
+      httpMethod: 'GET',
+      headers: {
+        'x-nf-client-connection-ip': '203.0.113.9',
+        'x-forwarded-for': '198.51.100.44'
+      }
+    }, { sqlFactory });
+    const body = assertSafeJson(result);
+    assert.equal(result.statusCode, 429);
+    assert.equal(body.ok, false);
+    assert.match(receivedHash, /^[a-f0-9]{64}$/);
+    assert.equal(receivedHash.includes('203.0.113.9'), false);
+    assert.equal(receivedHash.includes('198.51.100.44'), false);
+  } finally {
+    restoreDatabaseUrl(previous);
+  }
+});
+
+test('health endpoint fails closed when shared quota migration is unavailable', async () => {
+  const previous = process.env.DATABASE_URL;
+  process.env.DATABASE_URL = 'postgresql://example.invalid/db';
+  try {
+    const sqlFactory = () => async () => {
+      throw new Error('function asma_consume_health_quota does not exist');
+    };
+    const result = await handleHealth({ httpMethod: 'GET' }, { sqlFactory });
+    const body = assertSafeJson(result);
+    assert.equal(result.statusCode, 503);
+    assert.deepEqual(body, { ok: false, error: 'Service unavailable' });
   } finally {
     restoreDatabaseUrl(previous);
   }
