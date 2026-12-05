@@ -306,6 +306,13 @@ async function start() {
       }
       throw new Error('Timed out waiting for renderer document');
     };
+    const waitForCondition = async (wc, expression, label) => {
+      for (let attempt = 0; attempt < 100; attempt++) {
+        if (await wc.executeJavaScript(expression)) return;
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      throw new Error('Timed out waiting for ' + label);
+    };
 
     const islandWc = island.webContents;
     watch(islandWc, 'Island');
@@ -346,12 +353,13 @@ async function start() {
         games: !!document.getElementById('v-games'),
         civicLink: !!document.querySelector('.civic-home-link'),
         civicHref: document.querySelector('.civic-home-link')?.getAttribute('href') || '',
+        desktopDataBridge: !!(window.asmaDesktop && window.asmaDesktop.readBundledData),
         civicModule: !!(window.AsmaCivic && window.AsmaCivic.render),
         gamesModule: !!(window.AsmaGames && window.AsmaGames.render),
         rabbanaCount: Array.isArray(window.AsmaRabbana) ? window.AsmaRabbana.length : 0,
         adhkarCount: Array.isArray(window.AsmaAdhkar) ? window.AsmaAdhkar.length : 0
       }))()`);
-      const required = ['clock','prayer','calendar','routine','duas','learning','games','civicLink','civicModule','gamesModule'];
+      const required = ['clock','prayer','calendar','routine','duas','learning','games','civicLink','desktopDataBridge','civicModule','gamesModule'];
       const missing = required.filter(key => !appCheck[key]);
       if (missing.length || appCheck.civicHref !== 'https://asmaulhusnal.netlify.app/civic' || appCheck.rabbanaCount !== 40 || appCheck.adhkarCount < 1) {
         throw new Error('Main app feature check failed: missing=' + missing.join(',') + ' civicHref=' + appCheck.civicHref + ' content=' + JSON.stringify({rabbana:appCheck.rabbanaCount,adhkar:appCheck.adhkarCount}));
@@ -361,6 +369,11 @@ async function start() {
         const active = await appWin.webContents.executeJavaScript(`document.getElementById('v-${tab}').classList.contains('on')`);
         if (!active) throw new Error('Windows app tab did not activate: ' + tab);
       }
+      await waitForCondition(appWin.webContents, 'window.AsmaGames && window.AsmaGames.isReady()', 'the bundled Arabic games pack');
+      await appWin.webContents.executeJavaScript(`document.querySelector('[data-act="tab"][data-tab="learn"]').click(); document.querySelector('[data-act="learnTab"][data-v="dict"]').click()`);
+      await waitForCondition(appWin.webContents, "document.querySelectorAll('#v-learn .dict-card').length > 0", 'the Arabic dictionary data');
+      await appWin.webContents.executeJavaScript(`document.querySelector('[data-act="learnTab"][data-v="root"]').click()`);
+      await waitForCondition(appWin.webContents, "document.querySelectorAll('#v-learn .card.dua').length > 0", 'the Arabic root data');
       fs.writeFileSync(process.env.ASMA_SELFTEST + '.app.png', (await appWin.webContents.capturePage()).toPNG());
       if (failures.length) throw new Error(failures.join('\n'));
       console.log('[selftest] Main app checks passed:', JSON.stringify(appCheck));
