@@ -1,37 +1,10 @@
+import { createHash } from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
 
 const HEADERS = {
   'Content-Type': 'application/json',
   'Cache-Control': 'no-store'
 };
-
-const healthHits = new Map();
-function healthAllowed(request) {
-  const headers = request && request.headers ? request.headers : {};
-  // Only trust Netlify's connection metadata, not caller-controlled X-Forwarded-For.
-  const ip = String(headers['x-nf-client-connection-ip'] || 'unknown').trim().slice(0, 80) || 'unknown';
-  const now = Date.now();
-  const windowMs = 60 * 1000;
-
-  // Bound memory even if a large number of distinct client addresses visit this instance.
-  if (healthHits.size >= 5000 && !healthHits.has(ip)) {
-    for (const [key, stamps] of healthHits) {
-      const recent = stamps.filter(stamp => now - stamp < windowMs);
-      if (recent.length) healthHits.set(key, recent);
-      else healthHits.delete(key);
-    }
-    if (healthHits.size >= 5000) healthHits.delete(healthHits.keys().next().value);
-  }
-
-  const list = (healthHits.get(ip) || []).filter(stamp => now - stamp < windowMs);
-  if (list.length >= 30) {
-    healthHits.set(ip, list);
-    return false;
-  }
-  list.push(now);
-  healthHits.set(ip, list);
-  return true;
-}
 
 function json(statusCode, body) {
   return {
@@ -42,11 +15,25 @@ function json(statusCode, body) {
 }
 
 function methodOf(request) {
-  if (!request) {
-    return 'GET';
-  }
+  if (!request) return 'GET';
   const raw = request.httpMethod || request.method || 'GET';
   return String(raw).toUpperCase();
+}
+
+function clientIp(request) {
+  const headers = request && request.headers ? request.headers : {};
+  // Netlify injects this connection metadata. Never trust caller-controlled forwarding headers.
+  const value = headers['x-nf-client-connection-ip'] ||
+    headers['X-Nf-Client-Connection-Ip'] || 'unknown';
+  return String(value).trim().slice(0, 80) || 'unknown';
+}
+
+function privacyPreservingKey(connectionString, ip) {
+  return createHash('sha256')
+    .update(connectionString)
+    .update(String.fromCharCode(0))
+    .update(ip)
+    .digest('hex');
 }
 
 function defaultSql(connectionString) {
@@ -57,9 +44,6 @@ export async function handleHealth(request = {}, { sqlFactory = defaultSql } = {
   if (methodOf(request) !== 'GET') {
     return json(405, { ok: false, error: 'Method not allowed' });
   }
-  if (!healthAllowed(request)) {
-    return json(429, { ok: false, error: 'Service unavailable' });
-  }
 
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
@@ -68,13 +52,26 @@ export async function handleHealth(request = {}, { sqlFactory = defaultSql } = {
 
   try {
     const sql = sqlFactory(connectionString);
-    const rows = await sql`SELECT 1 AS ok`;
-    const ok = rows && rows[0] && Number(rows[0].ok) === 1;
-    if (!ok) {
+    // One database round-trip performs the shared quota check and the health probe.
+    // The database stores only a salted hash, never the raw client IP.
+    const keyHash = privacyPreservingKey(connectionString, clientIp(request));
+    const rows = await sql\`SELECT
+      public.asma_consume_health_quota(\${keyHash}) AS allowed,
+      1 AS ok
+    \`;
+    const row = rows && rows[0];
+    if (!row || row.allowed !== true) {
+      if (row && row.allowed === false) {
+        return json(429, { ok: false, error: 'Service unavailable' });
+      }
+      return json(503, { ok: false, error: 'Service unavailable' });
+    }
+    if (Number(row.ok) !== 1) {
       return json(503, { ok: false, error: 'Service unavailable' });
     }
     return json(200, { ok: true });
   } catch {
+    // Missing migration, database outage or query failure must fail closed.
     return json(503, { ok: false, error: 'Service unavailable' });
   }
 }
