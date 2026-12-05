@@ -6,3 +6,16 @@
 
 [functions]
   directory = "netlify/functions"
+
+# Clean public route for Civic. Keep the slashless route as the canonical URL.
+[[redirects]]
+  from = "/civic/"
+  to = "/civic"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/civic"
+  to = "/civic.html"
+  status = 200
+  force = true

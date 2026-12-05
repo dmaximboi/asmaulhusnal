@@ -666,7 +666,7 @@
       const {data,error}=await client.rpc('is_directory_admin');
       if (error) throw error;
       const isAdmin=data===true || (Array.isArray(data) && data[0]===true);
-      if (isAdmin && document.body.classList.contains('civic-page') && location.pathname.endsWith('/civic.html')) {
+      if (isAdmin && document.body.classList.contains('civic-page') && (location.pathname === '/civic' || location.pathname === '/civic/' || location.pathname === '/civic.html')) {
         location.replace('civic-review-portal-7m4q9x.html');
         return;
       }
@@ -950,6 +950,11 @@
       if (y-startY>72) location.reload();
     },{passive:true});
   })();
+  const civicLogo = document.querySelector('.civic-logo');
+  if (civicLogo) {
+    if (window.asmaDesktop) civicLogo.href = SITE + '/civic';
+    else if (location.protocol !== 'file:') civicLogo.href = '/civic';
+  }
   window.AsmaCivic={render};
   if (document.body && document.body.classList.contains('civic-page')) {
     window.AsmaBack=function(){

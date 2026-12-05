@@ -1,8 +1,8 @@
 {
-  "apkCode": 20,
-  "apkName": "1.16",
+  "apkCode": 21,
+  "apkName": "1.17",
   "apkUrl": "https://asmaulhusnal.netlify.app/#download",
   "apkFile": "https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/asma-clock.apk",
   "winFile": "https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/Asma-Island-Setup.exe",
-  "notes": "Asma Clock 1.16: Civic search uses rounded pins only, signed Android release APK, and listing reports."
+  "notes": "Asma Clock 1.17: Windows Adhan/chime and overlay fixes, fasting and iftar reminders that do not interrupt Adhan, tested desktop tabs, correct Windows installer updates, and Civic at /civic."
 }

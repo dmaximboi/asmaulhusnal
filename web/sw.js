@@ -1,5 +1,5 @@
 /* Service worker: versioned offline shell + notification display */
-const CACHE = 'asma-v61';
+const CACHE = 'asma-v62';
 const CORE_ASSETS = [
   'index.html', 'land.css', 'land.js', 'boot.js',
   'app.html', 'style.css', 'app.js', 'dial.js', 'core.js', 'content.js',
@@ -60,7 +60,8 @@ self.addEventListener('fetch', event => {
     const relativePath = requestUrl.pathname.startsWith(scopePath)
       ? requestUrl.pathname.slice(scopePath.length)
       : requestUrl.pathname.split('/').pop();
-    const cacheKey = relativePath || 'index.html';
+    const normalizedPath = relativePath.replace(/^\/+|\/+$/g, '');
+    const cacheKey = normalizedPath === 'civic' ? 'civic.html' : (normalizedPath || 'index.html');
     const isApp = /(^|\/)app\.html$/.test(requestUrl.pathname);
 
     event.respondWith((async () => {

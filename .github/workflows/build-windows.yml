@@ -54,6 +54,21 @@ jobs:
             node --check $file
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm ci --no-audit --no-fund
+      - name: Sync current web app into Electron package
+        working-directory: desktop
+        run: npm run sync
+      - name: Run Windows Electron runtime smoke test
+        working-directory: desktop
+        shell: pwsh
+        run: |
+          $env:ASMA_SELFTEST = Join-Path $env:RUNNER_TEMP "asma-island-smoke.png"
+          npx electron .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Test-Path $env:ASMA_SELFTEST)) { throw "Island smoke-test screenshot was not created." }
+          if (!(Test-Path "$env:ASMA_SELFTEST.app.png")) { throw "Main-app smoke-test screenshot was not created." }
       - name: Generate valid Windows icon
         working-directory: desktop
         shell: pwsh
@@ -62,7 +77,7 @@ jobs:
           python scripts/create-windows-icon.py
       - name: Build installer
         working-directory: desktop
-        run: npm install --no-audit --no-fund && npm run dist
+        run: npm run dist
       - uses: actions/upload-artifact@v4
         with:
           name: asma-island-windows

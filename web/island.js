@@ -206,9 +206,10 @@ function pg3(now) {
 function pgAlert() {
   if (!alertItem) return '';
   const it = alertItem.it, dua = it.dua ? D.DUAS.find(d => d.id === it.dua) : null;
+  const body = alertItem.body || (dua ? dua.ar : (it.fast ? t('fastAlertBody') : ''));
   return '<div class="al-h"><div><div class="al-t">' + esc(t('timeFor')) + '</div><div class="al-n">' + esc(itemLabel(it)) + ' · ' + fmtHM(alertItem.at) + '</div></div>' +
     ((alertItem.it.adhan && (playing || wantPlay)) ? '<button class="btn pri stop-adhan" data-act="stop" aria-label="' + esc(t('stopAdhan')) + '">' + esc(t('stopAdhan')) + '</button>' : '<button class="btn" data-act="dismiss">' + esc(t('close')) + '</button>') + '</div>' +
-    (dua ? '<div class="al-d">' + esc(dua.ar) + '</div>' : (it.fast ? '<div class="al-d" style="font-family:var(--sans);font-size:14px;direction:inherit;color:var(--mut)">' + esc(t('fastAlertBody')) + '</div>' : ''));
+    (body ? '<div class="al-d"' + (dua ? '' : ' style="font-family:var(--sans);font-size:14px;direction:inherit;color:var(--mut)"') + '>' + esc(body) + '</div>' : '');
 }
 
 /* ---------- render and state machine ---------- */
@@ -231,10 +232,7 @@ function apply() {
   });
   $$('#dots i').forEach(d => d.classList.toggle('on', +d.dataset.d === cur));
   renderActive();
-  if (desk && desk.resize) {
-    if (mode !== 'c') window.__islandDidExpand = true;
-    if (mode !== 'c' || window.__islandDidExpand) desk.resize(mode, cur);
-  }
+  if (desk && desk.resize) desk.resize(mode, cur);
 }
 function expand(p) { mode = 'e'; cur = p || 0; apply(); noteTouch(); }
 function collapse() {
@@ -409,30 +407,66 @@ function endAdhan() {
 }
 async function playSound(kind, it) {
   stopSound(false);
-  if (S.sound === 'off') return;
-  if (kind === 'adhan' && desk && desk.nativeAdhan) {
-    wantPlay = true; playing = true; holdAwake(true); renderActive(); return;
+  if (S.sound === 'off') { renderActive(); return; }
+
+  // Only prayer Adhan alerts play the selected Adhan recording. Routine reminders
+  // and the explicit chime setting must never start an Adhan or hold the island open.
+  if (kind !== 'adhan' || S.sound === 'chime') {
+    chime();
+    renderActive();
+    return;
   }
-  if (kind !== 'adhan' || S.sound === 'chime') { chime(); return; }
-  wantPlay = true; playing = true; holdAwake(true);
+
+  if (desk && desk.nativeAdhan) {
+    wantPlay = true;
+    playing = true;
+    holdAwake(true);
+    renderActive();
+    return;
+  }
+
+  wantPlay = true;
+  playing = true;
+  holdAwake(true);
   if (!aud) aud = new Audio();
   aud.preload = 'auto';
   aud.loop = false;
   aud.onended = endAdhan;
   aud.onpause = () => { if (wantPlay && aud && !aud.ended) aud.play().catch(() => {}); };
+
   if (S.sound === 'file') {
     try {
       const b = await idbGet('adhan');
       if (b) {
         if (adhanUrl) URL.revokeObjectURL(adhanUrl);
         adhanUrl = URL.createObjectURL(b);
-        aud.src = adhanUrl; await aud.play(); armKeep(); renderActive(); return;
+        aud.src = adhanUrl;
+        await aud.play();
+        armKeep();
+        renderActive();
+        return;
       }
-    } catch (e) { /* fall back to chime */ }
-    wantPlay = false; playing = false; holdAwake(false); chime();
+    } catch (e) { /* fall back to a short chime */ }
+    wantPlay = false;
+    playing = false;
+    holdAwake(false);
+    chime();
+    renderActive();
     return;
   }
-  try { aud.src = bundledSrc(it); await aud.play(); armKeep(); renderActive(); } catch (e) { wantPlay = false; playing = false; holdAwake(false); chime(); }
+
+  try {
+    aud.src = bundledSrc(it);
+    await aud.play();
+    armKeep();
+    renderActive();
+  } catch (e) {
+    wantPlay = false;
+    playing = false;
+    holdAwake(false);
+    chime();
+    renderActive();
+  }
 }
 function stopSound(stopNative) {
   wantPlay = false; holdAwake(false); clearInterval(keepT); keepT = 0;
@@ -489,13 +523,118 @@ function checkAlerts(now) {
       }
     }
   }
+  checkDayNotices(now);
+  checkFastIftar(now);
 }
+
+function checkDayNotices(now) {
+  const tm = timesFor(now);
+  if (tm.fajr && now >= tm.fajr && now.getTime() - tm.fajr.getTime() <= 90000) {
+    const key = dkey(now) + '|dayMorn';
+    if (!firedKeys.has(key)) {
+      firedKeys.add(key);
+      const info = fastInfo(now);
+      if (info.forbidden) {
+        emitIslandNotice(t('eidNoticeTitle'), t('eidNoticeBody'), 'asma-eid-morning');
+      } else if (info.ramadan || info.tags.length) {
+        emitIslandNotice(info.ramadan ? t('ramadan') : t('fastMornTitle'), t('fastMornSunnah'), 'asma-day-morn');
+      }
+    }
+  }
+  if (tm.maghrib && now >= tm.maghrib && now.getTime() - tm.maghrib.getTime() <= 90000) {
+    const key = dkey(now) + '|dayEve';
+    if (!firedKeys.has(key)) {
+      firedKeys.add(key);
+      const tomorrow = fastInfo(addDays(now, 1));
+      if (tomorrow.forbidden) {
+        emitIslandNotice(t('eidNoticeTitle'), t('eidNoticeBody'), 'asma-eid-evening');
+      } else if (tomorrow.ramadan || tomorrow.tags.length) {
+        emitIslandNotice(tomorrow.ramadan ? t('ramadan') : t('fastEveTitle'), t('fastEveSunnah'), 'asma-day-eve');
+      }
+    }
+  }
+}
+
+function checkFastIftar(now) {
+  if (!isFasting(now)) return;
+  const tm = timesFor(now);
+  if (!tm.maghrib) return;
+  const at = tm.maghrib.getTime();
+  if (now.getTime() < at || now.getTime() - at > 90000) return;
+  const key = dkey(now) + '|fast-iftar';
+  if (firedKeys.has(key)) return;
+  firedKeys.add(key);
+  const dua = (D.DUAS || []).find(item => item.id === 'iftar');
+  emitIslandNotice(t('fastAcceptNotif'), dua ? dua.ar : t('fastDone'), 'asma-fast-iftar', dua ? dua.id : null);
+}
+function emitIslandNotice(title, body, tag, duaId) {
+  // Information notices must not replace or stop an Adhan that is already playing.
+  if (!(mode === 'al' && wantPlay)) {
+    alertItem = {
+      it: { id: tag || 'notice', name: title, fast: true, dua: duaId || null, on: true },
+      at: new Date(),
+      body: body || ''
+    };
+    mode = 'al';
+    playing = false;
+    if (desk) desk.show();
+    apply();
+    clearTimeout(alertT);
+    alertT = setTimeout(() => {
+      if (mode === 'al' && !wantPlay && !hover) collapse();
+    }, 12000);
+  }
+  if (S.notif && 'Notification' in window && Notification.permission === 'granted') {
+    try {
+      new Notification(title, {
+        body: body || title,
+        icon: 'icons/icon-192.png',
+        tag: tag || 'asma-notice',
+        renotify: true,
+        silent: true,
+        lang: S.lang,
+        dir: S.lang === 'ar' ? 'rtl' : 'ltr'
+      });
+    } catch (e) { /* desktop notifications are optional */ }
+  }
+}
+
 function showAlert(it, at) {
-  alertItem = { it, at }; mode = 'al'; playing = false; wantPlay = false;
+  if (mode === 'al' && wantPlay && alertItem && alertItem.it && alertItem.it.adhan) {
+    const dua = it.dua ? (D.DUAS || []).find(item => item.id === it.dua) : null;
+    emitIslandNotice(itemLabel(it), dua ? dua.ar : t('timeFor'), 'asma-' + String(it.id || 'queued-alert'), it.dua || null);
+    return;
+  }
+  alertItem = { it, at };
+  mode = 'al';
+  playing = false;
+  wantPlay = false;
   if (desk) desk.show();
   apply();
   playSound(it.adhan ? 'adhan' : 'chime', it);
+
+  if (S.notif && 'Notification' in window && Notification.permission === 'granted') {
+    const dua = it.dua ? (D.DUAS || []).find(item => item.id === it.dua) : null;
+    const body = dua ? dua.ar : (it.fast ? t('fastAlertBody') : fmtHM(at));
+    try {
+      new Notification(t('timeFor') + ' ' + itemLabel(it), {
+        body,
+        icon: 'icons/icon-192.png',
+        tag: 'asma-' + String(it.id || 'alert'),
+        renotify: true,
+        silent: true,
+        lang: S.lang,
+        dir: S.lang === 'ar' ? 'rtl' : 'ltr'
+      });
+    } catch (e) { /* desktop notifications are optional */ }
+  }
+
   clearTimeout(alertT);
+  if (!it.adhan) {
+    alertT = setTimeout(() => {
+      if (mode === 'al' && !wantPlay && !hover) collapse();
+    }, 12000);
+  }
 }
 
 /* ---------- location and daily check ---------- */
@@ -567,6 +706,7 @@ window.__island = {
     const it = S.routine.find(x => x.key === np.key && x.adhan) || { id: np.key, key: np.key, adhan: true, on: true };
     showAlert(it, np.at || new Date());
   },
-  state: () => ({ mode, cur })
+  state: () => ({ mode, cur }),
+  testChime: () => { playSound('chime', {}); return { playing, wantPlay }; }
 };
 })();

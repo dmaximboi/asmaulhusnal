@@ -84,7 +84,7 @@ test('service worker precaches core pages and serves the exact page offline', as
   listeners.get('install')({ waitUntil(promise) { installPromise = promise; } });
   await installPromise;
 
-  const currentCache = stores.get('asma-v61');
+  const currentCache = stores.get('asma-v62');
   assert.ok(currentCache.has('app.html'), 'the main clock page must be precached');
   assert.ok(currentCache.has('island.html'), 'the Island page must be precached');
   assert.ok(currentCache.has('island.js'), 'the Island script must be precached');
@@ -97,7 +97,7 @@ test('service worker precaches core pages and serves the exact page offline', as
   assert.equal(stores.has('asma-v60'), false, 'old Asma cache should be removed');
   assert.equal(stores.has('another-app-cache'), true, 'unrelated origin caches must be preserved');
 
-  for (const page of ['civic.html', 'island.html']) {
+  for (const [page, expected] of [['civic.html','civic.html'], ['civic','civic.html'], ['civic/','civic.html'], ['island.html','island.html']]) {
     let responsePromise;
     listeners.get('fetch')({
       request: {
@@ -108,6 +108,6 @@ test('service worker precaches core pages and serves the exact page offline', as
       respondWith(promise) { responsePromise = promise; }
     });
     const response = await responsePromise;
-    assert.equal(response.body, 'cached:' + page, page + ' should return its own cached shell while offline');
+    assert.equal(response.body, 'cached:' + expected, page + ' should return its own cached shell while offline');
   }
 });

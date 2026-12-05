@@ -4,6 +4,11 @@
 
 const D = window.AsmaData, C = window.AsmaCore, NAMES = window.NAMES;
 const $ = (s, r) => (r || document).querySelector(s);
+const civicShortcut = document.querySelector('.civic-home-link');
+if (civicShortcut) {
+  if (window.asmaDesktop) civicShortcut.href = 'https://asmaulhusnal.netlify.app/civic';
+  else if (location.protocol !== 'file:') civicShortcut.href = '/civic';
+}
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -23,8 +28,8 @@ Object.assign(D.T.ar, { secLbl: '(الثواني)', secUp: 'الثواني', min
 
 /* ---------- state ---------- */
 const SKEY = 'asma.v1';
-const APP_BUILD = 20;
-const APP_NAME = '1.16';
+const APP_BUILD = 21;
+const APP_NAME = '1.17';
 const SITE_URL = 'https://asmaulhusnal.netlify.app/';
 const UPDATE_URLS = [
   'https://raw.githubusercontent.com/dmaximboi/asmaulhusnal/main/web/version.json',
@@ -823,6 +828,15 @@ function renderRootLearn() {
   });
   return s;
 }
+function readBundledJson(asset) {
+  if (window.asmaDesktop && typeof window.asmaDesktop.readBundledData === 'function') {
+    return window.asmaDesktop.readBundledData(asset).then(raw => {
+      if (typeof raw !== 'string' || !raw) throw new Error('Bundled data unavailable');
+      return JSON.parse(raw);
+    });
+  }
+  return fetch(asset).then(response => response.ok ? response.json() : Promise.reject(new Error('Data unavailable')));
+}
 function renderLearn() {
   let s = learnNavHtml();
   if (learnTab === 'dict') s += renderDictLearn();
@@ -833,10 +847,10 @@ function renderLearn() {
   const dq = $('#dictQ');
   if (dq) dq.addEventListener('input', e => { dictQ = e.target.value; renderLearn(); const n = $('#dictQ'); if (n) { n.focus(); if (typeof n.setSelectionRange === 'function') n.setSelectionRange(n.value.length, n.value.length); } });
   if (learnTab === 'dict' && dictWords === null) {
-    fetch('content/dict.json').then(r => r.ok ? r.json() : { words: [] }).then(j => { dictWords = (j && j.words) || []; renderLearn(); }).catch(() => { dictWords = []; renderLearn(); });
+    readBundledJson('content/dict.json').then(j => { dictWords = (j && j.words) || []; renderLearn(); }).catch(() => { dictWords = []; renderLearn(); });
   }
   if (learnTab === 'root' && rootEntries === null) {
-    fetch('content/roots.json').then(r => r.ok ? r.json() : { entries: [] }).then(j => { rootEntries = (j && j.entries) || []; renderLearn(); }).catch(() => { rootEntries = []; renderLearn(); });
+    readBundledJson('content/roots.json').then(j => { rootEntries = (j && j.entries) || []; renderLearn(); }).catch(() => { rootEntries = []; renderLearn(); });
   }
 }
 
@@ -1613,10 +1627,13 @@ function checkAppUpdate(force) {
         return;
       }
       if (!force && S.updateDismissed === code) return;
+      const isWindows = !!window.asmaDesktop;
       let url = j.apkFile || j.apkUrl || (SITE_URL + '#download');
-      if (window.asmaDesktop) url = j.winFile || 'https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/Asma-Island-Setup.exe';
+      if (isWindows) url = j.winFile || 'https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/Asma-Island-Setup.exe';
       else if (capPlugin('AsmaAlarms')) url = j.apkFile || j.apkUrl || url;
-      showUpd('apk', url, code, t('updApkBody') + (j.apkName ? ' (' + j.apkName + ')' : ''));
+      const updateKind = isWindows ? 'win' : 'apk';
+      const updateBody = isWindows ? t('updWinBody') : t('updApkBody');
+      showUpd(updateKind, url, code, updateBody + (j.apkName ? ' (' + j.apkName + ')' : ''));
     }).catch(() => { if (force) toast(t('updFail')); });
     return;
   }
