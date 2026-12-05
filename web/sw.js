@@ -60,7 +60,7 @@ self.addEventListener('fetch', event => {
     const relativePath = requestUrl.pathname.startsWith(scopePath)
       ? requestUrl.pathname.slice(scopePath.length)
       : requestUrl.pathname.split('/').pop();
-    const normalizedPath = relativePath.replace(/^\\/+|\\/+$/g, '');
+    const normalizedPath = relativePath.replace(/^\/+|\/+$/g, '');
     const cacheKey = normalizedPath === 'civic' ? 'civic.html' : (normalizedPath || 'index.html');
     const isApp = /(^|\/)app\.html$/.test(requestUrl.pathname);
 
