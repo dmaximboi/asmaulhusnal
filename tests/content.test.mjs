@@ -296,5 +296,8 @@ assert.ok(civicSource.includes('idToken:{token:credential.idToken}'), 'Native Go
 assert.ok(civicSource.includes("y-startY>72") && civicLanding.includes('civic-account'), 'Civic must offer pull-to-refresh and a visible account control');
 assert.ok(!civicSource.includes("window.addEventListener('error'"), 'Leaflet map zoom must not mark Civic unavailable through window error');
 assert.ok(readFileSync(new URL('../android/app/src/main/res/xml/clock_widget_info.xml', import.meta.url), 'utf8').includes('targetCellHeight="2"'), 'Home-screen widget must pin as a 2 by 2 cell');
-assert.ok(readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/IslandOverlayService.kt', import.meta.url), 'utf8').includes('KEYCODE_BACK'), 'Expanded island overlay must collapse on hardware back');
+const islandService = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/IslandOverlayService.kt', import.meta.url), 'utf8');
+const islandExpandedFlags = islandService.slice(islandService.indexOf('private fun expandedFlags()'), islandService.indexOf('private fun showWeb()'));
+assert.ok(islandExpandedFlags.includes('FLAG_NOT_FOCUSABLE'), 'Expanded island must not take keyboard focus away from the app');
+assert.ok(!islandService.includes('KEYCODE_BACK'), 'Expanded island must not consume Android hardware Back');
 assert.ok(readFileSync(new URL('../web/names.js', import.meta.url), 'utf8').includes('الرَّحْمَٰنُ'), 'The 99 Names must use conventional harakat, not unvowelled Arabic');
