@@ -197,10 +197,10 @@ const installerGuard = readFileSync(new URL('../desktop/build/installer.nsh', im
 assert.ok(installerGuard.includes('CurrentBuildNumber') && installerGuard.includes('17763'), 'The installer must reject Windows builds older than Windows 10 1809');
 const appVersion = JSON.parse(readFileSync(new URL('../web/version.json', import.meta.url), 'utf8'));
 const androidBuild = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
-assert.equal(appVersion.apkCode, 20, 'Web update manifest and Android build code must advance together');
-assert.equal(appVersion.apkName, '1.16', 'The update manifest must expose the new app version');
-assert.ok(androidBuild.includes('versionCode 20') && androidBuild.includes('versionName "1.16"'), 'Android version metadata must match the web update manifest');
-assert.ok(appSource.includes('const APP_BUILD = 20;') && appSource.includes("const APP_NAME = '1.16';"), 'The app runtime must use the same version metadata');
+assert.equal(appVersion.apkCode, 21, 'Web update manifest and Android build code must advance together');
+assert.equal(appVersion.apkName, '1.17', 'The update manifest must expose the new app version');
+assert.ok(androidBuild.includes('versionCode 21') && androidBuild.includes('versionName "1.17"'), 'Android version metadata must match the web update manifest');
+assert.ok(appSource.includes('const APP_BUILD = 21;') && appSource.includes("const APP_NAME = '1.17';"), 'The app runtime must use the same version metadata');
 assert.ok(appSource.includes('prayerOnScreen') && appSource.includes('#v-games'), 'Prayer TIME copy and game swipe must stay on the current prayer and the games tab');
 assert.ok(appSource.includes('function foldSearch') && appSource.includes('dictHay'), 'Dictionary search must fold harakat and match English, French and aliases');
 const dictBatch = JSON.parse(readFileSync(new URL('../web/content/dict.json', import.meta.url), 'utf8'));
