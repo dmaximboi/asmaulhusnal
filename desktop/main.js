@@ -342,7 +342,7 @@ async function start() {
       }))()`);
       const required = ['clock','prayer','calendar','routine','duas','learning','games','civicLink','civicModule','gamesModule'];
       const missing = required.filter(key => !appCheck[key]);
-      if (missing.length || appCheck.civicHref !== 'civic.html' || appCheck.rabbanaCount !== 40 || appCheck.adhkarCount < 1) {
+      if (missing.length || appCheck.civicHref !== 'https://asmaulhusnal.netlify.app/civic' || appCheck.rabbanaCount !== 40 || appCheck.adhkarCount < 1) {
         throw new Error('Main app feature check failed: missing=' + missing.join(',') + ' civicHref=' + appCheck.civicHref + ' content=' + JSON.stringify({rabbana:appCheck.rabbanaCount,adhkar:appCheck.adhkarCount}));
       }
       fs.writeFileSync(process.env.ASMA_SELFTEST + '.app.png', (await appWin.webContents.capturePage()).toPNG());
