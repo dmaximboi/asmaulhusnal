@@ -206,9 +206,10 @@ function pg3(now) {
 function pgAlert() {
   if (!alertItem) return '';
   const it = alertItem.it, dua = it.dua ? D.DUAS.find(d => d.id === it.dua) : null;
+  const body = alertItem.body || (dua ? dua.ar : (it.fast ? t('fastAlertBody') : ''));
   return '<div class="al-h"><div><div class="al-t">' + esc(t('timeFor')) + '</div><div class="al-n">' + esc(itemLabel(it)) + ' · ' + fmtHM(alertItem.at) + '</div></div>' +
     ((alertItem.it.adhan && (playing || wantPlay)) ? '<button class="btn pri stop-adhan" data-act="stop" aria-label="' + esc(t('stopAdhan')) + '">' + esc(t('stopAdhan')) + '</button>' : '<button class="btn" data-act="dismiss">' + esc(t('close')) + '</button>') + '</div>' +
-    (dua ? '<div class="al-d">' + esc(dua.ar) + '</div>' : (it.fast ? '<div class="al-d" style="font-family:var(--sans);font-size:14px;direction:inherit;color:var(--mut)">' + esc(t('fastAlertBody')) + '</div>' : ''));
+    (body ? '<div class="al-d' + (dua ? '' : ' style="font-family:var(--sans);font-size:14px;direction:inherit;color:var(--mut)"') + '">' + esc(body) + '</div>' : '');
 }
 
 /* ---------- render and state machine ---------- */
@@ -537,9 +538,9 @@ function checkDayNotices(now) {
       firedKeys.add(key);
       const info = fastInfo(now);
       if (info.forbidden) {
-        showAlert({ id: 'eid-morning', name: t('eidNoticeTitle'), fast: true, on: true }, tm.fajr);
+        emitIslandNotice(t('eidNoticeTitle'), t('eidNoticeBody'), 'asma-eid-morning');
       } else if (info.ramadan || info.tags.length) {
-        showAlert({ id: 'fast-morning', name: info.ramadan ? t('ramadan') : t('fastMornTitle'), fast: true, on: true }, tm.fajr);
+        emitIslandNotice(info.ramadan ? t('ramadan') : t('fastMornTitle'), t('fastMornSunnah'), 'asma-day-morn');
       }
     }
   }
@@ -549,9 +550,9 @@ function checkDayNotices(now) {
       firedKeys.add(key);
       const tomorrow = fastInfo(addDays(now, 1));
       if (tomorrow.forbidden) {
-        showAlert({ id: 'eid-evening', name: t('eidNoticeTitle'), fast: true, on: true }, tm.maghrib);
+        emitIslandNotice(t('eidNoticeTitle'), t('eidNoticeBody'), 'asma-eid-evening');
       } else if (tomorrow.ramadan || tomorrow.tags.length) {
-        showAlert({ id: 'fast-evening', name: tomorrow.ramadan ? t('ramadan') : t('fastEveTitle'), fast: true, on: true }, tm.maghrib);
+        emitIslandNotice(tomorrow.ramadan ? t('ramadan') : t('fastEveTitle'), t('fastEveSunnah'), 'asma-day-eve');
       }
     }
   }
@@ -567,14 +568,40 @@ function checkFastIftar(now) {
   if (firedKeys.has(key)) return;
   firedKeys.add(key);
   const dua = (D.DUAS || []).find(item => item.id === 'iftar');
-  showAlert({
-    id: 'fast-iftar',
-    name: t('fastAcceptNotif'),
-    dua: dua ? dua.id : null,
-    fast: true,
-    on: true
-  }, new Date(at));
+  emitIslandNotice(t('fastAcceptNotif'), dua ? dua.ar : t('fastDone'), 'asma-fast-iftar', dua ? dua.id : null);
 }
+function emitIslandNotice(title, body, tag, duaId) {
+  // Information notices must not replace or stop an Adhan that is already playing.
+  if (!(mode === 'al' && wantPlay)) {
+    alertItem = {
+      it: { id: tag || 'notice', name: title, fast: true, dua: duaId || null, on: true },
+      at: new Date(),
+      body: body || ''
+    };
+    mode = 'al';
+    playing = false;
+    if (desk) desk.show();
+    apply();
+    clearTimeout(alertT);
+    alertT = setTimeout(() => {
+      if (mode === 'al' && !wantPlay && !hover) collapse();
+    }, 12000);
+  }
+  if (S.notif && 'Notification' in window && Notification.permission === 'granted') {
+    try {
+      new Notification(title, {
+        body: body || title,
+        icon: 'icons/icon-192.png',
+        tag: tag || 'asma-notice',
+        renotify: true,
+        silent: true,
+        lang: S.lang,
+        dir: S.lang === 'ar' ? 'rtl' : 'ltr'
+      });
+    } catch (e) { /* desktop notifications are optional */ }
+  }
+}
+
 function showAlert(it, at) {
   alertItem = { it, at };
   mode = 'al';
