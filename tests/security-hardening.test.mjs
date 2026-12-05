@@ -57,7 +57,7 @@ assert.ok(islandWeb.includes("const wasInside = hover;") && islandWeb.includes("
 assert.ok(islandWeb.includes("const selfTestMode = new URLSearchParams(location.search).get('selftest') === '1'") && islandWeb.includes('testHoverExit: async () =>'), 'Windows runtime smoke test must exercise repeated outside cursor samples without hardware cursor interference');
 assert.ok(desktop.includes("query: { selftest: '1' }") && desktop.includes('window.__island.testHoverExit()'), 'Windows installer smoke test must verify the pointer-exit collapse timer');
 assert.ok(islandWeb.includes('// resetting it on every outside sample (every 90 ms) prevents it ever firing.'), 'The Windows hover regression must remain documented beside the state transition');
-assert.ok(civicScript.includes('async function refreshUser(preferredUser)') && civicScript.includes('user=found.user || preferredUser || null'), 'A verified native sign-in identity must survive an immediate stale session-cache read');
+assert.ok(civicScript.includes('async function refreshUser(preferredUser)') && civicScript.includes('user=preferredUser || found.user || null'), 'A verified native sign-in identity must survive an immediate stale session-cache read');
 assert.ok(civicScript.includes('const signedInUser=authData.user || (authData.session && authData.session.user) || null;') && civicScript.includes('!signedInUser || !authData.session'), 'Android Civic sign-in must reject incomplete or guest-only authentication results');
 assert.ok(civicScript.includes('const nativePlugins=Object.create(null);') && civicScript.includes('nativePlugins[name]=cap.registerPlugin(name)'), 'Native Capacitor plugins must be registered and cached without mutating the Capacitor Plugins object');
 
