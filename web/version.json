@@ -4,5 +4,5 @@
   "apkUrl": "https://asmaulhusnal.netlify.app/#download",
   "apkFile": "https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/asma-clock.apk",
   "winFile": "https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/Asma-Island-Setup.exe",
-  "notes": "Asma Clock 1.17: Windows island alert audio fixes, expanded overlay sizing, runtime-tested desktop features, and Civic at /civic."
+  "notes": "Asma Clock 1.17: Windows Adhan/chime and overlay fixes, fasting and iftar reminders that do not interrupt Adhan, tested desktop tabs, correct Windows installer updates, and Civic at /civic."
 }
