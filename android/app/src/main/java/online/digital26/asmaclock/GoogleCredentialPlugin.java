@@ -91,7 +91,11 @@ public class GoogleCredentialPlugin extends Plugin {
                 }
                 @Override
                 public void onError(GetCredentialException error) {
-                    call.reject("Google sign-in could not complete.", error);
+                    String detail = error.getClass().getSimpleName();
+                    if (error.getMessage() != null && !error.getMessage().trim().isEmpty()) {
+                        detail += ": " + error.getMessage().trim();
+                    }
+                    call.reject("Google sign-in could not complete (" + detail + ").", error);
                 }
             });
     }

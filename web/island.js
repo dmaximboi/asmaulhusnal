@@ -269,15 +269,25 @@ function noteTouch() {
 }
 function setHover(inside) {
   if (inside) {
-    setIgnore(false); hover = true; clearTimeout(collapseT); collapseT = 0;
+    setIgnore(false);
+    hover = true;
+    clearTimeout(collapseT);
+    collapseT = 0;
     if (mode === 'c' && !dwellT) dwellT = setTimeout(() => { dwellT = 0; if (hover && mode === 'c') expand(0); }, 140);
-  } else {
-    hover = false; clearTimeout(dwellT); dwellT = 0;
-    setIgnore(true);
-    if (mode === 'e' || mode === 'al') scheduleCollapse();
+    return;
   }
+
+  // The Windows cursor poll runs continuously. Only start the leave timer once;
+  // resetting it on every outside sample (every 90 ms) prevents it ever firing.
+  const wasInside = hover;
+  hover = false;
+  clearTimeout(dwellT);
+  dwellT = 0;
+  setIgnore(true);
+  if ((wasInside || !collapseT) && (mode === 'e' || mode === 'al')) scheduleCollapse();
 }
-if (desk && typeof desk.cursor === 'function' && !desk.noCursor) {
+const selfTestMode = new URLSearchParams(location.search).get('selftest') === '1';
+if (desk && typeof desk.cursor === 'function' && !desk.noCursor && !selfTestMode) {
   setInterval(async () => {
     try {
       const p = await desk.cursor();
@@ -707,6 +717,16 @@ window.__island = {
     showAlert(it, np.at || new Date());
   },
   state: () => ({ mode, cur }),
-  testChime: () => { playSound('chime', {}); return { playing, wantPlay }; }
+  testChime: () => { playSound('chime', {}); return { playing, wantPlay }; },
+  testHoverExit: async () => {
+    expand(0);
+    setHover(true);
+    setHover(false);
+    for (let i = 0; i < 5; i++) {
+      await new Promise(resolve => setTimeout(resolve, 90));
+      setHover(false);
+    }
+    return { mode, cur, hover };
+  }
 };
 })();

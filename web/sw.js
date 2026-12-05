@@ -1,5 +1,5 @@
 /* Service worker: versioned offline shell + notification display */
-const CACHE = 'asma-v64';
+const CACHE = 'asma-v65';
 const CORE_ASSETS = [
   'index.html', 'land.css', 'land.js', 'boot.js',
   'app.html', 'style.css', 'app.js', 'dial.js', 'core.js', 'content.js',
