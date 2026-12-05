@@ -334,6 +334,7 @@ async function start() {
         learning: !!document.getElementById('v-learn'),
         games: !!document.getElementById('v-games'),
         civicLink: !!document.querySelector('.civic-home-link'),
+        civicHref: document.querySelector('.civic-home-link')?.getAttribute('href') || '',
         civicModule: !!(window.AsmaCivic && window.AsmaCivic.render),
         gamesModule: !!(window.AsmaGames && window.AsmaGames.render),
         rabbanaCount: Array.isArray(window.AsmaRabbana) ? window.AsmaRabbana.length : 0,
@@ -341,8 +342,8 @@ async function start() {
       }))()`);
       const required = ['clock','prayer','calendar','routine','duas','learning','games','civicLink','civicModule','gamesModule'];
       const missing = required.filter(key => !appCheck[key]);
-      if (missing.length || appCheck.rabbanaCount !== 40 || appCheck.adhkarCount < 1) {
-        throw new Error('Main app feature check failed: missing=' + missing.join(',') + ' content=' + JSON.stringify({rabbana:appCheck.rabbanaCount,adhkar:appCheck.adhkarCount}));
+      if (missing.length || appCheck.civicHref !== 'civic.html' || appCheck.rabbanaCount !== 40 || appCheck.adhkarCount < 1) {
+        throw new Error('Main app feature check failed: missing=' + missing.join(',') + ' civicHref=' + appCheck.civicHref + ' content=' + JSON.stringify({rabbana:appCheck.rabbanaCount,adhkar:appCheck.adhkarCount}));
       }
       fs.writeFileSync(process.env.ASMA_SELFTEST + '.app.png', (await appWin.webContents.capturePage()).toPNG());
       if (failures.length) throw new Error(failures.join('\n'));
