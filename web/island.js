@@ -209,7 +209,7 @@ function pgAlert() {
   const body = alertItem.body || (dua ? dua.ar : (it.fast ? t('fastAlertBody') : ''));
   return '<div class="al-h"><div><div class="al-t">' + esc(t('timeFor')) + '</div><div class="al-n">' + esc(itemLabel(it)) + ' · ' + fmtHM(alertItem.at) + '</div></div>' +
     ((alertItem.it.adhan && (playing || wantPlay)) ? '<button class="btn pri stop-adhan" data-act="stop" aria-label="' + esc(t('stopAdhan')) + '">' + esc(t('stopAdhan')) + '</button>' : '<button class="btn" data-act="dismiss">' + esc(t('close')) + '</button>') + '</div>' +
-    (body ? '<div class="al-d' + (dua ? '' : ' style="font-family:var(--sans);font-size:14px;direction:inherit;color:var(--mut)"') + '">' + esc(body) + '</div>' : '');
+    (body ? '<div class="al-d"' + (dua ? '' : ' style="font-family:var(--sans);font-size:14px;direction:inherit;color:var(--mut)"') + '>' + esc(body) + '</div>' : '');
 }
 
 /* ---------- render and state machine ---------- */
