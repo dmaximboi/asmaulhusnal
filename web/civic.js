@@ -341,25 +341,46 @@
     const session=payload && payload.session ? payload.session : payload;
     return {session,user:(payload && payload.user) || (session && session.user) || null};
   }
-  async function refreshUser() {
-    if (!client) return;
+  function paintAuthState() {
+    const authText=$('#civic-user');
+    if (authText) authText.textContent=user ? (user.name || user.email || 'Signed in') : t('auth');
+    const google=$('[data-civic="google"]'), signout=$('[data-civic="signout"]'), form=$('#civic-register');
+    if (google) google.hidden=!!user;
+    if (signout) signout.hidden=!user;
+    if (form) form.hidden=!user;
+    paintChrome();
+  }
+  async function refreshUser(preferredUser) {
+    if (!client) return false;
     try {
       const result=await client.auth.getSession();
+      if (result && result.error) throw result.error;
       const found=extractSession(result);
-      user=found.user;
-      const authText=$('#civic-user');
-      if (authText) authText.textContent=user ? (user.name || user.email || 'Signed in') : t('auth');
-      const google=$('[data-civic="google"]'), signout=$('[data-civic="signout"]'), form=$('#civic-register');
-      if (google) google.hidden=!!user;
-      if (signout) signout.hidden=!user;
-      if (form) form.hidden=!user;
-      paintChrome();
-      if (user) { await loadOwnProfile(); paintChrome(); await loadMap(); if (map) setTimeout(()=>map && map.invalidateSize(),150); await loadAdminPanel(); }
-      else { const admin=$('#civic-admin'); if(admin) admin.hidden=true; }
+      // signInWithIdToken returns only after Neon has verified the Google token
+      // and persisted a session. Keep that verified identity if a second
+      // immediate getSession read races the SDK's local session cache.
+      user=found.user || preferredUser || null;
     } catch (err) {
-      user=null;
-      status(t('signInError'),true);
+      user=preferredUser || null;
+      if (!user) status(t('signInError'),true);
+      hideFault(err);
     }
+    paintAuthState();
+    if (user) {
+      try {
+        await loadOwnProfile();
+        paintAuthState();
+        await loadMap();
+        if (map) setTimeout(()=>map && map.invalidateSize(),150);
+        await loadAdminPanel();
+      } catch (err) {
+        hideFault(err);
+        status(t('statusReady'),true);
+      }
+    } else {
+      const admin=$('#civic-admin'); if(admin) admin.hidden=true;
+    }
+    return !!user;
   }
   async function boot() {
     if (booting) return; booting=true;
@@ -387,17 +408,18 @@
       civicBoundary(err);
     } finally { booting=false; }
   }
+  const nativePlugins=Object.create(null);
   function nativePlugin(name) {
     try {
       const cap=window.Capacitor;
       if (!cap || (typeof cap.isNativePlatform==='function' && !cap.isNativePlatform())) return null;
       if (cap.Plugins && cap.Plugins[name]) return cap.Plugins[name];
+      if (nativePlugins[name]) return nativePlugins[name];
       if (typeof cap.registerPlugin==='function') {
-        cap.Plugins=cap.Plugins||{};
-        cap.Plugins[name]=cap.registerPlugin(name);
-        return cap.Plugins[name];
+        nativePlugins[name]=cap.registerPlugin(name);
+        return nativePlugins[name];
       }
-    } catch (_) {}
+    } catch (err) { hideFault(err); }
     return null;
   }
   async function signIn() {
@@ -413,8 +435,12 @@
         const credential=await nativeAuth.signIn({webClientId:GOOGLE_WEB_CLIENT_ID,nonce:nonce});
         if (!credential || !credential.idToken) throw new Error('signIn');
         const result=await client.auth.signInWithIdToken({provider:'google',token:credential.idToken,nonce:nonce});
-        if (result && result.error) throw result.error;
-        await refreshUser();
+        if (!result || result.error) throw (result && result.error) || new Error('Neon did not return a sign-in result.');
+        const authData=result.data || {};
+        const signedInUser=authData.user || (authData.session && authData.session.user) || null;
+        if (!signedInUser || !authData.session) throw new Error('Google returned a credential, but Neon did not establish an authenticated session.');
+        const authenticated=await refreshUser(signedInUser);
+        if (!authenticated) throw new Error('The Google session could not be restored in this app. Check the Android OAuth client configuration and trusted origins.');
         status(t('statusReady'));
         return;
       }
@@ -431,7 +457,11 @@
         options:{redirectTo:window.location.href}
       });
       if (result && result.error) throw result.error;
-    } catch (err) { hideFault(err); status(t('signInError'),true); }
+    } catch (err) {
+      hideFault(err);
+      const detail=String(err && (err.message || err) || '').replace(/[\\r\\n]+/g,' ').slice(0,180);
+      status(t('signInError') + (detail ? ' · ' + detail : ''),true);
+    }
   }
   async function signOut() {
     try { await client.auth.signOut(); user=null; profile=null; refreshUser(); status(t('statusReady')); }
