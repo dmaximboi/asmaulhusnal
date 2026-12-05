@@ -7,7 +7,8 @@ const civicConfig = require('../netlify/functions/civic-config.js');
 const civicUpload = require('../netlify/functions/civic-image-upload.js');
 
 const envKeys = [
-  'NEON_AUTH_BASE_URL', 'NEON_AUTH_JWKS_URL', 'NEON_DATA_API_URL',
+  'NEON_AUTH_BASE_URL', 'NEON_AUTH_JWKS_URL', 'NEON_DATA_API_URL', 'DATABASE_URL',
+  'NEON_PREVIEW_AUTH_BASE_URL', 'NEON_PREVIEW_AUTH_JWKS_URL', 'NEON_PREVIEW_DATA_API_URL', 'NEON_PREVIEW_DATABASE_URL',
   'IMAGEKIT_PRIVATE_KEY', 'IMAGEKIT_URL_ENDPOINT'
 ];
 const savedEnv = Object.fromEntries(envKeys.map(key => [key, process.env[key]]));
@@ -16,7 +17,8 @@ const originalFetch = globalThis.fetch;
 try {
   process.env.NEON_AUTH_BASE_URL = 'https://auth.example.neon.tech/neondb/auth';
   process.env.NEON_DATA_API_URL = 'https://data.example.neon.tech/rest/v1';
-  process.env.DATABASE_URL = 'postgres://test:test@localhost/test';\n  process.env.IMAGEKIT_PRIVATE_KEY = 'test-private-key';
+  process.env.DATABASE_URL = 'postgres://test:test@localhost/test';
+  process.env.IMAGEKIT_PRIVATE_KEY = 'test-private-key';
   process.env.IMAGEKIT_URL_ENDPOINT = 'https://ik.imagekit.io/test';
 
   delete process.env.NEON_AUTH_JWKS_URL;
@@ -85,12 +87,12 @@ try {
   }
 
   const png = Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]).toString('base64');
-  async function upload(jwt) {
+  async function upload(jwt, dependencies = { consumeQuota: async () => true }) {
     return civicUpload.handler({
       httpMethod: 'POST',
       headers: { authorization: 'Bearer ' + jwt },
       body: JSON.stringify({ mimeType: 'image/png', fileBase64: png })
-    });
+    }, dependencies);
   }
 
   const accepted = await upload(token());
@@ -120,7 +122,7 @@ try {
     httpMethod: 'POST',
     headers: { authorization: 'Bearer ' + token(), origin: allowedOrigin },
     body: JSON.stringify({ mimeType: 'image/png', fileBase64: png })
-  });
+  }, { consumeQuota: async () => true });
   assert.equal(allowed.statusCode, 200, 'Uploads from the production origin must succeed');
   assert.equal(allowed.headers['Access-Control-Allow-Origin'], allowedOrigin);
 
@@ -143,8 +145,9 @@ try {
   assert.equal(cors.originAllowed('https://asmaulhusnal.other.netlify.app'), false);
 
   let limited = 0;
+  let quotaCalls = 0;
   for (let i = 0; i < 12; i++) {
-    const response = await upload(token());
+    const response = await upload(token(), { consumeQuota: async () => ++quotaCalls <= 8 });
     if (response.statusCode === 429) limited++;
   }
   assert.ok(limited > 0, 'Repeated authenticated uploads must be rate-limited');
