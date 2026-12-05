@@ -7,6 +7,7 @@ const migration = readFileSync(new URL('../db/migrations/006_civic_security_hard
 const desktop = readFileSync(new URL('../desktop/main.js', import.meta.url), 'utf8');
 const headers = readFileSync(new URL('../web/_headers', import.meta.url), 'utf8');
 const appHtml = readFileSync(new URL('../web/app.html', import.meta.url), 'utf8');
+const islandAndroid = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/IslandOverlayService.kt', import.meta.url), 'utf8');
 
 assert.ok(envSource.includes('NEON_PREVIEW_DATABASE_URL'), 'Preview must use a separate server-side database URL');
 assert.ok(envSource.includes('NEON_PREVIEW_AUTH_BASE_URL'), 'Preview must use a separate auth endpoint');
@@ -20,6 +21,9 @@ assert.ok(migration.includes('user_hits <= 8 and ip_hits <= 20'), 'Database quot
 assert.ok(desktop.includes('function isTrustedIpc(event)'), 'Electron IPC must validate its sender');
 assert.ok(desktop.includes("parsed.protocol !== 'file:'"), 'Electron IPC must reject remote senders');
 assert.ok(desktop.includes('event.senderFrame !== event.sender.mainFrame'), 'Electron IPC must reject child frames');
+assert.ok(islandAndroid.includes('s.allowContentAccess = false'), 'Android Island WebView must not load content-provider URLs');
+assert.ok(islandAndroid.includes('assetPath.startsWith("/android_asset/public/")'), 'Android Island WebView must be restricted to its bundled public asset directory');
+assert.ok(islandAndroid.includes('it == ".."'), 'Android Island WebView must reject path traversal');
 assert.ok(headers.includes("style-src-attr 'unsafe-inline'"), 'CSP must explicitly permit the app’s existing style attributes');
 assert.ok(appHtml.includes("style-src-attr 'unsafe-inline'"), 'Meta CSP must match the deployed header policy');
 assert.ok(appHtml.includes('https://api.github.com'), 'Meta CSP must allow the app’s GitHub API update check');
