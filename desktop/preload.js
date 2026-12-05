@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('asmaDesktop', {
   cursor: () => ipcRenderer.invoke('cursor'),
   ignore: v => ipcRenderer.send('ignore', !!v),
   show: () => ipcRenderer.send('show'),
+  resize: (mode, page) => ipcRenderer.send('resize', String(mode || ''), Number.isInteger(page) ? page : 0),
   openApp: () => ipcRenderer.send('openApp'),
   openUrl: u => ipcRenderer.send('openUrl', String(u || '')),
   holdAwake: on => ipcRenderer.send('holdAwake', !!on),
