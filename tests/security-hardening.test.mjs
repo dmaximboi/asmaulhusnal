@@ -73,6 +73,7 @@ assert.ok(civicScript.includes("location.protocol==='capacitor:'"), 'Native apps
 assert.ok(readFileSync(new URL('../netlify/functions/_cors.js', import.meta.url), 'utf8').includes("url.origin === 'https://localhost'"), 'The Capacitor Android origin must be allowed to fetch Civic configuration');
 assert.ok(readFileSync(new URL('../capacitor.config.json', import.meta.url), 'utf8').includes('"androidScheme": "https"'), 'Android auth origin must remain https://localhost');
 assert.ok(readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/MainActivity.java', import.meta.url), 'utf8').includes('registerPlugin(GoogleCredentialPlugin.class)'), 'Android must register the native Google Credential Manager plugin');
+assert.ok(readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/GoogleCredentialPlugin.java', import.meta.url), 'utf8').includes('error.getClass().getSimpleName()'), 'Android must surface the specific Google Credential Manager failure for diagnosis');
 assert.ok(readFileSync(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8').includes('android:launchMode="singleTask"'), 'Capacitor Android activity must preserve a single native auth activity');
 
 assert.ok(appSource.includes('const APP_BUILD = 23;'), 'Shared app update code must advance when shipping the Windows release');
