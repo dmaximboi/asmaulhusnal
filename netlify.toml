@@ -8,15 +8,15 @@
 [functions]
   directory = "netlify/functions"
 
-# Pretty URL plus an explicit rewrite so /civic works even if Pretty URLs are off.
+# Serve pretty paths as the html files. Do not 301 /docs/ to /docs; that loops with Netlify slash rules.
 [[redirects]]
-  from = "/civic/"
-  to = "/civic"
-  status = 301
+  from = "/civic"
+  to = "/civic.html"
+  status = 200
   force = true
 
 [[redirects]]
-  from = "/civic"
+  from = "/civic/"
   to = "/civic.html"
   status = 200
   force = true
@@ -28,13 +28,13 @@
   force = true
 
 [[redirects]]
-  from = "/docs/"
-  to = "/docs"
-  status = 301
+  from = "/docs"
+  to = "/docs.html"
+  status = 200
   force = true
 
 [[redirects]]
-  from = "/docs"
+  from = "/docs/"
   to = "/docs.html"
   status = 200
   force = true
