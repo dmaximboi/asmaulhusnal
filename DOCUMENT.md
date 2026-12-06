@@ -74,8 +74,9 @@ If Credential Manager or Play Services never returns a token, Neon never sees a 
 Android OAuth client (same Google Cloud project as the Web client):
 
 - Package: `online.digital26.asmaclock`
-- Release SHA-1: `0D:BB:4B:B8:F7:66:0A:D5:87:B2:3D:35:54:C2:1C:E8:C1:EE:70:B7`
-- Also register Play App Signing SHA-1 if distributing through Play
+- Release SHA-1: `0D:BB:4B:B8:F7:66:0A:D5:87:B2:3D:35:54:C2:1C:E8:C1:EE:70:B7` (Google Cloud Android OAuth client still requires this field)
+- Release SHA-256: `5F:0D:2B:58:2E:A0:48:BB:65:B5:F5:DE:3D:28:05:9D:20:BB:34:D5:4C:DC:3C:D1:D2:34:48:FF:3D:55:16:A0` (Play App Signing, Play Integrity, and newer Google APIs)
+- Also register Play App Signing fingerprints if distributing through Play
 - Pass the Web client ID as `webClientId`. Never put the Android client ID there. Never put a client secret in the APK.
 
 Trusted origins must include the production site and `https://localhost`.
