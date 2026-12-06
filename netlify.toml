@@ -10,13 +10,13 @@
 
 # Pretty URL plus an explicit rewrite so /civic works even if Pretty URLs are off.
 [[redirects]]
-  from = "/civic"
-  to = "/civic.html"
-  status = 200
+  from = "/civic/"
+  to = "/civic"
+  status = 301
   force = true
 
 [[redirects]]
-  from = "/civic/"
+  from = "/civic"
   to = "/civic.html"
   status = 200
   force = true
@@ -28,13 +28,13 @@
   force = true
 
 [[redirects]]
-  from = "/docs"
-  to = "/docs.html"
-  status = 200
+  from = "/docs/"
+  to = "/docs"
+  status = 301
   force = true
 
 [[redirects]]
-  from = "/docs/"
+  from = "/docs"
   to = "/docs.html"
   status = 200
   force = true

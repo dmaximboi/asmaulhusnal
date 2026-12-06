@@ -80,6 +80,8 @@ Android OAuth client (same Google Cloud project as the Web client):
 
 Trusted origins must include the production site and `https://localhost`.
 
+Do not add `http://localhost` or `https://localhost` as a Google Cloud OAuth redirect URI. Google’s redirect URI is Neon’s callback (`.../neondb/auth/callback/google`). Android does not use a browser redirect. If Google opens a neonauth hostname and then fails to load, the app was using website OAuth against a missing `/civic` page. The APK must exchange an ID token in place. `https://localhost` belongs on Neon Auth trusted origins only.
+
 ### After a real session
 
 `getSession()` must return a user. Civic paints the name instead of Guest, shows Sign out, and can call owner RPCs (`directory_my_profile`, `directory_save_profile`) and Data API queries with the JWT. Image uploads go through a Netlify function that verifies that JWT. Moderators are not auto-created: emails live in `directory_admin_email_allowlist` on Neon, plus `directory_admins`.

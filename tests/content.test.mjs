@@ -189,7 +189,7 @@ assert.ok(islandSource.includes('function finishIslandGesture'), 'Island swipe n
 assert.ok(islandSource.includes('mode === \'e\' && dy > 32'), 'Swiping up should move to the next Island page');
 assert.ok(islandCss.includes('touch-action:none'), 'Island must accept touch swipes without browser gesture interception');
 assert.ok(appCss.includes('.game-trace-grid.word-search .game-cell'), 'Word-search tiles must be compact');
-assert.ok(sw.includes('asma-v70'), 'Offline cache must refresh after the game and Island changes');
+assert.ok(sw.includes('asma-v71'), 'Offline cache must refresh after the game and Island changes');
 
 
 const adhkarContext = { window: {} };
@@ -222,7 +222,7 @@ assert.match(adhkar.find(item => item.id === 30).note, /da.if|weak/i, 'The weak 
 assert.match(adhkar.find(item => item.id === 15).note, /fabricated|weak/i, 'Unverified wording must not be presented as authenticated');
 assert.ok(html.includes('<script src="adhkar.js"></script>'), 'The app must load the adhkar collection');
 assert.ok(sw.includes("'adhkar.js'"), 'The service worker must cache adhkar data offline');
-assert.ok(sw.includes('asma-v70'), 'Offline cache must refresh after adding the adhkar collection');
+assert.ok(sw.includes('asma-v71'), 'Offline cache must refresh after adding the adhkar collection');
 assert.ok(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8').includes("duaTab === 'morning' || duaTab === 'evening'"), 'Both morning and evening tabs must render the adhkar collection');
 
 
@@ -239,7 +239,7 @@ assert.ok(desktopMain.includes('contextIsolation: true') && desktopMain.includes
 assert.ok(appSource.includes("tab === 'civic'") && appSource.includes('civic.html') && appSource.includes('window.AsmaBack'), 'The header Civic page must return to Asma Clock on hardware back');
 assert.ok(appSource.includes('sourceHisnLink') && appSource.includes('sourceDorarLink') && appSource.includes('Dua & Adhkar App'), 'Settings must credit the Qur’an, hadith, Hisn al-Muslim, grading and Dua & Adhkar app sources');
 assert.ok(appSource.includes('aboutTitle') && appSource.includes('aboutBody') && appSource.includes('about-app'), 'Settings must include a multilingual About Asma Clock section before the source credits');
-assert.ok(sw.includes("'civic.js'") && sw.includes("'civic.html'") && sw.includes("'civic.css'") && sw.includes('asma-v70') && sw.includes('vendor/leaflet/leaflet.js') && sw.includes('vendor/neon-js.js') && sw.includes('icons/civic-logo.jpg'), 'Civic client, map assets and standalone landing page must be cached and invalidate the previous offline cache');
+assert.ok(sw.includes("'civic.js'") && sw.includes("'civic.html'") && sw.includes("'civic.css'") && sw.includes('asma-v71') && sw.includes('vendor/leaflet/leaflet.js') && sw.includes('vendor/neon-js.js') && sw.includes('icons/civic-logo.jpg'), 'Civic client, map assets and standalone landing page must be cached and invalidate the previous offline cache');
 
 const rootPackage = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const desktopPackage = JSON.parse(readFileSync(new URL('../desktop/package.json', import.meta.url), 'utf8'));
@@ -350,6 +350,8 @@ assert.ok(civicLanding.includes('icons/civic-logo.jpg') && civicLanding.includes
 const landingHome = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
 assert.ok(landingHome.includes('href="/civic"') && !html.includes('admin.html') && !html.includes('Moderator'), 'Asma Clock home must expose Civic without moderator shortcut');
 assert.ok(landingHome.includes('id="features"') && !landingHome.includes('id="soon"') && !landingHome.includes('soon-grid') && landingHome.includes('feat-grid') && landingHome.includes('featCivicH') && landingHome.includes('featLearnH') && landingHome.includes('featRootsH') && landingHome.includes('featClockH') && landingHome.includes('featGamesH') && landingHome.includes('href="/docs"'), 'The landing page must list the shipped catalogue (clock, Civic, games, Learn, roots) with a Docs link and no Soon block');
+assert.ok(landingHome.includes('class="home-tabs"') && landingHome.includes('href="/civic"') && landingHome.includes('navClock'), 'The landing home tabs must keep Civic visible on phones');
+assert.ok(!existsSync(new URL('../web/civic/index.html', import.meta.url)), 'A civic/ folder must not shadow the /civic rewrite');
 const docsPage = readFileSync(new URL('../web/docs.html', import.meta.url), 'utf8');
 assert.ok(docsPage.includes('docs.js') && docsPage.includes('id="civic"') && docsPage.includes('id="sign"'), 'Public /docs must explain Civic and Google sign-in without inline scripts');
 assert.ok(redirects.includes('/docs') && redirects.includes('/docs.html'), 'Netlify must rewrite /docs to docs.html');

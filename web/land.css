@@ -44,6 +44,15 @@ p{margin:0;line-height:1.55}
 .nav-links a:hover{color:var(--ink)}
 .nav .langs{margin:0}
 .nav .btn.sm{padding:8px 14px;font-size:14px;border-radius:999px}
+.home-tabs{
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:center;
+  padding:10px 16px;background:var(--paper);border-bottom:1px solid var(--line);
+}
+.home-tabs a{
+  text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);
+  border-radius:999px;padding:8px 16px;font-size:14px;
+}
+.home-tabs a:hover{border-color:var(--teal);color:var(--teal-ink)}
 
 .langs{display:flex;gap:6px}
 .langs button{
@@ -239,7 +248,7 @@ html[dir=rtl] .nav-links{margin-inline-start:0;margin-inline-end:auto}
   .hero,.split,.feat-grid{grid-template-columns:1fr}
   .split.rev .copy,.split.rev .stage{order:unset}
   .nav{flex-wrap:wrap;padding:10px 16px}
-  .nav-links{display:none}
+  .nav-links{display:flex;flex-wrap:wrap;gap:10px 14px;width:100%;order:3;margin:8px 0 0;justify-content:flex-start}
   .nav .langs{margin-inline-start:auto}
   .hero{min-height:0;padding-top:28px}
   .band{padding:64px 20px}

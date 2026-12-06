@@ -511,7 +511,7 @@
         return;
       }
       if (window.asmaDesktop && typeof window.asmaDesktop.openUrl==='function') {
-        window.asmaDesktop.openUrl('https://asmaulhusnal.netlify.app/civic#directory');
+        window.asmaDesktop.openUrl(SITE + '/civic');
         status(t('nativeAuth'));
         return;
       }
@@ -519,9 +519,12 @@
         throw new Error('signIn');
       }
       if (!client.auth || typeof client.auth.signInWithOAuth !== 'function') throw new Error('signIn');
+      const returnTo = (NETLIFY_HOST || location.hostname === 'asmaulhusnal.app')
+        ? (location.origin + '/civic')
+        : (SITE + '/civic');
       const result=await client.auth.signInWithOAuth({
         provider:'google',
-        options:{redirectTo:window.location.href}
+        options:{redirectTo:returnTo, skipBrowserRedirect:false}
       });
       if (result && result.error) throw result.error;
     } catch (err) { hideFault(err); status(signInStatus(err),true); }

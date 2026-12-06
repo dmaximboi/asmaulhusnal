@@ -1,5 +1,5 @@
 /* Service worker: versioned offline shell + notification display */
-const CACHE = 'asma-v70';
+const CACHE = 'asma-v71';
 const CORE_ASSETS = [
   'index.html', 'land.css', 'land.js', 'boot.js', 'docs.html', 'docs.js',
   'app.html', 'style.css', 'app.js', 'dial.js', 'core.js', 'content.js',
@@ -61,7 +61,8 @@ self.addEventListener('fetch', event => {
       ? requestUrl.pathname.slice(scopePath.length)
       : requestUrl.pathname.split('/').pop();
     const normalizedPath = relativePath.replace(/^\/+|\/+$/g, '');
-    const cacheKey = normalizedPath === 'civic' ? 'civic.html' : (normalizedPath || 'index.html');
+    const prettyPage = normalizedPath === 'civic' ? 'civic.html' : (normalizedPath === 'docs' ? 'docs.html' : '');
+    const cacheKey = prettyPage || (normalizedPath || 'index.html');
     const isApp = /(^|\/)app\.html$/.test(requestUrl.pathname);
 
     event.respondWith((async () => {
@@ -71,6 +72,11 @@ self.addEventListener('fetch', event => {
           const copy = response.clone();
           const cache = await caches.open(CACHE);
           try { await cache.put(cacheKey, copy); } catch { /* keep the live response even if caching fails */ }
+        }
+        if (response && (response.status === 404 || response.status >= 500) && prettyPage) {
+          const fileUrl = new URL(prettyPage, self.registration.scope).href;
+          const file = await fetch(fileUrl, { cache: 'no-store' });
+          if (file && file.ok) return file;
         }
         if (response && response.status >= 500) {
           const cached = await caches.match(cacheKey, { ignoreSearch: true });

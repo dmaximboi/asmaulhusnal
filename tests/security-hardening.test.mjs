@@ -73,7 +73,7 @@ assert.ok(appSource.includes("return 'civic.html'") && appSource.includes("hostn
 assert.ok(civicPage.includes("style-src-attr 'unsafe-inline'"), 'Civic CSP must permit its existing style attributes');
 assert.ok(civicScript.includes("signInWithIdToken({provider:'google',token:credential.idToken,nonce:nonce})"), 'Android must exchange its Google ID token directly with Neon Auth instead of relying on a browser redirect');
 assert.ok(civicScript.includes('SupabaseAuthAdapter'), 'Civic Neon client must use the adapter that creates neon_auth users and sessions');
-assert.ok(civicScript.includes("options:{redirectTo:window.location.href}"), 'Browser OAuth must retain an explicit web callback URL');
+assert.ok(civicScript.includes("options:{redirectTo:returnTo, skipBrowserRedirect:false}"), 'Browser OAuth must return to the public /civic page, not a localhost or Neon Auth URL');
 assert.ok(civicScript.includes("location.protocol==='capacitor:'"), 'Native apps must not accidentally fall through to browser OAuth redirects');
 assert.ok(readFileSync(new URL('../netlify/functions/_cors.js', import.meta.url), 'utf8').includes("url.origin === 'https://localhost'"), 'The Capacitor Android origin must be allowed to fetch Civic configuration');
 assert.ok(readFileSync(new URL('../capacitor.config.json', import.meta.url), 'utf8').includes('"androidScheme": "https"'), 'Android auth origin must remain https://localhost');
@@ -92,7 +92,7 @@ assert.ok(islandAndroid.includes('it == ".."'), 'Android Island WebView must rej
 assert.ok(headers.includes("style-src-attr 'unsafe-inline'"), 'CSP must explicitly permit the app’s existing style attributes');
 assert.ok(appHtml.includes("style-src-attr 'unsafe-inline'"), 'Meta CSP must match the deployed header policy');
 assert.ok(appHtml.includes('https://api.github.com'), 'Meta CSP must allow the app’s GitHub API update check');
-assert.ok(serviceWorker.includes("const CACHE = 'asma-v70'"), 'Offline cache must be versioned');
+assert.ok(serviceWorker.includes("const CACHE = 'asma-v71'"), 'Offline cache must be versioned');
 for (const asset of ['island.html', 'island.css', 'island.js', 'android-bridge.js', 'audio/adhan-1.m4a', 'civic.html', 'civic-review-portal.js']) {
   assert.ok(serviceWorker.includes(`'${asset}'`), `Offline cache must include ${asset}`);
 }
