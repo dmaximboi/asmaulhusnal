@@ -1,0 +1,29 @@
+name: Deploy Netlify
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Publish web/ to Netlify production
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          if [ -z "$NETLIFY_AUTH_TOKEN" ] || [ -z "$NETLIFY_SITE_ID" ]; then
+            echo "Add GitHub Actions secrets NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID, or Trigger deploy in the Netlify UI. Live asmaulhusnal.netlify.app is not this git tree until that happens."
+            exit 1
+          fi
+          npx --yes netlify-cli deploy --dir=web --functions=netlify/functions --prod --site="$NETLIFY_SITE_ID" --message="$GITHUB_SHA"

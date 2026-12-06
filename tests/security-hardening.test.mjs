@@ -92,7 +92,7 @@ assert.ok(islandAndroid.includes('it == ".."'), 'Android Island WebView must rej
 assert.ok(headers.includes("style-src-attr 'unsafe-inline'"), 'CSP must explicitly permit the app’s existing style attributes');
 assert.ok(appHtml.includes("style-src-attr 'unsafe-inline'"), 'Meta CSP must match the deployed header policy');
 assert.ok(appHtml.includes('https://api.github.com'), 'Meta CSP must allow the app’s GitHub API update check');
-assert.ok(serviceWorker.includes("const CACHE = 'asma-v71'"), 'Offline cache must be versioned');
+assert.ok(serviceWorker.includes("const CACHE = 'asma-v72'"), 'Offline cache must be versioned');
 for (const asset of ['island.html', 'island.css', 'island.js', 'android-bridge.js', 'audio/adhan-1.m4a', 'civic.html', 'civic-review-portal.js']) {
   assert.ok(serviceWorker.includes(`'${asset}'`), `Offline cache must include ${asset}`);
 }

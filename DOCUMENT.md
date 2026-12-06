@@ -29,7 +29,7 @@ Downloads: Android APK and Windows installer from GitHub Releases. The website c
 ## How the website is laid out
 
 - `/` landing page: what the product is, downloads, and every shipped feature.
-- `/docs` this documentation for readers.
+- `/docs` this documentation for readers. Netlify rewrites `/docs` to `docs.html`.
 - `/app.html` the full clock app (also opened from the landing Open in this browser control).
 - `/civic` the Civic directory. Netlify rewrites `/civic` to `civic.html`.
 - Settings inside the app: language, calculation method, location, sound, updates, About, and a bug report that posts to the Civic review workspace.
@@ -109,9 +109,11 @@ desktop/             Electron. desktop/app is generated and gitignored.
 netlify/functions/   Serverless API.
 db/migrations/       Postgres.
 tests/               Node tests. Run npm test.
-.github/workflows/   Android and Windows cloud builds.
+.github/workflows/   Android, Windows, and Netlify production deploys.
 DOCUMENT.md          This file. The only Markdown file in git.
 ```
+
+GitHub `main` is the source of the website. Netlify must publish the `web/` folder from this repository, production branch `main`, with auto publishing on. If `https://asmaulhusnal.netlify.app/version.json` shows an older `apkCode` than git, the live site is frozen: open Netlify Deploys and Trigger deploy. `/docs` and `/civic` return 404 until that publish finishes. To deploy from GitHub Actions, set repository secrets `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`.
 
 Do not rename globals `AsmaData`, `AsmaCore`, `NAMES`, or the key `asma.v1`.
 
