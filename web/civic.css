@@ -24,13 +24,16 @@
 .civic-account .civic-person{stroke:#e8e0d4}
 .civic-account.on{border-color:#d4b15a;background:#3a3228}
 .civic-main{width:min(720px,calc(100% - 28px));margin:auto}
-.civic-intro{padding:8px 0 18px}
-.civic-welcome h1{font-size:clamp(28px,7vw,36px);font-weight:700;letter-spacing:-.04em;margin:0 0 8px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.civic-intro p,.civic-welcome p{margin:0;color:var(--civic-muted);font-size:14px;line-height:1.55;max-width:36em}
-.civic-chips{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.civic-chips::-webkit-scrollbar{display:none}
-.civic-chips a,.civic-chips button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:72px;padding:8px 6px;border:0;background:transparent;color:#d8d0c4;font:12px var(--sans);text-decoration:none;cursor:pointer}
-.civic-chips svg{width:38px;height:38px;padding:8px;border-radius:50%;background:#2a241c;border:1px solid var(--civic-line);fill:none;stroke:#d4b15a;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.civic-intro{padding:8px 0 12px}
+.civic-welcome{
+  background:#c9a882;color:#161410;border-radius:18px;padding:18px 18px 16px;
+}
+.civic-welcome h1{font-size:clamp(26px,6.5vw,34px);font-weight:700;letter-spacing:-.04em;margin:0 0 8px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:#161410}
+.civic-intro p,.civic-welcome p{margin:0;color:#4a3728;font-size:14px;line-height:1.55;max-width:none}
+.civic-chips{display:flex;width:100%;gap:6px;overflow:visible;padding:4px 0 16px}
+.civic-chips a,.civic-chips button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 2px;border:0;background:transparent;color:#d8d0c4;font:12px/1.2 var(--sans);text-align:center;text-decoration:none;cursor:pointer}
+.civic-chips span{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.civic-chips svg{width:40px;height:40px;padding:8px;border-radius:50%;background:#2a241c;border:1px solid var(--civic-line);fill:none;stroke:#d4b15a;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .civic-chips a:nth-child(1) svg,.civic-chips button:nth-child(1) svg,
 .civic-chips button:nth-child(2) svg,
 .civic-chips button:nth-child(3) svg,
