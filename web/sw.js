@@ -1,7 +1,7 @@
 /* Service worker: versioned offline shell + notification display */
-const CACHE = 'asma-v65';
+const CACHE = 'asma-v70';
 const CORE_ASSETS = [
-  'index.html', 'land.css', 'land.js', 'boot.js',
+  'index.html', 'land.css', 'land.js', 'boot.js', 'docs.html', 'docs.js',
   'app.html', 'style.css', 'app.js', 'dial.js', 'core.js', 'content.js',
   'rabbana.js', 'adhkar.js', 'learn-salah.js', 'names.js', 'games.js',
   'island.html', 'island.css', 'island.js', 'island-themes.js', 'android-bridge.js',

@@ -2,7 +2,7 @@
 description: Asma Clock project rules
 alwaysApply: true
 ---
-Read docs/PROJECT.md first and follow it. Key rules:
+Read DOCUMENT.md first and follow it. Key rules:
 - web/ is plain HTML, CSS and vanilla JS only. No frameworks, no npm packages, no inline or external scripts (CSP).
 - Ship features for web (Netlify), Android (Capacitor 6), and Windows (Electron). Do not treat browser-only success as complete.
 - desktop/app is generated from web/. Never edit it by hand.

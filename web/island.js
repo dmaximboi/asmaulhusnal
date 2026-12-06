@@ -234,10 +234,31 @@ function apply() {
   renderActive();
   if (desk && desk.resize) desk.resize(mode, cur);
 }
-function expand(p) { mode = 'e'; cur = p || 0; apply(); noteTouch(); }
+function expand(p) {
+  mode = 'e';
+  cur = p || 0;
+  apply();
+  if (hover) {
+    clearTimeout(collapseT);
+    collapseT = 0;
+    return;
+  }
+  noteTouch();
+}
 function collapse() {
   if (wantPlay) return;
-  mode = 'c'; alertItem = null; clearTimeout(alertT); clearTimeout(collapseT); collapseT = 0; cur = 0; resetCal(); apply();
+  mode = 'c';
+  alertItem = null;
+  hover = false;
+  clearTimeout(alertT);
+  clearTimeout(collapseT);
+  clearTimeout(dwellT);
+  collapseT = 0;
+  dwellT = 0;
+  cur = 0;
+  resetCal();
+  apply();
+  setIgnore(true);
 }
 function go(d) {
   if (mode !== 'e') return;
@@ -248,7 +269,12 @@ function go(d) {
 }
 
 /* ---------- hover detection ---------- */
-function setIgnore(v) { if (ignoring === v) return; ignoring = v; if (desk) desk.ignore(v); }
+function setIgnore(v) {
+  if (desk && typeof desk.onHover === 'function') return;
+  if (ignoring === v) return;
+  ignoring = v;
+  if (desk) desk.ignore(v);
+}
 function collapseWait() {
   return (desk && desk.noCursor) ? 3000 : 280;
 }
@@ -267,10 +293,15 @@ function noteTouch() {
   hover = false;
   scheduleCollapse();
 }
+function pointInIsland(p) {
+  const r = isl.getBoundingClientRect();
+  const pad = mode === 'c' ? 6 : 4;
+  return p.x >= r.left - pad && p.x <= r.right + pad && p.y >= r.top - pad && p.y <= r.bottom + pad;
+}
 function setHover(inside) {
   if (inside) {
-    setIgnore(false);
     hover = true;
+    setIgnore(false);
     clearTimeout(collapseT);
     collapseT = 0;
     if (mode === 'c' && !dwellT) dwellT = setTimeout(() => { dwellT = 0; if (hover && mode === 'c') expand(0); }, 140);
@@ -283,11 +314,13 @@ function setHover(inside) {
   hover = false;
   clearTimeout(dwellT);
   dwellT = 0;
-  setIgnore(true);
+  if (mode === 'c') setIgnore(true);
   if ((wasInside || !collapseT) && (mode === 'e' || mode === 'al')) scheduleCollapse();
 }
 const selfTestMode = new URLSearchParams(location.search).get('selftest') === '1';
-if (desk && typeof desk.cursor === 'function' && !desk.noCursor && !selfTestMode) {
+if (desk && typeof desk.onHover === 'function' && !selfTestMode) {
+  desk.onHover(inside => setHover(inside));
+} else if (desk && typeof desk.cursor === 'function' && !desk.noCursor && !selfTestMode) {
   setInterval(async () => {
     try {
       const p = await desk.cursor();
@@ -295,8 +328,7 @@ if (desk && typeof desk.cursor === 'function' && !desk.noCursor && !selfTestMode
       setHover(p.x >= r.left - pad4 && p.x <= r.right + pad4 && p.y >= r.top - pad4 && p.y <= r.bottom + pad4);
     } catch (e) { /* ignore */ }
   }, 90);
-}
-if (!desk || !desk.noCursor) {
+} else if (!desk || !desk.noCursor) {
   isl.addEventListener('mouseenter', () => setHover(true));
   isl.addEventListener('mouseleave', () => setHover(false));
 }
@@ -702,7 +734,7 @@ if (S.fresh && desk) dailyCheck(true);
 apply();
 tick(true);
 setInterval(() => tick(false), 1000);
-if (desk) desk.ignore(true);
+if (desk && typeof desk.onHover !== 'function') desk.ignore(true);
 
 /* test hooks */
 window.__island = {

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const context = { window: {} };
@@ -114,11 +114,72 @@ const crossCounts = Array.from({ length: 100 }, (_, index) => crossPlacementCoun
 assert.ok(Math.min(...crossCounts) >= 32, 'Each of the first 100 generated Word Cross levels must contain at least 32 words');
 assert.equal(crossCounts[0], 32, 'The first Word Cross level should start with 32 words');
 assert.equal(crossCounts[99], 50, 'Word Cross should scale up to 50 words by level 100');
+function crossDiagCount(levelNumber) {
+  const bank = games.words.filter(word => word && word.id != null && Array.from(word.letters || '').length >= 3 && Array.from(word.letters || '').length <= 8);
+  const size = Math.min(22, 18 + Math.floor((levelNumber - 1) / 25)), grid = Array.from({ length: size }, () => Array(size).fill(''));
+  const dirs = [[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]];
+  const diagDirs = [[1,1],[1,-1],[-1,1],[-1,-1]];
+  const seed = (levelNumber * 7919 + 104729) >>> 0;
+  const targetCount = Math.min(50, 32 + Math.floor((levelNumber - 1) / 10) * 2);
+  const chosen = seededShuffle(bank, seed).slice(0, Math.min(targetCount, bank.length)).sort((a,b) => Array.from(b.letters).length - Array.from(a.letters).length);
+  const placedIds = {};
+  let diag = 0;
+  function tryPlace(word, wordIndex, dirList, salt) {
+    if (placedIds[word.id]) return false;
+    const chars = Array.from(word.letters);
+    for (let attempt = 0; attempt < 900; attempt++) {
+      const direction = seededShuffle(dirList, seed + wordIndex * 131 + attempt + salt)[0];
+      const row = (Math.imul(seed + wordIndex * 97 + attempt * 17, 1664525) >>> 0) % size;
+      const col = (Math.imul(seed + wordIndex * 193 + attempt * 31, 1013904223) >>> 0) % size;
+      const endRow = row + direction[0] * (chars.length - 1), endCol = col + direction[1] * (chars.length - 1);
+      if (endRow < 0 || endRow >= size || endCol < 0 || endCol >= size) continue;
+      let valid = true;
+      for (let j = 0; j < chars.length; j++) {
+        const rr = row + direction[0] * j, cc = col + direction[1] * j;
+        if (grid[rr][cc] && grid[rr][cc] !== chars[j]) { valid = false; break; }
+      }
+      if (!valid) continue;
+      for (let j = 0; j < chars.length; j++) grid[row + direction[0] * j][col + direction[1] * j] = chars[j];
+      placedIds[word.id] = true;
+      if (direction[0] !== 0 && direction[1] !== 0) diag++;
+      return true;
+    }
+    return false;
+  }
+  const minDiag = Math.max(8, Math.ceil(targetCount * 0.3));
+  let diagPlaced = 0;
+  chosen.forEach((word, wordIndex) => {
+    if (diagPlaced >= minDiag) return;
+    if (tryPlace(word, wordIndex, diagDirs, 3)) diagPlaced++;
+  });
+  chosen.forEach((word, wordIndex) => { tryPlace(word, wordIndex, dirs, 0); });
+  return diag;
+}
+assert.ok(crossDiagCount(1) >= 8, 'Level 1 Word Cross must include diagonal words');
+assert.ok(crossDiagCount(10) >= 8, 'Later Word Cross levels must keep diagonal words');
 assert.ok(gameSource.includes('Math.min(50, 32 + Math.floor((n - 1) / 10) * 2)') && gameSource.includes('Math.min(22, 18 + Math.floor((n - 1) / 25))'), 'Word Cross word count and grid size must scale with level');
 
 assert.ok(gameSource.includes('lv.grid'), 'Word Cross should render a full letter-search grid');
 assert.ok(gameSource.includes('const dirs = [[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]]'), 'Word placement must support horizontal, vertical and diagonal directions');
-assert.ok(gameSource.includes('const twice = 2 * error') && gameSource.includes('Pointer events can skip cells'), 'Fast finger movement must interpolate skipped Word Cross cells');
+assert.ok(gameSource.includes('minDiag') && gameSource.includes('diagDirs') && gameSource.includes("dir: slant ? 'd'"), 'Each Word Cross level must place a block of diagonal words');
+assert.ok(gameSource.includes('function showHitPop') && gameSource.includes('gameWordOk') && gameSource.includes('game-hit-layer'), 'A found Word Cross word must show a correct popup');
+assert.ok(gameSource.includes('function cellsOnSegment') && gameSource.includes('ar !== ac') && gameSource.includes('game-trace-lines'), 'Word Cross must lock traces to a straight line and draw a matching stroke');
+assert.ok(gameSource.includes('sameKeys(keys, path)') && gameSource.includes("p.dir === 'd'"), 'A Word Cross match must follow the placed path, including diagonal words');
+function cellsOnSegment(fromKey, toKey) {
+  const a = fromKey.split(',').map(Number), b = toKey.split(',').map(Number);
+  const dr = b[0] - a[0], dc = b[1] - a[1];
+  const ar = Math.abs(dr), ac = Math.abs(dc);
+  if (ar === 0 && ac === 0) return [fromKey];
+  if (ar !== 0 && ac !== 0 && ar !== ac) return null;
+  const n = Math.max(ar, ac), keys = [];
+  for (let i = 0; i <= n; i++) keys.push((a[0] + dr / n * i) + ',' + (a[1] + dc / n * i));
+  return keys;
+}
+assert.deepEqual(cellsOnSegment('0,0', '0,3'), ['0,0', '0,1', '0,2', '0,3']);
+assert.deepEqual(cellsOnSegment('0,0', '3,0'), ['0,0', '1,0', '2,0', '3,0']);
+assert.deepEqual(cellsOnSegment('0,0', '3,3'), ['0,0', '1,1', '2,2', '3,3']);
+assert.deepEqual(cellsOnSegment('2,2', '0,0'), ['2,2', '1,1', '0,0']);
+assert.equal(cellsOnSegment('0,0', '2,3'), null);
 assert.ok(gameSource.includes("k === 'cross' ? 9999"), 'Word Cross should continue beyond the original fixed level pack');
 assert.ok(islandSource.includes("t('stopAdhan')"), 'The Island must expose an explicit Stop Adhan action');
 assert.ok(islandSource.includes('aud.loop = false') && !islandSource.includes('aud.loop = true'), 'Island adhan must play once, not loop');
@@ -128,7 +189,7 @@ assert.ok(islandSource.includes('function finishIslandGesture'), 'Island swipe n
 assert.ok(islandSource.includes('mode === \'e\' && dy > 32'), 'Swiping up should move to the next Island page');
 assert.ok(islandCss.includes('touch-action:none'), 'Island must accept touch swipes without browser gesture interception');
 assert.ok(appCss.includes('.game-trace-grid.word-search .game-cell'), 'Word-search tiles must be compact');
-assert.ok(sw.includes('asma-v65'), 'Offline cache must refresh after the game and Island changes');
+assert.ok(sw.includes('asma-v70'), 'Offline cache must refresh after the game and Island changes');
 
 
 const adhkarContext = { window: {} };
@@ -161,7 +222,7 @@ assert.match(adhkar.find(item => item.id === 30).note, /da.if|weak/i, 'The weak 
 assert.match(adhkar.find(item => item.id === 15).note, /fabricated|weak/i, 'Unverified wording must not be presented as authenticated');
 assert.ok(html.includes('<script src="adhkar.js"></script>'), 'The app must load the adhkar collection');
 assert.ok(sw.includes("'adhkar.js'"), 'The service worker must cache adhkar data offline');
-assert.ok(sw.includes('asma-v65'), 'Offline cache must refresh after adding the adhkar collection');
+assert.ok(sw.includes('asma-v70'), 'Offline cache must refresh after adding the adhkar collection');
 assert.ok(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8').includes("duaTab === 'morning' || duaTab === 'evening'"), 'Both morning and evening tabs must render the adhkar collection');
 
 
@@ -178,7 +239,7 @@ assert.ok(desktopMain.includes('contextIsolation: true') && desktopMain.includes
 assert.ok(appSource.includes("tab === 'civic'") && appSource.includes('civic.html') && appSource.includes('window.AsmaBack'), 'The header Civic page must return to Asma Clock on hardware back');
 assert.ok(appSource.includes('sourceHisnLink') && appSource.includes('sourceDorarLink') && appSource.includes('Dua & Adhkar App'), 'Settings must credit the Qur’an, hadith, Hisn al-Muslim, grading and Dua & Adhkar app sources');
 assert.ok(appSource.includes('aboutTitle') && appSource.includes('aboutBody') && appSource.includes('about-app'), 'Settings must include a multilingual About Asma Clock section before the source credits');
-assert.ok(sw.includes("'civic.js'") && sw.includes("'civic.html'") && sw.includes("'civic.css'") && sw.includes('asma-v65') && sw.includes('vendor/leaflet/leaflet.js') && sw.includes('vendor/neon-js.js') && sw.includes('icons/civic-logo.jpg'), 'Civic client, map assets and standalone landing page must be cached and invalidate the previous offline cache');
+assert.ok(sw.includes("'civic.js'") && sw.includes("'civic.html'") && sw.includes("'civic.css'") && sw.includes('asma-v70') && sw.includes('vendor/leaflet/leaflet.js') && sw.includes('vendor/neon-js.js') && sw.includes('icons/civic-logo.jpg'), 'Civic client, map assets and standalone landing page must be cached and invalidate the previous offline cache');
 
 const rootPackage = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const desktopPackage = JSON.parse(readFileSync(new URL('../desktop/package.json', import.meta.url), 'utf8'));
@@ -197,10 +258,10 @@ const installerGuard = readFileSync(new URL('../desktop/build/installer.nsh', im
 assert.ok(installerGuard.includes('CurrentBuildNumber') && installerGuard.includes('17763'), 'The installer must reject Windows builds older than Windows 10 1809');
 const appVersion = JSON.parse(readFileSync(new URL('../web/version.json', import.meta.url), 'utf8'));
 const androidBuild = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
-assert.equal(appVersion.apkCode, 23, 'Web update manifest and Android build code must advance together');
-assert.equal(appVersion.apkName, '1.18', 'The update manifest must expose the new app version');
-assert.ok(androidBuild.includes('versionCode 23') && androidBuild.includes('versionName "1.19"'), 'Android version metadata must match the web update manifest');
-assert.ok(appSource.includes('const APP_BUILD = 23;') && appSource.includes("const APP_NAME = '1.19';"), 'The app runtime must use the same version metadata');
+assert.equal(appVersion.apkCode, 24, 'Web update manifest and Android build code must advance together');
+assert.equal(appVersion.apkName, '1.20', 'The update manifest must expose the new app version');
+assert.ok(androidBuild.includes('versionCode 24') && androidBuild.includes('versionName "1.20"'), 'Android version metadata must match the web update manifest');
+assert.ok(appSource.includes('const APP_BUILD = 24;') && appSource.includes("const APP_NAME = '1.20';"), 'The app runtime must use the same version metadata');
 assert.ok(appSource.includes("return 'civic.html'") && appSource.includes('isNativePlatform'), 'The APK Civic shortcut must open the bundled civic.html file, not a Netlify pretty URL');
 assert.ok(appSource.includes('startQiblaCompass') && appSource.includes('startCompass') && appSource.includes('submitAppReport'), 'Prayer times must use the native compass when present and Settings must post bug reports');
 const redirects = readFileSync(new URL('../web/_redirects', import.meta.url), 'utf8');
@@ -288,7 +349,13 @@ assert.ok(civicLandingCss.includes('.civic-logo-mark') && civicLandingCss.includ
 assert.ok(civicLanding.includes('icons/civic-logo.jpg') && civicLanding.includes('civic-account') && civicLanding.includes('civic-welcome'), 'Civic home must use the Civic logo, Google account control and welcome banner');
 const landingHome = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
 assert.ok(landingHome.includes('href="/civic"') && !html.includes('admin.html') && !html.includes('Moderator'), 'Asma Clock home must expose Civic without moderator shortcut');
-assert.ok(landingHome.includes('id="features"') && !landingHome.includes('id="soon"') && landingHome.includes('featCivicH') && landingHome.includes('featLearnH') && landingHome.includes('featRootsH'), 'The landing page must list shipped features including Civic, Learn and Roots, with no Soon block');
+assert.ok(landingHome.includes('id="features"') && !landingHome.includes('id="soon"') && !landingHome.includes('soon-grid') && landingHome.includes('feat-grid') && landingHome.includes('featCivicH') && landingHome.includes('featLearnH') && landingHome.includes('featRootsH') && landingHome.includes('featClockH') && landingHome.includes('featGamesH') && landingHome.includes('href="/docs"'), 'The landing page must list the shipped catalogue (clock, Civic, games, Learn, roots) with a Docs link and no Soon block');
+const docsPage = readFileSync(new URL('../web/docs.html', import.meta.url), 'utf8');
+assert.ok(docsPage.includes('docs.js') && docsPage.includes('id="civic"') && docsPage.includes('id="sign"'), 'Public /docs must explain Civic and Google sign-in without inline scripts');
+assert.ok(redirects.includes('/docs') && redirects.includes('/docs.html'), 'Netlify must rewrite /docs to docs.html');
+assert.ok(sw.includes("'docs.html'") && sw.includes("'docs.js'"), 'The service worker must cache the public documentation page');
+assert.ok(existsSync(new URL('../DOCUMENT.md', import.meta.url)), 'The repository must keep one public Markdown system document');
+assert.ok(!existsSync(new URL('../README.md', import.meta.url)) && !existsSync(new URL('../docs/PROJECT.md', import.meta.url)) && !existsSync(new URL('../AGENTS.md', import.meta.url)), 'Older Markdown guides must not remain beside DOCUMENT.md');
 
 const civicNativePlugin = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/GoogleCredentialPlugin.java', import.meta.url), 'utf8');
 const civicAdminAllowlist = readFileSync(new URL('../db/migrations/002_civic_admin_email_allowlist.sql', import.meta.url), 'utf8');
@@ -297,8 +364,11 @@ const mainActivity = readFileSync(new URL('../android/app/src/main/java/online/d
 assert.ok(civicNativePlugin.includes('CredentialManager') && civicNativePlugin.includes('GoogleIdTokenCredential'), 'Android Civic auth must use the native Google Credential Manager');
 assert.ok(civicNativePlugin.includes('GetSignInWithGoogleOption'), 'Android Google sign-in must use the explicit Sign in with Google button flow');
 assert.ok(civicSource.includes('signInWithOAuth') && civicSource.includes('signInWithIdToken'), 'Civic must call the neon-js OAuth and ID-token methods, not Better Auth internals');
+assert.ok(civicSource.includes('SupabaseAuthAdapter'), 'Civic must use the neon-js adapter that maps those methods onto Managed Better Auth');
 assert.ok(civicSource.includes('PUBLIC_CIVIC') && civicSource.includes('ep-frosty-poetry-bhy1c2x8'), 'Civic must keep public Neon Auth URLs when civic-config is missing');
 assert.ok(civicNativePlugin.includes('setFilterByAuthorizedAccounts(false)'), 'Native Google sign-in must permit selecting an account not previously authorised');
+assert.ok(civicNativePlugin.includes('return "timeout"') && civicNativePlugin.includes('return "unavailable"') && !civicNativePlugin.includes(', error)'), 'Native Google failures must reject with a short code, never the Play Services exception text');
+assert.ok(civicSource.includes('function signInStatus') && civicSource.includes('signInTimeout') && civicSource.includes('signInUnavailable'), 'Civic must map Google timeout and device-unavailable failures to short user messages');
 assert.ok(civicNativePlugin.includes('civic-review-portal-7m4q9x.html') && civicNativePlugin.includes('Intent.ACTION_VIEW'), 'Native moderator route must remain behind a session gate');
 assert.ok(mainActivity.includes('registerPlugin(GoogleCredentialPlugin.class)'), 'Android must register the native Google credential bridge');
 assert.ok(androidGradle.includes('androidx.credentials:credentials:1.3.0') && androidGradle.includes('googleid:1.1.1'), 'Android must include Credential Manager and Google ID dependencies');
@@ -313,6 +383,9 @@ assert.ok(civicSource.includes("y-startY>72") && civicLanding.includes('civic-ac
 assert.ok(!civicSource.includes("window.addEventListener('error'"), 'Leaflet map zoom must not mark Civic unavailable through window error');
 assert.ok(readFileSync(new URL('../android/app/src/main/res/xml/clock_widget_info.xml', import.meta.url), 'utf8').includes('targetCellHeight="2"'), 'Home-screen widget must pin as a 2 by 2 cell');
 const islandService = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/IslandOverlayService.kt', import.meta.url), 'utf8');
+assert.ok(islandService.includes('timeLineClock') && islandService.includes('ic_island_sun') && islandService.includes('ic_island_moon'), 'Collapsed APK island must show a sun or moon icon instead of Arabic period words');
+assert.ok(readFileSync(new URL('../android/app/src/main/res/layout/island_pill.xml', import.meta.url), 'utf8').includes('island_pill_sky'), 'The native island pill must include a sky icon view');
+assert.ok(appCss.includes('font-size:clamp(9px,2.8vw,13.5px)') && appCss.includes('width:90%'), 'Word Cross cells must be 10 percent smaller');
 const islandExpandedFlags = islandService.slice(islandService.indexOf('private fun expandedFlags()'), islandService.indexOf('private fun showWeb()'));
 assert.ok(islandExpandedFlags.includes('FLAG_NOT_FOCUSABLE'), 'Expanded island must not take keyboard focus away from the app');
 assert.ok(!islandService.includes('KEYCODE_BACK'), 'Expanded island must not consume Android hardware Back');

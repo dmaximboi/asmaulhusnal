@@ -12,5 +12,6 @@ contextBridge.exposeInMainWorld('asmaDesktop', {
   ipLocation: () => ipcRenderer.invoke('ipLocation'),
   setIsland: o => ipcRenderer.send('setIsland', o || {}),
   getIslandCfg: () => ipcRenderer.invoke('getIslandCfg'),
-  onIslandCfg: cb => { ipcRenderer.on('islandCfg', (e, o) => { try { cb(o); } catch (err) { /* ignore */ } }); }
+  onIslandCfg: cb => { ipcRenderer.on('islandCfg', (e, o) => { try { cb(o); } catch (err) { /* ignore */ } }); },
+  onHover: cb => { ipcRenderer.on('islandHover', (e, v) => { try { cb(!!v); } catch (err) { /* ignore */ } }); }
 });

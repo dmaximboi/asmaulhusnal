@@ -105,7 +105,7 @@ a.btn.ghost{background:var(--paper);color:var(--ink);border-color:var(--line)}
 
 .band{padding:88px 28px;max-width:1120px;margin:0 auto}
 .band.alt{max-width:none;background:var(--paper);padding-inline:0}
-.band.alt .split,.band.alt .copy.center,.band.alt .soon-grid{max-width:1120px;margin-inline:auto;padding-inline:28px}
+.band.alt .split,.band.alt .copy.center,.band.alt .feat-grid{max-width:1120px;margin-inline:auto;padding-inline:28px}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
 .split.rev .copy{order:2}
 .split.rev .stage{order:1}
@@ -187,13 +187,19 @@ a.btn.ghost{background:var(--paper);color:var(--ink);border-color:var(--line)}
   border:1px solid var(--line);border-radius:999px;padding:10px 16px;background:#fff;
 }
 
-.soon{padding-bottom:48px}
-.soon-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:32px;padding-inline:28px;max-width:1120px;margin-inline:auto}
-.soon-grid article{
+.feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:32px;padding-inline:28px;max-width:1120px;margin-inline:auto}
+.feat-grid article{
   background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;
 }
-.soon-grid h3{font-size:18px;margin-bottom:8px}
-.soon-grid p{color:var(--mut);font-size:14px}
+.feat-grid h3{font-size:18px;margin-bottom:8px}
+.feat-grid p{color:var(--mut);font-size:14px}
+.doc-main{max-width:760px;margin:0 auto;padding:calc(var(--nav) + 40px) 24px 72px}
+.doc-main .lead{font-size:18px;color:var(--mut);max-width:40em}
+.doc-main section{margin-top:40px}
+.doc-main h2{margin-bottom:12px}
+.doc-main p{color:var(--mut);line-height:1.55}
+.doc-toc{display:flex;flex-wrap:wrap;gap:10px 16px;margin:28px 0 8px}
+.doc-toc a{color:var(--teal-ink);text-decoration:underline;text-underline-offset:3px;font-size:14px}
 
 .foot{
   text-align:center;padding:72px 28px 48px;background:var(--paper);border-top:1px solid var(--line);
@@ -227,10 +233,10 @@ html[dir=rtl] .split.rev .stage{order:2}
 html[dir=rtl] .nav-links{margin-inline-start:0;margin-inline-end:auto}
 
 @media (max-width:1100px){
-  .soon-grid{grid-template-columns:repeat(2,1fr)}
+  .feat-grid{grid-template-columns:repeat(2,1fr)}
 }
 @media (max-width:900px){
-  .hero,.split,.soon-grid{grid-template-columns:1fr}
+  .hero,.split,.feat-grid{grid-template-columns:1fr}
   .split.rev .copy,.split.rev .stage{order:unset}
   .nav{flex-wrap:wrap;padding:10px 16px}
   .nav-links{display:none}

@@ -6,6 +6,8 @@
   let pack = null, loading = false, kind = '', level = 1, paused = false, won = false;
   let path = [], found = [], bankPick = null, fills = {}, puzzlePath = [];
   let crossGesture = [], crossPointerId = null, connectPointerId = null;
+  let lastHitKeys = [];
+  let hitPopT = 0;
   let onTickHook = null;
 
   function T() {
@@ -66,16 +68,18 @@
     const ws = (pack.words || []).filter(w => w && w.id != null && Array.from(w.letters || '').length >= 3 && Array.from(w.letters || '').length <= 8);
     const size = Math.min(22, 18 + Math.floor((n - 1) / 25)), grid = Array.from({ length: size }, () => Array(size).fill(''));
     const dirs = [[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]];
+    const diagDirs = [[1,1],[1,-1],[-1,1],[-1,-1]];
     const seed = (n * 7919 + 104729) >>> 0;
     const targetCount = Math.min(50, 32 + Math.floor((n - 1) / 10) * 2);
     const chosen = shuffle(ws, seed).slice(0, Math.min(targetCount, ws.length)).sort((a,b) => Array.from(b.letters).length - Array.from(a.letters).length);
     const placed = [];
-    chosen.forEach((word, wi) => {
+    const placedIds = {};
+    const minDiag = Math.max(8, Math.ceil(targetCount * 0.3));
+    function tryPlace(word, wi, dirList, salt) {
+      if (placedIds[word.id]) return false;
       const chars = Array.from(word.letters);
-      let done = false;
-      for (let attempt = 0; attempt < 900 && !done; attempt++) {
-        const order = shuffle(dirs, seed + wi * 131 + attempt);
-        const dir = order[0];
+      for (let attempt = 0; attempt < 900; attempt++) {
+        const dir = shuffle(dirList, seed + wi * 131 + attempt + salt)[0];
         const r = (Math.imul(seed + wi * 97 + attempt * 17, 1664525) >>> 0) % size;
         const col = (Math.imul(seed + wi * 193 + attempt * 31, 1013904223) >>> 0) % size;
         const endR = r + dir[0] * (chars.length - 1), endC = col + dir[1] * (chars.length - 1);
@@ -91,10 +95,19 @@
           const rr = r + dir[0] * j, cc = col + dir[1] * j;
           grid[rr][cc] = chars[j]; path.push(rr + ',' + cc);
         }
-        placed.push({ id: word.id, path });
-        done = true;
+        const slant = dir[0] !== 0 && dir[1] !== 0;
+        placed.push({ id: word.id, path, dir: slant ? 'd' : (dir[0] !== 0 ? 'v' : 'h') });
+        placedIds[word.id] = true;
+        return true;
       }
+      return false;
+    }
+    let diagPlaced = 0;
+    chosen.forEach((word, wi) => {
+      if (diagPlaced >= minDiag) return;
+      if (tryPlace(word, wi, diagDirs, 3)) diagPlaced++;
     });
+    chosen.forEach((word, wi) => { tryPlace(word, wi, dirs, 0); });
     const alphabet = Array.from(ws.map(w => w.letters).join('')).filter(Boolean);
     const filler = shuffle(alphabet.length ? alphabet : ['ا','ل','م','ن','ر','ب'], seed + 17);
     let fi = 0;
@@ -132,6 +145,7 @@
     won = false;
     path = [];
     found = [];
+    lastHitKeys = [];
     bankPick = null;
     fills = {};
     puzzlePath = [];
@@ -211,47 +225,114 @@
     return s;
   }
 
+  function parseRC(key) {
+    const p = String(key || '').split(',');
+    if (p.length !== 2) return null;
+    const r = +p[0], c = +p[1];
+    if (!Number.isFinite(r) || !Number.isFinite(c)) return null;
+    return { r: r, c: c };
+  }
+  function cellsOnSegment(fromKey, toKey) {
+    const a = parseRC(fromKey), b = parseRC(toKey);
+    if (!a || !b) return null;
+    const dr = b.r - a.r, dc = b.c - a.c;
+    const ar = Math.abs(dr), ac = Math.abs(dc);
+    if (ar === 0 && ac === 0) return [fromKey];
+    if (ar !== 0 && ac !== 0 && ar !== ac) return null;
+    const n = Math.max(ar, ac);
+    const sr = dr / n, sc = dc / n;
+    const keys = [];
+    for (let i = 0; i <= n; i++) {
+      keys.push(Math.round(a.r + sr * i) + ',' + Math.round(a.c + sc * i));
+    }
+    return keys;
+  }
+  function sameKeys(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+  function wordPathKeys(p) {
+    if (!p) return null;
+    if (Array.isArray(p.path) && p.path.length) return p.path.slice();
+    const wd = wordById(p.id);
+    if (!wd || (p.dir !== 'h' && p.dir !== 'v' && p.dir !== 'd' && p.dir !== 'u')) return null;
+    const keys = [];
+    const letters = Array.from(wd.letters);
+    for (let k = 0; k < letters.length; k++) {
+      let r = p.r, c = p.c;
+      if (p.dir === 'v') r = p.r + k;
+      else if (p.dir === 'h') c = p.c + k;
+      else if (p.dir === 'd') { r = p.r + k; c = p.c + k; }
+      else if (p.dir === 'u') { r = p.r - k; c = p.c + k; }
+      keys.push(r + ',' + c);
+    }
+    return keys;
+  }
+  function gridCellEl(key) {
+    return document.querySelector('.game-trace-grid [data-k="' + key + '"]');
+  }
+  function cellCenter(key) {
+    const wrap = document.querySelector('.game-trace-wrap');
+    const cell = gridCellEl(key);
+    if (!wrap || !cell) return null;
+    const a = wrap.getBoundingClientRect();
+    const b = cell.getBoundingClientRect();
+    return { x: b.left + b.width / 2 - a.left, y: b.top + b.height / 2 - a.top };
+  }
+  function pathSvg(keys, cls) {
+    const pts = (keys || []).map(cellCenter).filter(Boolean);
+    if (pts.length < 2) return '';
+    let d = 'M' + pts[0].x + ' ' + pts[0].y;
+    for (let i = 1; i < pts.length; i++) d += ' L' + pts[i].x + ' ' + pts[i].y;
+    return '<path class="' + cls + '" d="' + d + '"></path>';
+  }
+  function drawTraceLines(liveKeys) {
+    const svg = document.querySelector('.game-trace-lines');
+    if (!svg || kind !== 'cross') return;
+    const lv = levelOf('cross', level);
+    let html = '';
+    (lv.words || []).forEach(p => {
+      if (found.indexOf(p.id) < 0) return;
+      html += pathSvg(wordPathKeys(p), 'found');
+    });
+    if (liveKeys && liveKeys.length > 1) html += pathSvg(liveKeys, 'live');
+    svg.innerHTML = html;
+  }
+  function paintCrossTraceUi() {
+    document.querySelectorAll('.game-trace-grid [data-trace-cell]').forEach(cell => {
+      cell.classList.toggle('trace', crossGesture.indexOf(cell.dataset.k) >= 0);
+    });
+    drawTraceLines(crossGesture);
+  }
+
   function crossHtml() {
     const lv = levelOf('cross', level);
-    const lang = readS().lang || 'en';
-    const traceHint = lang === 'fr' ? 'Faites glisser votre doigt sur les lettres pour former chaque mot.' : lang === 'ar' ? 'اسحب إصبعك فوق الحروف لتكوين كل كلمة.' : 'Drag across the letters to trace each word.';
     const w = lv.w || 6, h = lv.h || 6;
     const map = {};
     if (lv.grid) {
       lv.grid.forEach((row, r) => row.forEach((letter, c) => { map[r + ',' + c] = letter; }));
     } else {
       (lv.words || []).forEach(p => {
+        const keys = wordPathKeys(p);
         const wd = wordById(p.id);
-        if (!wd) return;
-        for (let k = 0; k < wd.letters.length; k++) {
-          const r = p.dir === 'v' ? p.r + k : p.r;
-          const c = p.dir === 'h' ? p.c + k : p.c;
-          map[r + ',' + c] = wd.letters[k];
-        }
+        if (!keys || !wd) return;
+        keys.forEach((key, k) => { map[key] = Array.from(wd.letters)[k]; });
       });
     }
     let s = barHtml();
-    s += '<p class="note">' + esc(t('gameCrossPlay')) + ' · ' + esc(traceHint) + (lv.grid ? ' · ' + nA(found.length) + ' / ' + nA(lv.words.length) + ' words' : '') + '</p>';
-    s += '<div class="game-grid game-trace-grid' + (lv.grid ? ' word-search' : '') + '" role="group" aria-label="Trace the Arabic words" style="grid-template-columns:repeat(' + w + ',minmax(0,1fr))">';
+    s += '<p class="note">' + esc(t('gameCrossPlay')) + (lv.grid ? ' · ' + nA(found.length) + ' / ' + nA(lv.words.length) + ' words' : '') + '</p>';
+    s += '<div class="game-trace-wrap"><div class="game-grid game-trace-grid' + (lv.grid ? ' word-search' : '') + '" role="group" aria-label="Trace the Arabic words" style="grid-template-columns:repeat(' + w + ',minmax(0,1fr))">';
     for (let r = 0; r < h; r++) {
       for (let c = 0; c < w; c++) {
         const key = r + ',' + c;
         if (!map[key]) { s += '<i class="off" aria-hidden="true"></i>'; continue; }
-        const used = (lv.words || []).some(p => found.indexOf(p.id) >= 0 && (
-          p.path ? p.path.indexOf(key) >= 0 : (() => {
-            const wd = wordById(p.id); if (!wd) return false;
-            for (let k = 0; k < wd.letters.length; k++) {
-              const rr = p.dir === 'v' ? p.r + k : p.r;
-              const cc = p.dir === 'h' ? p.c + k : p.c;
-              if (rr + ',' + cc === key) return true;
-            }
-            return false;
-          })()
-        ));
-        s += '<button type="button" class="game-cell' + (used ? ' ok' : '') + '" data-trace-cell data-k="' + key + '" aria-label="Arabic letter ' + esc(map[key]) + '">' + esc(map[key]) + '</button>';
+        const used = (lv.words || []).some(p => found.indexOf(p.id) >= 0 && (wordPathKeys(p) || []).indexOf(key) >= 0);
+        const fresh = lastHitKeys.indexOf(key) >= 0;
+        s += '<button type="button" class="game-cell' + (used ? ' ok' : '') + (fresh ? ' hit' : '') + '" data-trace-cell data-k="' + key + '" aria-label="Arabic letter ' + esc(map[key]) + '">' + esc(map[key]) + '</button>';
       }
     }
-    s += '</div><div class="game-found">';
+    s += '</div><svg class="game-trace-lines" aria-hidden="true"></svg></div><div class="game-found">';
     (lv.words || []).forEach(p => {
       const wd = wordById(p.id);
       const ok = found.indexOf(p.id) >= 0;
@@ -295,7 +376,7 @@
     }
     if (!kind) { el.innerHTML = hubHtml(); return; }
     if (kind === 'connect') el.innerHTML = connectHtml();
-    else if (kind === 'cross') el.innerHTML = crossHtml();
+    else if (kind === 'cross') { el.innerHTML = crossHtml(); drawTraceLines(null); }
     else el.innerHTML = puzzleHtml();
   }
 
@@ -322,20 +403,50 @@
     if (w && cur === w.letters) markSolved();
   }
 
+  function showHitPop(word, doneLevel) {
+    document.querySelectorAll('.game-hit-layer').forEach(n => { if (n.parentNode) n.parentNode.removeChild(n); });
+    const layer = document.createElement('div');
+    layer.className = 'game-hit-layer';
+    layer.setAttribute('role', 'status');
+    const box = document.createElement('div');
+    box.className = 'game-hit' + (doneLevel ? ' win' : '');
+    const title = document.createElement('strong');
+    title.textContent = doneLevel ? t('gameLevelWin') : t('gameWordOk');
+    box.appendChild(title);
+    if (word && word.ar) {
+      const ar = document.createElement('span');
+      ar.className = 'game-hit-ar';
+      ar.textContent = word.ar;
+      box.appendChild(ar);
+    }
+    layer.appendChild(box);
+    document.body.appendChild(layer);
+    clearTimeout(hitPopT);
+    hitPopT = setTimeout(() => {
+      if (layer.parentNode) layer.parentNode.removeChild(layer);
+    }, doneLevel ? 2400 : 1100);
+  }
+
   function tryCrossTrace(keys) {
     const lv = levelOf('cross', level);
-    const traced = keys.map(k => {
-      const cell = document.querySelector('.game-trace-grid [data-k="' + k + '"]');
-      return cell ? cell.textContent : '';
-    }).join('');
-    const hit = (lv.words || []).map(p => wordById(p.id)).find(w => {
-      if (!w) return false;
-      return w.letters === traced || w.letters === Array.from(traced).reverse().join('');
+    if (!keys || keys.length < 2) return;
+    const along = cellsOnSegment(keys[0], keys[keys.length - 1]);
+    if (!along || !sameKeys(along, keys)) return;
+    if (along.some(k => !gridCellEl(k))) return;
+    const hit = (lv.words || []).find(p => {
+      if (found.indexOf(p.id) >= 0) return false;
+      const path = wordPathKeys(p);
+      if (!path || path.length < 2) return false;
+      return sameKeys(keys, path) || sameKeys(keys, path.slice().reverse());
     });
-    if (!hit || found.indexOf(hit.id) >= 0) return;
+    if (!hit) return;
     found.push(hit.id);
-    if (found.length >= (lv.words || []).length) markSolved();
+    lastHitKeys = wordPathKeys(hit) || [];
+    const word = wordById(hit.id);
+    const done = found.length >= (lv.words || []).length;
+    if (done) markSolved();
     else paint();
+    showHitPop(word, done);
   }
 
   function cellKeyFromPoint(x, y) {
@@ -345,30 +456,24 @@
   }
 
   function updateCrossGesture(key) {
-    if (!key || crossGesture.indexOf(key) >= 0) return;
-    const append = (cellKey) => {
-      if (crossGesture.indexOf(cellKey) < 0) crossGesture.push(cellKey);
-    };
-    if (crossGesture.length) {
-      const [r0, c0] = crossGesture[crossGesture.length - 1].split(',').map(Number);
-      const [r1, c1] = key.split(',').map(Number);
-      // Pointer events can skip cells when a finger moves quickly. Fill the
-      // straight path between sampled cells so tracing remains continuous.
-      let x0 = c0, y0 = r0, x1 = c1, y1 = r1;
-      const dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
-      const dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
-      let error = dx + dy;
-      while (x0 !== x1 || y0 !== y1) {
-        const twice = 2 * error;
-        if (twice >= dy) { error += dy; x0 += sx; }
-        if (twice <= dx) { error += dx; y0 += sy; }
-        const next = y0 + ',' + x0;
-        append(next);
-      }
-    } else append(key);
-    document.querySelectorAll('.game-trace-grid [data-trace-cell]').forEach(cell => {
-      cell.classList.toggle('trace', crossGesture.indexOf(cell.dataset.k) >= 0);
-    });
+    if (!key) return;
+    if (!crossGesture.length) {
+      crossGesture = [key];
+      paintCrossTraceUi();
+      return;
+    }
+    if (key === crossGesture[crossGesture.length - 1]) return;
+    const at = crossGesture.indexOf(key);
+    if (at >= 0) {
+      crossGesture = crossGesture.slice(0, at + 1);
+      paintCrossTraceUi();
+      return;
+    }
+    const along = cellsOnSegment(crossGesture[0], key);
+    if (!along || along.length < 2) return;
+    if (along.some(k => !gridCellEl(k))) return;
+    crossGesture = along;
+    paintCrossTraceUi();
   }
 
   function finishCrossGesture() {
@@ -378,6 +483,7 @@
     crossGesture = [];
     document.querySelectorAll('.game-trace-grid .trace').forEach(cell => cell.classList.remove('trace'));
     if (keys.length > 1 && kind === 'cross' && !won) tryCrossTrace(keys);
+    if (kind === 'cross') drawTraceLines(null);
   }
 
   function connectIndexFromPoint(x, y) {
@@ -414,7 +520,9 @@
   document.addEventListener('pointermove', event => {
     if (crossPointerId !== null && event.pointerId === crossPointerId) {
       event.preventDefault();
-      updateCrossGesture(cellKeyFromPoint(event.clientX, event.clientY));
+      const fromPoint = cellKeyFromPoint(event.clientX, event.clientY);
+      const fromTarget = event.target && event.target.closest ? event.target.closest('.game-trace-grid [data-trace-cell]') : null;
+      updateCrossGesture(fromPoint || (fromTarget && fromTarget.dataset.k));
       return;
     }
     if (connectPointerId !== null && event.pointerId === connectPointerId && kind === 'connect') {
@@ -429,6 +537,9 @@
     if (connectPointerId !== null && event.pointerId === connectPointerId) finishConnectSlide();
   });
   document.addEventListener('pointercancel', () => { finishCrossGesture(); finishConnectSlide(); });
+  window.addEventListener('resize', () => {
+    if (kind === 'cross') drawTraceLines(crossPointerId !== null ? crossGesture : null);
+  });
 
   function onAct(a, el) {
     if (a === 'gameOpen') { startKind(el.dataset.kind, games()[el.dataset.kind]); return true; }

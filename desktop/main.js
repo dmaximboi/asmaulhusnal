@@ -12,6 +12,9 @@ const W = 520, H = 340;
 const BUNDLED_DATA_FILES = new Set(['content/games.json', 'content/dict.json', 'content/roots.json']);
 let islandHeight = H;
 let island = null, appWin = null, tray = null, userHidden = false, quitting = false;
+let islandMode = 'c';
+let islandPage = 0;
+let hoverWatch = null;
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
@@ -69,11 +72,40 @@ function placeIsland() {
 function resizeIsland(mode, page) {
   if (!island || island.isDestroyed()) return;
   const heights = [180, 300, 220, 210];
+  islandMode = mode;
+  islandPage = Math.max(0, Math.min(3, Number(page) || 0));
   if (mode === 'c') islandHeight = 64;
   else if (mode === 'al') islandHeight = 240;
-  else if (mode === 'e') islandHeight = heights[Math.max(0, Math.min(3, Number(page) || 0))];
+  else if (mode === 'e') islandHeight = heights[islandPage];
   else return;
   placeIsland();
+}
+
+function pillHit(p) {
+  if (!island || island.isDestroyed()) return false;
+  const b = island.getBounds();
+  let w = 168, h = 40;
+  if (islandMode === 'al') { w = 440; h = 210; }
+  else if (islandMode === 'e') {
+    const sizes = [[420, 155], [420, 274], [420, 196], [420, 187]];
+    const s = sizes[islandPage] || sizes[0];
+    w = s[0];
+    h = s[1];
+  }
+  const left = b.x + (b.width - w) / 2;
+  const top = b.y;
+  const pad = islandMode === 'c' ? 10 : 8;
+  return p.x >= left - pad && p.x <= left + w + pad && p.y >= top - pad && p.y <= top + h + pad;
+}
+
+function trackIslandHover() {
+  if (hoverWatch || process.env.ASMA_SELFTEST) return;
+  hoverWatch = setInterval(() => {
+    if (!island || island.isDestroyed() || userHidden || !island.isVisible()) return;
+    const inside = pillHit(screen.getCursorScreenPoint());
+    try { island.setIgnoreMouseEvents(!inside); } catch (e) { /* ignore */ }
+    try { island.webContents.send('islandHover', inside); } catch (e) { /* ignore */ }
+  }, 80);
 }
 
 function createIsland() {
@@ -89,8 +121,9 @@ function createIsland() {
     }
   });
   island.setAlwaysOnTop(true, 'screen-saver');
-  island.setIgnoreMouseEvents(true, { forward: true });
+  island.setIgnoreMouseEvents(true);
   placeIsland();
+  trackIslandHover();
   island.loadFile(path.join(__dirname, 'app', 'island.html'), process.env.ASMA_SELFTEST ? { query: { selftest: '1' } } : undefined);
   island.once('ready-to-show', () => { if (!userHidden) island.showInactive(); });
   island.on('closed', () => { island = null; });
@@ -173,9 +206,10 @@ function isTrustedIpc(event) {
 ipcMain.handle('cursor', (event) => {
   if (!isTrustedIpc(event)) return { x: -9999, y: -9999 };
   const p = screen.getCursorScreenPoint();
-  if (!island) return { x: -9999, y: -9999 };
-  const b = island.getBounds();
-  return { x: p.x - b.x, y: p.y - b.y };
+  if (!island || island.isDestroyed()) return { x: -9999, y: -9999 };
+  const b = island.getContentBounds();
+  const z = island.webContents.getZoomFactor() || 1;
+  return { x: (p.x - b.x) / z, y: (p.y - b.y) / z };
 });
 function setIslandCfg(o) {
   writeCfg(o);
@@ -202,7 +236,7 @@ ipcMain.handle('readBundledData', (event, asset) => {
     return null;
   }
 });
-ipcMain.on('ignore', (e, v) => { if (!isTrustedIpc(e)) return; if (island) island.setIgnoreMouseEvents(!!v, { forward: true }); });
+ipcMain.on('ignore', (e) => { if (!isTrustedIpc(e)) return; /* Hover tracking in this process owns click-through. */ });
 ipcMain.on('show', (e) => { if (!isTrustedIpc(e)) return; if (island && !island.isVisible()) island.showInactive(); });
 ipcMain.on('resize', (e, mode, page) => {
   if (!isTrustedIpc(e)) return;

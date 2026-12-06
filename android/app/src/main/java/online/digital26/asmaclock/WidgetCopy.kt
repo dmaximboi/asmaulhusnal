@@ -41,4 +41,17 @@ object WidgetCopy {
         if (h == 0) h = 12
         return arDigits("$h:$mm $p")
     }
+
+    fun timeLineClock(now: Calendar, h24: Boolean): String {
+        var h = now.get(Calendar.HOUR_OF_DAY)
+        val m = now.get(Calendar.MINUTE)
+        val mm = if (m < 10) "0$m" else "$m"
+        if (h24) {
+            val hh = if (h < 10) "0$h" else "$h"
+            return arDigits("$hh:$mm")
+        }
+        h = h % 12
+        if (h == 0) h = 12
+        return arDigits("$h:$mm")
+    }
 }

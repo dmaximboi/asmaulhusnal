@@ -31,29 +31,50 @@ public class GoogleCredentialPlugin extends Plugin {
     public void signIn(PluginCall call) {
         String webClientId = call.getString("webClientId");
         if (webClientId == null || !webClientId.endsWith(".apps.googleusercontent.com")) {
-            call.reject("A valid Google Web OAuth client ID is required.");
+            call.reject("failed");
             return;
         }
         String nonce = call.getString("nonce");
         try {
             GetSignInWithGoogleOption.Builder button = new GetSignInWithGoogleOption.Builder(webClientId);
             if (nonce != null && !nonce.isEmpty()) button.setNonce(nonce);
-            requestGoogle(call, button.build());
+            requestGoogle(call, button.build(), webClientId, nonce, true);
         } catch (Exception firstError) {
             try {
-                GetGoogleIdOption.Builder oneTap = new GetGoogleIdOption.Builder()
-                    .setServerClientId(webClientId)
-                    .setFilterByAuthorizedAccounts(false)
-                    .setAutoSelectEnabled(false);
-                if (nonce != null && !nonce.isEmpty()) oneTap.setNonce(nonce);
-                requestGoogle(call, oneTap.build());
+                requestGoogle(call, oneTap(webClientId, nonce), webClientId, nonce, false);
             } catch (Exception error) {
-                call.reject("Could not start Google sign-in.", error);
+                call.reject("failed");
             }
         }
     }
 
-    private void requestGoogle(PluginCall call, CredentialOption option) {
+    private GetGoogleIdOption oneTap(String webClientId, String nonce) {
+        GetGoogleIdOption.Builder option = new GetGoogleIdOption.Builder()
+            .setServerClientId(webClientId)
+            .setFilterByAuthorizedAccounts(false)
+            .setAutoSelectEnabled(false);
+        if (nonce != null && !nonce.isEmpty()) option.setNonce(nonce);
+        return option.build();
+    }
+
+    private static String failCode(GetCredentialException error) {
+        String name = error != null && error.getClass() != null ? error.getClass().getSimpleName() : "";
+        String msg = error != null && error.getMessage() != null ? error.getMessage() : "";
+        String low = (name + " " + msg).toLowerCase();
+        if (low.contains("timeout") || low.contains("network") || low.contains("terminat") || low.contains("unreachable")) {
+            return "timeout";
+        }
+        if (low.contains("cancel") || low.contains("interrupt") || low.contains("closed")) {
+            return "cancelled";
+        }
+        if (low.contains("unavail") || low.contains("play services") || low.contains("nocredential")
+            || low.contains("developer") || low.contains("not available")) {
+            return "unavailable";
+        }
+        return "failed";
+    }
+
+    private void requestGoogle(PluginCall call, CredentialOption option, String webClientId, String nonce, boolean allowRetry) {
         GetCredentialRequest request = new GetCredentialRequest.Builder()
             .addCredentialOption(option)
             .build();
@@ -66,18 +87,18 @@ public class GoogleCredentialPlugin extends Plugin {
                     try {
                         Credential credential = response.getCredential();
                         if (!(credential instanceof CustomCredential)) {
-                            call.reject("Google returned an unsupported credential type.");
+                            call.reject("failed");
                             return;
                         }
                         CustomCredential custom = (CustomCredential) credential;
                         if (!GOOGLE_ID_TOKEN_TYPE.equals(custom.getType())) {
-                            call.reject("Google did not return an ID token credential.");
+                            call.reject("failed");
                             return;
                         }
                         GoogleIdTokenCredential google = GoogleIdTokenCredential.createFrom(custom.getData());
                         String idToken = google.getIdToken();
                         if (idToken == null || idToken.isEmpty()) {
-                            call.reject("Google returned an empty ID token.");
+                            call.reject("failed");
                             return;
                         }
                         JSObject result = new JSObject();
@@ -86,16 +107,22 @@ public class GoogleCredentialPlugin extends Plugin {
                         result.put("profilePictureUri", google.getProfilePictureUri() == null ? null : google.getProfilePictureUri().toString());
                         call.resolve(result);
                     } catch (Exception error) {
-                        call.reject("Could not read the Google credential.", error);
+                        call.reject("failed");
                     }
                 }
                 @Override
                 public void onError(GetCredentialException error) {
-                    String detail = error.getClass().getSimpleName();
-                    if (error.getMessage() != null && !error.getMessage().trim().isEmpty()) {
-                        detail += ": " + error.getMessage().trim();
+                    String code = failCode(error);
+                    if (allowRetry && ("timeout".equals(code) || "unavailable".equals(code) || "failed".equals(code))) {
+                        try {
+                            requestGoogle(call, oneTap(webClientId, nonce), webClientId, nonce, false);
+                            return;
+                        } catch (Exception retryError) {
+                            call.reject(code);
+                            return;
+                        }
                     }
-                    call.reject("Google sign-in could not complete (" + detail + ").", error);
+                    call.reject(code);
                 }
             });
     }
@@ -108,7 +135,7 @@ public class GoogleCredentialPlugin extends Plugin {
             getContext().startActivity(intent);
             call.resolve();
         } catch (Exception error) {
-            call.reject("Could not open the moderator website.", error);
+            call.reject("failed");
         }
     }
 }

@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.PorterDuff
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
@@ -27,6 +28,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import kotlin.math.min
@@ -35,6 +37,7 @@ class IslandOverlayService : Service() {
     private var host: FrameLayout? = null
     private var pill: View? = null
     private var pillTime: TextView? = null
+    private var pillSky: ImageView? = null
     private var pillStop: TextView? = null
     private var adhanOn = false
     private var web: WebView? = null
@@ -147,6 +150,7 @@ class IslandOverlayService : Service() {
         host = box
         pill = pillView
         pillTime = pillView.findViewById(R.id.island_pill_time)
+        pillSky = pillView.findViewById(R.id.island_pill_sky)
         pillStop = pillView.findViewById(R.id.island_pill_stop)
         pillStop?.setOnClickListener {
             stopService(Intent(this, AdhanPlayerService::class.java))
@@ -183,9 +187,15 @@ class IslandOverlayService : Service() {
         val now = java.util.Calendar.getInstance()
         val j = storeObj()
         val h24 = j?.optBoolean("h24", false) ?: false
-        tv.text = WidgetCopy.timeLine(now, h24)
+        tv.text = WidgetCopy.timeLineClock(now, h24)
+        val hour = now.get(java.util.Calendar.HOUR_OF_DAY)
+        val sky = pillSky
+        if (sky != null) {
+            sky.setImageResource(if (hour >= 6 && hour < 18) R.drawable.ic_island_sun else R.drawable.ic_island_moon)
+        }
         val th = themeOf(j?.optString("islandTheme", "black") ?: "black")
         tv.setTextColor(th.fg)
+        sky?.setColorFilter(th.fg, PorterDuff.Mode.SRC_IN)
         val g = GradientDrawable()
         g.cornerRadius = dp(19).toFloat()
         g.setColor(th.bg)
@@ -348,6 +358,7 @@ class IslandOverlayService : Service() {
         host = null
         pill = null
         pillTime = null
+        pillSky = null
         pillStop = null
         adhanOn = false
         val view = web

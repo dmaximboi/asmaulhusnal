@@ -17,7 +17,8 @@
     const config=await response.json();
     if(!config.authUrl||!config.dataApiUrl)throw new Error('unavailable');
     const sdk=await import('./vendor/neon-js.js');
-    client=sdk.createClient({auth:{url:config.authUrl,allowAnonymous:true},dataApi:{url:config.dataApiUrl}});
+    const adapter=typeof sdk.SupabaseAuthAdapter==='function'?sdk.SupabaseAuthAdapter():undefined;
+    client=sdk.createClient({auth:{url:config.authUrl,allowAnonymous:true,adapter:adapter},dataApi:{url:config.dataApiUrl}});
     const session=await client.auth.getSession();
     const user=userFrom(session);
     if(!user){returnToCivic('signin');return;}

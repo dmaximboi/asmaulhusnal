@@ -58,7 +58,10 @@
       upload:'Upload photo', uploading:'Uploading…', chooseFile:'Choose image',
       profile:'Your Civic profile', results:'Nearby services', statusReady:'Civic is connected.',
       report:'Report listing', reportHint:'Choose a reason, then add a short note if needed.', reportPrompt:'Type a reason: spam, fraud, incorrect, abuse, or other', reportSent:'Thank you. Moderators will review this report.', reportNeedSignIn:'Sign in to report a listing.', adminReports:'Member reports', adminSuspend:'Suspend listing', adminDismiss:'Dismiss report', adminReportsNone:'No open reports.', profileSuspendedSave:'This listing is suspended and cannot be edited.', locationRequired:'Location permission is needed for distance sorting; you can still search without it.',
-      signInError:'Google sign-in could not start. Please try again.',
+      signInError:'Google sign-in did not complete. Try again.',
+      signInTimeout:'Google sign-in timed out. Check your internet and try again.',
+      signInCancel:'Google sign-in was cancelled.',
+      signInUnavailable:'Google sign-in is not available on this device right now. Update Google Play services, or open Civic in a browser.',
       saveError:'Could not submit your profile. Please try again.',
       photoError:'The photo could not be uploaded. You can continue without a picture.', otherServices:'Other services / skills', extraPriceNote:'Add up to eight more services. New extras use the main price; saved extras keep their own prices and keywords.',
       all:'All services', trust:'Profiles are user-submitted and reviewed before publication; Civic does not verify a person’s religion, identity or background, and cannot guarantee service quality.', adminAccess:'Moderator sign-in', adminTitle:'Moderation queue', adminNone:'No profiles are waiting for review.', adminApprove:'Approve', adminReject:'Reject', adminVerified:'Mark verified only after manual checks', adminNote:'Private moderator note', adminLoading:'Loading review queue…', adminSuccess:'The listing has been reviewed.', adminError:'Could not review this listing.', nativeAuth:'Google sign-in is opening in your secure browser.', profilePending:'Your profile is awaiting review.', profileApproved:'Your profile is approved.', profileRejected:'Your profile was not approved. Please update your details and resubmit.', profileSuspended:'Your profile is currently suspended.', servicesPending:'Your profile is approved; newly submitted services are awaiting review.', resubmittedPending:'Your updated submission is awaiting moderator review.', profileVerified:'Your profile is approved and moderator-verified.',
@@ -108,7 +111,10 @@
       upload:'Téléverser la photo', uploading:'Téléversement…', chooseFile:'Choisir une image',
       profile:'Votre profil Civic', results:'Services à proximité', statusReady:'Civic est connecté.',
       report:'Signaler', reportHint:'Choisissez un motif, puis ajoutez une note si besoin.', reportPrompt:'Indiquez un motif : spam, fraud, incorrect, abuse ou other', reportSent:'Merci. Les modérateurs examineront ce signalement.', reportNeedSignIn:'Connectez-vous pour signaler une fiche.', adminReports:'Signalements', adminSuspend:'Suspendre la fiche', adminDismiss:'Rejeter le signalement', adminReportsNone:'Aucun signalement ouvert.', profileSuspendedSave:'Cette fiche est suspendue et ne peut pas être modifiée.', locationRequired:'La position permet de trier par distance ; vous pouvez rechercher sans elle.',
-      signInError:'Connexion Google impossible. Réessayez.',
+      signInError:'Connexion Google incomplète. Réessayez.',
+      signInTimeout:'La connexion Google a expiré. Vérifiez internet et réessayez.',
+      signInCancel:'Connexion Google annulée.',
+      signInUnavailable:'La connexion Google n’est pas disponible sur cet appareil. Mettez à jour Google Play, ou ouvrez Civic dans un navigateur.',
       saveError:'Envoi impossible. Réessayez.',
       photoError:'Échec de l’envoi de la photo. Vous pouvez continuer sans photo.', otherServices:'Autres services / compétences', extraPriceNote:'Ajoutez jusqu’à huit autres services. Les nouveaux reprennent le prix principal ; les services deja enregistres gardent leur prix et leurs mots-cles.',
       all:'Tous les services', trust:'Les profils sont fournis par les utilisateurs et examinés avant publication ; Civic ne vérifie ni la religion, ni l’identité, ni les antécédents d’une personne et ne garantit pas la qualité du service.', adminAccess:'Accès modérateur', adminTitle:'File de modération', adminNone:'Aucun profil en attente de validation.', adminApprove:'Approuver', adminReject:'Refuser', adminVerified:'Marquer comme vérifié uniquement après contrôle manuel', adminNote:'Note privée du modérateur', adminLoading:'Chargement de la file…', adminSuccess:'L’annonce a été examinée.', adminError:'Impossible d’examiner cette annonce.', nativeAuth:'La connexion Google va s’ouvrir dans votre navigateur sécurisé.', profilePending:'Votre profil est en attente de validation.', profileApproved:'Votre profil est approuvé.', profileRejected:'Votre profil n’a pas été approuvé. Modifiez vos informations puis renvoyez-le.', profileSuspended:'Votre profil est suspendu.', servicesPending:'Votre profil est approuvé ; les nouveaux services attendent une validation.', resubmittedPending:'Votre nouvelle soumission attend la validation d’un modérateur.', profileVerified:'Votre profil est approuvé et vérifié par un modérateur.',
@@ -158,7 +164,10 @@
       upload:'رفع الصورة', uploading:'جارٍ الرفع…', chooseFile:'اختر صورة',
       profile:'ملفك في Civic', results:'خدمات قريبة', statusReady:'تم الاتصال بـ Civic.',
       report:'إبلاغ', reportHint:'اختر سببا ثم أضف ملاحظة إن لزم.', reportPrompt:'اكتب السبب: spam أو fraud أو incorrect أو abuse أو other', reportSent:'شكرا. سيراجع المشرفون هذا البلاغ.', reportNeedSignIn:'سجّل الدخول للإبلاغ عن إعلان.', adminReports:'بلاغات الأعضاء', adminSuspend:'إيقاف الإعلان', adminDismiss:'صرف البلاغ', adminReportsNone:'لا توجد بلاغات مفتوحة.', profileSuspendedSave:'هذا الإعلان موقوف ولا يمكن تعديله.', locationRequired:'يساعد الموقع على ترتيب النتائج حسب المسافة؛ ويمكنك البحث بدونه.',
-      signInError:'تعذر بدء تسجيل الدخول عبر Google. حاول مرة أخرى.',
+      signInError:'لم يكتمل تسجيل الدخول عبر Google. حاول مرة أخرى.',
+      signInTimeout:'انتهت مهلة تسجيل الدخول عبر Google. تحقق من الاتصال وحاول مرة أخرى.',
+      signInCancel:'تم إلغاء تسجيل الدخول عبر Google.',
+      signInUnavailable:'تسجيل الدخول عبر Google غير متاح على هذا الجهاز الآن. حدّث خدمات Google Play أو افتح Civic في المتصفح.',
       saveError:'تعذر إرسال الملف. حاول مرة أخرى.',
       photoError:'فشل رفع الصورة. يمكنك المتابعة دون صورة.', otherServices:'خدمات أو مهارات أخرى', extraPriceNote:'يمكنك إضافة ثماني خدمات أخرى. الجديدة تأخذ سعر الخدمة الرئيسية، والمسجلة سابقا تحتفظ بسعرها وكلماتها.',
       all:'كل الخدمات', trust:'يقدم المستخدمون الملفات وتتم مراجعتها قبل النشر؛ ولا يتحقق Civic من الدين أو الهوية أو الخلفية الشخصية، ولا يضمن جودة الخدمة.', adminAccess:'دخول المشرف', adminTitle:'قائمة المراجعة', adminNone:'لا توجد ملفات بانتظار المراجعة.', adminApprove:'موافقة', adminReject:'رفض', adminVerified:'ضع علامة موثّق بعد التحقق اليدوي فقط', adminNote:'ملاحظة خاصة للمشرف', adminLoading:'جارٍ تحميل قائمة المراجعة…', adminSuccess:'تمت مراجعة الإعلان.', adminError:'تعذرت مراجعة هذا الإعلان.', nativeAuth:'سيتم فتح تسجيل الدخول عبر Google في متصفحك الآمن.', profilePending:'ملفك بانتظار المراجعة.', profileApproved:'تمت الموافقة على ملفك.', profileRejected:'لم تتم الموافقة على ملفك. حدّث بياناتك ثم أعد الإرسال.', profileSuspended:'ملفك موقوف حاليًا.', servicesPending:'تمت الموافقة على ملفك، لكن الخدمات الجديدة بانتظار المراجعة.', resubmittedPending:'طلبك المحدّث بانتظار مراجعة المشرف.', profileVerified:'ملفك معتمد وتم التحقق منه بواسطة مشرف.',
@@ -178,6 +187,9 @@
   function civicName() {
     if (profile && profile.display_name) return String(profile.display_name);
     if (user && user.name) return String(user.name);
+    const meta=user && (user.user_metadata || user.userMetadata);
+    if (meta && meta.full_name) return String(meta.full_name);
+    if (meta && meta.name) return String(meta.name);
     if (user && user.email) return String(user.email).split('@')[0];
     return '';
   }
@@ -263,6 +275,16 @@
   function hideFault(err) {
     try { if (typeof console !== 'undefined' && console.error) console.error(err); } catch (_) {}
   }
+  function faultText(err) {
+    return String((err && (err.message || err.errorMessage || err.code || err)) || '').toLowerCase();
+  }
+  function signInStatus(err) {
+    const raw = faultText(err);
+    if (/timeout|network|terminat|unreachable|timed out/.test(raw)) return t('signInTimeout');
+    if (/cancel|closed|interrupt/.test(raw)) return t('signInCancel');
+    if (/unavail|play services|no.?credential|developer.?error|not available/.test(raw)) return t('signInUnavailable');
+    return t('signInError');
+  }
   function civicBoundary(err) {
     hideFault(err);
     status(t('unavailable'), true);
@@ -328,18 +350,62 @@
     config=PUBLIC_CIVIC;
     return config;
   }
+  function neonAuthAdapter(mod) {
+    if (mod && typeof mod.SupabaseAuthAdapter === 'function') return mod.SupabaseAuthAdapter();
+    return undefined;
+  }
+  function attachJwtHelper(auth) {
+    if (!auth || typeof auth.token === 'function') return auth;
+    auth.token = async function () {
+      let jwt = null;
+      try {
+        if (typeof auth.getJWTToken === 'function') jwt = await auth.getJWTToken(false);
+      } catch (_) {}
+      if (!jwt) {
+        try {
+          const found = extractSession(await auth.getSession());
+          const session = found.session || {};
+          jwt = session.access_token || session.token || null;
+        } catch (_) {}
+      }
+      return { data: { token: jwt || null }, error: jwt ? null : { message: 'no token' } };
+    };
+    return auth;
+  }
   async function ensureSdk() {
     if (client) return client;
     if (!config || !config.authUrl || !config.dataApiUrl) throw new Error('unavailable');
     if (!sdk) sdk=await import('./vendor/neon-js.js');
-    client=sdk.createClient({auth:{url:config.authUrl,allowAnonymous:true},dataApi:{url:config.dataApiUrl}});
+    client=sdk.createClient({
+      auth:{url:config.authUrl,allowAnonymous:true,adapter:neonAuthAdapter(sdk)},
+      dataApi:{url:config.dataApiUrl}
+    });
+    if (client && client.auth) attachJwtHelper(client.auth);
     return client;
   }
+  function identityUser(value) {
+    if (!value || typeof value !== 'object') return null;
+    if (value.email || value.name || value.id) return value;
+    if (value.user) return identityUser(value.user);
+    return null;
+  }
   function extractSession(result) {
+    if (!result || result.error) {
+      const nested=result && result.data ? result.data : null;
+      if (!nested) return {session:null,user:null};
+      result=nested;
+    }
     const data=result && result.data ? result.data : result;
     const payload=data && data.data ? data.data : data;
-    const session=payload && payload.session ? payload.session : payload;
-    return {session,user:(payload && payload.user) || (session && session.user) || null};
+    const session=payload && payload.session ? payload.session : (payload && payload.session===null ? null : payload);
+    const user=identityUser((payload && payload.user) || (session && session.user) || null);
+    return {session:session && typeof session==='object' ? session : null,user};
+  }
+  function unwrapGoogleCredential(credential) {
+    if (!credential || typeof credential !== 'object') return credential;
+    if (typeof credential.idToken === 'string' && credential.idToken) return credential;
+    if (credential.value && typeof credential.value === 'object') return unwrapGoogleCredential(credential.value);
+    return credential;
   }
   function paintAuthState() {
     const authText=$('#civic-user');
@@ -354,7 +420,6 @@
     if (!client) return false;
     try {
       const result=await client.auth.getSession();
-      if (result && result.error) throw result.error;
       const found=extractSession(result);
       // signInWithIdToken returns only after Neon has verified the Google token
       // and persisted a session. Keep that verified identity if a second
@@ -362,8 +427,8 @@
       user=preferredUser || found.user || null;
     } catch (err) {
       user=preferredUser || null;
-      if (!user) status(t('signInError'),true);
       hideFault(err);
+      if (preferredUser && !user) status(t('signInError'),true);
     }
     paintAuthState();
     if (user) {
@@ -432,8 +497,9 @@
         const nativeAuth=nativePlugin('GoogleCredential');
         if (!nativeAuth || typeof nativeAuth.signIn!=='function') throw new Error('signIn');
         const nonce=makeNonce();
-        const credential=await nativeAuth.signIn({webClientId:GOOGLE_WEB_CLIENT_ID,nonce:nonce});
+        const credential=unwrapGoogleCredential(await nativeAuth.signIn({webClientId:GOOGLE_WEB_CLIENT_ID,nonce:nonce}));
         if (!credential || !credential.idToken) throw new Error('signIn');
+        if (!client.auth || typeof client.auth.signInWithIdToken !== 'function') throw new Error('signIn');
         const result=await client.auth.signInWithIdToken({provider:'google',token:credential.idToken,nonce:nonce});
         if (!result || result.error) throw (result && result.error) || new Error('Neon did not return a sign-in result.');
         const authData=result.data || {};
@@ -452,16 +518,13 @@
       if (isNative || location.protocol==='file:' || location.protocol==='capacitor:') {
         throw new Error('signIn');
       }
+      if (!client.auth || typeof client.auth.signInWithOAuth !== 'function') throw new Error('signIn');
       const result=await client.auth.signInWithOAuth({
         provider:'google',
         options:{redirectTo:window.location.href}
       });
       if (result && result.error) throw result.error;
-    } catch (err) {
-      hideFault(err);
-      const detail=String(err && (err.message || err) || '').replace(/[\\r\\n]+/g,' ').slice(0,180);
-      status(t('signInError') + (detail ? ' · ' + detail : ''),true);
-    }
+    } catch (err) { hideFault(err); status(signInStatus(err),true); }
   }
   async function signOut() {
     try { await client.auth.signOut(); user=null; profile=null; refreshUser(); status(t('statusReady')); }

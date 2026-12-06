@@ -1,8 +1,8 @@
 {
-  "apkCode": 23,
-  "apkName": "1.18",
+  "apkCode": 24,
+  "apkName": "1.20",
   "apkUrl": "https://asmaulhusnal.netlify.app/#download",
   "apkFile": "https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/asma-clock.apk",
   "winFile": "https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/Asma-Island-Setup.exe",
-  "notes": "Asma Clock 1.19: Windows island now collapses reliably after pointer exit; Android Civic Google sign-in retains the verified Neon session and reports authentication failures clearly."
+  "notes": "Asma Clock 1.20: Civic Google sign-in uses Managed Better Auth so a successful Google credential becomes a real logged-in session in Neon."
 }

@@ -26,3 +26,15 @@
   to = "/civic.html"
   status = 200
   force = true
+
+[[redirects]]
+  from = "/docs"
+  to = "/docs.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/docs/"
+  to = "/docs.html"
+  status = 200
+  force = true
