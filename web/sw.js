@@ -1,5 +1,5 @@
 /* Service worker: versioned offline shell + notification display */
-const CACHE = 'asma-v72';
+const CACHE = 'asma-v73';
 const CORE_ASSETS = [
   'index.html', 'land.css', 'land.js', 'boot.js', 'docs.html', 'docs.js',
   'app.html', 'style.css', 'app.js', 'dial.js', 'core.js', 'content.js',
@@ -87,7 +87,7 @@ self.addEventListener('fetch', event => {
         const exactPage = await caches.match(cacheKey, { ignoreSearch: true });
         if (exactPage) return exactPage;
         const fallback = await caches.match(isApp ? 'app.html' : 'index.html');
-        return fallback || Response.error();
+        return fallback || new Response('The page is offline.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
       }
     })());
     return;

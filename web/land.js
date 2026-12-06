@@ -304,9 +304,8 @@
       const k = el.getAttribute('data-t');
       if (k && t[k]) el.textContent = t[k];
     });
-    document.querySelectorAll('[data-lang]').forEach(b => {
-      b.classList.toggle('on', b.getAttribute('data-lang') === lang);
-    });
+    const cycle = document.getElementById('lang-cycle');
+    if (cycle) cycle.textContent = lang === 'ar' ? 'ع' : lang.toUpperCase();
   }
 
   function setHref(id, url) {
@@ -340,9 +339,8 @@
   }).catch(() => {});
 
   document.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-lang]');
-    if (!b) return;
-    lang = b.getAttribute('data-lang') || 'en';
+    if (!ev.target.closest('[data-lang-cycle]')) return;
+    lang = lang === 'en' ? 'fr' : lang === 'fr' ? 'ar' : 'en';
     try {
       const s = JSON.parse(localStorage.getItem('asma.v1') || '{}');
       s.lang = lang;

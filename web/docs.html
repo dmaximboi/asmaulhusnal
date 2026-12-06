@@ -20,19 +20,19 @@
     <a href="/civic" data-t="navCivic">Civic</a>
     <a href="/docs" aria-current="page" data-t="navDocs">Docs</a>
   </div>
-  <div class="langs" role="group" aria-label="Language">
-    <button type="button" data-lang="en">EN</button>
-    <button type="button" data-lang="fr">FR</button>
-    <button type="button" data-lang="ar">ع</button>
+  <div class="langs">
+    <button type="button" id="lang-cycle" data-lang-cycle aria-label="Language">EN</button>
   </div>
   <a class="btn pri sm" href="/#download" data-t="get">Get the app</a>
 </header>
 
-<main class="doc-main">
-  <p class="kicker" data-t="docKicker">Documentation</p>
-  <h1 data-t="docH">How Asma Clock works</h1>
-  <p class="lead" data-t="docLead">This page explains the public website and the same app on Android and Windows. It is for people who want to read before they install, not a private operator runbook.</p>
-
+<main class="doc-shell">
+  <header class="doc-hero">
+    <p class="kicker" data-t="docKicker">Documentation</p>
+    <h1 data-t="docH">How Asma Clock works</h1>
+    <p class="lead" data-t="docLead">This page explains the public website and the same app on Android and Windows. It is for people who want to read before they install, not a private operator runbook.</p>
+  </header>
+  <div class="doc-layout">
   <nav class="doc-toc" aria-label="Contents">
     <a href="#what" data-t="tocWhat">What it is</a>
     <a href="#use" data-t="tocUse">Using the site</a>
@@ -44,52 +44,55 @@
     <a href="#install" data-t="tocInstall">Install</a>
     <a href="#sources" data-t="tocSources">Sources</a>
   </nav>
+  <div class="doc-col">
 
-  <section id="what">
+  <section id="what" class="doc-card">
     <h2 data-t="whatH">What Asma Clock is</h2>
     <p data-t="whatP">A free Islamic clock. The face is the 99 Names of Allah. Around it you get prayer times, fasting, a Hijri calendar, a routine, sourced duas, Learn, a dictionary, Arabic games, Qibla, an island overlay, a home widget, and Civic. English, French and Arabic. No account is required for the clock.</p>
   </section>
 
-  <section id="use">
+  <section id="use" class="doc-card">
     <h2 data-t="useH">Using the website</h2>
     <p data-t="useP">The home page is the landing site with downloads and the full feature list. Open in this browser loads the live clock. Civic is a separate directory. This Docs page stays here so you can read without opening the app. Language buttons at the top match the language stored with the clock.</p>
   </section>
 
-  <section id="clock">
+  <section id="clock" class="doc-card">
     <h2 data-t="clockH">Clock, prayer, fasting, calendar, routine</h2>
     <p data-t="clockP">The second hand walks the Names once per minute. Prayer times default to the Muslim World League method and your location. Qibla is a bearing from true north; on supporting phones the compass moves. Fasting can keep a notice until Maghrib. The Hijri date turns at Maghrib. Routine items can sit on a prayer or on a delay after Fajr. Android can fire Adhan with exact alarms when the app is closed.</p>
   </section>
 
-  <section id="learn">
+  <section id="learn" class="doc-card">
     <h2 data-t="learnH">Duas, adhkar, Learn, dictionary, games</h2>
     <p data-t="learnP">Dua cards, morning and evening adhkar, and the 40 Rabbana all show a source. Learn uses faceless salah diagrams. The dictionary searches Arabic, English and French. Roots sit beside the letter list. Games use dictionary words only: Word Connect, Word Cross and Puzzle. The Names of Allah are not used as pieces. There is no music and no pictures of people or animals.</p>
   </section>
 
-  <section id="civic">
+  <section id="civic" class="doc-card">
     <h2 data-t="civicH">Civic directory</h2>
     <p data-t="civicP">Civic is a community board for skills and local services. You can search without signing in. To list your work you sign in, fill the form, place an approximate pin, and submit for review. Nothing is public until a moderator approves it. Civic does not verify a person’s religion, identity or background, and it does not guarantee the quality of a service.</p>
   </section>
 
-  <section id="sign">
+  <section id="sign" class="doc-card">
     <h2 data-t="signH">Google sign-in</h2>
     <p data-t="signP">On the website, Continue with Google opens Google and returns you to Civic signed in. On Android the phone account picker supplies a Google credential that Civic then sends to Neon Auth. On Windows, Civic opens in your system browser so Google can complete there. After a real sign-in the header shows your name, not Guest, and your listing is tied to that Google account. A new sign-in is never a moderator.</p>
     <p data-t="signP2">If the phone says Google is unavailable, update Google Play services and try again, or use Civic in a browser. That message is the phone’s Google layer, not the clock itself.</p>
   </section>
 
-  <section id="privacy">
+  <section id="privacy" class="doc-card">
     <h2 data-t="privacyH">Privacy</h2>
     <p data-t="privacyP">Clock settings stay on the device in the browser store named asma.v1. Civic public pins are rounded. Exact addresses stay private. Phone numbers stay hidden unless you opt in. Photo uploads, when configured, go through the website’s server after sign-in. The app does not put database passwords in the APK or the Windows installer.</p>
   </section>
 
-  <section id="install">
+  <section id="install" class="doc-card">
     <h2 data-t="installH">Install on each platform</h2>
     <p data-t="installP">Android: download the APK from the home page, allow install from that source if asked, then grant notifications, exact alarms, and display over other apps if you want the island. Windows: run the installer. SmartScreen may warn because the file is unsigned; that is expected. Web: open the clock, then use the browser menu to install the site on the home screen. The island and widget are native on the phone; they are not a webpage stuck on the home screen.</p>
   </section>
 
-  <section id="sources">
+  <section id="sources" class="doc-card">
     <h2 data-t="sourcesH">Sources and limits</h2>
     <p data-t="sourcesP">Religious wording comes from cited books and sites shown on each card. Dictionary and root notes name their lexicons. The app is not a fatwa service. Games stay free in this build. Owner: Maxim, Digital26. Open source.</p>
   </section>
+  </div>
+  </div>
 </main>
 
 <footer class="foot">

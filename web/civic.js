@@ -19,7 +19,7 @@
   const $ = selector => root() && root().querySelector(selector);
   let config = null, client = null, sdk = null, user = null, profile = null;
   let map = null, marker = null, leaflet = null, resultsMap = null, resultsMarkers = [], existingServices = [], selectedLat = null, selectedLon = null, searchLat = null, searchLon = null;
-  let imageUrl = '', mapReady = false, booting = false, rendered = false, searchTimer = null, geoTimer = null;
+  let imageUrl = '', mapReady = false, booting = false, rendered = false, searchTimer = null, geoTimer = null, feedName = 'nearby';
 
   const copy = {
     en: {
@@ -65,15 +65,15 @@
       saveError:'Could not submit your profile. Please try again.',
       photoError:'The photo could not be uploaded. You can continue without a picture.', otherServices:'Other services / skills', extraPriceNote:'Add up to eight more services. New extras use the main price; saved extras keep their own prices and keywords.',
       all:'All services', trust:'Profiles are user-submitted and reviewed before publication; Civic does not verify a person’s religion, identity or background, and cannot guarantee service quality.', adminAccess:'Moderator sign-in', adminTitle:'Moderation queue', adminNone:'No profiles are waiting for review.', adminApprove:'Approve', adminReject:'Reject', adminVerified:'Mark verified only after manual checks', adminNote:'Private moderator note', adminLoading:'Loading review queue…', adminSuccess:'The listing has been reviewed.', adminError:'Could not review this listing.', nativeAuth:'Google sign-in is opening in your secure browser.', profilePending:'Your profile is awaiting review.', profileApproved:'Your profile is approved.', profileRejected:'Your profile was not approved. Please update your details and resubmit.', profileSuspended:'Your profile is currently suspended.', servicesPending:'Your profile is approved; newly submitted services are awaiting review.', resubmittedPending:'Your updated submission is awaiting moderator review.', profileVerified:'Your profile is approved and moderator-verified.',
-      guest:'Guest', welcome:'Welcome', welcomeHint:'See people nearby and across your region: the work they offer, what they do, and how to reach them.', signInGoogle:'Sign in with Google', chipNearby:'Nearby', chipSearch:'Search', chipMap:'Map', chipOffer:'Offer work', chipProfile:'Profile', chipClock:'Clock',
-      tileNearK:'NEARBY', tileNearT:'People around you', tileNearP:'Listings close to your location, then others in the same region.',
-      tileWorkK:'WORK', tileWorkT:'Jobs and skills', tileWorkP:'See what people do, the work they offer, and their public details.',
-      tileMapK:'MAP', tileMapT:'Same region', tileMapP:'Approximate pins. Exact addresses stay private until you choose to share.',
-      tileOfferK:'OFFER', tileOfferT:'List your work', tileOfferP:'Sign in, describe what you do, and submit for review before it is public.',
-      tileReachK:'REACH', tileReachT:'Find them in the app', tileReachP:'Search by skill, then open a listing to call or message when they allow it.',
-      tileYouK:'YOU', tileYouT:'Your Civic profile', tileYouP:'Manage your name, services, photo and how people can contact you.',
-      tileClockK:'CLOCK', tileClockT:'Asma Clock', tileClockP:'Prayer times, Names, duas and the rest of the app sit one tap away.',
-      dirTitle:'People and the work they offer'
+      guest:'Guest', welcome:'Welcome', welcomeHint:'See people nearby and across your region: the work they offer, what they do, and how to reach them.', signInGoogle:'Sign in with Google', chipNearby:'Nearby', chipSearch:'Search', chipOffer:'Offer work', chipProfile:'Profile',
+      dirTitle:'People and the work they offer',
+      feedNearby:'Work nearby', feedOffered:'Offered work',
+      workLead:'Posts from people who need help. Apply by submitting your Civic profile.',
+      workTitle:'What do you need help with?', workDesc:'Describe the work', workPost:'Post this work',
+      workEmpty:'No offered work in this area yet.', workSaved:'Your work post is live.',
+      workNeedSignIn:'Sign in to post work or apply.',
+      applyProfile:'Submit my profile', applied:'Your profile was submitted for this work.',
+      applyNeedProfile:'Submit your Civic profile first, then apply.'
     },
     fr: {
       title:'Civic', lead:'Trouvez des personnes utiles et des services près de vous.',
@@ -118,15 +118,15 @@
       saveError:'Envoi impossible. Réessayez.',
       photoError:'Échec de l’envoi de la photo. Vous pouvez continuer sans photo.', otherServices:'Autres services / compétences', extraPriceNote:'Ajoutez jusqu’à huit autres services. Les nouveaux reprennent le prix principal ; les services deja enregistres gardent leur prix et leurs mots-cles.',
       all:'Tous les services', trust:'Les profils sont fournis par les utilisateurs et examinés avant publication ; Civic ne vérifie ni la religion, ni l’identité, ni les antécédents d’une personne et ne garantit pas la qualité du service.', adminAccess:'Accès modérateur', adminTitle:'File de modération', adminNone:'Aucun profil en attente de validation.', adminApprove:'Approuver', adminReject:'Refuser', adminVerified:'Marquer comme vérifié uniquement après contrôle manuel', adminNote:'Note privée du modérateur', adminLoading:'Chargement de la file…', adminSuccess:'L’annonce a été examinée.', adminError:'Impossible d’examiner cette annonce.', nativeAuth:'La connexion Google va s’ouvrir dans votre navigateur sécurisé.', profilePending:'Votre profil est en attente de validation.', profileApproved:'Votre profil est approuvé.', profileRejected:'Votre profil n’a pas été approuvé. Modifiez vos informations puis renvoyez-le.', profileSuspended:'Votre profil est suspendu.', servicesPending:'Votre profil est approuvé ; les nouveaux services attendent une validation.', resubmittedPending:'Votre nouvelle soumission attend la validation d’un modérateur.', profileVerified:'Votre profil est approuvé et vérifié par un modérateur.',
-      guest:'Invité', welcome:'Bienvenue', welcomeHint:'Voyez les personnes près de vous et dans la même région : leur travail, ce qu’elles font, et comment les joindre.', signInGoogle:'Connexion avec Google', chipNearby:'Proche', chipSearch:'Recherche', chipMap:'Carte', chipOffer:'Proposer', chipProfile:'Profil', chipClock:'Horloge',
-      tileNearK:'PROCHE', tileNearT:'Personnes autour de vous', tileNearP:'D’abord les fiches près de vous, puis celles de la même région.',
-      tileWorkK:'TRAVAIL', tileWorkT:'Métiers et compétences', tileWorkP:'Voyez ce que les gens font, le travail proposé et les détails publics.',
-      tileMapK:'CARTE', tileMapT:'Même région', tileMapP:'Repères approximatifs. L’adresse exacte reste privée tant que vous ne la partagez pas.',
-      tileOfferK:'OFFRIR', tileOfferT:'Publier votre travail', tileOfferP:'Connectez-vous, décrivez votre activité, puis envoyez-la pour validation.',
-      tileReachK:'CONTACT', tileReachT:'Les trouver dans l’app', tileReachP:'Cherchez une compétence, puis ouvrez une fiche pour appeler ou écrire.',
-      tileYouK:'VOUS', tileYouT:'Votre profil Civic', tileYouP:'Gérez votre nom, vos services, votre photo et le contact public.',
-      tileClockK:'HORLOGE', tileClockT:'Asma Clock', tileClockP:'Horaires de prière, Noms, douas et le reste de l’app sont à un toucher.',
-      dirTitle:'Les personnes et le travail qu’elles proposent'
+      guest:'Invité', welcome:'Bienvenue', welcomeHint:'Voyez les personnes près de vous et dans la même région : leur travail, ce qu’elles font, et comment les joindre.', signInGoogle:'Connexion avec Google', chipNearby:'Proche', chipSearch:'Recherche', chipOffer:'Proposer un travail', chipProfile:'Profil',
+      dirTitle:'Les personnes et le travail qu’elles proposent',
+      feedNearby:'Travail proche', feedOffered:'Travail proposé',
+      workLead:'Annonces de personnes qui cherchent de l’aide. Postulez en envoyant votre profil Civic.',
+      workTitle:'De quelle aide avez-vous besoin ?', workDesc:'Decrivez le travail', workPost:'Publier ce travail',
+      workEmpty:'Aucun travail propose pour le moment.', workSaved:'Votre annonce est publiee.',
+      workNeedSignIn:'Connectez-vous pour publier ou postuler.',
+      applyProfile:'Envoyer mon profil', applied:'Votre profil a ete envoye pour ce travail.',
+      applyNeedProfile:'Envoyez d’abord votre profil Civic, puis postulez.'
     },
     ar: {
       title:'Civic', lead:'اعثر على أصحاب المهارات والخدمات القريبة منك.',
@@ -171,15 +171,15 @@
       saveError:'تعذر إرسال الملف. حاول مرة أخرى.',
       photoError:'فشل رفع الصورة. يمكنك المتابعة دون صورة.', otherServices:'خدمات أو مهارات أخرى', extraPriceNote:'يمكنك إضافة ثماني خدمات أخرى. الجديدة تأخذ سعر الخدمة الرئيسية، والمسجلة سابقا تحتفظ بسعرها وكلماتها.',
       all:'كل الخدمات', trust:'يقدم المستخدمون الملفات وتتم مراجعتها قبل النشر؛ ولا يتحقق Civic من الدين أو الهوية أو الخلفية الشخصية، ولا يضمن جودة الخدمة.', adminAccess:'دخول المشرف', adminTitle:'قائمة المراجعة', adminNone:'لا توجد ملفات بانتظار المراجعة.', adminApprove:'موافقة', adminReject:'رفض', adminVerified:'ضع علامة موثّق بعد التحقق اليدوي فقط', adminNote:'ملاحظة خاصة للمشرف', adminLoading:'جارٍ تحميل قائمة المراجعة…', adminSuccess:'تمت مراجعة الإعلان.', adminError:'تعذرت مراجعة هذا الإعلان.', nativeAuth:'سيتم فتح تسجيل الدخول عبر Google في متصفحك الآمن.', profilePending:'ملفك بانتظار المراجعة.', profileApproved:'تمت الموافقة على ملفك.', profileRejected:'لم تتم الموافقة على ملفك. حدّث بياناتك ثم أعد الإرسال.', profileSuspended:'ملفك موقوف حاليًا.', servicesPending:'تمت الموافقة على ملفك، لكن الخدمات الجديدة بانتظار المراجعة.', resubmittedPending:'طلبك المحدّث بانتظار مراجعة المشرف.', profileVerified:'ملفك معتمد وتم التحقق منه بواسطة مشرف.',
-      guest:'زائر', welcome:'مرحبا', welcomeHint:'شاهد الأشخاص القريبين ومن منطقتك: عملهم وما يقدمونه وكيف تتواصل معهم.', signInGoogle:'تسجيل الدخول عبر Google', chipNearby:'قريب', chipSearch:'بحث', chipMap:'خريطة', chipOffer:'اعرض عملا', chipProfile:'الملف', chipClock:'الساعة',
-      tileNearK:'قريب', tileNearT:'أشخاص حولك', tileNearP:'الإعلانات الأقرب إليك ثم بقية المنطقة.',
-      tileWorkK:'عمل', tileWorkT:'مهن ومهارات', tileWorkP:'اطلع على عمل الناس وما يقدمونه والتفاصيل العامة.',
-      tileMapK:'خريطة', tileMapT:'نفس المنطقة', tileMapP:'علامات تقريبية. العنوان الدقيق يبقى خاصا حتى تشاركه.',
-      tileOfferK:'عرض', tileOfferT:'أدرج عملك', tileOfferP:'سجّل الدخول وصف عملك ثم أرسله للمراجعة قبل النشر.',
-      tileReachK:'تواصل', tileReachT:'اعثر عليهم في التطبيق', tileReachP:'ابحث بالمهارة ثم افتح البطاقة للاتصال إن سمحوا.',
-      tileYouK:'أنت', tileYouT:'ملفك في Civic', tileYouP:'أدِر اسمك وخدماتك وصورتك وطريقة التواصل.',
-      tileClockK:'الساعة', tileClockT:'Asma Clock', tileClockP:'أوقات الصلاة والأسماء والأدعية وبقية التطبيق بلمسة واحدة.',
-      dirTitle:'الأشخاص والعمل الذي يقدمونه'
+      guest:'زائر', welcome:'مرحبا', welcomeHint:'شاهد الأشخاص القريبين ومن منطقتك: عملهم وما يقدمونه وكيف تتواصل معهم.', signInGoogle:'تسجيل الدخول عبر Google', chipNearby:'قريب', chipSearch:'بحث', chipOffer:'اعرض عملا', chipProfile:'الملف',
+      dirTitle:'الأشخاص والعمل الذي يقدمونه',
+      feedNearby:'عمل قريب', feedOffered:'عمل معروض',
+      workLead:'منشورات ممن يحتاجون مساعدة. قدّم ملفك في Civic للتقديم.',
+      workTitle:'ما المساعدة التي تحتاجها؟', workDesc:'صف العمل', workPost:'انشر هذا العمل',
+      workEmpty:'لا يوجد عمل معروض بعد.', workSaved:'تم نشر طلب العمل.',
+      workNeedSignIn:'سجّل الدخول للنشر أو التقديم.',
+      applyProfile:'أرسل ملفي', applied:'تم إرسال ملفك لهذا العمل.',
+      applyNeedProfile:'أرسل ملف Civic أولا ثم قدّم.'
     }
   };
   function lang() { try { const saved=JSON.parse(localStorage.getItem('asma.v1')||'{}'); return saved.lang || 'en'; } catch (_) { return 'en'; } }
@@ -235,20 +235,37 @@
       out.textContent=t('signOut');
     }
   }
+  function setFeed(name) {
+    feedName = name === 'work' ? 'work' : 'nearby';
+    const track=$('#civic-feed-track');
+    const pane=track && track.querySelector('[data-pane="'+feedName+'"]');
+    if (pane) pane.scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'});
+    document.querySelectorAll('[data-civic="feed"]').forEach(btn=>{
+      btn.classList.toggle('on', btn.getAttribute('data-feed')===feedName);
+    });
+    const workForm=$('#civic-work-form');
+    if (workForm) workForm.hidden = feedName !== 'work' || !user;
+  }
   function jumpCivic(kind) {
     const dir=document.getElementById('directory');
     if (dir) dir.scrollIntoView({behavior:'smooth',block:'start'});
-    if (kind==='nearby') locate(false);
+    if (kind==='nearby') { setFeed('nearby'); locate(false); }
     if (kind==='search') {
+      setFeed('nearby');
       const q=$('#civic-query'); if (q) { q.focus(); q.scrollIntoView({behavior:'smooth',block:'center'}); }
     }
-    if (kind==='map') {
-      const m=$('#civic-results-map'); if (m) m.scrollIntoView({behavior:'smooth',block:'center'});
+    if (kind==='offer') {
+      setFeed('work');
+      if (!user) { signIn(); return; }
+      const form=$('#civic-work-form');
+      if (form) { form.hidden=false; form.scrollIntoView({behavior:'smooth',block:'start'}); }
+      loadWorkPosts();
     }
-    if (kind==='offer' || kind==='profile') {
+    if (kind==='profile') {
       if (!user) { signIn(); return; }
       const r=$('#civic-register');
       if (r) { r.hidden=false; r.scrollIntoView({behavior:'smooth',block:'start'}); }
+      loadMap();
     }
   }
   function bindChrome() {
@@ -301,8 +318,22 @@
       '<section class="civic-hero"><h3>'+esc(t('lead'))+'</h3><p>'+esc(t('intro'))+'</p></section>' +
       '<div class="civic-status" id="civic-status">'+esc(t('loading'))+'</div>' +
       '<section class="civic-auth card"><div id="civic-user">'+esc(t('auth'))+'</div><div class="civic-actions"><button class="btn pri" data-civic="google">'+esc(t('signIn'))+'</button><button class="btn" data-civic="signout" hidden>'+esc(t('signOut'))+'</button></div></section>' +
-      '<section class="civic-search card"><h3>'+esc(t('results'))+'</h3><div class="civic-search-row"><input id="civic-query" type="search" placeholder="'+esc(t('search'))+'"><button class="btn pri" data-civic="search">'+esc(t('searchBtn'))+'</button></div><button class="btn civic-locate" data-civic="locate">'+esc(t('near'))+'</button><div id="civic-results-map" class="civic-map civic-results-map" aria-label="Approximate service locations"></div><div id="civic-results" class="civic-results"><p class="note">'+esc(t('locationRequired'))+'</p></div></section>' +
-      '<section class="card civic-register" id="civic-register" hidden><h3>'+esc(t('register'))+'</h3><p class="note">'+esc(t('privacy'))+'</p><p class="note">'+esc(t('trust'))+'</p>' +
+      '<div class="civic-feed-tabs" role="tablist">' +
+        '<button type="button" class="on" data-civic="feed" data-feed="nearby">'+esc(t('feedNearby'))+'</button>' +
+        '<button type="button" data-civic="feed" data-feed="work">'+esc(t('feedOffered'))+'</button>' +
+      '</div>' +
+      '<div class="civic-feed" id="civic-feed"><div class="civic-feed-track" id="civic-feed-track">' +
+      '<section class="civic-search card civic-feed-pane" data-pane="nearby"><h3>'+esc(t('results'))+'</h3><div class="civic-search-row"><input id="civic-query" type="search" placeholder="'+esc(t('search'))+'"><button class="btn pri" data-civic="search">'+esc(t('searchBtn'))+'</button></div><button class="btn civic-locate" data-civic="locate">'+esc(t('near'))+'</button><div id="civic-results-map" class="civic-map civic-results-map" aria-label="Approximate service locations"></div><div id="civic-results" class="civic-results"><p class="note">'+esc(t('locationRequired'))+'</p></div></section>' +
+      '<section class="card civic-feed-pane" data-pane="work"><h3>'+esc(t('feedOffered'))+'</h3><p class="note">'+esc(t('workLead'))+'</p>' +
+      '<form id="civic-work-form" hidden>' +
+      '<label>'+esc(t('workTitle'))+'<input name="work_title" required maxlength="120"></label>' +
+      '<label>'+esc(t('workDesc'))+'<textarea name="work_description" required maxlength="800" rows="3"></textarea></label>' +
+      '<label>'+esc(t('city'))+'<input name="work_city" required maxlength="100"></label>' +
+      '<label>'+esc(t('area'))+'<input name="work_area" maxlength="100"></label>' +
+      '<button class="btn pri block" type="submit">'+esc(t('workPost'))+'</button></form>' +
+      '<div id="civic-work-results" class="civic-results"><p class="note">'+esc(t('workEmpty'))+'</p></div></section>' +
+      '</div></div>' +
+      '<section class="card civic-register" id="civic-register" hidden><h3>'+esc(t('profile'))+'</h3><p class="note">'+esc(t('privacy'))+'</p><p class="note">'+esc(t('trust'))+'</p>' +
       '<form id="civic-form">' +
       '<label class="civic-check"><input name="store_here" type="checkbox"> '+esc(t('storeHere'))+'</label><p class="note">'+esc(t('storeHereHint'))+'</p>' +
       '<label>'+esc(t('name'))+'<input name="display_name" required maxlength="80"></label>' +
@@ -413,7 +444,9 @@
     const google=$('[data-civic="google"]'), signout=$('[data-civic="signout"]'), form=$('#civic-register');
     if (google) google.hidden=!!user;
     if (signout) signout.hidden=!user;
-    if (form) form.hidden=!user;
+    if (form && !user) form.hidden=true;
+    const workForm=$('#civic-work-form');
+    if (workForm && !user) workForm.hidden=true;
     paintChrome();
   }
   async function refreshUser(preferredUser) {
@@ -465,6 +498,7 @@
       await loadMap();
       if (selectedLat!=null && selectedLon!=null && map) { map.setView([selectedLat,selectedLon],15); setPin(selectedLat,selectedLon); }
       await search();
+      await loadWorkPosts();
       const accessState=new URLSearchParams(location.search).get('access');
       if (accessState==='denied') status(t('signInError'),true);
       else if (accessState==='signin') status(t('auth'),true);
@@ -603,6 +637,12 @@
       document.head.appendChild(script);
     });
   }
+  function addMapTiles(target) {
+    if (!leaflet || !target) return;
+    leaflet.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{
+      maxZoom:19, subdomains:'abcd', attribution:'© OpenStreetMap © CARTO'
+    }).addTo(target);
+  }
   async function loadLeaflet() {
     if (leaflet) return leaflet;
     if (!document.getElementById('leaflet-css')) {
@@ -620,7 +660,7 @@
     try {
       await loadLeaflet();
       map=leaflet.map('civic-map',{scrollWheelZoom:false,touchZoom:true,bounceAtZoomLimits:true}).setView([5.35,-4.0],11);
-      leaflet.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+      addMapTiles(map);
       map.on('click',e=>{setLocation(e.latlng.lat,e.latlng.lng,true);});
       map.on('zoomend',()=>{ try { map.invalidateSize(); } catch (_) {} });
       mapReady=true;
@@ -652,7 +692,7 @@
         el.style.display='block';
         if (!resultsMap) {
           resultsMap=leaflet.map('civic-results-map',{scrollWheelZoom:false}).setView([5.35,-4.0],6);
-          leaflet.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(resultsMap);
+          addMapTiles(resultsMap);
         }
         setTimeout(()=>resultsMap && resultsMap.invalidateSize(),100);
       } catch (err) { hideFault(err); el.style.display='none'; }
@@ -663,7 +703,7 @@
       await loadLeaflet();
       if (!resultsMap) {
         resultsMap=leaflet.map('civic-results-map',{scrollWheelZoom:false}).setView([Number(points[0].map_latitude),Number(points[0].map_longitude)],12);
-        leaflet.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(resultsMap);
+        addMapTiles(resultsMap);
       } else {
         resultsMarkers.forEach(item=>item.remove()); resultsMarkers=[];
       }
@@ -769,6 +809,78 @@
       professeur:['teacher','tutoring','lessons','education']
     };
     return map[v] || [];
+  }
+  async function civicBearer() {
+    if (!client || !client.auth || typeof client.auth.token !== 'function') return '';
+    const tokenResult=await client.auth.token();
+    return (tokenResult && tokenResult.data && tokenResult.data.token) || (tokenResult && tokenResult.token) || '';
+  }
+  function renderWorkPosts(posts) {
+    const out=$('#civic-work-results'); if(!out) return;
+    if (!posts || !posts.length) { out.innerHTML='<p class="note">'+esc(t('workEmpty'))+'</p>'; return; }
+    out.innerHTML=posts.map(item=>{
+      const id=item.id||'';
+      const where=[item.city,item.neighbourhood].filter(Boolean).join(' · ');
+      return '<article class="civic-result"><div class="civic-result-main"><div class="civic-result-person">'+esc(item.title||'')+'</div>'+
+        '<div class="civic-result-meta">'+esc(where)+'</div>'+
+        '<p>'+esc(item.description||'')+'</p>'+
+        '<div class="civic-actions"><button class="btn pri" type="button" data-civic="apply-work" data-work="'+esc(id)+'">'+esc(t('applyProfile'))+'</button></div></div></article>';
+    }).join('');
+  }
+  async function loadWorkPosts() {
+    const out=$('#civic-work-results'); if(!out) return;
+    try {
+      const response=await fetch(API+'/civic-work',{headers:{Accept:'application/json'}});
+      const body=await response.json().catch(()=>({}));
+      if (!response.ok) throw new Error(body.error || 'work');
+      renderWorkPosts(body.posts || []);
+    } catch (err) {
+      hideFault(err);
+      if (out) out.innerHTML='<p class="note">'+esc(t('workEmpty'))+'</p>';
+    }
+  }
+  async function saveWork(form) {
+    if (!user) { status(t('workNeedSignIn'),true); signIn(); return; }
+    const fd=new FormData(form);
+    const title=String(fd.get('work_title')||'').trim();
+    const description=String(fd.get('work_description')||'').trim();
+    const city=String(fd.get('work_city')||'').trim();
+    const neighbourhood=String(fd.get('work_area')||'').trim();
+    if (title.length<3 || description.length<8 || city.length<2) { status(t('needName'),true); return; }
+    try {
+      const bearer=await civicBearer();
+      if (!bearer) throw new Error('auth');
+      const response=await fetch(API+'/civic-work',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+bearer},
+        body:JSON.stringify({action:'create',title,description,city,neighbourhood,lat:searchLat,lon:searchLon})
+      });
+      const body=await response.json().catch(()=>({}));
+      if (!response.ok) throw new Error(body.error || 'work');
+      form.reset();
+      status(t('workSaved'));
+      await loadWorkPosts();
+    } catch (err) { hideFault(err); status(t('saveError'),true); }
+  }
+  async function applyWork(workId) {
+    if (!user) { status(t('workNeedSignIn'),true); signIn(); return; }
+    if (!profile || profile.moderation_status==='suspended') {
+      status(t('applyNeedProfile'),true);
+      jumpCivic('profile');
+      return;
+    }
+    try {
+      const bearer=await civicBearer();
+      if (!bearer) throw new Error('auth');
+      const response=await fetch(API+'/civic-work',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+bearer},
+        body:JSON.stringify({action:'apply',workId:workId})
+      });
+      const body=await response.json().catch(()=>({}));
+      if (!response.ok) throw new Error(body.error || 'work');
+      status(t('applied'));
+    } catch (err) { hideFault(err); status(t('saveError'),true); }
   }
   async function search() {
     const out=$('#civic-results'); if(!out) return;
@@ -960,7 +1072,7 @@
     const photo=$('#civic-photo') && $('#civic-photo').files[0];
     if (photo) {
       const note=$('#civic-photo-note'); if(note) note.textContent=t('uploading');
-      try { await uploadPhoto(photo); } catch (err) { hideFault(err); status(t('photoError'),true); return; }
+      try { await uploadPhoto(photo); } catch (err) { hideFault(err); status(t('photoError'),true); }
     }
     const socialPlatform=get('social_platform'), handle=get('social_handle');
     let socialUrl=safeLink(get('social_url'));
@@ -1023,6 +1135,8 @@
       if(action==='signout') signOut();
       if(action==='search') search();
       if(action==='locate') locate(false);
+      if(action==='feed') setFeed(button.getAttribute('data-feed'));
+      if(action==='apply-work') applyWork(button.getAttribute('data-work'));
       if(action==='review') {
         const card=button.closest('.civic-admin-item');
         const note=card && card.querySelector('[data-civic-note]') ? card.querySelector('[data-civic-note]').value : '';
@@ -1034,6 +1148,7 @@
     });
     el.addEventListener('submit',event=>{
       if(event.target && event.target.id==='civic-form'){event.preventDefault();saveProfile(event.target);}
+      if(event.target && event.target.id==='civic-work-form'){event.preventDefault();saveWork(event.target);}
     });
     el.addEventListener('keydown',event=>{
       if(event.target && event.target.id==='civic-query' && event.key==='Enter'){event.preventDefault();search();}
@@ -1061,6 +1176,23 @@
     if (map) { map.remove(); map=null; marker=null; mapReady=false; }
     if (resultsMap) { resultsMap.remove(); resultsMap=null; resultsMarkers=[]; }
     el.innerHTML=htmlShell(); rendered=true; bind();
+    const track=$('#civic-feed-track');
+    if (track && !track.dataset.civicSwipe) {
+      track.dataset.civicSwipe='1';
+      track.addEventListener('scroll',()=>{
+        const nearby=track.querySelector('[data-pane="nearby"]');
+        if (!nearby) return;
+        const left=track.scrollLeft;
+        const width=nearby.getBoundingClientRect().width || 1;
+        const next=Math.abs(left)>width/2 ? 'work' : 'nearby';
+        if (next!==feedName) {
+          feedName=next;
+          document.querySelectorAll('[data-civic="feed"]').forEach(btn=>{
+            btn.classList.toggle('on', btn.getAttribute('data-feed')===feedName);
+          });
+        }
+      },{passive:true});
+    }
     boot();
   }
   (function pullRefresh(){

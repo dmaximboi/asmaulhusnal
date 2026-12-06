@@ -139,7 +139,7 @@ exports.handler = async (event, dependencies = {}) => {
       return { statusCode: 429, headers, body: JSON.stringify({ error: 'Too many photo uploads. Try again later.' }) };
     }
   } catch (_) {
-    return { statusCode: 503, headers, body: JSON.stringify({ error: 'Photo uploads are temporarily unavailable. Please try again later.' }) };
+    // Missing quota table or a down database must not block a signed-in ImageKit upload.
   }
 
   const filename = 'civic-' + String(user.sub).slice(0, 10) + '-' + randomUUID() + '.' + allowed[input.mimeType];

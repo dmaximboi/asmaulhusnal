@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#161410">
 <meta name="description" content="Civic: find people nearby and across your region by the work they offer.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src 'self' https://app.netlify.com; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://ik.imagekit.io; font-src 'self'; connect-src 'self' https://asmaulhusnal.netlify.app https://*.neon.build https://*.neon.tech https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://nominatim.openstreetmap.org https://upload.imagekit.io; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src 'self' https://app.netlify.com; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com https://ik.imagekit.io; font-src 'self'; connect-src 'self' https://asmaulhusnal.netlify.app https://*.neon.build https://*.neon.tech https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com https://nominatim.openstreetmap.org https://upload.imagekit.io; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>Civic | Asma Clock</title>
 <link rel="icon" href="/icons/civic-logo.jpg" type="image/jpeg">
 <link rel="stylesheet" href="/style.css">
@@ -31,9 +31,7 @@
 </header>
 <main class="civic-main">
   <section class="civic-intro civic-welcome" id="welcome">
-    <h1 id="civic-welcome-title"><span id="civic-welcome-lead">Welcome</span><span id="civic-welcome-name"></span>
-      <svg class="civic-wave" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#d4b15a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 11.2 7 3.8a1.3 1.3 0 0 1 2.6-.4l.7 4.4M11 10.4 10.2 4a1.3 1.3 0 1 1 2.6-.2l.6 5.2M14 11.1l.2-4.6a1.3 1.3 0 0 1 2.6.2L16.4 12M16.8 12.4l1.2-3.4a1.3 1.3 0 0 1 2.5.9l-2 5.4c-1.2 3.2-3.6 5.2-7.1 5.2H10c-3.4 0-5.4-2.2-6.2-5L2.6 10a1.3 1.3 0 0 1 2.5-.8l1.4 4.3"/></svg>
-    </h1>
+    <h1 id="civic-welcome-title"><span id="civic-welcome-lead">Welcome</span><span id="civic-welcome-name"></span></h1>
     <p id="civic-welcome-hint">See people nearby and across your region: the work they offer, what they do, and how to reach them.</p>
   </section>
   <nav class="civic-chips" aria-label="CIVIC features">
@@ -45,10 +43,6 @@
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-3.5-3.5"/></svg>
       <span data-civic-copy="chipSearch">Search</span>
     </button>
-    <button type="button" data-civic-chrome="jump" data-jump="map">
-      <svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
-      <span data-civic-copy="chipMap">Map</span>
-    </button>
     <button type="button" data-civic-chrome="jump" data-jump="offer">
       <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 5V4h8v1M12 10v6M9 13h6"/></svg>
       <span data-civic-copy="chipOffer">Offer work</span>
@@ -57,48 +51,7 @@
       <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5.5 19.2c1.2-3.2 3.5-4.8 6.5-4.8s5.3 1.6 6.5 4.8"/></svg>
       <span data-civic-copy="chipProfile">Profile</span>
     </button>
-    <a href="/app.html">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
-      <span data-civic-copy="chipClock">Clock</span>
-    </a>
   </nav>
-  <section class="civic-intro-panel civic-tiles" aria-label="Civic home">
-    <a class="civic-tile t-near" href="#directory" data-civic-chrome="jump" data-jump="nearby">
-      <span data-civic-copy="tileNearK">NEARBY</span>
-      <strong data-civic-copy="tileNearT">People around you</strong>
-      <p data-civic-copy="tileNearP">Listings close to your location, then others in the same region.</p>
-    </a>
-    <a class="civic-tile t-work" href="#directory" data-civic-chrome="jump" data-jump="search">
-      <span data-civic-copy="tileWorkK">WORK</span>
-      <strong data-civic-copy="tileWorkT">Jobs and skills</strong>
-      <p data-civic-copy="tileWorkP">See what people do, the work they offer, and their public details.</p>
-    </a>
-    <a class="civic-tile t-map" href="#directory" data-civic-chrome="jump" data-jump="map">
-      <span data-civic-copy="tileMapK">MAP</span>
-      <strong data-civic-copy="tileMapT">Same region</strong>
-      <p data-civic-copy="tileMapP">Approximate pins. Exact addresses stay private until you choose to share.</p>
-    </a>
-    <a class="civic-tile t-offer" href="#directory" data-civic-chrome="jump" data-jump="offer">
-      <span data-civic-copy="tileOfferK">OFFER</span>
-      <strong data-civic-copy="tileOfferT">List your work</strong>
-      <p data-civic-copy="tileOfferP">Sign in, describe what you do, and submit for review before it is public.</p>
-    </a>
-    <a class="civic-tile t-reach" href="#directory" data-civic-chrome="jump" data-jump="search">
-      <span data-civic-copy="tileReachK">REACH</span>
-      <strong data-civic-copy="tileReachT">Find them in the app</strong>
-      <p data-civic-copy="tileReachP">Search by skill, then open a listing to call or message when they allow it.</p>
-    </a>
-    <a class="civic-tile t-you" href="#directory" data-civic-chrome="jump" data-jump="profile">
-      <span data-civic-copy="tileYouK">YOU</span>
-      <strong data-civic-copy="tileYouT">Your Civic profile</strong>
-      <p data-civic-copy="tileYouP">Manage your name, services, photo and how people can contact you.</p>
-    </a>
-    <a class="civic-tile t-clock" href="/app.html">
-      <span data-civic-copy="tileClockK">CLOCK</span>
-      <strong data-civic-copy="tileClockT">Asma Clock</strong>
-      <p data-civic-copy="tileClockP">Prayer times, Names, duas and the rest of the app sit one tap away.</p>
-    </a>
-  </section>
   <section class="civic-directory-section" id="directory">
     <div class="civic-section-heading">
       <div><span class="civic-eyebrow">THE DIRECTORY</span><h2>People and the work they offer</h2></div>

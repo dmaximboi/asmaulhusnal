@@ -56,10 +56,10 @@ p{margin:0;line-height:1.55}
 
 .langs{display:flex;gap:6px}
 .langs button{
-  border:1px solid var(--line);background:#fff;color:var(--mut);
-  border-radius:999px;padding:6px 11px;font:inherit;cursor:pointer;
+  border:1px solid var(--line);background:#fff;color:var(--ink);
+  border-radius:999px;min-width:48px;padding:6px 12px;font:inherit;cursor:pointer;
 }
-.langs button.on{border-color:var(--gold);color:var(--gold-ink);background:var(--gold)}
+.langs button:hover{border-color:var(--gold);color:var(--gold-ink)}
 
 .hero{
   display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;
@@ -202,11 +202,22 @@ a.btn.ghost{background:var(--paper);color:var(--ink);border-color:var(--line)}
 }
 .feat-grid h3{font-size:18px;margin-bottom:8px}
 .feat-grid p{color:var(--mut);font-size:14px}
-.doc-main{max-width:760px;margin:0 auto;padding:calc(var(--nav) + 40px) 24px 72px}
-.doc-main .lead{font-size:18px;color:var(--mut);max-width:40em}
-.doc-main section{margin-top:40px}
-.doc-main h2{margin-bottom:12px}
-.doc-main p{color:var(--mut);line-height:1.55}
+.doc-shell{max-width:1080px;margin:0 auto;padding:calc(var(--nav) + 28px) 24px 72px}
+.doc-hero{max-width:40em;margin-bottom:28px}
+.doc-hero .lead{font-size:18px;color:var(--mut);max-width:40em}
+.doc-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:36px;align-items:start}
+.doc-toc{position:sticky;top:calc(var(--nav) + 12px);display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.doc-toc a{text-decoration:none;color:var(--mut);font-size:13px;padding:6px 8px;border-radius:8px}
+.doc-toc a:hover{color:var(--ink);background:#f4f1ea}
+.doc-col{display:flex;flex-direction:column;gap:14px}
+.doc-card{margin:0;padding:22px 22px 20px;border:1px solid var(--line);border-radius:18px;background:#fff}
+.doc-card h2{margin-bottom:10px;font-size:22px}
+.doc-card p{color:var(--mut);line-height:1.6;margin:0 0 10px}
+.doc-card p:last-child{margin-bottom:0}
+@media(max-width:860px){
+  .doc-layout{grid-template-columns:1fr;gap:18px}
+  .doc-toc{position:static;flex-direction:row;flex-wrap:wrap;gap:8px}
+}
 .doc-toc{display:flex;flex-wrap:wrap;gap:10px 16px;margin:28px 0 8px}
 .doc-toc a{color:var(--teal-ink);text-decoration:underline;text-underline-offset:3px;font-size:14px}
 

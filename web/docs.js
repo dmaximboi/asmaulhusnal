@@ -27,7 +27,7 @@
       whatH: 'What Asma Clock is',
       whatP: 'A free Islamic clock. The face is the 99 Names of Allah. Around it you get prayer times, fasting, a Hijri calendar, a routine, sourced duas, Learn, a dictionary, Arabic games, Qibla, an island overlay, a home widget, and Civic. English, French and Arabic. No account is required for the clock.',
       useH: 'Using the website',
-      useP: 'The home page is the landing site with downloads and the full feature list. Open in this browser loads the live clock. Civic is a separate directory. This Docs page stays here so you can read without opening the app. Language buttons at the top match the language stored with the clock.',
+      useP: 'The home page is the landing site with downloads and the full feature list. Open in this browser loads the live clock. Civic is a separate directory. This Docs page stays here so you can read without opening the app. The language button at the top cycles English, French and Arabic and matches the language stored with the clock.',
       clockH: 'Clock, prayer, fasting, calendar, routine',
       clockP: 'The second hand walks the Names once per minute. Prayer times default to the Muslim World League method and your location. Qibla is a bearing from true north; on supporting phones the compass moves. Fasting can keep a notice until Maghrib. The Hijri date turns at Maghrib. Routine items can sit on a prayer or on a delay after Fajr. Android can fire Adhan with exact alarms when the app is closed.',
       learnH: 'Duas, adhkar, Learn, dictionary, games',
@@ -154,21 +154,19 @@
       const k = el.getAttribute('data-t');
       if (k && t[k]) el.textContent = t[k];
     });
-    document.querySelectorAll('[data-lang]').forEach(b => {
-      b.classList.toggle('on', b.getAttribute('data-lang') === lang);
-    });
+    const cycle = document.getElementById('lang-cycle');
+    if (cycle) cycle.textContent = lang === 'ar' ? 'ع' : lang.toUpperCase();
   }
 
-  document.querySelectorAll('[data-lang]').forEach(b => {
-    b.addEventListener('click', () => {
-      lang = b.getAttribute('data-lang') || 'en';
-      try {
-        const s = JSON.parse(localStorage.getItem('asma.v1') || '{}');
-        s.lang = lang;
-        localStorage.setItem('asma.v1', JSON.stringify(s));
-      } catch (e) { /* ignore */ }
-      apply();
-    });
+  document.addEventListener('click', ev => {
+    if (!ev.target.closest('[data-lang-cycle]')) return;
+    lang = lang === 'en' ? 'fr' : lang === 'fr' ? 'ar' : 'en';
+    try {
+      const s = JSON.parse(localStorage.getItem('asma.v1') || '{}');
+      s.lang = lang;
+      localStorage.setItem('asma.v1', JSON.stringify(s));
+    } catch (e) { /* ignore */ }
+    apply();
   });
 
   apply();
