@@ -37,9 +37,19 @@
 .civic-chips button:nth-child(4) svg,
 .civic-chips button:nth-child(5) svg,
 .civic-chips a svg{color:#d4b15a;background:#2a241c}
-.civic-feed-tabs{display:flex;gap:0;border:1px solid var(--civic-line);border-radius:999px;padding:4px;margin:0 0 14px;background:#1c1814}
-.civic-feed-tabs button{flex:1;border:0;background:transparent;color:var(--civic-muted);font:650 13px var(--sans);padding:10px 12px;border-radius:999px;cursor:pointer}
-.civic-feed-tabs button.on{background:#d4b15a;color:#161410}
+.civic-feed-tabs{
+  display:flex;align-items:stretch;gap:0;margin:0 0 8px;padding:0;
+  border:0;border-bottom:1px solid var(--civic-line);border-radius:0;background:transparent;
+}
+.civic-feed-tabs button{
+  flex:1;position:relative;border:0;border-radius:0;background:transparent;
+  color:var(--civic-muted);font:600 15px/1.2 var(--sans);padding:16px 8px 14px;cursor:pointer;
+}
+.civic-feed-tabs button.on{background:transparent;color:#f3eee6;font-weight:700}
+.civic-feed-tabs button.on::after{
+  content:"";position:absolute;left:50%;bottom:0;width:56px;height:4px;
+  margin-left:-28px;border-radius:4px 4px 0 0;background:#d4b15a;
+}
 .civic-feed{overflow:hidden}
 .civic-feed-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .civic-feed-track::-webkit-scrollbar{display:none}
@@ -52,7 +62,8 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
 .civic-section-heading h2{font-size:clamp(22px,4vw,30px);letter-spacing:-.04em;font-weight:600;margin:8px 0 0}
 .civic-page .civic-wrap{max-width:none;padding:0}
 .civic-page .pagehead,.civic-page .civic-hero,.civic-page .civic-auth{display:none}
-.civic-page .civic-status{margin:0 0 15px;border-color:var(--civic-line);background:rgba(255,255,255,.04)}
+.civic-page .civic-status{margin:0 0 12px;border-color:var(--civic-line);background:rgba(255,255,255,.04)}
+.civic-page .civic-status[hidden]{display:none}
 .civic-page .card{background:var(--civic-panel);border-color:var(--civic-line);border-radius:18px;padding:20px;margin-top:14px}
 .civic-page .card h3{color:#f3eee6}
 .civic-page .btn{border:1px solid var(--civic-line);border-radius:9px;padding:10px 13px;color:#edf0e6;font-size:12px}
@@ -69,6 +80,6 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
 @media(max-width:700px){
   .civic-sitebar,.civic-main,.civic-footer{width:calc(100% - 24px)}
   .civic-site-nav>a{display:none}
-  .civic-feed-tabs button{font-size:12px;padding:9px 8px}
+  .civic-feed-tabs button{font-size:14px;padding:14px 6px 12px}
   .civic-footer{align-items:start;flex-direction:column;gap:12px}
 }

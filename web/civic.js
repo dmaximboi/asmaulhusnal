@@ -287,7 +287,16 @@
   }
   function status(message, bad) {
     const el=$('#civic-status'); if (!el) return;
-    el.textContent=message; el.classList.toggle('bad',!!bad);
+    const idle = !bad && (message === t('statusReady') || message === t('loading') || !message);
+    if (idle) {
+      el.hidden = true;
+      el.textContent = '';
+      el.classList.remove('bad');
+      return;
+    }
+    el.hidden = false;
+    el.textContent = message;
+    el.classList.toggle('bad', !!bad);
   }
   function hideFault(err) {
     try { if (typeof console !== 'undefined' && console.error) console.error(err); } catch (_) {}
@@ -316,7 +325,7 @@
     return '<div class="civic-wrap" dir="'+(l==='ar'?'rtl':'ltr')+'">' +
       '<div class="pagehead"><div><span class="sm">COMMUNITY DIRECTORY</span><h2>'+esc(t('title'))+'</h2></div><span class="civic-mark">C</span></div>' +
       '<section class="civic-hero"><h3>'+esc(t('lead'))+'</h3><p>'+esc(t('intro'))+'</p></section>' +
-      '<div class="civic-status" id="civic-status">'+esc(t('loading'))+'</div>' +
+      '<div class="civic-status" id="civic-status" hidden></div>' +
       '<section class="civic-auth card"><div id="civic-user">'+esc(t('auth'))+'</div><div class="civic-actions"><button class="btn pri" data-civic="google">'+esc(t('signIn'))+'</button><button class="btn" data-civic="signout" hidden>'+esc(t('signOut'))+'</button></div></section>' +
       '<div class="civic-feed-tabs" role="tablist">' +
         '<button type="button" class="on" data-civic="feed" data-feed="nearby">'+esc(t('feedNearby'))+'</button>' +
@@ -473,7 +482,6 @@
         await loadAdminPanel();
       } catch (err) {
         hideFault(err);
-        status(t('statusReady'),true);
       }
     } else {
       const admin=$('#civic-admin'); if(admin) admin.hidden=true;
@@ -483,12 +491,11 @@
   async function boot() {
     if (booting) return; booting=true;
     try {
-      status(t('loading'));
       const cfg=await getConfig();
       if (!cfg.authUrl) { status(t('noAuth'),true); return; }
       if (!cfg.dataApiUrl) { status(t('noData'),true); return; }
       await ensureSdk();
-      status(t('statusReady'));
+      status('');
       if (cfg.imageUploadReady) {
         const n=$('#civic-photo-note'); if(n) n.textContent='';
       } else {
@@ -541,7 +548,7 @@
         if (!signedInUser || !authData.session) throw new Error('Google returned a credential, but Neon did not establish an authenticated session.');
         const authenticated=await refreshUser(signedInUser);
         if (!authenticated) throw new Error('The Google session could not be restored in this app. Check the Android OAuth client configuration and trusted origins.');
-        status(t('statusReady'));
+        status('');
         return;
       }
       if (window.asmaDesktop && typeof window.asmaDesktop.openUrl==='function') {
@@ -564,7 +571,7 @@
     } catch (err) { hideFault(err); status(signInStatus(err),true); }
   }
   async function signOut() {
-    try { await client.auth.signOut(); user=null; profile=null; refreshUser(); status(t('statusReady')); }
+    try { await client.auth.signOut(); user=null; profile=null; refreshUser(); status(''); }
     catch (err) { status(t('signInError'),true); }
   }
   async function reverseGeocode(lat, lon) {
@@ -622,7 +629,7 @@
         if (!hit) { status(t('geocodeError'),true); return; }
         await setLocation(Number(hit.lat), Number(hit.lon), false);
         if (hit.display_name) applyNominatim(hit);
-        status(t('statusReady'));
+        status('');
       } catch (_) { status(t('geocodeError'),true); }
     }, 800);
   }
