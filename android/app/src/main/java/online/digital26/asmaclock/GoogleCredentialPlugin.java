@@ -17,7 +17,6 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
-import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import java.util.concurrent.Executor;
 
@@ -36,15 +35,9 @@ public class GoogleCredentialPlugin extends Plugin {
         }
         String nonce = call.getString("nonce");
         try {
-            GetSignInWithGoogleOption.Builder button = new GetSignInWithGoogleOption.Builder(webClientId);
-            if (nonce != null && !nonce.isEmpty()) button.setNonce(nonce);
-            requestGoogle(call, button.build(), webClientId, nonce, true);
-        } catch (Exception firstError) {
-            try {
-                requestGoogle(call, oneTap(webClientId, nonce), webClientId, nonce, false);
-            } catch (Exception error) {
-                call.reject("failed");
-            }
+            requestGoogle(call, oneTap(webClientId, nonce), webClientId, nonce, true);
+        } catch (Exception error) {
+            call.reject("failed");
         }
     }
 

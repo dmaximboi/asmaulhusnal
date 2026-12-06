@@ -19,6 +19,8 @@
 .civic-site-nav{display:flex;align-items:center;gap:12px}
 .civic-site-nav a,.civic-section-heading>a,.civic-footer a{color:var(--civic-muted);font-size:12px;text-decoration:none}
 .civic-signout{border:0;background:transparent;color:var(--civic-muted);font:12px var(--sans);cursor:pointer;padding:6px}
+.civic-reload{width:32px;height:32px;border-radius:50%;border:1px solid var(--civic-line);background:#2a241c;color:#d8d0c4;display:grid;place-items:center;padding:0;cursor:pointer;flex:none}
+.civic-reload svg{width:16px;height:16px}
 .civic-account{width:42px;height:42px;border-radius:50%;border:1px solid var(--civic-line);background:#2a241c;color:#f3eee6;display:grid;place-items:center;padding:0;cursor:pointer}
 .civic-account svg{width:22px;height:22px}
 .civic-account .civic-person{stroke:#e8e0d4}

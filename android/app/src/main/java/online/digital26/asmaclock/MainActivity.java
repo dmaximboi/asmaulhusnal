@@ -11,6 +11,9 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AsmaAlarmsPlugin.class);
         registerPlugin(GoogleCredentialPlugin.class);
         super.onCreate(savedInstanceState);
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().setWebViewClient(new AsmaWebViewClient(getBridge()));
+        }
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {

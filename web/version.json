@@ -1,8 +1,8 @@
 {
-  "apkCode": 25,
-  "apkName": "1.21",
+  "apkCode": 26,
+  "apkName": "1.22",
   "apkUrl": "https://asmaulhusnal.netlify.app/#download",
   "apkFile": "https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/asma-clock.apk",
   "winFile": "https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/Asma-Island-Setup.exe",
-  "notes": "Asma Clock 1.21: Civic welcome card, full-width chips, nearby and offered-work tabs, Carto map tiles."
+  "notes": "Asma Clock 1.22: Civic Google stays inside the APK, OpenStreetMap tiles through the Netlify proxy, reload control next to Google."
 }

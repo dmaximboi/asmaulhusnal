@@ -61,7 +61,7 @@ Neon Auth is Managed Better Auth. Users and sessions live in `neon_auth`. The ve
 Civic must create the client with `SupabaseAuthAdapter`. That adapter maps:
 
 - Website: `signInWithOAuth({ provider: 'google', options: { redirectTo: current page } })` onto Better Auth `/sign-in/social`. After Google, Neon sets the session cookie and writes `neon_auth.user` / `neon_auth.session`.
-- Android: Google Credential Manager returns an ID token. Civic calls `signInWithIdToken({ provider: 'google', token, nonce })`. The adapter exchanges that token with Better Auth. There is no Android redirect URI for this path.
+- Android: Google Credential Manager (in-app account sheet, not Chrome) returns an ID token. Civic calls `signInWithIdToken({ provider: 'google', token, nonce })`. The adapter exchanges that token with Better Auth. There is no Android redirect URI for this path. The WebView must not navigate to neonauth or accounts.google.com.
 
 If the adapter is missing, Google can show an account picker and still leave Civic as Guest. Nothing is written in the database. Search and profile RPCs run as anonymous.
 
@@ -69,7 +69,7 @@ Windows does not run Google OAuth inside Electron. It opens the production Civic
 
 ### Android Google errors
 
-If Credential Manager or Play Services never returns a token, Neon never sees a login. Typical device text is that Google is unavailable. The plugin now returns short codes only (`timeout`, `cancelled`, `unavailable`, `failed`), never the Play Services dump. Unavailable and timeout retry One Tap once. Civic then shows a short status line.
+If Credential Manager or Play Services never returns a token, Neon never sees a login. Typical device text is that Google is unavailable. The plugin now returns short codes only (`timeout`, `cancelled`, `unavailable`, `failed`), never the Play Services dump. Unavailable and timeout retry the in-app account sheet once. Civic then shows a short status line. Do not use website OAuth inside the APK: Capacitor would open Chrome, Google would return to `https://localhost/civic`, and that page cannot load in the phone browser.
 
 Android OAuth client (same Google Cloud project as the Web client):
 
@@ -81,7 +81,9 @@ Android OAuth client (same Google Cloud project as the Web client):
 
 Trusted origins must include the production site and `https://localhost`.
 
-Do not add `http://localhost` or `https://localhost` as a Google Cloud OAuth redirect URI. Google’s redirect URI is Neon’s callback (`.../neondb/auth/callback/google`). Android does not use a browser redirect. If Google opens a neonauth hostname and then fails to load, the app was using website OAuth against a missing `/civic` page. The APK must exchange an ID token in place. `https://localhost` belongs on Neon Auth trusted origins only.
+Do not add `http://localhost` or `https://localhost` as a Google Cloud OAuth redirect URI. Google’s redirect URI is Neon’s callback (`.../neondb/auth/callback/google`). Android does not use a browser redirect. If Google opens a neonauth hostname and then fails to load, the app was using website OAuth. The APK must exchange an ID token in place. `https://localhost` belongs on Neon Auth trusted origins only.
+
+Civic maps load OpenStreetMap tiles through `/.netlify/functions/map-tile` with a proper User-Agent. Direct OSM and Carto image URLs 403 or show an API-key tile in the APK.
 
 ### After a real session
 

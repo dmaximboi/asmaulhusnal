@@ -276,6 +276,7 @@
       if (!button) return;
       const action=button.dataset.civicChrome;
       if (action==='google') { event.preventDefault(); signIn(); }
+      if (action==='reload') { event.preventDefault(); location.reload(); }
       if (action==='signout') { event.preventDefault(); signOut(); }
       if (action==='profile') { event.preventDefault(); jumpCivic('profile'); }
       if (action==='jump') {
@@ -515,10 +516,29 @@
     } finally { booting=false; }
   }
   const nativePlugins=Object.create(null);
+  function androidShell() {
+    try {
+      const cap=window.Capacitor;
+      if (cap) {
+        if (typeof cap.getPlatform==='function' && cap.getPlatform()==='android') return true;
+        if (typeof cap.isNativePlatform==='function' && cap.isNativePlatform()) {
+          const platform=typeof cap.getPlatform==='function' ? cap.getPlatform() : '';
+          if (!platform || platform==='android') return /Android/i.test(navigator.userAgent||'') || platform==='android';
+        }
+      }
+    } catch (_) {}
+    try {
+      const ua=navigator.userAgent||'';
+      const host=location.hostname||'';
+      if (/Android/i.test(ua) && (host==='localhost' || host==='127.0.0.1' || location.protocol==='capacitor:')) return true;
+    } catch (_) {}
+    return false;
+  }
   function nativePlugin(name) {
     try {
       const cap=window.Capacitor;
-      if (!cap || (typeof cap.isNativePlatform==='function' && !cap.isNativePlatform())) return null;
+      if (!cap) return null;
+      if (typeof cap.isNativePlatform==='function' && !cap.isNativePlatform() && !androidShell()) return null;
       if (cap.Plugins && cap.Plugins[name]) return cap.Plugins[name];
       if (nativePlugins[name]) return nativePlugins[name];
       if (typeof cap.registerPlugin==='function') {
@@ -528,15 +548,25 @@
     } catch (err) { hideFault(err); }
     return null;
   }
+  async function waitNativeAuth() {
+    let plugin=nativePlugin('GoogleCredential');
+    if (plugin && typeof plugin.signIn==='function') return plugin;
+    for (let i=0;i<20;i++) {
+      await new Promise(resolve=>setTimeout(resolve,50));
+      plugin=nativePlugin('GoogleCredential');
+      if (plugin && typeof plugin.signIn==='function') return plugin;
+    }
+    return plugin;
+  }
   async function signIn() {
     try {
       if (!config) await getConfig();
       if (!client) await ensureSdk();
       const cap=window.Capacitor;
       const isNative=cap && typeof cap.isNativePlatform==='function' && cap.isNativePlatform();
-      if (isNative && cap.getPlatform && cap.getPlatform()==='android') {
-        const nativeAuth=nativePlugin('GoogleCredential');
-        if (!nativeAuth || typeof nativeAuth.signIn!=='function') throw new Error('signIn');
+      if (androidShell() || (isNative && cap.getPlatform && cap.getPlatform()==='android')) {
+        const nativeAuth=await waitNativeAuth();
+        if (!nativeAuth || typeof nativeAuth.signIn!=='function') throw new Error('unavailable');
         const nonce=makeNonce();
         const credential=unwrapGoogleCredential(await nativeAuth.signIn({webClientId:GOOGLE_WEB_CLIENT_ID,nonce:nonce}));
         if (!credential || !credential.idToken) throw new Error('signIn');
@@ -556,7 +586,7 @@
         status(t('nativeAuth'));
         return;
       }
-      if (isNative || location.protocol==='file:' || location.protocol==='capacitor:') {
+      if (isNative || androidShell() || location.protocol==='file:' || location.protocol==='capacitor:') {
         throw new Error('signIn');
       }
       if (!client.auth || typeof client.auth.signInWithOAuth !== 'function') throw new Error('signIn');
@@ -646,8 +676,8 @@
   }
   function addMapTiles(target) {
     if (!leaflet || !target) return;
-    leaflet.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{
-      maxZoom:19, subdomains:'abcd', attribution:'© OpenStreetMap © CARTO'
+    leaflet.tileLayer(API + '/map-tile?z={z}&x={x}&y={y}',{
+      maxZoom:19, attribution:'© OpenStreetMap'
     }).addTo(target);
   }
   async function loadLeaflet() {
@@ -1217,7 +1247,7 @@
   })();
   function civicHref() {
     try {
-      if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) {
+      if (androidShell() || (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())) {
         return 'civic.html';
       }
     } catch (_) {}

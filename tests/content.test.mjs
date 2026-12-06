@@ -189,7 +189,7 @@ assert.ok(islandSource.includes('function finishIslandGesture'), 'Island swipe n
 assert.ok(islandSource.includes('mode === \'e\' && dy > 32'), 'Swiping up should move to the next Island page');
 assert.ok(islandCss.includes('touch-action:none'), 'Island must accept touch swipes without browser gesture interception');
 assert.ok(appCss.includes('.game-trace-grid.word-search .game-cell'), 'Word-search tiles must be compact');
-assert.ok(sw.includes('asma-v76'), 'Offline cache must refresh after the game and Island changes');
+assert.ok(sw.includes('asma-v77'), 'Offline cache must refresh after the game and Island changes');
 
 
 const adhkarContext = { window: {} };
@@ -222,7 +222,7 @@ assert.match(adhkar.find(item => item.id === 30).note, /da.if|weak/i, 'The weak 
 assert.match(adhkar.find(item => item.id === 15).note, /fabricated|weak/i, 'Unverified wording must not be presented as authenticated');
 assert.ok(html.includes('<script src="adhkar.js"></script>'), 'The app must load the adhkar collection');
 assert.ok(sw.includes("'adhkar.js'"), 'The service worker must cache adhkar data offline');
-assert.ok(sw.includes('asma-v76'), 'Offline cache must refresh after adding the adhkar collection');
+assert.ok(sw.includes('asma-v77'), 'Offline cache must refresh after adding the adhkar collection');
 assert.ok(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8').includes("duaTab === 'morning' || duaTab === 'evening'"), 'Both morning and evening tabs must render the adhkar collection');
 
 
@@ -239,7 +239,7 @@ assert.ok(desktopMain.includes('contextIsolation: true') && desktopMain.includes
 assert.ok(appSource.includes("tab === 'civic'") && appSource.includes('civic.html') && appSource.includes('window.AsmaBack'), 'The header Civic page must return to Asma Clock on hardware back');
 assert.ok(appSource.includes('sourceHisnLink') && appSource.includes('sourceDorarLink') && appSource.includes('Dua & Adhkar App'), 'Settings must credit the Qur’an, hadith, Hisn al-Muslim, grading and Dua & Adhkar app sources');
 assert.ok(appSource.includes('aboutTitle') && appSource.includes('aboutBody') && appSource.includes('about-app'), 'Settings must include a multilingual About Asma Clock section before the source credits');
-assert.ok(sw.includes("'civic.js'") && sw.includes("'civic.html'") && sw.includes("'civic.css'") && sw.includes('asma-v76') && sw.includes('vendor/leaflet/leaflet.js') && sw.includes('vendor/neon-js.js') && sw.includes('icons/civic-logo.jpg'), 'Civic client, map assets and standalone landing page must be cached and invalidate the previous offline cache');
+assert.ok(sw.includes("'civic.js'") && sw.includes("'civic.html'") && sw.includes("'civic.css'") && sw.includes('asma-v77') && sw.includes('vendor/leaflet/leaflet.js') && sw.includes('vendor/neon-js.js') && sw.includes('icons/civic-logo.jpg'), 'Civic client, map assets and standalone landing page must be cached and invalidate the previous offline cache');
 
 const rootPackage = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const desktopPackage = JSON.parse(readFileSync(new URL('../desktop/package.json', import.meta.url), 'utf8'));
@@ -258,10 +258,10 @@ const installerGuard = readFileSync(new URL('../desktop/build/installer.nsh', im
 assert.ok(installerGuard.includes('CurrentBuildNumber') && installerGuard.includes('17763'), 'The installer must reject Windows builds older than Windows 10 1809');
 const appVersion = JSON.parse(readFileSync(new URL('../web/version.json', import.meta.url), 'utf8'));
 const androidBuild = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
-assert.equal(appVersion.apkCode, 25, 'Web update manifest and Android build code must advance together');
-assert.equal(appVersion.apkName, '1.21', 'The update manifest must expose the new app version');
-assert.ok(androidBuild.includes('versionCode 25') && androidBuild.includes('versionName "1.21"'), 'Android version metadata must match the web update manifest');
-assert.ok(appSource.includes('const APP_BUILD = 25;') && appSource.includes("const APP_NAME = '1.21';"), 'The app runtime must use the same version metadata');
+assert.equal(appVersion.apkCode, 26, 'Web update manifest and Android build code must advance together');
+assert.equal(appVersion.apkName, '1.22', 'The update manifest must expose the new app version');
+assert.ok(androidBuild.includes('versionCode 26') && androidBuild.includes('versionName "1.22"'), 'Android version metadata must match the web update manifest');
+assert.ok(appSource.includes('const APP_BUILD = 26;') && appSource.includes("const APP_NAME = '1.22';"), 'The app runtime must use the same version metadata');
 assert.ok(appSource.includes("return 'civic.html'") && appSource.includes('isNativePlatform'), 'The APK Civic shortcut must open the bundled civic.html file, not a Netlify pretty URL');
 assert.ok(appSource.includes('startQiblaCompass') && appSource.includes('startCompass') && appSource.includes('submitAppReport'), 'Prayer times must use the native compass when present and Settings must post bug reports');
 const redirects = readFileSync(new URL('../web/_redirects', import.meta.url), 'utf8');
@@ -290,7 +290,7 @@ assert.ok(civicSource.includes("client.rpc('directory_search_services'"), 'Civic
 assert.ok(civicSource.includes("client.rpc('directory_save_profile'"), 'Civic profile and services must be submitted through the atomic RLS-protected RPC');
 assert.ok(civicSource.includes("client.rpc('directory_my_profile')"), 'Civic private contact fields must be fetched through the owner-only RPC');
 assert.ok(civicSource.includes('client.auth.token()'), 'ImageKit signing must use the Neon JWT endpoint, not the opaque session cookie');
-assert.ok(civicSource.includes('basemaps.cartocdn.com') && civicSource.includes('leaflet.circleMarker'), 'Civic must provide a selectable map pin');
+assert.ok(civicSource.includes("API + '/map-tile?z={z}&x={x}&y={y}'") && civicSource.includes('leaflet.circleMarker'), 'Civic must provide a selectable map pin on proxied OpenStreetMap tiles');
 assert.ok(civicSource.includes('renderResultsMap') && civicSource.includes('map_latitude'), 'Civic search must plot only the approximate public service areas');
 assert.ok(civicSource.includes('id="civic-results-map"'), 'The Civic search page must render its approximate location map container');
 assert.ok(civicSource.includes('function groupResults(items)') && civicSource.includes('grouped.get(key).services.push'), 'Civic search results must group multiple services under one person');
@@ -348,7 +348,7 @@ assert.ok(civicLanding.includes('CIVIC') && !civicLanding.includes('admin.html')
 assert.ok(civicLandingCss.includes('.civic-logo-mark') && civicLandingCss.includes('.civic-intro') && civicLandingCss.includes('.civic-feed-tabs') && civicLandingCss.includes('button.on::after') && civicLandingCss.includes('.civic-chips') && civicLandingCss.includes('background:#c9a882') && civicLandingCss.includes('flex:1 1 0'), 'Civic landing page must include its branded visual system');
 assert.ok(civicSource.includes("el.hidden = true") && civicSource.includes("id=\"civic-status\" hidden"), 'Civic must hide the connected status line');
 assert.ok(!civicLanding.includes('civic-wave') && !civicLanding.includes('civic-tiles') && civicLanding.includes('data-jump="offer"') && civicLanding.includes('data-jump="profile"'), 'Civic home chips stay Nearby, Search, Offer work and Profile');
-assert.ok(civicLanding.includes('icons/civic-logo.jpg') && civicLanding.includes('civic-account') && civicLanding.includes('civic-welcome'), 'Civic home must use the Civic logo, Google account control and welcome banner');
+assert.ok(civicLanding.includes('icons/civic-logo.jpg') && civicLanding.includes('civic-account') && civicLanding.includes('civic-reload') && civicLanding.includes('civic-welcome'), 'Civic home must use the Civic logo, Google account control, reload control and welcome banner');
 const landingHome = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
 assert.ok(landingHome.includes('href="/civic"') && !html.includes('admin.html') && !html.includes('Moderator'), 'Asma Clock home must expose Civic without moderator shortcut');
 assert.ok(landingHome.includes('id="features"') && !landingHome.includes('id="soon"') && !landingHome.includes('soon-grid') && landingHome.includes('feat-grid') && landingHome.includes('featCivicH') && landingHome.includes('featLearnH') && landingHome.includes('featRootsH') && landingHome.includes('featClockH') && landingHome.includes('featGamesH') && landingHome.includes('href="/docs"'), 'The landing page must list the shipped catalogue (clock, Civic, games, Learn, roots) with a Docs link and no Soon block');
@@ -367,7 +367,7 @@ const civicAdminAllowlist = readFileSync(new URL('../db/migrations/002_civic_adm
 const androidGradle = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
 const mainActivity = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/MainActivity.java', import.meta.url), 'utf8');
 assert.ok(civicNativePlugin.includes('CredentialManager') && civicNativePlugin.includes('GoogleIdTokenCredential'), 'Android Civic auth must use the native Google Credential Manager');
-assert.ok(civicNativePlugin.includes('GetSignInWithGoogleOption'), 'Android Google sign-in must use the explicit Sign in with Google button flow');
+assert.ok(civicNativePlugin.includes('GetGoogleIdOption') && !civicNativePlugin.includes('GetSignInWithGoogleOption'), 'Android Google sign-in must stay in the in-app Credential Manager sheet');
 assert.ok(civicSource.includes('signInWithOAuth') && civicSource.includes('signInWithIdToken'), 'Civic must call the neon-js OAuth and ID-token methods, not Better Auth internals');
 assert.ok(civicSource.includes('SupabaseAuthAdapter'), 'Civic must use the neon-js adapter that maps those methods onto Managed Better Auth');
 assert.ok(civicSource.includes('PUBLIC_CIVIC') && civicSource.includes('ep-frosty-poetry-bhy1c2x8'), 'Civic must keep public Neon Auth URLs when civic-config is missing');
@@ -375,7 +375,7 @@ assert.ok(civicNativePlugin.includes('setFilterByAuthorizedAccounts(false)'), 'N
 assert.ok(civicNativePlugin.includes('return "timeout"') && civicNativePlugin.includes('return "unavailable"') && !civicNativePlugin.includes(', error)'), 'Native Google failures must reject with a short code, never the Play Services exception text');
 assert.ok(civicSource.includes('function signInStatus') && civicSource.includes('signInTimeout') && civicSource.includes('signInUnavailable'), 'Civic must map Google timeout and device-unavailable failures to short user messages');
 assert.ok(civicNativePlugin.includes('civic-review-portal-7m4q9x.html') && civicNativePlugin.includes('Intent.ACTION_VIEW'), 'Native moderator route must remain behind a session gate');
-assert.ok(mainActivity.includes('registerPlugin(GoogleCredentialPlugin.class)'), 'Android must register the native Google credential bridge');
+assert.ok(mainActivity.includes('registerPlugin(GoogleCredentialPlugin.class)') && mainActivity.includes('AsmaWebViewClient'), 'Android must register the native Google credential bridge and keep OAuth out of Chrome');
 assert.ok(androidGradle.includes('androidx.credentials:credentials:1.3.0') && androidGradle.includes('googleid:1.1.1'), 'Android must include Credential Manager and Google ID dependencies');
 assert.ok(civicAdminAllowlist.includes('directory_admin_email_allowlist') && !/@gmail\.com/.test(civicAdminAllowlist), 'Moderator emails must live in the private allowlist table, not in the committed migration');
 assert.ok(civicAdminAllowlist.includes('u."emailVerified" is true') && civicAdminAllowlist.includes('coalesce(u.banned, false) is false'), 'Email allowlisting must require a verified, unbanned Neon Auth user');

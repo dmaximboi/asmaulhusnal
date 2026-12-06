@@ -152,6 +152,34 @@ try {
   }
   assert.ok(limited > 0, 'Repeated authenticated uploads must be rate-limited');
 
+  const mapTile = require('../netlify/functions/map-tile.js');
+  let osmUrl = '';
+  let osmUa = '';
+  globalThis.fetch = async (url, options) => {
+    osmUrl = String(url);
+    osmUa = options && options.headers && options.headers['User-Agent'];
+    return {
+      ok: true,
+      arrayBuffer: async () => Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]).buffer
+    };
+  };
+  const tile = await mapTile.handler({
+    httpMethod: 'GET',
+    path: '/.netlify/functions/map-tile',
+    queryStringParameters: { z: '2', x: '1', y: '1' },
+    headers: { origin: 'https://localhost' }
+  });
+  assert.equal(tile.statusCode, 200);
+  assert.equal(tile.isBase64Encoded, true);
+  assert.equal(osmUrl, 'https://tile.openstreetmap.org/2/1/1.png');
+  assert.ok(/AsmaClock/.test(osmUa), 'OSM tiles must send a real User-Agent');
+  const badTile = await mapTile.handler({
+    httpMethod: 'GET',
+    queryStringParameters: { z: '99', x: '1', y: '1' },
+    headers: {}
+  });
+  assert.equal(badTile.statusCode, 400);
+
   console.log('Civic config readiness and Neon JWT upload verification tests passed.');
 } finally {
   globalThis.fetch = originalFetch;
