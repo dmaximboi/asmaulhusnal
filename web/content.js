@@ -1068,5 +1068,9 @@ const LEARN_LESSONS = {
   }
 };
 
+
+Object.assign(T.en, { fastDayLine: 'Today is %day, %date.', fastMorningEncourage: 'If you are able, observe the fast today. Share this reminder so others may benefit.' });
+Object.assign(T.fr, { fastDayLine: 'Aujourd’hui, c’est %day, %date.', fastMorningEncourage: 'Si vous le pouvez, observez le jeûne aujourd’hui. Partagez ce rappel afin que d’autres puissent en profiter.' });
+Object.assign(T.ar, { fastDayLine: 'اليوم يوم %day، %date.', fastMorningEncourage: 'إن استطعت فصم اليوم، وشارك هذا التذكير لينتفع به غيرك.' });
 return {T,MONTHS_H,MONTHS_G,DAYS,DAYS_S,EVENTS,METHODS,CITIES,CATS,CAT_KEY,DUAS,ROUTINE,FAST_QUOTES,LEARN_TOPICS,LEARN_LESSONS};
 })();
