@@ -1,3 +1,4 @@
+/* Landing page interactions and EN/FR/AR copy. */
 (function () {
   const APK = 'https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/asma-clock.apk';
   const WIN = 'https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/Asma-Island-Setup.exe';
