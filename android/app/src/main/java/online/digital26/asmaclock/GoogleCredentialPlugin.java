@@ -41,7 +41,7 @@ public class GoogleCredentialPlugin extends Plugin {
             requestGoogle(call, oneTap(webClientId, nonce), webClientId, nonce, true);
         } catch (Exception error) {
             Log.e(TAG, "Credential request could not be started", error);
-            call.reject("failed: " + error.getClass().getSimpleName() + ": " + String.valueOf(error.getMessage()));
+            call.reject("failed");
         }
     }
 
@@ -125,12 +125,12 @@ public class GoogleCredentialPlugin extends Plugin {
                             return;
                         } catch (Exception retryError) {
                             Log.e(TAG, "Explicit Google sign-in fallback could not start", retryError);
-                            call.reject(code + ": " + retryError.getMessage());
+                            call.reject(code);
                             return;
                         }
                     }
                     Log.e(TAG, "Google Credential Manager failed: " + code + " / " + (error == null ? "null" : error.getClass().getSimpleName() + ": " + error.getMessage()), error);
-                    call.reject(code + ": " + (error != null ? error.getMessage() : "null"));
+                    call.reject(code);
                 }
             });
     }
