@@ -303,7 +303,8 @@
 
   function initSectionAccordion() {
     const root = document.querySelector('[data-section-accordion]');
-    if (!root) return;
+    if (!root || root.dataset.accordionReady === 'true') return;
+    root.dataset.accordionReady = 'true';
     const panels = Array.from(root.querySelectorAll('[data-accordion-panel]'));
     function activate(panel) {
       panels.forEach(item => {
