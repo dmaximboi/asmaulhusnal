@@ -1555,6 +1555,12 @@ function dayNoticeFor(day, when) {
   const q = pickQuote(kinds.length ? kinds : ['general'], day);
   const bits = [];
   let speak = '';
+  const isMonday = fi.tags.indexOf('fastMon') >= 0;
+  const isThursday = fi.tags.indexOf('fastThu') >= 0;
+  const hijriStamp = nA(h.d) + ' ' + D.MONTHS_H[S.lang][h.m - 1] + ' ' + nA(h.y) + (S.lang === 'ar' ? ' هـ' : ' AH');
+  const dayLabel = isMonday ? (S.lang === 'fr' ? 'lundi' : (S.lang === 'ar' ? 'الاثنين' : 'Yaomul-Ithnayn (Monday)')) : (S.lang === 'fr' ? 'jeudi' : (S.lang === 'ar' ? 'الخميس' : 'Yaomul-Khamis (Thursday)'));
+  const morningDayLine = t('fastDayLine').replace('%day', dayLabel).replace('%date', hijriStamp);
+  if (when === 'morn' && (isMonday || isThursday)) bits.push(morningDayLine);
   if (fi.ramadan) bits.push(h.d === 1 ? t('ramadanCome') : t('ramadanDay'));
   else {
     bits.push(when === 'eve' ? t('fastEveSunnah') : t('fastMornSunnah'));
@@ -1575,12 +1581,12 @@ function dayNoticeFor(day, when) {
       if (when === 'eve') speak = t('fastSpeakWhite').replace('%end', end).replace('%days', days);
     } else if (when === 'eve' && fi.tags.indexOf('fastMon') >= 0) speak = t('fastSpeakMon');
     else if (when === 'eve' && fi.tags.indexOf('fastThu') >= 0) speak = t('fastSpeakThu');
-    bits.push(t('fastEncourage'));
+    bits.push(when === 'morn' ? t('fastMorningEncourage') : t('fastEncourage'));
   }
   bits.push(t('fastAccept'));
   bits.push(quoteLine(q));
   bits.push(shareLine);
-  if (when === 'morn' && !speak) speak = t('fastSpeakToday');
+  if (when === 'morn' && !speak) speak = ((isMonday || isThursday) ? morningDayLine + ' ' : '') + t('fastSpeakToday') + ((isMonday || isThursday) ? ' ' + t('fastMorningEncourage') : '');
   const title = fi.ramadan ? t('ramadan') : (when === 'eve' ? t('fastEveTitle') : t('fastMornTitle'));
   const body = bits.filter(Boolean).join('\n');
   return { title: title, body: body, speak: speak || body, share: body };
