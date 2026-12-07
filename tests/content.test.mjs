@@ -367,7 +367,7 @@ const civicAdminAllowlist = readFileSync(new URL('../db/migrations/002_civic_adm
 const androidGradle = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
 const mainActivity = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/MainActivity.java', import.meta.url), 'utf8');
 assert.ok(civicNativePlugin.includes('CredentialManager') && civicNativePlugin.includes('GoogleIdTokenCredential'), 'Android Civic auth must use the native Google Credential Manager');
-assert.ok(civicNativePlugin.includes('GetGoogleIdOption') && !civicNativePlugin.includes('GetSignInWithGoogleOption'), 'Android Google sign-in must stay in the in-app Credential Manager sheet');
+assert.ok(civicNativePlugin.includes('GetGoogleIdOption') && civicNativePlugin.includes('GetSignInWithGoogleOption'), 'Android Google sign-in must use the Credential Manager account sheet and its explicit sign-in fallback');
 assert.ok(civicSource.includes('signInWithOAuth') && civicSource.includes('signInWithIdToken'), 'Civic must call the neon-js OAuth and ID-token methods, not Better Auth internals');
 assert.ok(civicSource.includes('SupabaseAuthAdapter'), 'Civic must use the neon-js adapter that maps those methods onto Managed Better Auth');
 assert.ok(civicSource.includes('PUBLIC_CIVIC') && civicSource.includes('ep-frosty-poetry-bhy1c2x8'), 'Civic must keep public Neon Auth URLs when civic-config is missing');
