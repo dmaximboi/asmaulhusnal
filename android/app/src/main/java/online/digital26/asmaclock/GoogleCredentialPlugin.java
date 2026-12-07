@@ -17,6 +17,7 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import java.util.concurrent.Executor;
 import android.util.Log;
@@ -49,6 +50,12 @@ public class GoogleCredentialPlugin extends Plugin {
             .setServerClientId(webClientId)
             .setFilterByAuthorizedAccounts(false)
             .setAutoSelectEnabled(false);
+        if (nonce != null && !nonce.isEmpty()) option.setNonce(nonce);
+        return option.build();
+    }
+
+    private GetSignInWithGoogleOption signInWithGoogle(String webClientId, String nonce) {
+        GetSignInWithGoogleOption.Builder option = new GetSignInWithGoogleOption.Builder(webClientId);
         if (nonce != null && !nonce.isEmpty()) option.setNonce(nonce);
         return option.build();
     }
@@ -109,12 +116,16 @@ public class GoogleCredentialPlugin extends Plugin {
                 @Override
                 public void onError(GetCredentialException error) {
                     String code = failCode(error);
-                    if (allowRetry && ("timeout".equals(code) || "unavailable".equals(code) || "failed".equals(code))) {
+                    if (allowRetry) {
                         try {
-                            requestGoogle(call, oneTap(webClientId, nonce), webClientId, nonce, false);
+                            // Google's recommended explicit button flow is the fallback when
+                            // the account chooser is dismissed, no account is available, or
+                            // an existing account needs re-authentication.
+                            requestGoogle(call, signInWithGoogle(webClientId, nonce), webClientId, nonce, false);
                             return;
                         } catch (Exception retryError) {
-                            call.reject(code);
+                            Log.e(TAG, "Explicit Google sign-in fallback could not start", retryError);
+                            call.reject(code + ": " + retryError.getMessage());
                             return;
                         }
                     }
