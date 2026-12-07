@@ -19,9 +19,11 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import java.util.concurrent.Executor;
+import android.util.Log;
 
 @CapacitorPlugin(name = "GoogleCredential")
 public class GoogleCredentialPlugin extends Plugin {
+    private static final String TAG = "AsmaGoogleCredential";
     private static final String GOOGLE_ID_TOKEN_TYPE =
         "com.google.android.libraries.identity.googleid.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL";
     private static final String MODERATOR_URL = "https://asmaulhusnal.netlify.app/civic-review-portal-7m4q9x.html";
@@ -37,7 +39,8 @@ public class GoogleCredentialPlugin extends Plugin {
         try {
             requestGoogle(call, oneTap(webClientId, nonce), webClientId, nonce, true);
         } catch (Exception error) {
-            call.reject("failed");
+            Log.e(TAG, "Credential request could not be started", error);
+            call.reject("failed: " + error.getClass().getSimpleName() + ": " + String.valueOf(error.getMessage()));
         }
     }
 
@@ -115,7 +118,8 @@ public class GoogleCredentialPlugin extends Plugin {
                             return;
                         }
                     }
-                    call.reject(code);
+                    Log.e(TAG, "Google Credential Manager failed: " + code + " / " + (error == null ? "null" : error.getClass().getSimpleName() + ": " + error.getMessage()), error);
+                    call.reject(code + ": " + (error != null ? error.getMessage() : "null"));
                 }
             });
     }
