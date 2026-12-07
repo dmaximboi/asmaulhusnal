@@ -284,6 +284,10 @@
     }
   };
 
+  Object.assign(T.en, {"accKicker":"Explore Asma Clock","accTitle":"A calm space for your daily worship","accLead":"Move across the features. Focus or tap a panel to open it.","accNamesK":"Remember","accNamesH":"The 99 Names","accNamesP":"A living dial that turns each second into a moment of remembrance.","accPrayerK":"Observe","accPrayerH":"Prayer & Qibla","accPrayerP":"Keep the five daily prayers close, with local prayer times and the direction of the Kaaba.","accDuaK":"Reflect","accDuaH":"Qur’an & duas","accDuaP":"Sourced supplications, morning and evening adhkar, and learning resources in three languages.","accCivicK":"Connect","accCivicH":"Civic community","accCivicP":"Discover useful skills and local services through a moderated community directory.","accIslandK":"Stay close","accIslandH":"Your Asma Island","accIslandP":"A small, thoughtful companion for prayer alerts, time and your daily routine on Android and Windows.","accOpen":"Explore the clock","accCivicLink":"Explore Civic","accNamesCompact":"99 Names","accPrayerCompact":"Prayer","accDuaCompact":"Duas","accCivicCompact":"Civic","accIslandCompact":"Island"});
+  Object.assign(T.fr, {"accKicker":"Découvrir Asma Clock","accTitle":"Un espace paisible pour votre adoration quotidienne","accLead":"Parcourez les fonctionnalités. Sélectionnez ou touchez un panneau pour l’ouvrir.","accNamesK":"Se souvenir","accNamesH":"Les 99 Noms","accNamesP":"Un cadran vivant qui transforme chaque seconde en un instant de rappel.","accPrayerK":"Observer","accPrayerH":"Prière et Qibla","accPrayerP":"Gardez les cinq prières quotidiennes à portée de main, avec les horaires locaux et la direction de la Kaaba.","accDuaK":"Méditer","accDuaH":"Coran et invocations","accDuaP":"Des invocations sourcées, les adhkar du matin et du soir et des ressources en trois langues.","accCivicK":"Se connecter","accCivicH":"La communauté Civic","accCivicP":"Découvrez des compétences et des services locaux dans un annuaire communautaire modéré.","accIslandK":"Rester proche","accIslandH":"Votre Asma Island","accIslandP":"Un compagnon discret pour les alertes de prière, l’heure et votre routine sur Android et Windows.","accOpen":"Découvrir l’horloge","accCivicLink":"Découvrir Civic","accNamesCompact":"99 Noms","accPrayerCompact":"Prière","accDuaCompact":"Invocations","accCivicCompact":"Civic","accIslandCompact":"Island"});
+  Object.assign(T.ar, {"accKicker":"اكتشف ساعة أسماء","accTitle":"مساحة هادئة لعبادتك اليومية","accLead":"تنقّل بين المزايا. ركّز على لوحة أو اضغط عليها لفتحها.","accNamesK":"الذكر","accNamesH":"أسماء الله الحسنى","accNamesP":"قرص حيّ يحوّل كل ثانية إلى لحظة من الذكر.","accPrayerK":"المحافظة","accPrayerH":"الصلاة والقبلة","accPrayerP":"أوقات الصلوات الخمس حسب موقعك واتجاه الكعبة في متناول يدك.","accDuaK":"التدبّر","accDuaH":"القرآن والأدعية","accDuaP":"أدعية موثقة وأذكار الصباح والمساء ومواد تعليمية بثلاث لغات.","accCivicK":"التواصل","accCivicH":"مجتمع Civic","accCivicP":"اكتشف المهارات والخدمات المحلية من خلال دليل مجتمعي تتم مراجعته.","accIslandK":"ابقَ قريباً","accIslandH":"جزيرة أسماء","accIslandP":"رفيق هادئ لتنبيهات الصلاة والوقت وروتينك اليومي على أندرويد وويندوز.","accOpen":"اكتشف الساعة","accCivicLink":"اكتشف Civic","accNamesCompact":"الأسماء","accPrayerCompact":"الصلاة","accDuaCompact":"الأدعية","accCivicCompact":"Civic","accIslandCompact":"الجزيرة"});
+
   function savedLang() {
     try {
       const s = JSON.parse(localStorage.getItem('asma.v1') || '{}');
@@ -295,7 +299,33 @@
 
   let lang = savedLang();
 
+
+  function initSectionAccordion() {
+    const root = document.querySelector('[data-section-accordion]');
+    if (!root) return;
+    const panels = Array.from(root.querySelectorAll('[data-accordion-panel]'));
+    function activate(panel) {
+      panels.forEach(item => {
+        const active = item === panel;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-expanded', active ? 'true' : 'false');
+      });
+    }
+    panels.forEach(panel => {
+      panel.addEventListener('pointerenter', () => { if (window.matchMedia('(hover:hover)').matches) activate(panel); });
+      panel.addEventListener('focusin', () => activate(panel));
+      panel.addEventListener('click', event => { if (!event.target.closest('a')) activate(panel); });
+      panel.addEventListener('keydown', event => {
+        if (event.target.closest('a')) return;
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(panel); }
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') { event.preventDefault(); panels[(panels.indexOf(panel)+1)%panels.length].focus(); }
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') { event.preventDefault(); panels[(panels.indexOf(panel)-1+panels.length)%panels.length].focus(); }
+      });
+    });
+  }
+
   function apply() {
+    initSectionAccordion();
     const t = T[lang] || T.en;
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
