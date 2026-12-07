@@ -1593,7 +1593,7 @@ function dayNoticeFor(day, when) {
 }
 function checkDayNotices(now) {
   const tm = timesFor(now);
-  if (tm.fajr && now >= tm.fajr && (!tm.maghrib || now < tm.maghrib)) {
+  if (tm.fajr && now >= new Date(tm.fajr.getTime() + 120000) && (!tm.maghrib || now < tm.maghrib)) {
     const k = dkey(now) + '|dayMorn';
     if (!firedKeys.has(k)) {
       const msg = dayNoticeFor(now, 'morn');
