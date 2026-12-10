@@ -36,8 +36,8 @@ Object.assign(D.T.ar, { secLbl: '(الثواني)', secUp: 'الثواني', min
 
 /* ---------- state ---------- */
 const SKEY = 'asma.v1';
-const APP_BUILD = 27;
-const APP_NAME = '1.23';
+const APP_BUILD = 28;
+const APP_NAME = '1.24';
 const SITE_URL = 'https://asmaulhusnal.netlify.app/';
 const UPDATE_URLS = [
   'https://raw.githubusercontent.com/dmaximboi/asmaulhusnal/main/web/version.json',
@@ -1738,7 +1738,16 @@ function refreshLocation(manual) {
 }
 let updKind = '', updUrl = '', updCode = 0;
 function nativeInstall() {
-  return !!(capPlugin('AsmaAlarms') || window.asmaDesktop);
+  if (window.asmaDesktop) return true;
+  if (capPlugin('AsmaAlarms')) return true;
+  try {
+    const cap = window.Capacitor;
+    if (cap && typeof cap.getPlatform === 'function' && cap.getPlatform() === 'android') return true;
+    if (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform()) return true;
+  } catch (e) { /* ignore */ }
+  const ua = navigator.userAgent || '';
+  if (/Android/i.test(ua) && (location.hostname === 'localhost' || location.protocol === 'capacitor:')) return true;
+  return false;
 }
 function openHttp(url) {
   if (!url) return;

@@ -1,8 +1,8 @@
 {
-  "apkCode": 27,
-  "apkName": "1.23",
+  "apkCode": 28,
+  "apkName": "1.24",
   "apkUrl": "https://asmaulhusnal.netlify.app/#download",
   "apkFile": "https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/asma-clock.apk",
   "winFile": "https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/Asma-Island-Setup.exe",
-  "notes": "Asma Clock 1.23: Monday and Thursday fasting notices, Civic review RPCs, temporary Google error text, landing restyle."
+  "notes": "Asma Clock 1.24: APK update notice for installs still on 1.23 and earlier."
 }
