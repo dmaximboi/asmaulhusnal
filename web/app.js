@@ -36,8 +36,8 @@ Object.assign(D.T.ar, { secLbl: '(الثواني)', secUp: 'الثواني', min
 
 /* ---------- state ---------- */
 const SKEY = 'asma.v1';
-const APP_BUILD = 26;
-const APP_NAME = '1.22';
+const APP_BUILD = 27;
+const APP_NAME = '1.23';
 const SITE_URL = 'https://asmaulhusnal.netlify.app/';
 const UPDATE_URLS = [
   'https://raw.githubusercontent.com/dmaximboi/asmaulhusnal/main/web/version.json',
@@ -1150,43 +1150,43 @@ function syncAndroidAlarms() {
       items.push({ id: k, at: at.getTime(), key: k, title: t('timeFor') + ' ' + t(k), body: fmtHM(at) });
     });
   }
-  let mag = today.maghrib, noticeDay = addDays(now, 1);
-  if (!mag || mag.getTime() <= now.getTime() + 15000) {
-    mag = tom.maghrib;
-    noticeDay = addDays(now, 2);
-  }
-  const msg = mag ? dayNoticeFor(noticeDay, 'eve') : null;
-  if (msg && mag) {
-    items.push({
-      id: 'fast-eve',
-      at: mag.getTime() + 120000,
-      key: 'notice',
-      title: msg.title,
-      body: msg.body,
-      speak: msg.speak || msg.body,
-      share: msg.share || (msg.body + '\n' + SITE_URL),
-      lang: S.lang,
-      stay: true
-    });
-  }
-  let fajrAt = today.fajr, mornDay = now;
-  if (!fajrAt || fajrAt.getTime() <= now.getTime() + 15000) {
-    fajrAt = tom.fajr;
-    mornDay = addDays(now, 1);
-  }
-  const morn = fajrAt ? dayNoticeFor(mornDay, 'morn') : null;
-  if (morn && fajrAt) {
-    items.push({
-      id: 'fast-morn',
-      at: fajrAt.getTime() + 120000,
-      key: 'notice',
-      title: morn.title,
-      body: morn.body,
-      speak: morn.speak || morn.body,
-      share: morn.share || (morn.body + '\n' + SITE_URL),
-      lang: S.lang,
-      stay: true
-    });
+  for (let i = 0; i < 8; i++) {
+    const day = addDays(now, i);
+    const tm = timesFor(day);
+    const morn = dayNoticeFor(day, 'morn');
+    if (morn && tm.fajr) {
+      const at = tm.fajr.getTime() + 120000;
+      if (at > now.getTime() + 15000) {
+        items.push({
+          id: 'fast-morn-' + dkey(day),
+          at: at,
+          key: 'notice',
+          title: morn.title,
+          body: morn.body,
+          speak: morn.speak || morn.body,
+          share: morn.share || (morn.body + '\n' + SITE_URL),
+          lang: S.lang,
+          stay: true
+        });
+      }
+    }
+    const eve = tm.maghrib ? dayNoticeFor(addDays(day, 1), 'eve') : null;
+    if (eve && tm.maghrib) {
+      const at = tm.maghrib.getTime() + 120000;
+      if (at > now.getTime() + 15000) {
+        items.push({
+          id: 'fast-eve-' + dkey(day),
+          at: at,
+          key: 'notice',
+          title: eve.title,
+          body: eve.body,
+          speak: eve.speak || eve.body,
+          share: eve.share || (eve.body + '\n' + SITE_URL),
+          lang: S.lang,
+          stay: true
+        });
+      }
+    }
   }
   let fajrDuaAt = today.fajr, fajrDuaDay = now;
   if (!fajrDuaAt || fajrDuaAt.getTime() + 20 * 60000 <= now.getTime() + 15000) {
@@ -1552,6 +1552,15 @@ function dayNoticeFor(day, when) {
   if (fi.tags.indexOf('fastAshura') >= 0) kinds.push('ashura');
   if (fi.tags.indexOf('fastShawwal') >= 0) kinds.push('shawwal');
   if (!fi.ramadan && !fi.tags.length) return null;
+  const extraFast = fi.tags.indexOf('fastWhite') >= 0 || fi.tags.indexOf('fastArafah') >= 0 || fi.tags.indexOf('fastAshura') >= 0;
+  if (!fi.ramadan && kinds.indexOf('mon') >= 0 && !extraFast) {
+    const yawm = (D.DAYS_YAWM[S.lang] || D.DAYS_YAWM.en)[day.getDay()];
+    const month = (D.MONTHS_H_NOTICE[S.lang] || D.MONTHS_H_NOTICE.en)[h.m - 1];
+    const dateLine = nA(h.d) + ' ' + month + ' ' + nA(h.y) + ' ' + t('hijriShort') + '.';
+    const title = when === 'eve' ? t('fastTomorrowIs') : t('fastTodayIs');
+    const body = yawm + ',\n' + dateLine + '\n\n' + t('fastPlease') + '\n' + shareLine;
+    return { title: title, body: body, speak: body, share: body };
+  }
   const q = pickQuote(kinds.length ? kinds : ['general'], day);
   const bits = [];
   let speak = '';

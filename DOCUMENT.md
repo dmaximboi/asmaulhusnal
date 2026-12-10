@@ -69,7 +69,11 @@ Windows does not run Google OAuth inside Electron. It opens the production Civic
 
 ### Android Google errors
 
-If Credential Manager or Play Services never returns a token, Neon never sees a login. Typical device text is that Google is unavailable. The plugin now returns short codes only (`timeout`, `cancelled`, `unavailable`, `failed`), never the Play Services dump. Unavailable and timeout retry the in-app account sheet once. Civic then shows a short status line. Do not use website OAuth inside the APK: Capacitor would open Chrome, Google would return to `https://localhost/civic`, and that page cannot load in the phone browser.
+If Credential Manager or Play Services never returns a token, Neon never sees a login. Typical device text is that Google is unavailable. The plugin returns short codes (`timeout`, `cancelled`, `unavailable`, `failed`). Build 1.23 temporarily appends the Play Services message so the owner can read the real failure; revert those two diagnostic lines after the APK log is captured. Do not use website OAuth inside the APK: Capacitor would open Chrome, Google would return to `https://localhost/civic`, and that page cannot load in the phone browser.
+
+Monday and Thursday sunnah fasts each get their own Fajr and Maghrib-eve alarms for the next week. The notice reads the yawm name (Yaomul-Ithnayn for Monday), the Hijri date, then a request to fast if able and share the reminder.
+
+Civic moderator lists `directory_moderation_reports` and `asma_moderation_app_reports` live in migrations 005, 008 and 009. If the Data API returns PGRST202, apply 009 on the Civic Neon database and reload the PostgREST schema cache. `frame-ancestors` belongs on the HTTP CSP header in `web/_headers`, not in a meta element.
 
 Android OAuth client (same Google Cloud project as the Web client):
 

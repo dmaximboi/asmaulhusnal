@@ -598,7 +598,12 @@
         options:{redirectTo:returnTo, skipBrowserRedirect:false}
       });
       if (result && result.error) throw result.error;
-    } catch (err) { hideFault(err); try { console.error('[Civic Google sign-in diagnostic]', { name: err && err.name, code: err && err.code, message: err && err.message, stack: err && err.stack }); } catch (_) {} status(signInStatus(err),true); }
+    } catch (err) {
+      hideFault(err);
+      try { console.error('[Civic Google sign-in diagnostic]', { name: err && err.name, code: err && err.code, message: err && err.message, stack: err && err.stack }); } catch (_) {}
+      // TEMPORARY DIAGNOSTIC: revert to status(signInStatus(err),true) after the APK error is known.
+      status(signInStatus(err) + ' [' + String((err && (err.message || err.code || err)) || '') + ']', true);
+    }
   }
   async function signOut() {
     try { await client.auth.signOut(); user=null; profile=null; refreshUser(); status(''); }

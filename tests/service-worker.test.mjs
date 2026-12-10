@@ -84,7 +84,7 @@ test('service worker precaches core pages and serves the exact page offline', as
   listeners.get('install')({ waitUntil(promise) { installPromise = promise; } });
   await installPromise;
 
-  const currentCache = stores.get('asma-v77');
+  const currentCache = stores.get('asma-v78');
   assert.ok(currentCache.has('app.html'), 'the main clock page must be precached');
   assert.ok(currentCache.has('island.html'), 'the Island page must be precached');
   assert.ok(currentCache.has('island.js'), 'the Island script must be precached');

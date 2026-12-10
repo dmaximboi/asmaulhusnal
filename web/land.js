@@ -7,6 +7,10 @@
     en: {
       title: 'Asma Clock',
       lead: 'A quiet clock with the 99 Names, prayer times, duas, games, Learn, and Civic on web, Android and Windows.',
+      stat1n: '99', stat1: 'Names on the dial',
+      stat2n: '5', stat2: 'Prayer times',
+      stat3n: '3', stat3: 'Languages',
+      stat4n: '0', stat4: 'Account needed for the clock',
       apk: 'Download Android',
       win: 'Download Windows',
       open: 'Open in this browser',
@@ -100,6 +104,10 @@
     fr: {
       title: 'Horloge Asma',
       lead: 'Une horloge sobre avec les 99 Noms, les heures de priere, des invocations, des jeux, Apprendre, et Civic sur le web, Android et Windows.',
+      stat1n: '99', stat1: 'Noms sur le cadran',
+      stat2n: '5', stat2: 'Heures de priere',
+      stat3n: '3', stat3: 'Langues',
+      stat4n: '0', stat4: 'Compte pour l horloge',
       apk: 'Telecharger Android',
       win: 'Telecharger Windows',
       open: 'Ouvrir dans ce navigateur',
@@ -193,6 +201,10 @@
     ar: {
       title: 'ساعة الأسماء',
       lead: 'ساعة هادئة بأسماء الله الحسنى ومواقيت الصلاة والأدعية والألعاب والتعلم وCivic على الويب وأندرويد وويندوز.',
+      stat1n: '99', stat1: 'اسما على الميناء',
+      stat2n: '5', stat2: 'مواقيت صلاة',
+      stat3n: '3', stat3: 'لغات',
+      stat4n: '0', stat4: 'بلا حساب للساعة',
       apk: 'تنزيل أندرويد',
       win: 'تنزيل ويندوز',
       open: 'فتح في هذا المتصفح',

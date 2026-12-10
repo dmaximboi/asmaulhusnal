@@ -125,12 +125,14 @@ public class GoogleCredentialPlugin extends Plugin {
                             return;
                         } catch (Exception retryError) {
                             Log.e(TAG, "Explicit Google sign-in fallback could not start: " + retryError.getClass().getSimpleName() + ": " + String.valueOf(retryError.getMessage()));
-                            call.reject(code);
+                            // TEMPORARY DIAGNOSTIC: revert to call.reject(code) after the APK error is known.
+                            call.reject(code + ": " + (error != null ? error.getMessage() : "null"));
                             return;
                         }
                     }
                     Log.e(TAG, "Google Credential Manager failed: " + code + " / " + (error == null ? "null" : error.getClass().getSimpleName() + ": " + error.getMessage()));
-                    call.reject(code);
+                    // TEMPORARY DIAGNOSTIC: revert to call.reject(code) after the APK error is known.
+                    call.reject(code + ": " + (error != null ? error.getMessage() : "null"));
                 }
             });
     }

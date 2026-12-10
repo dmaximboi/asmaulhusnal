@@ -189,7 +189,7 @@ assert.ok(islandSource.includes('function finishIslandGesture'), 'Island swipe n
 assert.ok(islandSource.includes('mode === \'e\' && dy > 32'), 'Swiping up should move to the next Island page');
 assert.ok(islandCss.includes('touch-action:none'), 'Island must accept touch swipes without browser gesture interception');
 assert.ok(appCss.includes('.game-trace-grid.word-search .game-cell'), 'Word-search tiles must be compact');
-assert.ok(sw.includes('asma-v77'), 'Offline cache must refresh after the game and Island changes');
+assert.ok(sw.includes('asma-v78'), 'Offline cache must refresh after the game and Island changes');
 
 
 const adhkarContext = { window: {} };
@@ -222,7 +222,7 @@ assert.match(adhkar.find(item => item.id === 30).note, /da.if|weak/i, 'The weak 
 assert.match(adhkar.find(item => item.id === 15).note, /fabricated|weak/i, 'Unverified wording must not be presented as authenticated');
 assert.ok(html.includes('<script src="adhkar.js"></script>'), 'The app must load the adhkar collection');
 assert.ok(sw.includes("'adhkar.js'"), 'The service worker must cache adhkar data offline');
-assert.ok(sw.includes('asma-v77'), 'Offline cache must refresh after adding the adhkar collection');
+assert.ok(sw.includes('asma-v78'), 'Offline cache must refresh after adding the adhkar collection');
 assert.ok(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8').includes("duaTab === 'morning' || duaTab === 'evening'"), 'Both morning and evening tabs must render the adhkar collection');
 
 
@@ -239,7 +239,7 @@ assert.ok(desktopMain.includes('contextIsolation: true') && desktopMain.includes
 assert.ok(appSource.includes("tab === 'civic'") && appSource.includes('civic.html') && appSource.includes('window.AsmaBack'), 'The header Civic page must return to Asma Clock on hardware back');
 assert.ok(appSource.includes('sourceHisnLink') && appSource.includes('sourceDorarLink') && appSource.includes('Dua & Adhkar App'), 'Settings must credit the Qur’an, hadith, Hisn al-Muslim, grading and Dua & Adhkar app sources');
 assert.ok(appSource.includes('aboutTitle') && appSource.includes('aboutBody') && appSource.includes('about-app'), 'Settings must include a multilingual About Asma Clock section before the source credits');
-assert.ok(sw.includes("'civic.js'") && sw.includes("'civic.html'") && sw.includes("'civic.css'") && sw.includes('asma-v77') && sw.includes('vendor/leaflet/leaflet.js') && sw.includes('vendor/neon-js.js') && sw.includes('icons/civic-logo.jpg'), 'Civic client, map assets and standalone landing page must be cached and invalidate the previous offline cache');
+assert.ok(sw.includes("'civic.js'") && sw.includes("'civic.html'") && sw.includes("'civic.css'") && sw.includes('asma-v78') && sw.includes('vendor/leaflet/leaflet.js') && sw.includes('vendor/neon-js.js') && sw.includes('icons/civic-logo.jpg'), 'Civic client, map assets and standalone landing page must be cached and invalidate the previous offline cache');
 
 const rootPackage = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const desktopPackage = JSON.parse(readFileSync(new URL('../desktop/package.json', import.meta.url), 'utf8'));
@@ -258,10 +258,11 @@ const installerGuard = readFileSync(new URL('../desktop/build/installer.nsh', im
 assert.ok(installerGuard.includes('CurrentBuildNumber') && installerGuard.includes('17763'), 'The installer must reject Windows builds older than Windows 10 1809');
 const appVersion = JSON.parse(readFileSync(new URL('../web/version.json', import.meta.url), 'utf8'));
 const androidBuild = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
-assert.equal(appVersion.apkCode, 26, 'Web update manifest and Android build code must advance together');
-assert.equal(appVersion.apkName, '1.22', 'The update manifest must expose the new app version');
-assert.ok(androidBuild.includes('versionCode 26') && androidBuild.includes('versionName "1.22"'), 'Android version metadata must match the web update manifest');
-assert.ok(appSource.includes('const APP_BUILD = 26;') && appSource.includes("const APP_NAME = '1.22';"), 'The app runtime must use the same version metadata');
+assert.equal(appVersion.apkCode, 27, 'Web update manifest and Android build code must advance together');
+assert.equal(appVersion.apkName, '1.23', 'The update manifest must expose the new app version');
+assert.ok(androidBuild.includes('versionCode 27') && androidBuild.includes('versionName "1.23"'), 'Android version metadata must match the web update manifest');
+assert.ok(appSource.includes('const APP_BUILD = 27;') && appSource.includes("const APP_NAME = '1.23';"), 'The app runtime must use the same version metadata');
+assert.ok(appSource.includes("'fast-morn-'") && appSource.includes("'fast-eve-'") && readFileSync(new URL('../web/content.js', import.meta.url), 'utf8').includes('Yaomul-Ithnayn') && readFileSync(new URL('../web/content.js', import.meta.url), 'utf8').includes('fastPlease'), 'Monday and Thursday fasting notices must be scheduled for the coming week with yawm names');
 assert.ok(appSource.includes("return 'civic.html'") && appSource.includes('isNativePlatform'), 'The APK Civic shortcut must open the bundled civic.html file, not a Netlify pretty URL');
 assert.ok(appSource.includes('startQiblaCompass') && appSource.includes('startCompass') && appSource.includes('submitAppReport'), 'Prayer times must use the native compass when present and Settings must post bug reports');
 const redirects = readFileSync(new URL('../web/_redirects', import.meta.url), 'utf8');
@@ -328,7 +329,7 @@ assert.ok(schema.includes('directory_owns_profile(target_profile_id uuid)') && s
 const saveProfileFunction = schema.slice(schema.indexOf('create or replace function public.directory_save_profile'), schema.indexOf('-- Return private contact fields'));
 assert.ok(saveProfileFunction.includes('security definer') && saveProfileFunction.includes('user_id, display_name') && saveProfileFunction.includes('current_user_id'), 'Civic writes must run through an owner-locked RPC');
 assert.ok(saveProfileFunction.includes("moderation_status = 'pending'") && saveProfileFunction.includes('is_verified = false'), 'Saving an approved Civic profile must return it to pending review');
-assert.ok(civicSource.includes("t('unavailable')") && !civicSource.includes('err.message||') && !civicSource.includes("err.message ?"), 'Civic must not leak SDK or network errors into the status line');
+assert.ok(civicSource.includes("t('unavailable')") && civicSource.includes('TEMPORARY DIAGNOSTIC'), 'Civic Google failures stay user-facing, with a temporary diagnostic suffix on APK sign-in');
 assert.ok(civicImageUpload.includes("Too many photo uploads") && civicImageUpload.includes("corsHeaders"), 'Image uploads must rate-limit and restrict CORS');
 assert.ok(civicConfig.includes('corsHeaders') && !civicConfig.includes("Access-Control-Allow-Origin': '*'"), 'Civic config must not use wildcard CORS');
 assert.ok(!schema.includes('grant delete on public.directory_profiles to authenticated') && !schema.includes('grant delete on public.directory_services to authenticated') && !schema.includes('grant delete on public.directory_private_locations to authenticated'), 'Civic base tables must not expose direct write grants');
@@ -351,7 +352,7 @@ assert.ok(!civicLanding.includes('civic-wave') && !civicLanding.includes('civic-
 assert.ok(civicLanding.includes('icons/civic-logo.jpg') && civicLanding.includes('civic-account') && civicLanding.includes('civic-reload') && civicLanding.includes('civic-welcome'), 'Civic home must use the Civic logo, Google account control, reload control and welcome banner');
 const landingHome = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
 assert.ok(landingHome.includes('href="/civic"') && !html.includes('admin.html') && !html.includes('Moderator'), 'Asma Clock home must expose Civic without moderator shortcut');
-assert.ok(landingHome.includes('id="features"') && !landingHome.includes('id="soon"') && !landingHome.includes('soon-grid') && landingHome.includes('feat-grid') && landingHome.includes('featCivicH') && landingHome.includes('featLearnH') && landingHome.includes('featRootsH') && landingHome.includes('featClockH') && landingHome.includes('featGamesH') && landingHome.includes('href="/docs"'), 'The landing page must list the shipped catalogue (clock, Civic, games, Learn, roots) with a Docs link and no Soon block');
+assert.ok(landingHome.includes('id="features"') && !landingHome.includes('id="soon"') && !landingHome.includes('soon-grid') && landingHome.includes('feat-grid') && landingHome.includes('featCivicH') && landingHome.includes('featLearnH') && landingHome.includes('featRootsH') && landingHome.includes('featClockH') && landingHome.includes('featGamesH') && landingHome.includes('href="/docs"') && landingHome.includes('luma-stats') && landingHome.includes('land-hills'), 'The landing page must list the shipped catalogue (clock, Civic, games, Learn, roots) with a Docs link and no Soon block');
 assert.ok(landingHome.includes('class="home-tabs"') && landingHome.includes('href="/civic"') && landingHome.includes('navClock'), 'The landing home tabs must keep Civic visible on phones');
 assert.ok(landingHome.includes('data-lang-cycle') && !landingHome.includes('data-lang="fr"'), 'Landing language control is one cycling button');
 assert.ok(!existsSync(new URL('../web/civic/index.html', import.meta.url)), 'A civic/ folder must not shadow the /civic rewrite');

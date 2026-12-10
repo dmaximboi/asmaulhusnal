@@ -569,6 +569,24 @@ function checkAlerts(now) {
   checkFastIftar(now);
 }
 
+function islandFastNotice(day, when, info) {
+  const monThu = info.tags.indexOf('fastMon') >= 0 || info.tags.indexOf('fastThu') >= 0;
+  const extra = info.tags.indexOf('fastWhite') >= 0 || info.tags.indexOf('fastArafah') >= 0 || info.tags.indexOf('fastAshura') >= 0;
+  if (!info.ramadan && monThu && !extra && D.DAYS_YAWM) {
+    const h = hijriOf(day);
+    const yawm = (D.DAYS_YAWM[S.lang] || D.DAYS_YAWM.en)[day.getDay()];
+    const month = (D.MONTHS_H_NOTICE[S.lang] || D.MONTHS_H_NOTICE.en)[h.m - 1];
+    const dateLine = nA(h.d) + ' ' + month + ' ' + nA(h.y) + ' ' + t('hijriShort') + '.';
+    return {
+      title: when === 'eve' ? t('fastTomorrowIs') : t('fastTodayIs'),
+      body: yawm + ',\n' + dateLine + '\n\n' + t('fastPlease')
+    };
+  }
+  return {
+    title: info.ramadan ? t('ramadan') : (when === 'eve' ? t('fastEveTitle') : t('fastMornTitle')),
+    body: info.ramadan ? t('ramadanDay') : (when === 'eve' ? t('fastEveSunnah') : t('fastMornSunnah'))
+  };
+}
 function checkDayNotices(now) {
   const tm = timesFor(now);
   if (tm.fajr && now >= tm.fajr && now.getTime() - tm.fajr.getTime() <= 90000) {
@@ -579,7 +597,8 @@ function checkDayNotices(now) {
       if (info.forbidden) {
         emitIslandNotice(t('eidNoticeTitle'), t('eidNoticeBody'), 'asma-eid-morning');
       } else if (info.ramadan || info.tags.length) {
-        emitIslandNotice(info.ramadan ? t('ramadan') : t('fastMornTitle'), t('fastMornSunnah'), 'asma-day-morn');
+        const msg = islandFastNotice(now, 'morn', info);
+        emitIslandNotice(msg.title, msg.body, 'asma-day-morn');
       }
     }
   }
@@ -587,11 +606,13 @@ function checkDayNotices(now) {
     const key = dkey(now) + '|dayEve';
     if (!firedKeys.has(key)) {
       firedKeys.add(key);
-      const tomorrow = fastInfo(addDays(now, 1));
+      const nextDay = addDays(now, 1);
+      const tomorrow = fastInfo(nextDay);
       if (tomorrow.forbidden) {
         emitIslandNotice(t('eidNoticeTitle'), t('eidNoticeBody'), 'asma-eid-evening');
       } else if (tomorrow.ramadan || tomorrow.tags.length) {
-        emitIslandNotice(tomorrow.ramadan ? t('ramadan') : t('fastEveTitle'), t('fastEveSunnah'), 'asma-day-eve');
+        const msg = islandFastNotice(nextDay, 'eve', tomorrow);
+        emitIslandNotice(msg.title, msg.body, 'asma-day-eve');
       }
     }
   }

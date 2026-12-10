@@ -21,6 +21,8 @@ assert.ok(migration.includes("existing_status = 'suspended'"), 'Suspended profil
 assert.ok(migration.includes('/civic-profiles/'), 'Avatar URLs must be limited to the Civic ImageKit folder');
 assert.ok(migration.includes('directory_report_listing'), 'Members must be able to report a listing');
 assert.ok(migration.includes('directory_moderation_reports'), 'Moderators must have a reports queue');
+const rpcCache = readFileSync(new URL('../db/migrations/009_moderation_rpc_schema_cache.sql', import.meta.url), 'utf8');
+assert.ok(rpcCache.includes('asma_moderation_app_reports') && rpcCache.includes("notify pgrst, 'reload schema'"), 'Moderator report RPCs must be recreated and the Data API schema cache reloaded');
 assert.ok(migration.includes("'suspended'"), 'Moderators must be able to suspend an approved listing');
 
 function round2(value) {

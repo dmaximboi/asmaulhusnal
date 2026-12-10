@@ -3,7 +3,7 @@
 const { corsHeaders } = require('./_cors.js');
 
 const OSM = 'https://tile.openstreetmap.org';
-const UA = 'AsmaClock/1.22 (https://asmaulhusnal.netlify.app; civic-map)';
+const UA = 'AsmaClock/1.23 (https://asmaulhusnal.netlify.app; civic-map)';
 
 function tileParts(event) {
   const q = event.queryStringParameters || {};

@@ -83,6 +83,9 @@ en: {
   hijriShort:"AH", dayOf:"Day", eventsLbl:"Dates",
   fastEveTitle:"A fasting day starts after Maghrib",
   fastMornTitle:"Fasting today",
+  fastTodayIs:"Today is:",
+  fastTomorrowIs:"Tomorrow is:",
+  fastPlease:"Please fast if you can, and share this reminder with others.",
   fastEveSunnah:"Sunnah fast tomorrow (from Fajr).",
   fastEncourage:"If you are able, make the intention tonight and begin at Fajr.",
   fastShareLine:"Share this reminder so others can fast too: %url",
@@ -238,6 +241,9 @@ fr: {
   hijriShort:"H", dayOf:"Jour", eventsLbl:"Dates",
   fastEveTitle:"Un jour de jeune commence apres le Maghrib",
   fastMornTitle:"Jeune aujourd'hui",
+  fastTodayIs:"Aujourd'hui :",
+  fastTomorrowIs:"Demain :",
+  fastPlease:"Jeune si tu peux, et partage ce rappel.",
   fastEveSunnah:"Jeune surerogatoire demain (des le Fajr).",
   fastEncourage:"Si tu peux, fais l intention ce soir et commence au Fajr.",
   fastShareLine:"Partage ce rappel pour que d autres jeuneent aussi: %url",
@@ -393,6 +399,9 @@ ar: {
   hijriShort:"هـ", dayOf:"اليوم", eventsLbl:"المناسبات",
   fastEveTitle:"يوم صيام يبدأ بعد المغرب",
   fastMornTitle:"صيام اليوم",
+  fastTodayIs:"اليوم:",
+  fastTomorrowIs:"غدا:",
+  fastPlease:"صم إن استطعت، وشارك هذا التذكير مع غيرك.",
   fastEveSunnah:"صيام مستحب غدا من الفجر.",
   fastEncourage:"إن استطعت فانوِ من الليلة وابدأ من الفجر.",
   fastShareLine:"شارك هذا التذكير ليصوم غيرك أيضا: %url",
@@ -484,6 +493,16 @@ const DAYS = {
   en:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
   fr:["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"],
   ar:["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"]
+};
+const DAYS_YAWM = {
+  en:["Yaomul-Ahad (Sunday)","Yaomul-Ithnayn (Monday)","Yaomul-Thalatha (Tuesday)","Yaomul-Arbaa (Wednesday)","Yaomul-Khamis (Thursday)","Yaomul-Jumuah (Friday)","Yaomul-Sabt (Saturday)"],
+  fr:["Yaomul-Ahad (dimanche)","Yaomul-Ithnayn (lundi)","Yaomul-Thalatha (mardi)","Yaomul-Arbaa (mercredi)","Yaomul-Khamis (jeudi)","Yaomul-Jumuah (vendredi)","Yaomul-Sabt (samedi)"],
+  ar:["يوم الأحد","يوم الاثنين","يوم الثلاثاء","يوم الأربعاء","يوم الخميس","يوم الجمعة","يوم السبت"]
+};
+const MONTHS_H_NOTICE = {
+  en:["Muharram","Safar","Rabi al-Awwal","Rabi al-Thani","Jumada al-Ula","Jumada-Thani","Rajab","Shaban","Ramadan","Shawwal","Dhul Qadah","Dhul Hijjah"],
+  fr:["Mouharram","Safar","Rabi al-Awwal","Rabi ath-Thani","Joumada al-Oula","Joumada-Thani","Rajab","Chaabane","Ramadan","Chawwal","Dhou al-Qida","Dhou al-Hijja"],
+  ar:["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"]
 };
 const DAYS_S = {
   en:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
@@ -1068,9 +1087,8 @@ const LEARN_LESSONS = {
   }
 };
 
-
 Object.assign(T.en, { fastDayLine: 'Today is %day, %date.', fastMorningEncourage: 'If you are able, observe the fast today. Share this reminder so others may benefit.' });
 Object.assign(T.fr, { fastDayLine: 'Aujourd’hui, c’est %day, %date.', fastMorningEncourage: 'Si vous le pouvez, observez le jeûne aujourd’hui. Partagez ce rappel afin que d’autres puissent en profiter.' });
 Object.assign(T.ar, { fastDayLine: 'اليوم يوم %day، %date.', fastMorningEncourage: 'إن استطعت فصم اليوم، وشارك هذا التذكير لينتفع به غيرك.' });
-return {T,MONTHS_H,MONTHS_G,DAYS,DAYS_S,EVENTS,METHODS,CITIES,CATS,CAT_KEY,DUAS,ROUTINE,FAST_QUOTES,LEARN_TOPICS,LEARN_LESSONS};
+return {T,MONTHS_H,MONTHS_H_NOTICE,MONTHS_G,DAYS,DAYS_YAWM,DAYS_S,EVENTS,METHODS,CITIES,CATS,CAT_KEY,DUAS,ROUTINE,FAST_QUOTES,LEARN_TOPICS,LEARN_LESSONS};
 })();
