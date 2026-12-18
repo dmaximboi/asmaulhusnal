@@ -25,6 +25,6 @@ assert.ok(civic.includes("client.auth.signInWithOAuth({") && civic.includes("cli
 assert.ok(civic.includes('civic-review-portal-7m4q9x.html'));
 assert.ok(!/admin\.html|Moderator access|Moderator sign in/i.test(landing));
 assert.ok(!/admin\.html|Moderator/i.test(home+app));
-assert.ok(landing.includes("frame-src 'self' https://app.netlify.com"));
-assert.ok(fs.readFileSync('web/_headers','utf8').includes("frame-src 'self' https://app.netlify.com"));
+assert.ok(landing.includes("frame-src 'self'"));
+assert.ok(fs.readFileSync('vercel.json','utf8').includes("frame-ancestors 'none'"));
 console.log('Civic protected moderator route and CSP tests passed.');

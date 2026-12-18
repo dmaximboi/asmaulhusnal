@@ -10,7 +10,7 @@ function civicHref() {
       return 'civic.html';
     }
   } catch (e) { /* ignore */ }
-  if (window.asmaDesktop) return 'https://asmaulhusnal.netlify.app/civic';
+  if (window.asmaDesktop) return 'https://asmaulhusnal.vercel.app/civic';
   if (location.protocol === 'file:' || location.protocol === 'capacitor:') return 'civic.html';
   if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return 'civic.html';
   return '/civic';
@@ -36,9 +36,9 @@ Object.assign(D.T.ar, { secLbl: '(الثواني)', secUp: 'الثواني', min
 
 /* ---------- state ---------- */
 const SKEY = 'asma.v1';
-const APP_BUILD = 28;
-const APP_NAME = '1.24';
-const SITE_URL = 'https://asmaulhusnal.netlify.app/';
+const APP_BUILD = 30;
+const APP_NAME = '1.26';
+const SITE_URL = 'https://asmaulhusnal.vercel.app/';
 const UPDATE_URLS = [
   'https://raw.githubusercontent.com/dmaximboi/asmaulhusnal/main/web/version.json',
   'https://raw.githubusercontent.com/dmaximboi/asmaulhusnal/master/web/version.json'
@@ -49,7 +49,7 @@ const DEF = {
   imsakMin: 10, hijriAdj: 0, hijriMaghrib: true, weekStart: 1,
   loc: { auto: true, lat: 5.36, lng: -4.0083, name: 'Abidjan' },
   notif: false, sound: 'bundled', adhanFajr: '2', adhanDhuhr: '3', adhanMaghrib: '1', wake: false, panel: 'minute',
-  routine: null, fasting: {}, tab: 'clock', calMode: 'hijri', lastCheck: null, checkedAt: null, fresh: true,
+  routine: null, fasting: {}, salahLog: {}, ramadan: {}, ramadanPop: '', taskSetup: 'today', tab: 'clock', calMode: 'hijri', lastCheck: null, checkedAt: null, fresh: true,
   islandTheme: 'black', islandShift: 0
 };
 let S = load();
@@ -62,6 +62,8 @@ function load() {
   o.loc = Object.assign(clone(DEF.loc), s.loc || {});
   if (!Array.isArray(o.routine)) o.routine = clone(D.ROUTINE);
   if (!o.fasting || typeof o.fasting !== 'object') o.fasting = {};
+  if (!o.salahLog || typeof o.salahLog !== 'object') o.salahLog = {};
+  if (!o.ramadan || typeof o.ramadan !== 'object') o.ramadan = {};
   if (!s.adhanMaghrib && s.adhanOther) o.adhanMaghrib = s.adhanOther;
   if (!s.lang) { const nl = (navigator.language || 'en').slice(0, 2); if (nl === 'fr' || nl === 'ar') o.lang = nl; }
   if (o.tab === 'civic') o.tab = 'clock';
@@ -84,6 +86,145 @@ const nA = x => S.arAll ? C.toAr(x) : String(x);
 const nC = x => S.arClock ? C.toAr(x) : String(x);
 const pad = C.pad;
 const dkey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const SALAH_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+function salahDay(k) {
+  if (!S.salahLog || typeof S.salahLog !== 'object') S.salahLog = {};
+  if (!S.salahLog[k] || typeof S.salahLog[k] !== 'object') S.salahLog[k] = {};
+  return S.salahLog[k];
+}
+function salahWindowOpen(prayer, now) {
+  now = now || new Date();
+  const tm = timesFor(now);
+  const np = prayerOnScreen(now);
+  const st = salahState(prayer, tm, now, np, false);
+  return st === 'now' || st === 'due';
+}
+function markSalah(prayer, done) {
+  if (SALAH_KEYS.indexOf(prayer) < 0) return;
+  if (!salahWindowOpen(prayer)) return;
+  const k = dkey(new Date());
+  const row = salahDay(k);
+  if (done === false) delete row[prayer];
+  else row[prayer] = Date.now();
+  save();
+  if (S.tab === 'prayer') renderPrayer();
+  else if (S.tab === 'clock') renderLive(new Date());
+}
+function markFastToday(on) {
+  if (!voluntaryFastDay(new Date())) return;
+  const k = dkey(new Date());
+  if (on === false || (on == null && S.fasting[k])) delete S.fasting[k];
+  else S.fasting[k] = true;
+  save();
+  tick(true);
+  renderWeek();
+  syncAndroidAlarms();
+}
+function daySalahComplete(k) {
+  const row = S.salahLog && S.salahLog[k];
+  return !!(row && SALAH_KEYS.every(p => row[p]));
+}
+function countStreak(completeFn) {
+  let n = 0;
+  let d = new Date();
+  const todayKey = dkey(d);
+  if (!completeFn(todayKey)) d = addDays(d, -1);
+  for (let i = 0; i < 400; i++) {
+    if (!completeFn(dkey(d))) break;
+    n++;
+    d = addDays(d, -1);
+  }
+  return n;
+}
+function salahStreak() { return countStreak(daySalahComplete); }
+function fastStreak() { return countStreak(k => !!S.fasting[k]); }
+function salahDoneCount(k) {
+  const row = salahDay(k);
+  return SALAH_KEYS.reduce((n, p) => n + (row[p] ? 1 : 0), 0);
+}
+function salahState(k, tm, now, np, done) {
+  if (done) return 'done';
+  if (np && !np.tomorrow && np.key === k && np.current) return 'now';
+  const at = tm[k];
+  if (!(at instanceof Date) || isNaN(at)) return 'soon';
+  const idx = SALAH_KEYS.indexOf(k);
+  const nxt = idx >= 0 && idx < 4 ? tm[SALAH_KEYS[idx + 1]] : null;
+  if (now < at) return 'soon';
+  if (!nxt || now < nxt) return 'due';
+  return 'late';
+}
+function taskSetupOf() {
+  return S.taskSetup === 'week' ? 'week' : 'today';
+}
+function renderTaskBoard(now, tm, np) {
+  const todayKey = dkey(now);
+  const log = salahDay(todayKey);
+  const doneN = salahDoneCount(todayKey);
+  const setup = taskSetupOf();
+  const ss = salahStreak();
+  let s = '<div class="task-board">';
+  s += ramadanStrip(now);
+  s += '<div class="chead"><h3>' + esc(t('taskBoard')) + '</h3>';
+  s += '<div class="seg task-seg">';
+  [['today', 'taskSetupSalah'], ['week', 'taskWeek']].forEach(pair => {
+    s += '<button type="button" data-act="taskSetup" data-view="' + pair[0] + '"' + (setup === pair[0] ? ' class="on"' : '') + '>' + esc(t(pair[1])) + '</button>';
+  });
+  s += '</div></div>';
+  if (setup === 'week') {
+    s += '<p class="task-lead">' + esc(t('taskWeekHint')) + '</p>';
+    s += '<div class="task-week" role="list">';
+    const start = S.weekStart === 6 ? 6 : (S.weekStart === 0 ? 0 : 1);
+    const shift = (now.getDay() - start + 7) % 7;
+    for (let i = 0; i < 7; i++) {
+      const day = addDays(now, i - shift);
+      const key = dkey(day);
+      const n = salahDoneCount(key);
+      const row = salahDay(key);
+      const isToday = key === todayKey;
+      s += '<div class="task-wrow' + (isToday ? ' today' : '') + (n === 5 ? ' full' : '') + '" role="listitem">';
+      s += '<div class="task-wmeta"><span>' + esc(D.DAYS_S[S.lang][day.getDay()]) + '</span><b>' + nA(day.getDate()) + '</b></div>';
+      s += '<span class="task-wdots" aria-hidden="true">';
+      SALAH_KEYS.forEach(p => { s += '<i class="' + (row[p] ? 'on' : '') + '" title="' + esc(t(p)) + '"></i>'; });
+      s += '</span>';
+      s += '<span class="wscore">' + nA(n) + esc(t('taskOf')) + nA(5) + '</span>';
+      s += '</div>';
+    }
+    s += '</div>';
+    s += '<div class="task-stats"><span>' + esc(t('taskStreak')) + ' <b>' + nA(ss) + '</b></span></div>';
+    s += '</div>';
+    return s;
+  }
+  s += '<div class="task-hero">';
+  s += '<div><span class="sm">' + esc(t('taskTitle')) + '</span><div class="task-count">' + nA(doneN) + '<small>' + esc(t('taskOf')) + nA(5) + '</small></div></div>';
+  s += '<div class="task-streak-chip"><span class="sm">' + esc(t('taskStreak')) + '</span><b>' + nA(ss) + '</b></div>';
+  s += '</div>';
+  s += '<div class="task-stations" aria-hidden="true">';
+  SALAH_KEYS.forEach(k => {
+    const st = salahState(k, tm, now, np, !!log[k]);
+    s += '<span class="task-st ' + st + '"><i></i><em>' + esc(t(k)) + '</em></span>';
+  });
+  s += '</div>';
+  s += '<p class="task-lead">' + esc(t('taskSalahHint')) + '</p>';
+  s += '<div class="task-list">';
+  SALAH_KEYS.forEach(k => {
+    const done = !!log[k];
+    const windowSt = salahState(k, tm, now, np, false);
+    const open = windowSt === 'now' || windowSt === 'due';
+    const st = done ? 'done' : windowSt;
+    const jumuah = k === 'dhuhr' && now.getDay() === 5;
+    const tag = open ? 'button' : 'div';
+    s += '<' + tag + (open ? ' type="button"' : '') + ' class="task-salah ' + st + (open ? '' : ' locked') + '"' + (open ? ' data-act="markSalah" data-salah="' + k + '" aria-pressed="' + (done ? 'true' : 'false') + '"' : ' aria-disabled="true"') + '>';
+    s += '<span class="task-clock">' + fmtHM(tm[k]) + '</span>';
+    s += '<span class="task-node" aria-hidden="true"></span>';
+    s += '<span class="task-main"><span class="rn">' + esc(t(k)) + (jumuah ? ' · ' + esc(t('jumuah')) : '') + '</span>';
+    s += '<span class="rs">' + nA(RAK[k]) + ' ' + esc(t('rak')) + '</span></span>';
+    if (st === 'done') s += '<span class="task-pill task-check" aria-label="' + esc(t('taskSt_done')) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>';
+    else s += '<span class="task-pill">' + esc(t('taskSt_' + st)) + '</span>';
+    s += '</' + tag + '>';
+  });
+  s += '</div></div>';
+  return s;
+}
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 const period = h => S.lang === 'ar' ? (h < 12 ? 'صباح' : 'مساء') : (h < 12 ? 'AM' : 'PM');
@@ -160,10 +301,109 @@ function fastInfo(d) {
   }
   return { forbidden, ramadan, tags, season };
 }
+function voluntaryFastDay(d) {
+  const fi = fastInfo(d);
+  return !fi.forbidden && !fi.ramadan && fi.tags.length > 0;
+}
 function isFasting(d) {
   const fi = fastInfo(d);
   if (fi.forbidden) return false;
-  return fi.ramadan || S.fasting[dkey(d)] === true;
+  if (fi.ramadan) return true;
+  return voluntaryFastDay(d) && S.fasting[dkey(d)] === true;
+}
+function shiftDay(base, n) {
+  return new Date(base.getFullYear(), base.getMonth(), base.getDate() + n, base.getHours(), base.getMinutes(), 0, 0);
+}
+function ramadanDays(now) {
+  const h = hijriNow(now);
+  if (h.m !== 9) return null;
+  let d = new Date(now.getTime());
+  let guard = 0;
+  while (guard++ < 40) {
+    const prev = hijriNow(shiftDay(d, -1));
+    if (prev.m !== 9 || prev.y !== h.y) break;
+    d = shiftDay(d, -1);
+  }
+  const days = [];
+  guard = 0;
+  while (guard++ < 40) {
+    const hd = hijriNow(d);
+    if (hd.m !== 9 || hd.y !== h.y) break;
+    days.push({ n: hd.d, today: hd.d === h.d });
+    d = shiftDay(d, 1);
+  }
+  return { y: h.y, days: days };
+}
+function ramadanLog(year) {
+  if (!S.ramadan || typeof S.ramadan !== 'object') S.ramadan = {};
+  const key = String(year);
+  if (!S.ramadan[key] || typeof S.ramadan[key] !== 'object') S.ramadan[key] = {};
+  return S.ramadan[key];
+}
+function markRamadanToday() {
+  const now = new Date();
+  const span = ramadanDays(now);
+  if (!span) return;
+  const today = span.days.filter(d => d.today)[0];
+  if (!today) return;
+  const log = ramadanLog(span.y);
+  const k = String(today.n);
+  if (log[k]) delete log[k];
+  else log[k] = true;
+  save();
+  renderPrayer();
+}
+function ramadanStrip(now) {
+  const span = ramadanDays(now);
+  if (!span) return '';
+  const log = ramadanLog(span.y);
+  const done = span.days.filter(d => log[String(d.n)]).length;
+  let s = '<div class="ramadan-board">';
+  s += '<div class="task-hero"><div><span class="sm">' + esc(t('medRamadan')) + '</span><div class="task-count">' + nA(done) + '<small>' + esc(t('taskOf')) + nA(span.days.length) + '</small></div></div></div>';
+  s += '<p class="task-lead">' + esc(t('medRamadanHint')) + '</p>';
+  s += '<div class="ramadan-days">';
+  span.days.forEach(d => {
+    const on = !!log[String(d.n)];
+    if (d.today) {
+      s += '<button type="button" class="ramadan-day today' + (on ? ' on' : '') + '" data-act="markRamadan" aria-pressed="' + (on ? 'true' : 'false') + '">' + nA(d.n) + '</button>';
+    } else {
+      s += '<span class="ramadan-day' + (on ? ' on' : '') + '">' + nA(d.n) + '</span>';
+    }
+  });
+  s += '</div></div>';
+  return s;
+}
+function maybeRamadanPop(now) {
+  const span = ramadanDays(now);
+  if (!span || !span.days.length) return;
+  const last = span.days[span.days.length - 1];
+  if (!last.today) return;
+  const log = ramadanLog(span.y);
+  if (!span.days.every(d => log[String(d.n)])) return;
+  const token = span.y + ':' + dkey(now);
+  if (S.ramadanPop === token) return;
+  S.ramadanPop = token;
+  save();
+  showRamadanPop();
+}
+function showRamadanPop() {
+  const old = document.getElementById('ramadan-pop');
+  if (old) old.remove();
+  const pop = document.createElement('div');
+  pop.id = 'ramadan-pop';
+  pop.setAttribute('role', 'dialog');
+  let sparks = '';
+  for (let i = 0; i < 28; i++) {
+    const ang = (Math.PI * 2 * i) / 28;
+    const dist = 90 + (i % 5) * 28;
+    const x = Math.round(Math.cos(ang) * dist);
+    const y = Math.round(Math.sin(ang) * dist);
+    sparks += '<i style="--x:' + x + 'px;--y:' + y + 'px;animation-delay:' + ((i % 7) * 0.05).toFixed(2) + 's"></i>';
+  }
+  pop.innerHTML = '<div class="ramadan-burst" aria-hidden="true">' + sparks + '</div><div class="ramadan-card"><h2>' + esc(t('ramadanDone')) + '</h2><p>' + esc(t('ramadanDoneBody')) + '</p></div>';
+  pop.addEventListener('click', () => pop.remove());
+  document.body.appendChild(pop);
+  setTimeout(() => { if (pop.parentNode) pop.remove(); }, 7000);
 }
 
 function buildDial() {
@@ -293,31 +533,32 @@ function renderLive(now) {
   let s = '<div class="card"><div class="nextcard"><div><span class="sm">' + esc(np.current ? t('timeFor') : t('nextPrayerLbl')) + '</span><div class="pn">' + esc(t(np.key)) + '</div><div class="pt">' + (np.tomorrow ? esc(t('tomorrow')) + ' ' : '') + fmtHM(np.at) + '</div></div><div class="cd">' + (np.current ? esc(t('timeFor')) : dur(np.at - now)) + '</div></div></div>';
 
   const fi = fastInfo(now), fasting = isFasting(now);
-  s += '<div class="card fast"><div class="chead"><h3>' + esc(t('fastTitle')) + '</h3>';
-  if (!fi.forbidden && !fi.ramadan) {
-    s += '<button class="btn sm' + (fasting ? '' : ' pri') + '" data-act="toggleFast">' + esc(fasting ? t('cancel') : t('fastingToday')) + '</button>';
-  }
-  s += '</div>';
-  if (fi.forbidden) {
-    s += '<div class="tags">' + esc(t('fastNo')) + '</div>';
-  } else {
-    const tags = [];
-    if (fi.ramadan) tags.push(t('ramadan'));
-    fi.tags.forEach(k => tags.push(t(k)));
-    if (fi.season === 'fastShaban' && !fi.ramadan) tags.push(t('fastShaban'));
-    if (tags.length) s += '<div class="tags">' + esc(t('sunnahFast')) + ': ' + esc(tags.join(' · ')) + '</div>';
-    if (fasting) {
-      let lbl, ms, pct = 0;
-      if (now < today.imsak) { lbl = t('imsakIn'); ms = today.imsak - now; }
-      else if (now < today.maghrib) { lbl = t('iftarIn'); ms = today.maghrib - now; pct = Math.max(0, Math.min(100, (now - today.fajr) / (today.maghrib - today.fajr) * 100)); }
-      else { lbl = t('fastDone'); ms = 0; pct = 100; }
-      s += '<div class="times"><div><small>' + esc(t('imsak')) + '</small><b>' + fmtHM(today.imsak) + '</b></div><div><small>' + esc(t('iftar')) + '</small><b>' + fmtHM(today.maghrib) + '</b></div></div>';
-      s += '<div class="st"><span>' + esc(lbl) + '</span>' + (now < today.maghrib ? '<b>' + dur(ms) + '</b>' : '') + '</div><div class="bar2"><i style="width:' + pct.toFixed(1) + '%"></i></div>';
-    } else if (!tags.length) {
-      s += '<div class="tags" style="color:var(--mut)">' + esc(t('notFasting')) + '</div>';
+  const voluntary = voluntaryFastDay(now);
+  if (fi.forbidden || fi.ramadan || voluntary) {
+    s += '<div class="card fast"><div class="chead"><h3>' + esc(t('fastTitle')) + '</h3></div>';
+    if (fi.forbidden) {
+      s += '<div class="tags">' + esc(t('fastNo')) + '</div>';
+    } else {
+      const tags = [];
+      if (fi.ramadan) tags.push(t('ramadan'));
+      fi.tags.forEach(k => tags.push(t(k)));
+      if (tags.length) s += '<div class="tags">' + esc(t('sunnahFast')) + ': ' + esc(tags.join(' · ')) + '</div>';
+      if (voluntary) {
+        const on = S.fasting[dkey(now)] === true;
+        s += '<div class="st"><span>' + esc(t('fastingToday')) + '</span><label class="sw"><input type="checkbox" data-act="markFast"' + (on ? ' checked' : '') + '><i></i></label></div>';
+      }
+      if (fasting) {
+        let lbl, ms, pct = 0;
+        if (now < today.imsak) { lbl = t('imsakIn'); ms = today.imsak - now; }
+        else if (now < today.maghrib) { lbl = t('iftarIn'); ms = today.maghrib - now; pct = Math.max(0, Math.min(100, (now - today.fajr) / (today.maghrib - today.fajr) * 100)); }
+        else { lbl = t('fastDone'); ms = 0; pct = 100; }
+        s += '<div class="times"><div><small>' + esc(t('imsak')) + '</small><b>' + fmtHM(today.imsak) + '</b></div><div><small>' + esc(t('iftar')) + '</small><b>' + fmtHM(today.maghrib) + '</b></div></div>';
+        s += '<div class="st"><span>' + esc(lbl) + '</span>' + (now < today.maghrib ? '<b>' + dur(ms) + '</b>' : '') + '</div><div class="bar2"><i style="width:' + pct.toFixed(1) + '%"></i></div>';
+        if (fi.ramadan) s += '<div class="tags">' + esc(t('fastClockRam')) + '</div>';
+      }
     }
+    s += '</div>';
   }
-  s += '</div>';
   el.innerHTML = s;
 }
 
@@ -328,6 +569,7 @@ function renderPrayer() {
   const y = timesFor(addDays(now, -1));
   const rows = [['imsak', 1], ['fajr'], ['sunrise', 1], ['duha', 1], ['dhuhr'], ['asr'], ['maghrib'], ['isha']];
   let s = '<div class="pagehead"><h2>' + esc(t('timesTitle')) + '</h2><p>' + esc(S.loc.name) + ' · ' + esc(fmtGreg(now, true)) + '</p></div>';
+  s += '<div class="card tasks">' + renderTaskBoard(now, tm, np) + '</div>';
   s += '<div class="card"><div class="nextcard"><div><span class="sm">' + esc(np.current ? t('timeFor') : t('nextPrayerLbl')) + '</span><div class="pn">' + esc(t(np.key)) + '</div></div><div class="cd" id="pcd">' + (np.current ? esc(t('timeFor')) : dur(np.at - now)) + '</div></div></div>';
   rows.forEach(r => {
     const k = r[0], minor = r[1], isNext = !np.tomorrow && np.key === k;
@@ -347,6 +589,7 @@ function renderPrayer() {
     '<svg viewBox="-50 -50 100 100" width="92" height="92" style="direction:ltr"><circle r="44" fill="none" stroke="#3a3a36" stroke-width="1.5"/><g id="qibla-rose" transform="rotate(0)"><text y="-33" text-anchor="middle" font-size="9" fill="#8f8f8a" font-family="Arial">N</text><g transform="rotate(' + q.toFixed(1) + ')"><polygon points="0,-30 6,6 0,2 -6,6" fill="#d6df8c"/></g></g><circle r="3" fill="#141414" stroke="#d6df8c"/></svg></div></div>';
   $('#v-prayer').innerHTML = s;
   startQiblaCompass();
+  maybeRamadanPop(now);
 }
 function updatePrayerCountdown(now) {
   const el = $('#pcd'); if (!el) return;
@@ -571,8 +814,8 @@ function issueUrl(title, body) {
 }
 function reportApi() {
   const host = location.hostname || '';
-  if (host === 'asmaulhusnal.netlify.app' || host.endsWith('.netlify.app')) return '/.netlify/functions/app-report';
-  return 'https://asmaulhusnal.netlify.app/.netlify/functions/app-report';
+  if (host.endsWith('.vercel.app')) return '/api/app-report';
+  return 'https://asmaulhusnal.vercel.app/api/app-report';
 }
 function reportPlatform() {
   try {
@@ -744,14 +987,14 @@ function renderNameList() {
 }
 
 /* ---------- learn ---------- */
-let learnTab = 'salah', dictQ = '', dictLetter = '', dictWords = null, rootEntries = null;
+let learnTab = 'salah', dictQ = '', dictLetter = '', dictWords = null, medicine = null, medPhotos = null, medQ = '', medId = '', salahQ = '';
 const accOpen = { wudu: true, tayammum: false, salah: false, mistakes: false, whatif: false };
 const accSlide = { wudu: 0, tayammum: 0, salah: 0, mistakes: 0, whatif: 0 };
 function learnNavHtml() {
   return '<div class="dua-sticky"><div class="seg learn-tabs">' +
     '<button data-act="learnTab" data-v="salah" class="' + (learnTab === 'salah' ? 'on' : '') + '">' + esc(t('learnNavSalah')) + '</button>' +
     '<button data-act="learnTab" data-v="dict" class="' + (learnTab === 'dict' ? 'on' : '') + '">' + esc(t('learnNavDict')) + '</button>' +
-    '<button data-act="learnTab" data-v="root" class="' + (learnTab === 'root' ? 'on' : '') + '">' + esc(t('learnNavRoot')) + '</button>' +
+    '<button data-act="learnTab" data-v="med" class="' + (learnTab === 'med' ? 'on' : '') + '">' + esc(t('learnNavMed')) + '</button>' +
     '</div></div>';
 }
 function renderSalahSlide(st) {
@@ -772,9 +1015,136 @@ function renderSalahSlide(st) {
   s += '</div>';
   return s;
 }
+function salahHay(sec, st) {
+  const bits = [];
+  ['en', 'fr', 'ar'].forEach(lang => {
+    if (D.T[lang] && D.T[lang][sec.titleKey]) bits.push(D.T[lang][sec.titleKey]);
+  });
+  medCollect(st, bits);
+  return foldSearch(bits.join(' '));
+}
+function salahPlainMap(raw) {
+  const src = String(raw || '');
+  let plain = '';
+  const map = [];
+  for (let i = 0; i < src.length; i++) {
+    let piece = src[i].normalize('NFD')
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u0300-\u036f]/g, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/ى/g, 'ي')
+      .toLowerCase()
+      .replace(/[''`ʼʾʿ‘’]/g, '');
+    piece = piece.replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ');
+    for (let j = 0; j < piece.length; j++) {
+      const ch = piece[j];
+      if (ch === ' ' && (!plain || plain.charAt(plain.length - 1) === ' ')) continue;
+      plain += ch;
+      map.push(i);
+    }
+  }
+  if (plain.charAt(plain.length - 1) === ' ') {
+    plain = plain.slice(0, -1);
+    map.pop();
+  }
+  return { plain: plain, map: map };
+}
+function salahClip(text, q) {
+  const raw = String(text || '');
+  if (!raw) return '';
+  const foldedQ = foldSearch(q);
+  const built = salahPlainMap(raw);
+  let at = foldedQ ? built.plain.indexOf(foldedQ) : -1;
+  let len = foldedQ.length;
+  if (at < 0 && foldedQ) {
+    const tok = foldedQ.split(' ').filter(Boolean)[0] || '';
+    at = tok ? built.plain.indexOf(tok) : -1;
+    len = tok.length;
+  }
+  if (at < 0) return raw.length > 160 ? raw.slice(0, 160) + '...' : raw;
+  const from = Math.max(0, at - 36);
+  const to = Math.min(built.map.length - 1, at + Math.max(len, 1) + 90);
+  let startRaw = built.map[from] || 0;
+  let endRaw = (built.map[to] == null ? raw.length - 1 : built.map[to]) + 1;
+  while (startRaw > 0 && raw.charAt(startRaw) !== ' ' && raw.charAt(startRaw - 1) !== ' ') startRaw--;
+  if (raw.charAt(startRaw) === ' ') startRaw++;
+  while (endRaw < raw.length && raw.charAt(endRaw) !== ' ') endRaw++;
+  return (startRaw > 0 ? '...' : '') + raw.slice(startRaw, endRaw).trim() + (endRaw < raw.length ? '...' : '');
+}
+function salahSnippet(st, q) {
+  const fields = [];
+  if (st.act) fields.push(L(st.act) || '');
+  if (st.say) {
+    fields.push(S.lang === 'fr' ? (st.say.fr || '') : (st.say.en || ''));
+    if (st.say.ar) fields.push(st.say.ar);
+    if (st.say.tr) fields.push(st.say.tr);
+    if (S.lang === 'ar' && st.say.en) fields.push(st.say.en);
+  }
+  if (st.src) fields.push(String(st.src));
+  if (st.act) {
+    if (st.act.en) fields.push(st.act.en);
+    if (st.act.fr) fields.push(st.act.fr);
+    if (st.act.ar) fields.push(st.act.ar);
+  }
+  const foldedQ = foldSearch(q);
+  const tok = foldedQ.split(' ').filter(Boolean)[0] || '';
+  for (let i = 0; i < fields.length; i++) {
+    const field = fields[i];
+    if (!field) continue;
+    const plain = salahPlainMap(field).plain;
+    if ((foldedQ && plain.indexOf(foldedQ) !== -1) || (tok && plain.indexOf(tok) !== -1)) return salahClip(field, q);
+  }
+  const body = L(st.act) || '';
+  return body.length > 160 ? body.slice(0, 160) + '...' : body;
+}
+function salahMatch(sec, st, q) {
+  if (!q) return true;
+  const hay = salahHay(sec, st);
+  if (hay.indexOf(q) !== -1) return true;
+  const compact = s => s.replace(/\s+/g, '');
+  if (compact(hay).indexOf(compact(q)) !== -1) return true;
+  return q.split(' ').filter(Boolean).every(tok => hay.indexOf(tok) !== -1);
+}
+function salahRows() {
+  const rows = [];
+  ((window.AsmaSalah && window.AsmaSalah.SECTIONS) || []).forEach(sec => {
+    (sec.slides || []).forEach((st, i) => rows.push({ sec: sec, st: st, i: i }));
+  });
+  return rows;
+}
+function salahHitsHtml(q) {
+  const shown = salahRows().filter(r => salahMatch(r.sec, r.st, q));
+  if (!shown.length) return '<p class="note">' + esc(t('salahEmpty')) + '</p>';
+  return shown.map(r => {
+    return '<button type="button" class="salah-hit" data-act="salahHit" data-id="' + esc(r.sec.id) + '" data-i="' + r.i + '">' +
+      '<em>' + esc(t(r.sec.titleKey)) + ' · ' + nA(r.st.n) + '</em>' +
+      '<b>' + esc(L(r.st.title)) + '</b>' +
+      '<span>' + esc(salahSnippet(r.st, salahQ)) + '</span></button>';
+  }).join('');
+}
+function applySalahFilter() {
+  const q = foldSearch(salahQ.trim());
+  const rows = salahRows();
+  const acc = $('#salahAcc');
+  const hits = $('#salahHits');
+  const count = $('#salahCount');
+  if (acc) acc.hidden = !!q;
+  if (hits) {
+    hits.hidden = !q;
+    if (q) hits.innerHTML = salahHitsHtml(q);
+  }
+  if (count) {
+    const n = q ? rows.filter(r => salahMatch(r.sec, r.st, q)).length : 0;
+    count.textContent = q && rows.length ? (nA(n) + ' / ' + nA(rows.length)) : '';
+  }
+}
 function renderSalahLearn() {
   const sections = (window.AsmaSalah && window.AsmaSalah.SECTIONS) || [];
   let s = '<div class="pagehead"><h2>' + esc(t('learnSalahTitle')) + '</h2><p>' + esc(t('learnSalahSub')) + '</p></div>';
+  s += '<input class="search" id="salahQ" type="search" enterkeyhint="search" placeholder="' + esc(t('salahSearch')) + '" value="' + esc(salahQ) + '" autocomplete="off" autocapitalize="off" spellcheck="false">';
+  s += '<p class="med-count" id="salahCount"></p>';
+  s += '<div id="salahHits" hidden></div>';
+  s += '<div id="salahAcc">';
   sections.forEach(sec => {
     const slides = sec.slides || [];
     const open = !!accOpen[sec.id];
@@ -798,6 +1168,7 @@ function renderSalahLearn() {
     }
     s += '</div>';
   });
+  s += '</div>';
   return s;
 }
 function accGo(id, d) {
@@ -831,6 +1202,15 @@ function bindAccSwipe() {
   });
 }
 const DICT_ORDER = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
+function letterMark(ch) {
+  const row = D.arLetter ? D.arLetter(ch) : { name: ch, tr: '', fr: '' };
+  const latin = S.lang === 'ar' ? '' : (S.lang === 'fr' ? row.fr : row.tr);
+  return { name: row.name || ch, latin: latin || '', label: latin ? (row.name + ', ' + latin) : (row.name || ch) };
+}
+function letterHeadHtml(ch) {
+  const m = letterMark(ch);
+  return '<b class="g">' + esc(ch) + '</b><span class="n">' + esc(m.name) + '</span>' + (m.latin ? '<small class="l">' + esc(m.latin) + '</small>' : '');
+}
 function dictLetterOf(w) {
   const r = String((w && w.root) || '').replace(/\s+/g, '');
   let ch = r.charAt(0);
@@ -897,7 +1277,7 @@ function dictListHtml() {
   DICT_ORDER.split('').forEach(ch => {
     const list = groups[ch];
     if (!list || !list.length) return;
-    s += '<h3 class="dict-hay" id="dict-h-' + esc(ch) + '">' + esc(ch) + '</h3>';
+    s += '<h3 class="dict-hay" id="dict-h-' + esc(ch) + '">' + letterHeadHtml(ch) + '</h3>';
     s += list.map(dictCardHtml).join('');
   });
   return s;
@@ -919,7 +1299,8 @@ function renderDictLearn() {
   if (letters.length && !searching) {
     s += '<nav class="dict-index" id="dictIndex" aria-label="' + esc(t('learnDictLetters')) + '">';
     letters.forEach(ch => {
-      s += '<button type="button" data-act="dictJump" data-l="' + esc(ch) + '">' + esc(ch) + '</button>';
+      const m = letterMark(ch);
+      s += '<button type="button" data-act="dictJump" data-l="' + esc(ch) + '" aria-label="' + esc(m.label) + '" title="' + esc(m.label) + '">' + esc(ch) + '</button>';
     });
     s += '</nav>';
   }
@@ -936,7 +1317,8 @@ function jumpDictLetter(ch, y) {
   }
   const pop = $('#dictPop');
   if (pop && ch) {
-    pop.textContent = ch;
+    const m = letterMark(ch);
+    pop.innerHTML = '<b>' + esc(ch) + '</b><span>' + esc(m.name) + '</span>' + (m.latin ? '<small>' + esc(m.latin) + '</small>' : '');
     pop.hidden = false;
     clearTimeout(jumpDictLetter._t);
     jumpDictLetter._t = setTimeout(() => { pop.hidden = true; }, 700);
@@ -958,18 +1340,127 @@ function bindDictIndex() {
   rail.addEventListener('touchstart', e => { if (e.touches[0]) fromY(e.touches[0].clientY); }, { passive: true });
   rail.addEventListener('touchmove', e => { if (e.touches[0]) fromY(e.touches[0].clientY); }, { passive: true });
 }
-function renderRootLearn() {
-  let s = '<div class="pagehead"><h2>' + esc(t('learnRootTitle')) + '</h2><p>' + esc(t('learnRootHint')) + '</p></div>';
-  const list = rootEntries || [];
-  if (!list.length) s += '<p class="note">' + esc(t('learnRootEmpty')) + '</p>';
-  list.forEach(r => {
-    s += '<div class="card dua"><div class="tt">' + esc(r.letters || '') + '</div>';
-    if (r.ar) s += '<div class="a">' + esc(r.ar) + '</div>';
-    s += '<div class="tx">' + esc(L(r.body) || r.en || '') + '</div>';
-    if (r.src) s += '<div class="sr">' + esc(t('source')) + ': ' + esc(r.src) + '</div>';
+function medText(v) {
+  if (!v) return '';
+  if (typeof v === 'string') return v;
+  return v[S.lang] || v.en || '';
+}
+function medBadge(it) {
+  if (it.badge) return medText(it.badge);
+  const g = it.hadiths && it.hadiths[0] && it.hadiths[0].grade;
+  if (g) return g;
+  if (it.quran) return t('medQuran');
+  return medText(it.category);
+}
+function medCollect(v, bits) {
+  if (v == null) return;
+  if (typeof v === 'string' || typeof v === 'number') { bits.push(String(v)); return; }
+  if (Array.isArray(v)) { v.forEach(x => medCollect(x, bits)); return; }
+  if (typeof v === 'object') Object.keys(v).forEach(k => medCollect(v[k], bits));
+}
+function medBlob(item) {
+  const bits = [];
+  medCollect(item, bits);
+  return foldSearch(bits.join(' '));
+}
+function medMatch(item, q) {
+  if (!q) return true;
+  const hay = medBlob(item);
+  if (hay.indexOf(q) !== -1) return true;
+  const compact = s => s.replace(/\s+/g, '');
+  if (compact(hay).indexOf(compact(q)) !== -1) return true;
+  return q.split(' ').filter(Boolean).every(tok => hay.indexOf(tok) !== -1);
+}
+function medPhotoHtml(it, hero) {
+  const ph = medPhotos && medPhotos[it.id];
+  if (!ph || !ph.file) return '';
+  if (!hero) return '<img class="med-photo" src="' + esc(ph.file) + '" alt="">';
+  const word = S.lang === 'ar' ? 'صورة' : 'Photo';
+  const credit = [ph.author, ph.license].filter(Boolean).join('. ');
+  let s = '<img class="med-hero" src="' + esc(ph.file) + '" alt="' + esc(medText(it.name)) + '">';
+  if (credit) s += '<p class="med-credit">' + esc(word + ': ' + credit) + '</p>';
+  const cap = medText(ph.caption);
+  if (cap) s += '<p class="note">' + esc(cap) + '</p>';
+  return s;
+}
+function renderMedDetail(item) {
+  let s = '<button type="button" class="btn sm" data-act="medBack">' + esc(t('medBack')) + '</button>';
+  s += medPhotoHtml(item, true);
+  s += '<div class="pagehead"><p class="kicker-ar">' + esc(item.latin || '') + '</p><h2>' + esc(medText(item.name)) + '</h2>';
+  s += '<p class="med-ar">' + esc(item.name && item.name.ar ? item.name.ar : '') + '</p>';
+  s += '<p>' + esc(item.scientific || '') + (item.family ? ' · ' + esc(item.family) : '') + '</p></div>';
+  s += '<p class="note">' + esc(medText(item.blurb)) + '</p>';
+  s += '<p class="med-cat">' + esc(medText(item.category)) + '</p>';
+  (item.hadiths || []).forEach(h => {
+    s += '<div class="card med-sec"><h3>' + esc(t('medHadith')) + '</h3>';
+    if (h.ar) s += '<p class="med-hadith">' + esc(h.ar) + '</p>';
+    s += '<p>' + esc(S.lang === 'fr' ? h.fr : h.en) + '</p>';
+    s += '<p class="sr">';
+    if (h.narrator && medText(h.narrator)) s += esc(t('medNarrator')) + ': ' + esc(medText(h.narrator)) + '<br>';
+    s += esc(h.source || '') + (h.grade ? ' · ' + esc(h.grade) : '') + '</p>';
+    if (h.note) s += '<p class="note">' + esc(medText(h.note)) + '</p>';
     s += '</div>';
   });
+  if (item.quran) {
+    s += '<div class="card med-sec"><h3>' + esc(t('medQuran')) + '</h3>';
+    if (item.quran.ar) s += '<p class="med-hadith">' + esc(item.quran.ar) + '</p>';
+    s += '<p>' + esc(S.lang === 'fr' ? item.quran.fr : item.quran.en) + '</p>';
+    s += '<p class="sr">' + esc(item.quran.source) + '</p></div>';
+  }
+  s += '<h3 class="sub">' + esc(t('medAreas')) + '</h3>';
+  (item.areas || []).forEach(a => {
+    s += '<div class="card med-sec"><div class="chead"><h3>' + esc(medText(a.title)) + '</h3><span class="med-level">' + esc(t('medLevel_' + a.level)) + '</span></div>';
+    s += '<ul class="med-points">' + (a.points || []).map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>';
+    if (a.evidence) s += '<p class="sr">' + esc(a.evidence) + '</p>';
+    s += '</div>';
+  });
+  if (item.chemistry && item.chemistry.length) {
+    s += '<div class="card med-sec"><h3>' + esc(t('medChem')) + '</h3><ul class="med-points">';
+    item.chemistry.forEach(c => { s += '<li><b>' + esc(c.name) + '</b> ' + esc(c.note) + '</li>'; });
+    s += '</ul></div>';
+  }
+  if (item.summary && item.summary.length) {
+    s += '<div class="card med-sec"><h3>' + esc(t('medSummary')) + '</h3>';
+    item.summary.forEach(row => { s += '<div class="med-sum"><span>' + esc(row.area) + '</span><b>' + esc(row.assess) + '</b></div>'; });
+    s += '</div>';
+  }
+  s += '<div class="card med-sec"><h3>' + esc(t('medSafety')) + '</h3><ul class="med-points">' + (item.safety || []).map(p => '<li>' + esc(p) + '</li>').join('') + '</ul></div>';
+  s += '<div class="card med-sec"><h3>' + esc(t('medSources')) + '</h3><ul class="med-points">' + (item.sources || []).map(p => '<li>' + esc(p) + '</li>').join('') + '</ul></div>';
+  s += '<p class="note">' + esc(t('medNote')) + '</p>';
   return s;
+}
+function renderMedLearn() {
+  const items = (medicine && medicine.items) || [];
+  if (medId) {
+    const item = items.filter(it => it.id === medId)[0];
+    if (item) return renderMedDetail(item);
+    medId = '';
+  }
+  const q = foldSearch(medQ.trim());
+  let s = '<div class="pagehead"><h2>' + esc(t('learnNavMed')) + '</h2><p>' + esc(t('medNote')) + '</p></div>';
+  s += '<input class="search" id="medQ" type="search" enterkeyhint="search" placeholder="' + esc(t('medSearch')) + '" value="' + esc(medQ) + '" autocomplete="off" autocapitalize="off" spellcheck="false">';
+  s += '<p class="med-count" id="medCount">' + (q && items.length ? esc(nA(items.filter(it => medMatch(it, q)).length) + ' / ' + nA(items.length)) : '') + '</p>';
+  s += '<div id="medList">' + medCardsHtml(items, q) + '</div>';
+  return s;
+}
+function medCardsHtml(items, q) {
+  const shown = items.filter(it => medMatch(it, q));
+  if (!items.length) return '<p class="note">' + esc(t('gameWait')) + '</p>';
+  if (!shown.length) return '<p class="note">' + esc(t('medEmpty')) + '</p>';
+  return shown.map((it, i) => {
+    return '<button type="button" class="med-card" data-act="medOpen" data-id="' + esc(it.id) + '">' +
+      (medPhotoHtml(it, false) || '<span class="med-n">' + nA(i + 1) + '</span>') +
+      '<span class="med-main"><b>' + esc(medText(it.name)) + '</b><span class="med-ar">' + esc(it.name.ar) + '</span><span class="rs">' + esc(it.scientific) + '</span></span>' +
+      '<span class="med-level">' + esc(medBadge(it)) + '</span></button>';
+  }).join('');
+}
+function applyMedFilter() {
+  const items = (medicine && medicine.items) || [];
+  const q = foldSearch(medQ.trim());
+  const list = $('#medList');
+  const count = $('#medCount');
+  if (list) list.innerHTML = medCardsHtml(items, q);
+  if (count) count.textContent = q && items.length ? (nA(items.filter(it => medMatch(it, q)).length) + ' / ' + nA(items.length)) : '';
 }
 function readBundledJson(asset) {
   if (window.asmaDesktop && typeof window.asmaDesktop.readBundledData === 'function') {
@@ -983,10 +1474,20 @@ function readBundledJson(asset) {
 function renderLearn() {
   let s = learnNavHtml();
   if (learnTab === 'dict') s += renderDictLearn();
-  else if (learnTab === 'root') s += renderRootLearn();
+  else if (learnTab === 'med') s += renderMedLearn();
   else s += renderSalahLearn();
   $('#v-learn').innerHTML = s;
-  if (learnTab === 'salah') bindAccSwipe();
+  if (learnTab === 'salah') {
+    bindAccSwipe();
+    applySalahFilter();
+    const sq = $('#salahQ');
+    if (sq) {
+      const onType = () => { salahQ = sq.value; applySalahFilter(); };
+      sq.addEventListener('input', onType);
+      sq.addEventListener('search', ev => { ev.preventDefault(); onType(); });
+      sq.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); onType(); } });
+    }
+  }
   if (learnTab === 'dict') bindDictIndex();
   const dq = $('#dictQ');
   if (dq) dq.addEventListener('input', e => {
@@ -999,8 +1500,19 @@ function renderLearn() {
   if (learnTab === 'dict' && dictWords === null) {
     readBundledJson('content/dict.json').then(j => { dictWords = (j && j.words) || []; renderLearn(); }).catch(() => { dictWords = []; renderLearn(); });
   }
-  if (learnTab === 'root' && rootEntries === null) {
-    readBundledJson('content/roots.json').then(j => { rootEntries = (j && j.entries) || []; renderLearn(); }).catch(() => { rootEntries = []; renderLearn(); });
+  if (learnTab === 'med' && medicine === null) {
+    readBundledJson('content/medicine.json').then(j => { medicine = j || { items: [] }; renderLearn(); }).catch(() => { medicine = { items: [] }; renderLearn(); });
+  }
+  if (learnTab === 'med' && medPhotos === null) {
+    medPhotos = {};
+    readBundledJson('content/medicine-photos.json').then(j => { medPhotos = (j && j.items) || {}; if (learnTab === 'med') renderLearn(); }).catch(() => { medPhotos = {}; });
+  }
+  const mq = $('#medQ');
+  if (mq) {
+    const onType = () => { medQ = mq.value; applyMedFilter(); };
+    mq.addEventListener('input', onType);
+    mq.addEventListener('search', ev => { ev.preventDefault(); onType(); });
+    mq.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); onType(); } });
   }
 }
 
@@ -1011,10 +1523,13 @@ function stepper(path, val, min, max) {
 function islandThemeRow() {
   const list = (window.AsmaIslandThemes && window.AsmaIslandThemes.list) || [];
   const cur = S.islandTheme || 'black';
-  return '<div class="theme-row">' + list.map(th => {
+  return '<div class="theme-row" role="radiogroup" aria-label="' + esc(t('islandLook')) + '">' + list.map(th => {
     const label = (th.name && (th.name[S.lang] || th.name.en)) || th.id;
-    return '<button type="button" class="theme-dot' + (th.id === cur ? ' on' : '') + '" data-act="islandTheme" data-id="' + esc(th.id) + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"><i style="background:' + esc(th.bg) + ';box-shadow:inset 0 0 0 2px ' + esc(th.acc) + '"></i></button>';
+    return '<label class="theme-dot' + (th.id === cur ? ' on' : '') + '" data-act="islandTheme" data-id="' + esc(th.id) + '" title="' + esc(label) + '"><input type="radio" name="islandTheme" value="' + esc(th.id) + '"' + (th.id === cur ? ' checked' : '') + ' aria-label="' + esc(label) + '"><i style="background:' + esc(th.bg) + ';box-shadow:inset 0 0 0 2px ' + esc(th.acc) + '"></i></label>';
   }).join('') + '</div>';
+}
+function isGreetEve(m, d) {
+  return (m === 10 && d === 1) || (m === 12 && d === 10);
 }
 function toggle(path, on, dis) { return '<label class="sw"><input type="checkbox" data-set="' + path + '"' + (on ? ' checked' : '') + (dis ? ' disabled' : '') + '><i></i></label>'; }
 function select(path, val, opts) { return '<select data-set="' + path + '">' + opts.map(o => '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(val) ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>'; }
@@ -1105,7 +1620,7 @@ function renderSettings() {
     '<p class="note">' + esc(t('sourceDuaApp')) + '</p>' +
     '<p class="note">' + esc(t('sourceDuaAppNote')) + '</p>' +
     '<p class="note"><a href="https://www.duaandazkar.com" target="_blank" rel="noopener noreferrer">duaandazkar.com</a> · <a href="https://play.google.com/store/apps/details?id=com.ls.arabic" target="_blank" rel="noopener noreferrer">Google Play</a> · <a href="https://apps.apple.com/ng/app/dua-azkar/id454430015" target="_blank" rel="noopener noreferrer">App Store</a></p></div>';
-  s += '<div class="btns"><button class="btn danger" data-act="resetAll">' + esc(t('reset')) + '</button></div>';
+  s += '<div class="btns"><button type="button" class="btn danger" data-act="resetAll">' + esc(t('reset')) + '</button></div>';
   openSheet(s, prev);
   refreshAndroidStatus();
   const f = $('#adhanFile');
@@ -1142,10 +1657,17 @@ function syncAndroidAlarms() {
   const tom = timesFor(addDays(now, 1));
   const items = [];
   if (S.sound !== 'off') {
-    ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(k => {
+    SALAH_KEYS.forEach(k => {
       if (!prayerSlotOn(k)) return;
       let at = today[k];
-      if (!at || at.getTime() <= now.getTime() + 15000) at = tom[k];
+      if (!at) return;
+      if (at.getTime() <= now.getTime() + 15000) {
+        if (now.getTime() - at.getTime() < 12 * 60000 && !salahDay(dkey(now))[k]) {
+          at = new Date(now.getTime() + 8000);
+        } else {
+          at = tom[k];
+        }
+      }
       if (!at) return;
       items.push({ id: k, at: at.getTime(), key: k, title: t('timeFor') + ' ' + t(k), body: fmtHM(at) });
     });
@@ -1155,7 +1677,7 @@ function syncAndroidAlarms() {
     const tm = timesFor(day);
     const morn = dayNoticeFor(day, 'morn');
     if (morn && tm.fajr) {
-      const at = tm.fajr.getTime() + 120000;
+      const at = tm.fajr.getTime() + 240000;
       if (at > now.getTime() + 15000) {
         items.push({
           id: 'fast-morn-' + dkey(day),
@@ -1172,7 +1694,7 @@ function syncAndroidAlarms() {
     }
     const eve = tm.maghrib ? dayNoticeFor(addDays(day, 1), 'eve') : null;
     if (eve && tm.maghrib) {
-      const at = tm.maghrib.getTime() + 120000;
+      const at = tm.maghrib.getTime() + 240000;
       if (at > now.getTime() + 15000) {
         items.push({
           id: 'fast-eve-' + dkey(day),
@@ -1182,6 +1704,60 @@ function syncAndroidAlarms() {
           body: eve.body,
           speak: eve.speak || eve.body,
           share: eve.share || (eve.body + '\n' + SITE_URL),
+          lang: S.lang,
+          stay: true
+        });
+      }
+    }
+    const hDay = hijriOf(day);
+    const evs = D.EVENTS.filter(e => e[0] === hDay.m && e[1] === hDay.d);
+    if (evs.length && tm.fajr) {
+      const greetAt = tm.fajr.getTime() + 300000;
+      if (greetAt > now.getTime() + 15000) {
+        const names = evs.map(e => L(e[2])).join(' · ');
+        const body = t('greetBody').replace('%event', names);
+        items.push({
+          id: 'greet-' + dkey(day),
+          at: greetAt,
+          key: 'notice',
+          title: t('greetTitle'),
+          body: body,
+          speak: body,
+          share: body + '\n' + SITE_URL,
+          lang: S.lang,
+          stay: true
+        });
+      }
+    }
+    const nextH = hijriOf(addDays(day, 1));
+    if (nextH.m === 9 && nextH.d === 1 && tm.maghrib) {
+      const eveRam = tm.maghrib.getTime() + 300000;
+      if (eveRam > now.getTime() + 15000) {
+        items.push({
+          id: 'ramadan-eve-' + dkey(day),
+          at: eveRam,
+          key: 'notice',
+          title: t('ramadanEveTitle'),
+          body: t('ramadanEveBody'),
+          speak: t('ramadanEveBody'),
+          share: t('ramadanEveBody') + '\n' + SITE_URL,
+          lang: S.lang,
+          stay: true
+        });
+      }
+    } else if (isGreetEve(nextH.m, nextH.d) && tm.maghrib) {
+      const eveAt = tm.maghrib.getTime() + 300000;
+      if (eveAt > now.getTime() + 15000) {
+        const names = D.EVENTS.filter(e => e[0] === nextH.m && e[1] === nextH.d).map(e => L(e[2])).join(' · ');
+        const body = t('greetEveBody').replace('%event', names);
+        items.push({
+          id: 'greet-eve-' + dkey(day),
+          at: eveAt,
+          key: 'notice',
+          title: t('greetEveTitle').replace('%event', names),
+          body: body,
+          speak: body,
+          share: body + '\n' + SITE_URL,
           lang: S.lang,
           stay: true
         });
@@ -1318,12 +1894,31 @@ function openSheet(html, scroll) {
   document.body.style.overflow = 'hidden';
 }
 function closeSheet() { $('#sheet').hidden = true; document.body.style.overflow = ''; }
+let askFn = null;
+function askConfirm(msg, fn) {
+  const el = $('#ask');
+  if (!el) { if (window.confirm(msg)) fn(); return; }
+  askFn = fn;
+  const p = $('#askMsg'); if (p) p.textContent = msg;
+  const yes = el.querySelector('[data-act="askYes"]');
+  const no = el.querySelector('[data-act="askNo"]');
+  if (yes) yes.textContent = t('confirmYes');
+  if (no) no.textContent = t('cancel');
+  el.hidden = false;
+}
 function toast(msg, opts) {
   opts = opts || {};
   const el = document.createElement('div');
   el.className = 'toast' + (opts.big ? ' big' : '');
   el.innerHTML = '<span>' + esc(msg) + '</span>';
-  if (opts.action) { const b = document.createElement('button'); b.textContent = opts.action; b.addEventListener('click', () => { opts.onAction && opts.onAction(); el.remove(); }); el.appendChild(b); }
+  const acts = opts.actions || (opts.action ? [{ label: opts.action, onClick: opts.onAction }] : []);
+  acts.forEach(act => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = act.label;
+    b.addEventListener('click', () => { if (act.onClick) act.onClick(); el.remove(); });
+    el.appendChild(b);
+  });
   $('#toast').appendChild(el);
   const ms = opts.ms == null ? 3800 : opts.ms;
   if (ms > 0) setTimeout(() => { if (el.parentNode) el.remove(); }, ms);
@@ -1628,7 +2223,17 @@ function fireAlert(it, at) {
   const body = dua ? dua.ar : (it.fast ? t('fastAlertBody') : fmtHM(at));
   const useAdhan = !!it.adhan;
   playSound(useAdhan ? 'adhan' : 'chime', it);
-  const bar = toast(title, { big: true, ms: useAdhan ? 0 : 12000, action: useAdhan ? t('stop') : null, onAction: stopSound });
+  const acts = [];
+  if (useAdhan) {
+    acts.push({ label: t('stopAdhan') || t('stop'), onClick: stopSound });
+    if (it.key && SALAH_KEYS.indexOf(it.key) >= 0) {
+      acts.push({
+        label: t('markSolat'),
+        onClick: function () { stopSound(); markSalah(it.key, true); showTab('prayer'); }
+      });
+    }
+  }
+  const bar = toast(title, { big: true, ms: useAdhan ? 0 : 12000, actions: acts });
   if (aud && useAdhan) {
     const prev = aud.onended;
     aud.onended = () => {
@@ -1638,6 +2243,13 @@ function fireAlert(it, at) {
   }
   if (S.notif && 'Notification' in window && Notification.permission === 'granted') {
     const opts = { body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'asma-' + it.id, renotify: true, lang: S.lang, dir: S.lang === 'ar' ? 'rtl' : 'ltr', silent: true };
+    if (useAdhan && it.key && SALAH_KEYS.indexOf(it.key) >= 0) {
+      opts.actions = [
+        { action: 'stop-adhan', title: t('stopAdhan') },
+        { action: 'prayed', title: t('markSolat') }
+      ];
+      opts.data = { salah: it.key };
+    }
     if (navigator.serviceWorker && navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(r => r.showNotification(title, opts)).catch(() => { try { new Notification(title, opts); } catch (e) { /* ignore */ } });
     else try { new Notification(title, opts); } catch (e) { /* ignore */ }
   }
@@ -1880,6 +2492,29 @@ function renderAll() {
   renderTab(S.tab);
 }
 
+function copyAllowed(node) {
+  const active = document.activeElement;
+  if (!node && active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return true;
+  const el = node && (node.nodeType === 1 ? node : node.parentElement);
+  if (!el || !el.closest) return false;
+  return !!el.closest('#v-duas, #v-learn, input, textarea, select');
+}
+document.addEventListener('selectstart', ev => { if (!copyAllowed(ev.target)) ev.preventDefault(); });
+document.addEventListener('copy', ev => {
+  const sel = window.getSelection();
+  if (!copyAllowed(sel && sel.anchorNode)) ev.preventDefault();
+});
+document.addEventListener('cut', ev => {
+  const sel = window.getSelection();
+  if (!copyAllowed(sel && sel.anchorNode)) ev.preventDefault();
+});
+document.addEventListener('contextmenu', ev => { if (!copyAllowed(ev.target)) ev.preventDefault(); });
+document.addEventListener('selectionchange', () => {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed) return;
+  if (!copyAllowed(sel.anchorNode)) sel.removeAllRanges();
+});
+
 /* ---------- events ---------- */
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-act],[data-step]');
@@ -1894,7 +2529,25 @@ document.addEventListener('click', ev => {
     case 'tab': showTab(b.dataset.tab); break;
     case 'settings': renderSettings(); break;
     case 'closeSheet': closeSheet(); break;
-    case 'toggleFast': { const k = dkey(new Date()); if (S.fasting[k]) delete S.fasting[k]; else S.fasting[k] = true; save(); tick(true); renderWeek(); syncAndroidAlarms(); break; }
+    case 'markRamadan': markRamadanToday(); break;
+    case 'markFast': markFastToday(b.type === 'checkbox' ? b.checked : undefined); break;
+    case 'markSalah': {
+      const k = b.dataset.salah;
+      const on = b.type === 'checkbox' ? b.checked : !salahDay(dkey(new Date()))[k];
+      markSalah(k, on);
+      break;
+    }
+    case 'taskSetup': S.taskSetup = b.dataset.view === 'week' ? 'week' : 'today'; save(); renderPrayer(); break;
+    case 'medOpen': medId = b.dataset.id || ''; renderLearn(); window.scrollTo(0, 0); break;
+    case 'medBack': medId = ''; renderLearn(); window.scrollTo(0, 0); break;
+    case 'askNo': askFn = null; { const box = $('#ask'); if (box) box.hidden = true; } break;
+    case 'askYes': {
+      const fn = askFn;
+      askFn = null;
+      const box = $('#ask'); if (box) box.hidden = true;
+      if (fn) fn();
+      break;
+    }
     case 'gotoDay': { ensureCal(); const p = b.dataset.date.split('-'); cal.sel = new Date(+p[0], +p[1] - 1, +p[2], 12); const h = hijriOf(cal.sel); cal.hy = h.y; cal.hm = h.m; cal.gy = cal.sel.getFullYear(); cal.gm = cal.sel.getMonth(); showTab('calendar'); break; }
     case 'calMode': S.calMode = b.dataset.mode; ensureCal(); { const h = hijriOf(cal.sel); cal.hy = h.y; cal.hm = h.m; cal.gy = cal.sel.getFullYear(); cal.gm = cal.sel.getMonth(); } save(); renderCalendar(); break;
     case 'calPrev': calShift(-1); renderCalendar(); break;
@@ -1903,12 +2556,12 @@ document.addEventListener('click', ev => {
     case 'rtEdit': openRoutineEditor(b.dataset.id); break;
     case 'rtAdd': openRoutineEditor(null); break;
     case 'rtDel': S.routine = S.routine.filter(x => x.id !== b.dataset.id); save(); closeSheet(); renderRoutine(); break;
-    case 'rtReset': S.routine = clone(D.ROUTINE); save(); firedKeys.clear(); renderRoutine(); syncAndroidAlarms(); break;
+    case 'rtReset': askConfirm(t('confirmResetRoutine'), () => { S.routine = clone(D.ROUTINE); save(); firedKeys.clear(); renderRoutine(); syncAndroidAlarms(); }); break;
     case 'duaTab': duaY[duaCat] = window.scrollY; duaTab = b.dataset.v; renderDuas(); break;
     case 'duaCat': duaY[duaCat] = window.scrollY; duaCat = b.dataset.c; renderDuas(); break;
     case 'duaSide': setDuaSide(true); break;
     case 'duaSideClose': setDuaSide(false); break;
-    case 'learnTab': learnTab = b.dataset.v; renderLearn(); window.scrollTo(0, 0); break;
+    case 'learnTab': learnTab = b.dataset.v; if (learnTab !== 'med') medId = ''; renderLearn(); window.scrollTo(0, 0); break;
     case 'dictLetter': dictLetter = b.dataset.l || ''; jumpDictLetter(dictLetter); break;
     case 'dictJump': jumpDictLetter(b.dataset.l || ''); break;
     case 'reportDict': {
@@ -1923,6 +2576,17 @@ document.addEventListener('click', ev => {
       break;
     }
     case 'accGo': accGo(b.dataset.id, +b.dataset.d); break;
+    case 'salahHit': {
+      const id = b.dataset.id || '';
+      const i = Math.max(0, +b.dataset.i || 0);
+      salahQ = '';
+      ['wudu', 'tayammum', 'salah', 'jamah', 'alone', 'mistakes', 'whatif'].forEach(k => { accOpen[k] = k === id; });
+      accSlide[id] = i;
+      renderLearn();
+      const head = document.querySelector('button.acc-head[data-id="' + id + '"]');
+      if (head) head.scrollIntoView({ block: 'start' });
+      break;
+    }
     case 'checkUpdate': checkAppUpdate(true); break;
     case 'updLater':
       if (updKind === 'apk' && updCode) { S.updateDismissed = updCode; save(); }
@@ -1991,7 +2655,7 @@ document.addEventListener('click', ev => {
       } else toast(t('androidPinNeed'));
       break;
     }
-    case 'resetAll': try { localStorage.removeItem(SKEY); } catch (e) { /* ignore */ } S = load(); invalidate(); applyLang(); closeSheet(); showTab('clock'); syncAndroidAlarms(); break;
+    case 'resetAll': askConfirm(t('confirmReset'), () => { try { localStorage.removeItem(SKEY); } catch (e) { /* ignore */ } S = load(); invalidate(); applyLang(); closeSheet(); showTab('clock'); syncAndroidAlarms(); }); break;
     default: break;
   }
 });
@@ -2064,6 +2728,33 @@ document.addEventListener('touchend', ev => {
 
 /* ---------- start ---------- */
 applyLang();
+function applyAdhanChoice(action, salah) {
+  if (!/^(fajr|dhuhr|asr|maghrib|isha)$/.test(salah || '')) return;
+  if (action === 'stop-adhan') { stopSound(); return; }
+  if (action === 'prayed') { stopSound(); markSalah(salah, true); showTab('prayer'); }
+}
+function consumeAdhanChoice() {
+  try {
+    const q = new URLSearchParams(location.search);
+    const action = q.get('adhan');
+    const salah = q.get('salah');
+    if (!action || !salah) return;
+    applyAdhanChoice(action, salah);
+    q.delete('adhan');
+    q.delete('salah');
+    const next = location.pathname + (q.toString() ? '?' + q.toString() : '') + location.hash;
+    history.replaceState(null, '', next);
+  } catch (e) { /* ignore a bad address */ }
+}
+if (navigator.serviceWorker) {
+  navigator.serviceWorker.addEventListener('message', ev => {
+    const d = ev.data || {};
+    if (d.type === 'asma-adhan') applyAdhanChoice(d.action, d.salah);
+  });
+}
+window.AsmaMarkSalah = function (prayer) { stopSound(); markSalah(prayer, true); showTab('prayer'); };
+consumeAdhanChoice();
+window.AsmaMarkFast = function () { markFastToday(true); showTab('prayer'); };
 window.AsmaBack = function () {
   const sheet = $('#sheet');
   if (sheet && !sheet.hidden) { closeSheet(); return true; }

@@ -9,6 +9,6 @@ desktop/app/
 local.properties
 .neon
 
-# Local Netlify folder
+.vercel
 .netlify
 deno.lock

@@ -1,9 +1,9 @@
 /* Service worker: versioned offline shell + notification display */
-const CACHE = 'asma-v79';
+const CACHE = 'asma-v100';
 const CORE_ASSETS = [
   'index.html', 'land.css', 'land.js', 'boot.js', 'docs.html', 'docs.js',
   'app.html', 'style.css', 'app.js', 'dial.js', 'core.js', 'content.js',
-  'rabbana.js', 'adhkar.js', 'learn-salah.js', 'names.js', 'games.js',
+  'rabbana.js', 'adhkar.js', 'learn-salah.js', 'learn-salah-more.js', 'learn-salah-advanced.js', 'learn-salah-advanced-2.js', 'names.js', 'games.js',
   'island.html', 'island.css', 'island.js', 'island-themes.js', 'android-bridge.js',
   'manifest.webmanifest'
 ];
@@ -16,11 +16,23 @@ const OPTIONAL_ASSETS = [
   'vendor/leaflet/images/marker-icon.png',
   'vendor/leaflet/images/marker-icon-2x.png',
   'vendor/leaflet/images/marker-shadow.png',
-  'content/dict.json', 'content/roots.json', 'content/games.json',
+  'content/dict.json', 'content/medicine.json', 'content/medicine-photos.json', 'content/games.json',
+  'img/med/ajwa.jpg', 'img/med/aloe.jpg', 'img/med/banana.jpg', 'img/med/black-seed.jpg',
+  'img/med/camel-milk.jpg', 'img/med/camphor.png', 'img/med/coriander.jpg', 'img/med/cucumber.jpg',
+  'img/med/cumin.jpg', 'img/med/fenugreek.jpg', 'img/med/fig.jpg', 'img/med/frankincense.jpg',
+  'img/med/garlic.jpg', 'img/med/ginger.jpg', 'img/med/grapes.jpg', 'img/med/henna.jpg',
+  'img/med/honey.jpg', 'img/med/indian-costus.jpg', 'img/med/ithmid.jpg', 'img/med/leek.jpg',
+  'img/med/lentils.jpg', 'img/med/milk.jpg', 'img/med/miswak.jpg', 'img/med/mustard.jpg',
+  'img/med/myrrh.jpg', 'img/med/olive-oil.jpg', 'img/med/onion.jpg', 'img/med/pomegranate.jpg',
+  'img/med/pumpkin.jpg', 'img/med/rayhan.jpg', 'img/med/sannut.jpg', 'img/med/sea-costus.jpg',
+  'img/med/senna.jpg', 'img/med/sidr.jpg', 'img/med/talbinah.jpg', 'img/med/truffle.png',
+  'img/med/turmeric.jpg', 'img/med/vinegar.jpg', 'img/med/water.jpg', 'img/med/watermelon.jpg',
+  'img/med/wheat.jpg', 'img/med/zamzam.jpg',
   'fonts/amiri-arabic-400-normal.woff2', 'fonts/amiri-arabic-700-normal.woff2',
   'audio/adhan-1.m4a', 'audio/adhan-2.m4a', 'audio/adhan-3.m4a',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
-  'icons/apple-touch-icon.png', 'icons/civic-logo.jpg'
+  'icons/apple-touch-icon.png', 'icons/civic-logo.jpg',
+  'img/acc-names.jpg', 'img/acc-prayer.jpg', 'img/acc-dua.jpg', 'img/acc-civic.jpg', 'img/acc-island.jpg'
 ];
 
 self.addEventListener('install', event => {
@@ -110,12 +122,26 @@ self.addEventListener('fetch', event => {
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-      for (const client of list) {
-        if ('focus' in client) return client.focus();
+  const action = event.action || '';
+  const salah = event.notification.data && event.notification.data.salah;
+  const known = /^(fajr|dhuhr|asr|maghrib|isha)$/.test(salah || '');
+  event.waitUntil((async () => {
+    const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    let client = null;
+    for (const one of list) {
+      if (one.url && one.url.indexOf('app.html') !== -1) { client = one; break; }
+    }
+    if (!client && list.length) client = list[0];
+    if (client && 'focus' in client) {
+      await client.focus();
+      if (known && (action === 'stop-adhan' || action === 'prayed')) {
+        client.postMessage({ type: 'asma-adhan', action: action, salah: salah });
       }
-      return self.clients.openWindow('app.html');
-    })
-  );
+      return;
+    }
+    const page = known && (action === 'stop-adhan' || action === 'prayed')
+      ? 'app.html?adhan=' + encodeURIComponent(action) + '&salah=' + encodeURIComponent(salah)
+      : 'app.html';
+    await self.clients.openWindow(page);
+  })());
 });

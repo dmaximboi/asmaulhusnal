@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const envSource = readFileSync(new URL('../netlify/functions/_civic-env.js', import.meta.url), 'utf8');
-const uploadSource = readFileSync(new URL('../netlify/functions/civic-image-upload.js', import.meta.url), 'utf8');
-const healthSource = readFileSync(new URL('../netlify/functions/health.mjs', import.meta.url), 'utf8');
+const envSource = readFileSync(new URL('../api/_civic-env.js', import.meta.url), 'utf8');
+const uploadSource = readFileSync(new URL('../api/civic-image-upload.js', import.meta.url), 'utf8');
+const healthSource = readFileSync(new URL('../api/_health.mjs', import.meta.url), 'utf8');
 const migration = readFileSync(new URL('../db/migrations/006_civic_security_hardening.sql', import.meta.url), 'utf8');
 const healthMigration = readFileSync(new URL('../db/migrations/007_health_rate_limit.sql', import.meta.url), 'utf8');
 const serviceWorker = readFileSync(new URL('../web/sw.js', import.meta.url), 'utf8');
@@ -12,19 +12,19 @@ const desktopPreload = readFileSync(new URL('../desktop/preload.js', import.meta
 const islandWeb = readFileSync(new URL('../web/island.js', import.meta.url), 'utf8');
 const civicPage = readFileSync(new URL('../web/civic.html', import.meta.url), 'utf8');
 const civicScript = readFileSync(new URL('../web/civic.js', import.meta.url), 'utf8');
-const netlifyConfig = readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8');
+const vercelConfig = readFileSync(new URL('../vercel.json', import.meta.url), 'utf8');
 const appSource = readFileSync(new URL('../web/app.js', import.meta.url), 'utf8');
 const gamesSource = readFileSync(new URL('../web/games.js', import.meta.url), 'utf8');
 const contentSource = readFileSync(new URL('../web/content.js', import.meta.url), 'utf8');
 const releaseVersion = JSON.parse(readFileSync(new URL('../web/version.json', import.meta.url), 'utf8'));
 const androidGradle = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
-const headers = readFileSync(new URL('../web/_headers', import.meta.url), 'utf8');
+const headers = readFileSync(new URL('../vercel.json', import.meta.url), 'utf8');
 const appHtml = readFileSync(new URL('../web/app.html', import.meta.url), 'utf8');
 const islandAndroid = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/IslandOverlayService.kt', import.meta.url), 'utf8');
 
 assert.ok(envSource.includes('NEON_PREVIEW_DATABASE_URL'), 'Preview must use a separate server-side database URL');
 assert.ok(envSource.includes('NEON_PREVIEW_') && envSource.includes('AUTH_BASE_URL'), 'Preview must use a separate auth endpoint');
-assert.ok(envSource.includes('return value.endsWith'), 'Environment routing must be based on the deploy host');
+assert.ok(envSource.includes('asmaulhusnal.vercel.app') && envSource.includes('.vercel.app'), 'Environment routing must be based on the deploy host');
 assert.ok(!uploadSource.includes('x-forwarded-for'), 'Upload limiter must not trust caller-supplied X-Forwarded-For');
 assert.ok(!healthSource.includes('x-forwarded-for'), 'Health limiter must not trust caller-supplied X-Forwarded-For');
 assert.ok(healthSource.includes('asma_consume_health_quota'), 'Health endpoint must use a shared database quota');
@@ -43,9 +43,9 @@ assert.ok(desktop.includes('function resizeIsland(mode, page)'), 'Windows island
 assert.ok(desktop.includes("ipcMain.on('resize'"), 'Windows resize IPC must validate the renderer sender');
 assert.ok(desktopPreload.includes("resize: (mode, page) => ipcRenderer.send('resize'"), 'The preload bridge must expose the resize action');
 assert.ok(desktopPreload.includes('onHover:') && desktopPreload.includes('islandHover'), 'The preload bridge must deliver main-process island hover to the renderer');
-assert.ok(desktop.includes("ipcMain.handle('readBundledData'") && desktop.includes("new Set(['content/games.json', 'content/dict.json', 'content/roots.json'])"), 'Windows bundled data access must be restricted to the three required JSON assets');
+assert.ok(desktop.includes("ipcMain.handle('readBundledData'") && desktop.includes("new Set(['content/games.json', 'content/dict.json', 'content/medicine.json', 'content/medicine-photos.json'])"), 'Windows bundled data access must stay on the allowlist');
 assert.ok(desktopPreload.includes("readBundledData: asset => ipcRenderer.invoke('readBundledData'"), 'The preload bridge must expose the allowlisted bundled data reader');
-assert.ok(appSource.includes("readBundledJson('content/dict.json')") && appSource.includes("readBundledJson('content/roots.json')"), 'Windows dictionary and root learning data must use the bundled asset bridge');
+assert.ok(appSource.includes("readBundledJson('content/dict.json')") && appSource.includes("readBundledJson('content/medicine.json')") && appSource.includes("readBundledJson('content/medicine-photos.json')"), 'Windows dictionary and prophetic medicine data must use the bundled asset bridge');
 assert.ok(gamesSource.includes("readBundledData('content/games.json')") && gamesSource.includes('isReady: function ()'), 'Windows Arabic games must load their bundled pack and expose a readiness check');
 assert.ok(islandWeb.includes('onHover') && desktop.includes('islandHover') && desktop.includes('function pillHit'), 'Windows island hover must fold from a main-process cursor check against the pill');
 assert.ok(desktop.includes('setIgnoreMouseEvents(!inside)') && !desktop.includes('forward: true'), 'Windows click-through must not use mouse forwarding that traps hover');
@@ -65,34 +65,34 @@ assert.ok(civicScript.includes('async function refreshUser(preferredUser)') && c
 assert.ok(civicScript.includes('const signedInUser=authData.user || (authData.session && authData.session.user) || null;') && civicScript.includes('!signedInUser || !authData.session'), 'Android Civic sign-in must reject incomplete or guest-only authentication results');
 assert.ok(civicScript.includes('const nativePlugins=Object.create(null);') && civicScript.includes('nativePlugins[name]=cap.registerPlugin(name)'), 'Native Capacitor plugins must be registered and cached without mutating the Capacitor Plugins object');
 
-assert.ok(netlifyConfig.includes('from = "/civic"') && netlifyConfig.includes('to = "/civic.html"'), 'The public web directory must have a clean /civic route');
+assert.ok(vercelConfig.includes('"/civic"') && vercelConfig.includes('/civic.html'), 'The public web directory must have a clean /civic route');
 assert.ok(civicScript.includes("location.pathname === '/civic'"), 'Civic moderator routing must recognise the clean route');
 assert.ok(civicScript.includes("return SITE + '/civic'"), 'Civic must use the clean web route while retaining file-compatible links in Windows');
-assert.ok(appSource.includes("return 'https://asmaulhusnal.netlify.app/civic'"), 'The app header must use the clean web route without breaking the Windows local Civic page');
+assert.ok(appSource.includes("return 'https://asmaulhusnal.vercel.app/civic'"), 'The app header must use the clean web route without breaking the Windows local Civic page');
 assert.ok(appSource.includes("return 'civic.html'") && appSource.includes("hostname === 'localhost'"), 'The APK origin https://localhost must open bundled civic.html');
 assert.ok(civicPage.includes("style-src-attr 'unsafe-inline'"), 'Civic CSP must permit its existing style attributes');
 assert.ok(civicScript.includes("signInWithIdToken({provider:'google',token:credential.idToken,nonce:nonce})"), 'Android must exchange its Google ID token directly with Neon Auth instead of relying on a browser redirect');
 assert.ok(civicScript.includes('SupabaseAuthAdapter'), 'Civic Neon client must use the adapter that creates neon_auth users and sessions');
 assert.ok(civicScript.includes("options:{redirectTo:returnTo, skipBrowserRedirect:false}"), 'Browser OAuth must return to the public /civic page, not a localhost or Neon Auth URL');
 assert.ok(civicScript.includes("location.protocol==='capacitor:'") && civicScript.includes('function androidShell'), 'Native apps must not accidentally fall through to browser OAuth redirects');
-assert.ok(readFileSync(new URL('../netlify/functions/_cors.js', import.meta.url), 'utf8').includes("url.origin === 'https://localhost'"), 'The Capacitor Android origin must be allowed to fetch Civic configuration');
+assert.ok(readFileSync(new URL('../api/_cors.js', import.meta.url), 'utf8').includes("url.origin === 'https://localhost'"), 'The Capacitor Android origin must be allowed to fetch Civic configuration');
 assert.ok(readFileSync(new URL('../capacitor.config.json', import.meta.url), 'utf8').includes('"androidScheme": "https"'), 'Android auth origin must remain https://localhost');
 assert.ok(readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/MainActivity.java', import.meta.url), 'utf8').includes('registerPlugin(GoogleCredentialPlugin.class)'), 'Android must register the native Google Credential Manager plugin');
 assert.ok(readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/GoogleCredentialPlugin.java', import.meta.url), 'utf8').includes('error.getClass().getSimpleName()'), 'Android must classify the Google Credential Manager failure without dumping the raw exception');
 assert.ok(readFileSync(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8').includes('android:launchMode="singleTask"'), 'Capacitor Android activity must preserve a single native auth activity');
 
-assert.ok(appSource.includes('const APP_BUILD = 28;'), 'Shared app update code must advance when shipping the Windows release');
+assert.ok(appSource.includes('const APP_BUILD = 30;'), 'Shared app update code must advance when shipping the Windows release');
 assert.ok(appSource.includes("const updateKind = isWindows ? 'win' : 'apk'") && appSource.includes("t('updWinBody')"), 'Windows users must receive a Windows installer update prompt, not APK instructions');
 assert.ok(contentSource.includes('updWinBody:"An updated Windows installer is available.'), 'Windows update instructions must be defined in the shared language content');
-assert.equal(releaseVersion.apkCode, 28, 'Published release metadata must match the shared app build');
-assert.ok(androidGradle.includes('versionCode 28') && androidGradle.includes('versionName "1.24"'), 'Android release metadata must match the shared app build');
+assert.equal(releaseVersion.apkCode, 30, 'Published release metadata must match the shared app build');
+assert.ok(androidGradle.includes('versionCode 30') && androidGradle.includes('versionName "1.26"'), 'Android release metadata must match the shared app build');
 assert.ok(islandAndroid.includes('s.allowContentAccess = false'), 'Android Island WebView must not load content-provider URLs');
 assert.ok(islandAndroid.includes('assetPath.startsWith("/android_asset/public/")'), 'Android Island WebView must be restricted to its bundled public asset directory');
 assert.ok(islandAndroid.includes('it == ".."'), 'Android Island WebView must reject path traversal');
 assert.ok(headers.includes("style-src-attr 'unsafe-inline'"), 'CSP must explicitly permit the app’s existing style attributes');
 assert.ok(appHtml.includes("style-src-attr 'unsafe-inline'"), 'Meta CSP must match the deployed header policy');
 assert.ok(appHtml.includes('https://api.github.com'), 'Meta CSP must allow the app’s GitHub API update check');
-assert.ok(serviceWorker.includes("const CACHE = 'asma-v79'"), 'Offline cache must be versioned');
+assert.ok(serviceWorker.includes("const CACHE = 'asma-v100'"), 'Offline cache must be versioned');
 for (const asset of ['island.html', 'island.css', 'island.js', 'android-bridge.js', 'audio/adhan-1.m4a', 'civic.html', 'civic-review-portal.js']) {
   assert.ok(serviceWorker.includes(`'${asset}'`), `Offline cache must include ${asset}`);
 }

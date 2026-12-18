@@ -82,6 +82,16 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
 .civic-footer{width:min(720px,calc(100% - 28px));margin:auto;border-top:1px solid var(--civic-line);padding:22px 0 30px;display:flex;align-items:center;justify-content:space-between;gap:22px}
 .civic-footer-brand{font:11px var(--mono)!important;letter-spacing:.15em;color:var(--civic-lime)!important}
 .civic-footer span{max-width:620px;font-size:11px;color:var(--civic-muted);line-height:1.6}
+.civic-page, .civic-page * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.civic-page input, .civic-page textarea, .civic-page select {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
 @media(max-width:700px){
   .civic-sitebar,.civic-main,.civic-footer{width:calc(100% - 24px)}
   .civic-site-nav>a{display:none}

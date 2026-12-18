@@ -1,4 +1,5 @@
 const { createPublicKey, verify, randomUUID, createHash } = require('node:crypto');
+const { attach } = require('./_http.cjs');
 const { corsHeaders } = require('./_cors.js');
 const { getCivicEnvironment } = require('./_civic-env.js');
 
@@ -65,14 +66,14 @@ async function verifyUserToken(event, env) {
   } catch (_) { return null; }
 }
 
-// Only trust Netlify's client-connection header, never a caller-supplied X-Forwarded-For value.
 function clientIp(event) {
   const headers = event.headers || {};
   return String(
-    headers['x-nf-client-connection-ip'] ||
-    headers['X-Nf-Client-Connection-Ip'] ||
+    headers['x-asma-client-ip'] ||
+    headers['x-real-ip'] ||
+    headers['x-vercel-forwarded-for'] ||
     'unknown'
-  ).trim().slice(0, 80) || 'unknown';
+  ).trim().split(',')[0].slice(0, 80) || 'unknown';
 }
 
 function hashQuotaKey(databaseUrl, value) {
@@ -92,7 +93,7 @@ async function consumeUploadQuota(databaseUrl, userId, ip) {
   return Boolean(rows && rows[0] && rows[0].allowed === true);
 }
 
-exports.handler = async (event, dependencies = {}) => {
+async function handler(event, dependencies = {}) {
   const env = getCivicEnvironment(event);
   const headers = corsHeaders(event, {
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
@@ -169,4 +170,6 @@ exports.handler = async (event, dependencies = {}) => {
   } catch (_) {
     return { statusCode: 502, headers, body: JSON.stringify({ error: 'ImageKit upload failed.' }) };
   }
-};
+}
+
+module.exports = attach(handler);

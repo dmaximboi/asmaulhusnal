@@ -24,6 +24,7 @@ class FastNoticeService : Service(), TextToSpeech.OnInitListener {
     private var speakText = ""
     private var lang = "en"
     private var stayNotif: Notification? = null
+    private var lastShadeId = NOTIF_ID
     private val handler = Handler(Looper.getMainLooper())
     private val stopLater = Runnable { stopSelf() }
 
@@ -38,10 +39,12 @@ class FastNoticeService : Service(), TextToSpeech.OnInitListener {
         speakText = intent?.getStringExtra(ExactAlarmScheduler.EXTRA_SPEAK) ?: body
         lang = intent?.getStringExtra(ExactAlarmScheduler.EXTRA_LANG) ?: "en"
         val stay = intent?.getBooleanExtra(ExactAlarmScheduler.EXTRA_STAY, true) ?: true
-        val notif = buildNotif(title, body, share, stay)
+        val noticeId = intent?.getStringExtra(ExactAlarmScheduler.EXTRA_ID) ?: "notice"
+        lastShadeId = shadeId(noticeId)
+        val notif = buildNotif(title, body, share, stay, noticeId)
         stayNotif = notif
         val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        nm.notify(NOTIF_ID, notif)
+        nm.notify(lastShadeId, notif)
         try {
             if (Build.VERSION.SDK_INT >= 29) {
                 startForeground(NOTIF_SPEAK, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
@@ -91,7 +94,12 @@ class FastNoticeService : Service(), TextToSpeech.OnInitListener {
         engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "asma-fast")
     }
 
-    private fun buildNotif(title: String, body: String, share: String, stay: Boolean): Notification {
+    private fun shadeId(id: String): Int {
+        val h = id.hashCode()
+        return if (h == 0) NOTIF_ID else h
+    }
+
+    private fun buildNotif(title: String, body: String, share: String, stay: Boolean, noticeId: String): Notification {
         val open = Intent(this, MainActivity::class.java)
         var flags = PendingIntent.FLAG_UPDATE_CURRENT
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -105,6 +113,10 @@ class FastNoticeService : Service(), TextToSpeech.OnInitListener {
         val chooser = Intent.createChooser(send, getString(R.string.share_fast))
         chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val shareTap = PendingIntent.getActivity(this, 3, chooser, flags)
+        val fast = Intent(this, MainActivity::class.java)
+            .putExtra("fast", "1")
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val fastTap = PendingIntent.getActivity(this, 14, fast, flags)
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notify)
             .setContentTitle(title)
@@ -116,6 +128,7 @@ class FastNoticeService : Service(), TextToSpeech.OnInitListener {
             .setAutoCancel(!stay)
             .setContentIntent(tap)
             .addAction(0, getString(R.string.share_fast), shareTap)
+            .addAction(0, getString(R.string.mark_fast), fastTap)
             .build()
     }
 
@@ -138,7 +151,7 @@ class FastNoticeService : Service(), TextToSpeech.OnInitListener {
         val keep = stayNotif
         if (keep != null) {
             try {
-                (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).notify(NOTIF_ID, keep)
+                (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).notify(lastShadeId, keep)
             } catch (_: Exception) {
                 /* already posted */
             }

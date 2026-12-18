@@ -1,5 +1,5 @@
 -- In-app bug reports from Settings, reviewed in the Civic workspace.
--- Submissions go through the Netlify app-report function (DATABASE_URL).
+-- Submissions go through /api/app-report (DATABASE_URL).
 -- Moderators read and close rows through SECURITY DEFINER RPCs.
 
 create table if not exists public.asma_app_report_quota (

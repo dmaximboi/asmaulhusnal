@@ -1,0 +1,25 @@
+{
+  "framework": null,
+  "outputDirectory": "web",
+  "rewrites": [
+    { "source": "/civic", "destination": "/civic.html" },
+    { "source": "/civic/", "destination": "/civic.html" },
+    { "source": "/Civic", "destination": "/civic.html" },
+    { "source": "/docs", "destination": "/docs.html" },
+    { "source": "/docs/", "destination": "/docs.html" },
+    { "source": "/Docs", "destination": "/docs.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(self), payment=()" },
+        { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" },
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; frame-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://images.unsplash.com https://asmaulhusnal.vercel.app https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://ik.imagekit.io; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://asmaulhusnal.vercel.app https://*.neon.build https://*.neon.tech https://nominatim.openstreetmap.org https://upload.imagekit.io; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" }
+      ]
+    }
+  ]
+}

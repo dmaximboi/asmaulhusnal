@@ -1,8 +1,13 @@
 (function () {
   'use strict';
-  const SITE = 'https://asmaulhusnal.netlify.app';
-  const NETLIFY_HOST = location.hostname === 'asmaulhusnal.netlify.app' || location.hostname.endsWith('.netlify.app');
-  const API = window.ASMA_CIVIC_API || (NETLIFY_HOST ? '/.netlify/functions' : SITE + '/.netlify/functions');
+  const SITE = 'https://asmaulhusnal.vercel.app';
+  function civicApiRoot() {
+    if (window.ASMA_CIVIC_API) return window.ASMA_CIVIC_API;
+    const host = location.hostname || '';
+    if (host.endsWith('.vercel.app')) return '/api';
+    return SITE + '/api';
+  }
+  const API = civicApiRoot();
   const GOOGLE_WEB_CLIENT_ID = '1065021645538-smbot3si87mdf5t8bk36vhitgbrlrvon.apps.googleusercontent.com';
   const PUBLIC_CIVIC = {
     authUrl: 'https://ep-frosty-poetry-bhy1c2x8.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth',
@@ -505,7 +510,8 @@
       await refreshUser();
       await loadMap();
       if (selectedLat!=null && selectedLon!=null && map) { map.setView([selectedLat,selectedLon],15); setPin(selectedLat,selectedLon); }
-      await search();
+      const foundGps=await locate(false);
+      if (!foundGps) await search();
       await loadWorkPosts();
       const accessState=new URLSearchParams(location.search).get('access');
       if (accessState==='denied') status(t('signInError'),true);
@@ -590,9 +596,9 @@
         throw new Error('signIn');
       }
       if (!client.auth || typeof client.auth.signInWithOAuth !== 'function') throw new Error('signIn');
-      const returnTo = (NETLIFY_HOST || location.hostname === 'asmaulhusnal.app')
-        ? (location.origin + '/civic')
-        : (SITE + '/civic');
+      const host = location.hostname || '';
+      const sameOriginAuth = host.endsWith('.vercel.app') || host === 'asmaulhusnal.app';
+      const returnTo = sameOriginAuth ? (location.origin + '/civic') : (SITE + '/civic');
       const result=await client.auth.signInWithOAuth({
         provider:'google',
         options:{redirectTo:returnTo, skipBrowserRedirect:false}
@@ -634,21 +640,34 @@
     if (areaEl && area) areaEl.value=String(area).slice(0,100);
     if (addrEl && data.display_name) addrEl.value=String(data.display_name).slice(0,240);
   }
-  async function setLocation(lat, lon, reverse) {
-    selectedLat=lat; selectedLon=lon; searchLat=lat; searchLon=lon;
+  async function panTo(lat, lon, listingPin) {
+    searchLat=lat; searchLon=lon;
     await loadMap();
-    if (map) { map.setView([lat,lon],16); setPin(lat,lon); }
+    if (map) {
+      map.setView([lat,lon],13);
+      if (listingPin) setPin(lat,lon);
+    }
+    if (resultsMap) resultsMap.setView([lat,lon],13);
+  }
+  async function setLocation(lat, lon, reverse) {
+    selectedLat=lat; selectedLon=lon;
+    await panTo(lat, lon, true);
     if (reverse) {
       try { applyNominatim(await reverseGeocode(lat,lon)); status(t('addressFromGps')); }
       catch (_) { status(t('geocodeError'),true); }
     }
   }
   function locate(fillAddress) {
-    if (!navigator.geolocation) { status(t('locateError'),true); return; }
-    navigator.geolocation.getCurrentPosition(async pos => {
-      await setLocation(pos.coords.latitude, pos.coords.longitude, !!fillAddress);
-      search();
-    }, () => status(t('locateError'),true), {enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+    return new Promise(resolve => {
+      if (!navigator.geolocation) { status(t('locateError'),true); resolve(false); return; }
+      navigator.geolocation.getCurrentPosition(async pos => {
+        const lat=pos.coords.latitude, lon=pos.coords.longitude;
+        if (fillAddress) await setLocation(lat, lon, true);
+        else await panTo(lat, lon, false);
+        search();
+        resolve(true);
+      }, () => { status(t('locateError'),true); resolve(false); }, {enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+    });
   }
   function scheduleAddressLookup() {
     clearTimeout(geoTimer);
@@ -1270,6 +1289,23 @@
       return true;
     };
     bindChrome();
+  }
+  if (document.body && document.body.classList.contains('civic-page')) {
+    function civicCopyAllowed(node) {
+      const el = node && (node.nodeType === 1 ? node : node.parentElement);
+      return !!(el && el.closest && el.closest('input, textarea, select'));
+    }
+    document.addEventListener('selectstart', ev => { if (!civicCopyAllowed(ev.target)) ev.preventDefault(); });
+    document.addEventListener('copy', ev => {
+      const sel = window.getSelection();
+      if (!civicCopyAllowed(sel && sel.anchorNode)) ev.preventDefault();
+    });
+    document.addEventListener('contextmenu', ev => { if (!civicCopyAllowed(ev.target)) ev.preventDefault(); });
+    document.addEventListener('selectionchange', () => {
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed) return;
+      if (!civicCopyAllowed(sel.anchorNode)) sel.removeAllRanges();
+    });
   }
   if (document.getElementById('v-civic')) render();
 })();

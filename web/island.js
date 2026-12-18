@@ -13,8 +13,8 @@ const clone = o => JSON.parse(JSON.stringify(o));
 Object.assign(D.T.en, { fastTag: 'Fasting day', jumuah: "Jumu'ah" });
 Object.assign(D.T.fr, { fastTag: 'Jour de jeûne', jumuah: 'Joumou’a' });
 Object.assign(D.T.ar, { fastTag: 'يوم صيام', jumuah: 'الجمعة', stopAdhan: 'إيقاف الأذان' });
-Object.assign(D.T.en, { stopAdhan: 'Stop Adhan' });
-Object.assign(D.T.fr, { stopAdhan: 'Arrêter l’adhan' });
+Object.assign(D.T.en, { stopAdhan: 'Stop Adhan', markSolat: 'Prayed' });
+Object.assign(D.T.fr, { stopAdhan: 'Arrêter l’adhan', markSolat: 'Prie' });
 
 /* ---------- settings (read from the main app's store) ---------- */
 const SKEY = 'asma.v1';
@@ -121,7 +121,8 @@ function fastInfo(d) {
   }
   return { forbidden, ramadan, tags, season };
 }
-function isFasting(d) { const fi = fastInfo(d); if (fi.forbidden) return false; return fi.ramadan || S.fasting[dkey(d)] === true; }
+function voluntaryFastDay(d) { const fi = fastInfo(d); return !fi.forbidden && !fi.ramadan && fi.tags.length > 0; }
+function isFasting(d) { const fi = fastInfo(d); if (fi.forbidden) return false; if (fi.ramadan) return true; return voluntaryFastDay(d) && S.fasting[dkey(d)] === true; }
 const hKey = h => h.y * 12 + h.m;
 function hijriMonthStart(y, m) {
   const target = y * 12 + m, today = new Date(), h0 = hijriOf(today);
@@ -185,21 +186,23 @@ function pg2(now) {
 }
 function pg3(now) {
   const fi = fastInfo(now), fasting = isFasting(now), tm = timesFor(now);
-  let s = '<div class="pf"><div class="row"><div class="pt">' + esc(t('fastTitle')) + '</div>';
-  if (!fi.forbidden && !fi.ramadan) s += '<button class="btn' + (fasting ? '' : ' pri') + '" data-act="toggleFast">' + esc(fasting ? t('cancel') : t('fastingToday')) + '</button>';
-  s += '</div>';
+  const voluntary = voluntaryFastDay(now);
+  let s = '<div class="pf"><div class="row"><div class="pt">' + esc(t('fastTitle')) + '</div></div>';
+  if (!fi.forbidden && !fi.ramadan && !voluntary) {
+    return s + '<div class="tag" style="color:var(--mut)">' + esc(t('notFasting')) + '</div></div>';
+  }
   const tags = []; if (fi.ramadan) tags.push(t('ramadan')); fi.tags.forEach(k => tags.push(t(k)));
   if (fi.forbidden) s += '<div class="tag">' + esc(t('fastNo')) + '</div>';
   else {
-    s += '<div class="ft"><div><small>' + esc(t('imsak')) + '</small><b>' + fmtHM(tm.imsak) + '</b></div><div><small>' + esc(t('iftar')) + '</small><b>' + fmtHM(tm.maghrib) + '</b></div></div>';
+    if (tags.length) s += '<div class="tag">' + esc(t('sunnahFast')) + ': ' + esc(tags.join(' · ')) + '</div>';
     if (fasting) {
+      s += '<div class="ft"><div><small>' + esc(t('imsak')) + '</small><b>' + fmtHM(tm.imsak) + '</b></div><div><small>' + esc(t('iftar')) + '</small><b>' + fmtHM(tm.maghrib) + '</b></div></div>';
       let lbl, ms, pct = 0;
       if (now < tm.imsak) { lbl = t('imsakIn'); ms = tm.imsak - now; }
       else if (now < tm.maghrib) { lbl = t('iftarIn'); ms = tm.maghrib - now; pct = Math.max(0, Math.min(100, (now - tm.fajr) / (tm.maghrib - tm.fajr) * 100)); }
       else { lbl = t('fastDone'); ms = 0; pct = 100; }
       s += '<div class="st"><span>' + esc(lbl) + '</span>' + (now < tm.maghrib ? '<span class="cd">' + dur(ms) + '</span>' : '') + '</div><div class="bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>';
     } else s += '<div class="tag" style="color:var(--mut)">' + esc(t('notFasting')) + '</div>';
-    if (tags.length) s += '<div class="tag">' + esc(t('sunnahFast')) + ': ' + esc(tags.join(' · ')) + '</div>';
   }
   return s + '</div>';
 }
@@ -207,8 +210,20 @@ function pgAlert() {
   if (!alertItem) return '';
   const it = alertItem.it, dua = it.dua ? D.DUAS.find(d => d.id === it.dua) : null;
   const body = alertItem.body || (dua ? dua.ar : (it.fast ? t('fastAlertBody') : ''));
+  const salahKey = it.key || it.id;
+  const adhanOn = !!(it.adhan && (playing || wantPlay));
+  let actions = '';
+  if (adhanOn) {
+    actions = '<div class="al-acts"><button type="button" class="btn pri stop-adhan" data-act="stop">' + esc(t('stopAdhan')) + '</button>';
+    if (['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].indexOf(salahKey) >= 0) {
+      actions += '<button type="button" class="btn" data-act="markSalah" data-salah="' + esc(salahKey) + '">' + esc(t('markSolat')) + '</button>';
+    }
+    actions += '</div>';
+  } else {
+    actions = '<button type="button" class="btn" data-act="dismiss">' + esc(t('close')) + '</button>';
+  }
   return '<div class="al-h"><div><div class="al-t">' + esc(t('timeFor')) + '</div><div class="al-n">' + esc(itemLabel(it)) + ' · ' + fmtHM(alertItem.at) + '</div></div>' +
-    ((alertItem.it.adhan && (playing || wantPlay)) ? '<button class="btn pri stop-adhan" data-act="stop" aria-label="' + esc(t('stopAdhan')) + '">' + esc(t('stopAdhan')) + '</button>' : '<button class="btn" data-act="dismiss">' + esc(t('close')) + '</button>') + '</div>' +
+    actions + '</div>' +
     (body ? '<div class="al-d"' + (dua ? '' : ' style="font-family:var(--sans);font-size:14px;direction:inherit;color:var(--mut)"') + '>' + esc(body) + '</div>' : '');
 }
 
@@ -392,10 +407,18 @@ isl.addEventListener('click', e => {
     cal.hm += a === 'calNext' ? 1 : -1;
     if (cal.hm > 12) { cal.hm = 1; cal.hy++; } if (cal.hm < 1) { cal.hm = 12; cal.hy--; }
     calDirty = true; renderActive();
-  } else if (a === 'toggleFast') {
-    const k = dkey(new Date()), f = Object.assign({}, rawStore().fasting || {});
-    if (f[k]) delete f[k]; else f[k] = true;
-    patchStore({ fasting: f }); S.fasting = f; renderActive();
+  } else if (a === 'markSalah') {
+    e.stopPropagation();
+    const prayer = b.dataset.salah;
+    if (['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].indexOf(prayer) < 0) return;
+    const k = dkey(new Date());
+    const log = Object.assign({}, rawStore().salahLog || {});
+    const row = Object.assign({}, log[k] || {});
+    row[prayer] = Date.now();
+    log[k] = row;
+    patchStore({ salahLog: log });
+    stopSound();
+    collapse();
   } else if (a === 'dismiss') { collapse(); }
 });
 isl.addEventListener('dblclick', e => { if (desk && !e.target.closest('button')) desk.openApp(); });

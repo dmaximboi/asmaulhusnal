@@ -9,7 +9,7 @@ const { fileURLToPath } = require('url');
 const WIN_SETUP = 'https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/Asma-Island-Setup.exe';
 
 const W = 520, H = 340;
-const BUNDLED_DATA_FILES = new Set(['content/games.json', 'content/dict.json', 'content/roots.json']);
+const BUNDLED_DATA_FILES = new Set(['content/games.json', 'content/dict.json', 'content/medicine.json', 'content/medicine-photos.json']);
 let islandHeight = H;
 let island = null, appWin = null, tray = null, userHidden = false, quitting = false;
 let islandMode = 'c';
@@ -397,7 +397,7 @@ async function start() {
       }))()`);
       const required = ['clock','prayer','calendar','routine','duas','learning','games','civicLink','desktopDataBridge','civicModule','gamesModule'];
       const missing = required.filter(key => !appCheck[key]);
-      if (missing.length || appCheck.civicHref !== 'https://asmaulhusnal.netlify.app/civic' || appCheck.rabbanaCount !== 40 || appCheck.adhkarCount < 1) {
+      if (missing.length || appCheck.civicHref !== 'https://asmaulhusnal.vercel.app/civic' || appCheck.rabbanaCount !== 40 || appCheck.adhkarCount < 1) {
         throw new Error('Main app feature check failed: missing=' + missing.join(',') + ' civicHref=' + appCheck.civicHref + ' content=' + JSON.stringify({rabbana:appCheck.rabbanaCount,adhkar:appCheck.adhkarCount}));
       }
       for (const tab of ['prayer', 'calendar', 'routine', 'duas', 'learn', 'games']) {
@@ -408,14 +408,14 @@ async function start() {
       await waitForCondition(appWin.webContents, 'window.AsmaGames && window.AsmaGames.isReady()', 'the bundled Arabic games pack');
       await appWin.webContents.executeJavaScript(`document.querySelector('[data-act="tab"][data-tab="learn"]').click(); document.querySelector('[data-act="learnTab"][data-v="dict"]').click()`);
       await waitForCondition(appWin.webContents, "document.querySelectorAll('#v-learn .dict-card').length > 0", 'the Arabic dictionary data');
-      await appWin.webContents.executeJavaScript(`document.querySelector('[data-act="learnTab"][data-v="root"]').click()`);
-      const rootDataState = await appWin.webContents.executeJavaScript(`(async () => {
-        const raw = await window.asmaDesktop.readBundledData('content/roots.json');
+      await appWin.webContents.executeJavaScript(`document.querySelector('[data-act="learnTab"][data-v="med"]').click()`);
+      await waitForCondition(appWin.webContents, "document.querySelectorAll('#v-learn .med-card').length >= 5", 'the prophetic medicine library');
+      const medDataState = await appWin.webContents.executeJavaScript(`(async () => {
+        const raw = await window.asmaDesktop.readBundledData('content/medicine.json');
         const data = JSON.parse(raw || '{}');
-        return typeof data.note === 'string' && Array.isArray(data.entries) && data.entries.length === 0;
+        return Array.isArray(data.items) && data.items.some(it => it && it.id === 'black-seed');
       })()`);
-      const rootEmptyNote = await appWin.webContents.executeJavaScript("!!document.querySelector('#v-learn .note')?.textContent.trim()");
-      if (!rootDataState || !rootEmptyNote) throw new Error('Windows root learning data did not load its intentionally empty, source-pending state');
+      if (!medDataState) throw new Error('Windows prophetic medicine data did not load');
       fs.writeFileSync(process.env.ASMA_SELFTEST + '.app.png', (await appWin.webContents.capturePage()).toPNG());
       if (failures.length) throw new Error(failures.join('\n'));
       console.log('[selftest] Main app checks passed:', JSON.stringify(appCheck));

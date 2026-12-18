@@ -3,8 +3,8 @@ import { createRequire } from 'node:module';
 import { generateKeyPairSync, sign } from 'node:crypto';
 
 const require = createRequire(import.meta.url);
-const civicConfig = require('../netlify/functions/civic-config.js');
-const civicUpload = require('../netlify/functions/civic-image-upload.js');
+const civicConfig = require('../api/civic-config.js');
+const civicUpload = require('../api/civic-image-upload.js');
 
 const envKeys = [
   'NEON_AUTH_BASE_URL', 'NEON_AUTH_JWKS_URL', 'NEON_DATA_API_URL', 'DATABASE_URL',
@@ -30,10 +30,10 @@ try {
   // Missing environment-specific values must fail closed rather than fall back to production.
   delete process.env.NEON_AUTH_BASE_URL;
   delete process.env.NEON_DATA_API_URL;
-  configResponse = await civicConfig.handler({ httpMethod: 'GET', headers: { host: 'asmaulhusnal.netlify.app' } });
+  configResponse = await civicConfig.handler({ httpMethod: 'GET', headers: { host: 'asmaulhusnal.vercel.app' } });
   config = JSON.parse(configResponse.body);
   assert.equal(config.ready, false, 'Production Civic must not silently use hard-coded database endpoints');
-  configResponse = await civicConfig.handler({ httpMethod: 'GET', headers: { host: 'deploy-preview-2--asmaulhusnal.netlify.app' } });
+  configResponse = await civicConfig.handler({ httpMethod: 'GET', headers: { host: 'asmaulhusnal-git-main-team.vercel.app' } });
   config = JSON.parse(configResponse.body);
   assert.equal(config.environment, 'preview');
   assert.equal(config.ready, false, 'Preview Civic must not inherit production configuration');
@@ -41,7 +41,7 @@ try {
   process.env.NEON_PREVIEW_AUTH_JWKS_URL = 'https://preview-auth.example.neon.tech/.well-known/jwks.json';
   process.env.NEON_PREVIEW_DATA_API_URL = 'https://preview-data.example.neon.tech/rest/v1';
   process.env.NEON_PREVIEW_DATABASE_URL = 'postgres://preview:test@localhost/preview';
-  configResponse = await civicConfig.handler({ httpMethod: 'GET', headers: { host: 'deploy-preview-2--asmaulhusnal.netlify.app' } });
+  configResponse = await civicConfig.handler({ httpMethod: 'GET', headers: { host: 'asmaulhusnal-git-main-team.vercel.app' } });
   config = JSON.parse(configResponse.body);
   assert.equal(config.ready, true);
   assert.match(config.authUrl, /preview-auth/);
@@ -117,7 +117,7 @@ try {
   const noToken = await civicUpload.handler({ httpMethod: 'POST', headers: {}, body: '{}' });
   assert.equal(noToken.statusCode, 401, 'Anonymous image uploads must be rejected');
 
-  const allowedOrigin = 'https://asmaulhusnal.netlify.app';
+  const allowedOrigin = 'https://asmaulhusnal.vercel.app';
   const allowed = await civicUpload.handler({
     httpMethod: 'POST',
     headers: { authorization: 'Bearer ' + token(), origin: allowedOrigin },
@@ -136,13 +136,23 @@ try {
   assert.equal(siteConfig.headers['Access-Control-Allow-Origin'], allowedOrigin, 'Config CORS must allow the production origin');
   const foreignConfig = await civicConfig.handler({ httpMethod: 'GET', headers: { origin: 'https://evil.example' } });
   assert.equal(foreignConfig.headers['Access-Control-Allow-Origin'], undefined, 'Config CORS must not use a wildcard');
-  const cors = require('../netlify/functions/_cors.js');
-  assert.equal(cors.originAllowed('https://asmaulhusnal.netlify.app'), true);
+  const cors = require('../api/_cors.js');
+  assert.equal(cors.originAllowed('https://asmaulhusnal.vercel.app'), true);
+  assert.equal(cors.originAllowed('https://asmaulhusnal-git-main-team.vercel.app'), true);
   assert.equal(cors.originAllowed('https://localhost'), true);
   assert.equal(cors.originAllowed('http://127.0.0.1:8765'), true);
-  assert.equal(cors.originAllowed('https://deploy-preview-2--asmaulhusnal.netlify.app'), true);
-  assert.equal(cors.originAllowed('https://evil-asmaulhusnal.netlify.app'), false);
-  assert.equal(cors.originAllowed('https://asmaulhusnal.other.netlify.app'), false);
+  assert.equal(cors.originAllowed('https://evil.vercel.app'), false);
+  const civicEnv = require('../api/_civic-env.js');
+  assert.equal(civicEnv.isPreviewHost('asmaulhusnal.vercel.app'), false);
+  assert.equal(civicEnv.isPreviewHost('asmaulhusnal-git-main-team.vercel.app'), true);
+  const http = require('../api/_http.cjs');
+  const bridged = http.toEvent({
+    method: 'GET',
+    url: '/api/map-tile?z=2&x=1&y=1',
+    headers: { host: 'asmaulhusnal.vercel.app', 'x-real-ip': '203.0.113.9' }
+  });
+  assert.equal(bridged.queryStringParameters.z, '2');
+  assert.equal(bridged.headers['x-asma-client-ip'], '203.0.113.9');
 
   let limited = 0;
   let quotaCalls = 0;
@@ -152,7 +162,7 @@ try {
   }
   assert.ok(limited > 0, 'Repeated authenticated uploads must be rate-limited');
 
-  const mapTile = require('../netlify/functions/map-tile.js');
+  const mapTile = require('../api/map-tile.js');
   let osmUrl = '';
   let osmUa = '';
   globalThis.fetch = async (url, options) => {
@@ -165,7 +175,7 @@ try {
   };
   const tile = await mapTile.handler({
     httpMethod: 'GET',
-    path: '/.netlify/functions/map-tile',
+    path: '/api/map-tile',
     queryStringParameters: { z: '2', x: '1', y: '1' },
     headers: { origin: 'https://localhost' }
   });

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { handleAppReport } from '../netlify/functions/app-report.mjs';
+import { handleAppReport } from '../api/_app-report.mjs';
 
 function restoreDatabaseUrl(previous) {
   if (previous === undefined) {

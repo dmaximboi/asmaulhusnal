@@ -1,7 +1,12 @@
 (function () {
   'use strict';
-  const SITE='https://asmaulhusnal.netlify.app';
-  const API=(location.hostname==='asmaulhusnal.netlify.app'||location.hostname.endsWith('.netlify.app'))?'/.netlify/functions':SITE+'/.netlify/functions';
+  const SITE='https://asmaulhusnal.vercel.app';
+  function civicApiRoot(){
+    const host=location.hostname||'';
+    if(host.endsWith('.vercel.app'))return '/api';
+    return SITE+'/api';
+  }
+  const API=civicApiRoot();
   const $=id=>document.getElementById(id);
   const esc=value=>String(value==null?'':value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   let client=null,isAdmin=false;

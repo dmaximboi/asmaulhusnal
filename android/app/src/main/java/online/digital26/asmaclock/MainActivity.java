@@ -1,5 +1,6 @@
 package online.digital26.asmaclock;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.webkit.WebView;
 import androidx.activity.OnBackPressedCallback;
@@ -12,7 +13,19 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(GoogleCredentialPlugin.class);
         super.onCreate(savedInstanceState);
         if (getBridge() != null && getBridge().getWebView() != null) {
-            getBridge().getWebView().setWebViewClient(new AsmaWebViewClient(getBridge()));
+            WebView view = getBridge().getWebView();
+            view.setWebViewClient(new AsmaWebViewClient(getBridge()));
+            view.setOnLongClickListener(v -> {
+                WebView.HitTestResult hit = view.getHitTestResult();
+                int type = hit == null ? WebView.HitTestResult.UNKNOWN_TYPE : hit.getType();
+                return type == WebView.HitTestResult.IMAGE_TYPE
+                    || type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE
+                    || type == WebView.HitTestResult.SRC_ANCHOR_TYPE
+                    || type == WebView.HitTestResult.PHONE_TYPE
+                    || type == WebView.HitTestResult.EMAIL_TYPE
+                    || type == WebView.HitTestResult.GEO_TYPE;
+            });
+            view.postDelayed(() -> deliverTaskIntent(getIntent()), 900);
         }
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -37,5 +50,31 @@ public class MainActivity extends BridgeActivity {
                 );
             }
         });
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        deliverTaskIntent(intent);
+    }
+
+    private void deliverTaskIntent(Intent intent) {
+        if (intent == null || getBridge() == null || getBridge().getWebView() == null) return;
+        String salah = intent.getStringExtra(AdhanPlayerService.EXTRA_SALAH);
+        String fast = intent.getStringExtra("fast");
+        if (salah == null && fast == null) return;
+        String js;
+        if (salah != null && salah.matches("^(fajr|dhuhr|asr|maghrib|isha)$")) {
+            startService(new Intent(this, AdhanPlayerService.class).setAction(AdhanPlayerService.ACTION_STOP));
+            js = "(function(){try{if(window.AsmaMarkSalah)window.AsmaMarkSalah('" + salah + "');}catch(e){}})()";
+        } else if ("1".equals(fast)) {
+            js = "(function(){try{if(window.AsmaMarkFast)window.AsmaMarkFast(true);}catch(e){}})()";
+        } else {
+            return;
+        }
+        getBridge().getWebView().evaluateJavascript(js, null);
+        intent.removeExtra(AdhanPlayerService.EXTRA_SALAH);
+        intent.removeExtra("fast");
     }
 }

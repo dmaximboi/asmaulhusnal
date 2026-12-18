@@ -1,0 +1,328 @@
+{
+  "note": "Freely licensed photographs. No people and no animals. Credit is shown on the card.",
+  "items": {
+    "black-seed": {
+      "file": "img/med/black-seed.jpg",
+      "author": "Gaurav Dhwaj Khadka",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Nigella_sativa_seeds.jpg",
+      "bytes": 962576
+    },
+    "honey": {
+      "file": "img/med/honey.jpg",
+      "author": "Zaereth",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Crystallized_honey_with_close-up.jpg",
+      "bytes": 257740
+    },
+    "ajwa": {
+      "file": "img/med/ajwa.jpg",
+      "author": "Ahmed1251985",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Emirati_Ajwa_date.jpg",
+      "bytes": 273374
+    },
+    "sea-costus": {
+      "file": "img/med/sea-costus.jpg",
+      "author": "Prenn",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Cheilocostus_speciosus_(2).JPG",
+      "caption": {
+        "en": "Cheilocostus speciosus, one plant sold under a costus name. Not a settled identification of sea costus.",
+        "fr": "Cheilocostus speciosus, une plante vendue sous un nom de costus. L'identité du costus marin n'est pas réglée.",
+        "ar": "نبات يباع باسم القسط البحري. هويته غير محسومة."
+      }
+    },
+    "talbinah": {
+      "file": "img/med/talbinah.jpg",
+      "author": "Agnieszka Kwiecień ( Nova )",
+      "license": "CC BY 2.5",
+      "source": "https://commons.wikimedia.org/wiki/File:Kasza_j%C4%99czmienna_03.jpg",
+      "bytes": 265024
+    },
+    "sannut": {
+      "file": "img/med/sannut.jpg",
+      "author": "Burkhard Mücke",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Dill_(Anethum_graveolens).jpg",
+      "caption": {
+        "en": "Dill is one proposed identity of sannut, not a settled identification.",
+        "fr": "L'aneth est une identité proposée du sannut, pas une identification réglée.",
+        "ar": "الشبت قراءة مقترحة للسنوت، وليست هوية محسومة."
+      }
+    },
+    "olive-oil": {
+      "file": "img/med/olive-oil.jpg",
+      "author": "Itineranttrader",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:OliveOil.png",
+      "bytes": 702238
+    },
+    "zamzam": {
+      "file": "img/med/zamzam.jpg",
+      "author": "Pilatus at English Wikipedia",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Zamzambottle.jpg",
+      "bytes": 461683
+    },
+    "milk": {
+      "file": "img/med/milk.jpg",
+      "author": "Santeri Viinamäki",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Glass_of_milk.jpg",
+      "bytes": 202381
+    },
+    "vinegar": {
+      "file": "img/med/vinegar.jpg",
+      "author": "E4024",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Turkish_balsamic_vinegar.jpg"
+    },
+    "fig": {
+      "file": "img/med/fig.jpg",
+      "author": "Garitzko",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Ficus_carica_whole_fruits_and_fruit_cut_open.jpg",
+      "bytes": 246788
+    },
+    "rayhan": {
+      "file": "img/med/rayhan.jpg",
+      "author": "Balaji R",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Sweet_basil.jpg",
+      "caption": {
+        "en": "Sweet basil, one example of the broader Quranic word rayhan.",
+        "fr": "Le basilic doux, un exemple du mot coranique rayhan, plus large qu'une seule plante.",
+        "ar": "الريحان الحلو مثال للكلمة القرآنية، وهي أوسع من نوع واحد."
+      }
+    },
+    "camphor": {
+      "file": "img/med/camphor.png",
+      "author": "Manuel Almagro Rivas",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Alcanfor-3D-xray.png",
+      "caption": {
+        "en": "A model of the camphor molecule. The verse describes a drink in Paradise, not a dose of this substance.",
+        "fr": "Un modèle de la molécule de camphre. Le verset décrit une boisson du Paradis, pas une dose de cette matière.",
+        "ar": "نموذج لجزيء الكافور. الآية تصف شرابا في الجنة، لا جرعة من هذه المادة."
+      }
+    },
+    "camel-milk": {
+      "file": "img/med/camel-milk.jpg",
+      "author": "Ngophuongthanh",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:A_glass_of_milk.jpg",
+      "caption": {
+        "en": "Milk in a glass. This card covers camel milk. No animal is shown.",
+        "fr": "Du lait dans un verre. Cette fiche parle du lait de chamelle. Aucun animal n'est montré.",
+        "ar": "حليب في كأس. البطاقة عن لبن الإبل، ولا يظهر فيها حيوان."
+      }
+    },
+    "leek": {
+      "file": "img/med/leek.jpg",
+      "author": "https://www.flickr.com/photos/calliope/",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Leeks.jpg"
+    },
+    "wheat": {
+      "file": "img/med/wheat.jpg",
+      "author": "Zorba the Geek",
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Wheat_field_near_Longham_Hall_-_geograph.org.uk_-_524959.jpg",
+      "caption": {
+        "en": "A wheat field. The word fum in the verse is disputed, so this photo does not settle that reading.",
+        "fr": "Un champ de blé. Le mot fum du verset est disputé, donc cette photo ne tranche pas cette lecture.",
+        "ar": "حقل قمح. كلمة فوم في الآية مختلف فيها، فالصورة لا تحسمها."
+      }
+    },
+    "mustard": {
+      "file": "img/med/mustard.jpg",
+      "author": "Sanjay Acharya",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Black-mustard-seeds.jpg",
+      "bytes": 1879052
+    },
+    "water": {
+      "file": "img/med/water.jpg",
+      "author": "Derek Jensen ( Tysto )",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Glass-of-water.jpg",
+      "bytes": 349734
+    },
+    "coriander": {
+      "file": "img/med/coriander.jpg",
+      "author": "Amada44",
+      "license": "CC BY 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Coriander_seeds.jpg",
+      "bytes": 146413
+    },
+    "garlic": {
+      "file": "img/med/garlic.jpg",
+      "author": "Donovan Govan.",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Garlic.jpg",
+      "bytes": 229126
+    },
+    "onion": {
+      "file": "img/med/onion.jpg",
+      "author": "Wikimedia Commons",
+      "license": "GFDL 1.2",
+      "source": "https://commons.wikimedia.org/wiki/File:Onions.jpg",
+      "bytes": 105635
+    },
+    "cucumber": {
+      "file": "img/med/cucumber.jpg",
+      "author": "Prathyush Thomas",
+      "license": "GFDL 1.2",
+      "source": "https://commons.wikimedia.org/wiki/File:Cucumber_BNC.jpg",
+      "bytes": 174278
+    },
+    "watermelon": {
+      "file": "img/med/watermelon.jpg",
+      "author": "USDA photo by Scott Bauer",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Watermelon.jpg",
+      "bytes": 208627
+    },
+    "ginger": {
+      "file": "img/med/ginger.jpg",
+      "author": "Mk2010",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ginger_rhizome.jpg"
+    },
+    "pomegranate": {
+      "file": "img/med/pomegranate.jpg",
+      "author": "Fir0002",
+      "license": "GFDL 1.2",
+      "source": "https://commons.wikimedia.org/wiki/File:Pomegranate.jpg",
+      "bytes": 213190
+    },
+    "grapes": {
+      "file": "img/med/grapes.jpg",
+      "author": "fir0002 flagstaffotos [at] gmail.com Canon 20D + Tamron 28-75mm f/2.8",
+      "license": "GFDL 1.2",
+      "source": "https://commons.wikimedia.org/wiki/File:Grapes.jpg",
+      "bytes": 283596
+    },
+    "banana": {
+      "file": "img/med/banana.jpg",
+      "author": "Steve Hopson, www.stevehopson.com",
+      "license": "CC BY-SA 2.5",
+      "source": "https://commons.wikimedia.org/wiki/File:Bananas.jpg",
+      "bytes": 259891
+    },
+    "lentils": {
+      "file": "img/med/lentils.jpg",
+      "author": "User:Justinc",
+      "license": "CC BY-SA 2.5",
+      "source": "https://commons.wikimedia.org/wiki/File:3_types_of_lentil.png",
+      "bytes": 1446946
+    },
+    "fenugreek": {
+      "file": "img/med/fenugreek.jpg",
+      "author": "Sanjay Acharya",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Fenugreek_seeds.jpg",
+      "bytes": 430073
+    },
+    "cumin": {
+      "file": "img/med/cumin.jpg",
+      "author": "Herbolario Allium: www.alliumherbal.com",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Cuminum_cyminum.jpg",
+      "bytes": 655247
+    },
+    "turmeric": {
+      "file": "img/med/turmeric.jpg",
+      "author": "Simon A. Eugster",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Curcuma_longa_roots.jpg",
+      "bytes": 156019
+    },
+    "aloe": {
+      "file": "img/med/aloe.jpg",
+      "author": "Wikimedia Commons",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Aloe_vera.jpg",
+      "bytes": 758931
+    },
+    "frankincense": {
+      "file": "img/med/frankincense.jpg",
+      "author": "Scott Zona from USA",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Boswellia_sacra.jpg",
+      "bytes": 313662
+    },
+    "myrrh": {
+      "file": "img/med/myrrh.jpg",
+      "author": "W. C. Burger",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Commiphora_myrrha.jpg",
+      "bytes": 300275
+    },
+    "henna": {
+      "file": "img/med/henna.jpg",
+      "author": "சுபாஷ்குமார் ரகுபாரதி",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Lawsonia_inermis.jpg",
+      "bytes": 376828
+    },
+    "pumpkin": {
+      "file": "img/med/pumpkin.jpg",
+      "author": "Fredde 99",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Pumpkin.jpg",
+      "bytes": 321813
+    },
+    "senna": {
+      "file": "img/med/senna.jpg",
+      "author": "Mark Marathon",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Senna_pods.jpg",
+      "bytes": 112349
+    },
+    "sidr": {
+      "file": "img/med/sidr.jpg",
+      "author": "Asima Bibi",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ziziphus_spina-christi.jpg",
+      "bytes": 292983
+    },
+    "ithmid": {
+      "file": "img/med/ithmid.jpg",
+      "author": "User:pepperedjane",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Stibnite.jpg",
+      "caption": {
+        "en": "A stibnite crystal. Colour and shape do not prove this is safe eye kohl.",
+        "fr": "Un cristal de stibine. La couleur ne prouve pas que c'est un khôl sûr pour les yeux.",
+        "ar": "بلورة ستبنيت. اللون لا يثبت أنها كحل آمن للعين."
+      }
+    },
+    "miswak": {
+      "file": "img/med/miswak.jpg",
+      "author": "Kriplozoik",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Miswak.jpg"
+    },
+    "truffle": {
+      "file": "img/med/truffle.png",
+      "author": "Louis Trabut",
+      "caption": {
+        "en": "A desert truffle, Terfezia boudieri. The hadith name is not limited to this one species.",
+        "fr": "Une truffe du désert, Terfezia boudieri. Le nom du hadith ne se limite pas à cette espèce.",
+        "ar": "كمأة صحراوية من نوع واحد. اسم الحديث لا ينحصر فيه."
+      },
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Terfezia_boudieri_Trabut_L%27Alg%C3%A9rie_agricole_en_1906.png",
+      "bytes": 305269
+    },
+    "indian-costus": {
+      "file": "img/med/indian-costus.jpg",
+      "author": "Plantagenet",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Saussurea_costus_fresh_dry_roots.jpg",
+      "bytes": 192891
+    }
+  }
+}

@@ -189,7 +189,7 @@ assert.ok(islandSource.includes('function finishIslandGesture'), 'Island swipe n
 assert.ok(islandSource.includes('mode === \'e\' && dy > 32'), 'Swiping up should move to the next Island page');
 assert.ok(islandCss.includes('touch-action:none'), 'Island must accept touch swipes without browser gesture interception');
 assert.ok(appCss.includes('.game-trace-grid.word-search .game-cell'), 'Word-search tiles must be compact');
-assert.ok(sw.includes('asma-v79'), 'Offline cache must refresh after the game and Island changes');
+assert.ok(sw.includes('asma-v100'), 'Offline cache must refresh after the game and Island changes');
 
 
 const adhkarContext = { window: {} };
@@ -222,15 +222,19 @@ assert.match(adhkar.find(item => item.id === 30).note, /da.if|weak/i, 'The weak 
 assert.match(adhkar.find(item => item.id === 15).note, /fabricated|weak/i, 'Unverified wording must not be presented as authenticated');
 assert.ok(html.includes('<script src="adhkar.js"></script>'), 'The app must load the adhkar collection');
 assert.ok(sw.includes("'adhkar.js'"), 'The service worker must cache adhkar data offline');
-assert.ok(sw.includes('asma-v79'), 'Offline cache must refresh after adding the adhkar collection');
+assert.ok(sw.includes('asma-v100'), 'Offline cache must refresh after adding the adhkar collection');
 assert.ok(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8').includes("duaTab === 'morning' || duaTab === 'evening'"), 'Both morning and evening tabs must render the adhkar collection');
 
 
 const civicSource = readFileSync(new URL('../web/civic.js', import.meta.url), 'utf8');
-const civicConfig = readFileSync(new URL('../netlify/functions/civic-config.js', import.meta.url), 'utf8');
-const civicEnv = readFileSync(new URL('../netlify/functions/_civic-env.js', import.meta.url), 'utf8');
-const civicImageUpload = readFileSync(new URL('../netlify/functions/civic-image-upload.js', import.meta.url), 'utf8');
-const headersSource = readFileSync(new URL('../web/_headers', import.meta.url), 'utf8');
+assert.ok(civicSource.includes("SITE = 'https://asmaulhusnal.vercel.app'") && civicSource.includes("return '/api'"), 'Civic on Vercel must call /api, and the APK must fall back to the Vercel origin');
+const vercelJson = readFileSync(new URL('../vercel.json', import.meta.url), 'utf8');
+assert.ok(vercelJson.includes('"outputDirectory": "web"') && vercelJson.includes('/civic.html') && vercelJson.includes('/docs.html'), 'Vercel must publish web/ and rewrite /civic and /docs');
+assert.ok(readFileSync(new URL('../api/civic-config.js', import.meta.url), 'utf8').includes('attach(handler)'), 'Vercel /api routes must export the Civic handlers');
+const civicConfig = readFileSync(new URL('../api/civic-config.js', import.meta.url), 'utf8');
+const civicEnv = readFileSync(new URL('../api/_civic-env.js', import.meta.url), 'utf8');
+const civicImageUpload = readFileSync(new URL('../api/civic-image-upload.js', import.meta.url), 'utf8');
+const headersSource = readFileSync(new URL('../vercel.json', import.meta.url), 'utf8');
 const desktopMain = readFileSync(new URL('../desktop/main.js', import.meta.url), 'utf8');
 assert.ok(html.includes('href="civic.html"') && html.includes('home-shortcut') && !html.includes('data-tab="civic"') && !html.includes('id="v-civic"'), 'Civic must open from the header shortcut, not the bottom nav');
 assert.ok(html.includes('<script src="civic.js"></script>'), 'Civic client must load in the shared web app');
@@ -239,7 +243,7 @@ assert.ok(desktopMain.includes('contextIsolation: true') && desktopMain.includes
 assert.ok(appSource.includes("tab === 'civic'") && appSource.includes('civic.html') && appSource.includes('window.AsmaBack'), 'The header Civic page must return to Asma Clock on hardware back');
 assert.ok(appSource.includes('sourceHisnLink') && appSource.includes('sourceDorarLink') && appSource.includes('Dua & Adhkar App'), 'Settings must credit the Qur’an, hadith, Hisn al-Muslim, grading and Dua & Adhkar app sources');
 assert.ok(appSource.includes('aboutTitle') && appSource.includes('aboutBody') && appSource.includes('about-app'), 'Settings must include a multilingual About Asma Clock section before the source credits');
-assert.ok(sw.includes("'civic.js'") && sw.includes("'civic.html'") && sw.includes("'civic.css'") && sw.includes('asma-v79') && sw.includes('vendor/leaflet/leaflet.js') && sw.includes('vendor/neon-js.js') && sw.includes('icons/civic-logo.jpg'), 'Civic client, map assets and standalone landing page must be cached and invalidate the previous offline cache');
+assert.ok(sw.includes("'civic.js'") && sw.includes("'civic.html'") && sw.includes("'civic.css'") && sw.includes('asma-v100') && sw.includes('vendor/leaflet/leaflet.js') && sw.includes('vendor/neon-js.js') && sw.includes('icons/civic-logo.jpg'), 'Civic client, map assets and standalone landing page must be cached and invalidate the previous offline cache');
 
 const rootPackage = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const desktopPackage = JSON.parse(readFileSync(new URL('../desktop/package.json', import.meta.url), 'utf8'));
@@ -258,16 +262,31 @@ const installerGuard = readFileSync(new URL('../desktop/build/installer.nsh', im
 assert.ok(installerGuard.includes('CurrentBuildNumber') && installerGuard.includes('17763'), 'The installer must reject Windows builds older than Windows 10 1809');
 const appVersion = JSON.parse(readFileSync(new URL('../web/version.json', import.meta.url), 'utf8'));
 const androidBuild = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
-assert.equal(appVersion.apkCode, 28, 'Web update manifest and Android build code must advance together');
-assert.equal(appVersion.apkName, '1.24', 'The update manifest must expose the new app version');
-assert.ok(androidBuild.includes('versionCode 28') && androidBuild.includes('versionName "1.24"'), 'Android version metadata must match the web update manifest');
-assert.ok(appSource.includes('const APP_BUILD = 28;') && appSource.includes("const APP_NAME = '1.24';"), 'The app runtime must use the same version metadata');
+assert.equal(appVersion.apkCode, 30, 'Web update manifest and Android build code must advance together');
+assert.equal(appVersion.apkName, '1.26', 'The update manifest must expose the new app version');
+assert.ok(androidBuild.includes('versionCode 30') && androidBuild.includes('versionName "1.26"'), 'Android version metadata must match the web update manifest');
+assert.ok(appSource.includes('const APP_BUILD = 30;') && appSource.includes("const APP_NAME = '1.26';"), 'The app runtime must use the same version metadata');
 assert.ok(appSource.includes("hostname === 'localhost'") && appSource.includes('function nativeInstall'), 'The APK update check must treat https://localhost as a native install');
 assert.ok(appSource.includes("'fast-morn-'") && appSource.includes("'fast-eve-'") && readFileSync(new URL('../web/content.js', import.meta.url), 'utf8').includes('Yaomul-Ithnayn') && readFileSync(new URL('../web/content.js', import.meta.url), 'utf8').includes('fastPlease'), 'Monday and Thursday fasting notices must be scheduled for the coming week with yawm names');
-assert.ok(appSource.includes("return 'civic.html'") && appSource.includes('isNativePlatform'), 'The APK Civic shortcut must open the bundled civic.html file, not a Netlify pretty URL');
+assert.ok(appSource.includes("'greet-'") && appSource.includes("'ramadan-eve-'") && appSource.includes("'greet-eve-'") && appSource.includes('AsmaMarkSalah') && appSource.includes('renderTaskBoard') && appSource.includes('taskSetup'), 'Salah tasks, Ramadan-eve and Islamic date greetings must be scheduled');
+const letterBox = { window: {} };
+vm.runInNewContext(readFileSync(new URL('../web/content.js', import.meta.url), 'utf8'), letterBox);
+const letters = letterBox.window.AsmaData.AR_LETTERS;
+const harakah = /[\u064B-\u0652]/;
+'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'.split('').forEach(ch => {
+  assert.ok(letters[ch] && harakah.test(letters[ch].name) && letters[ch].tr, 'Letter ' + ch + ' needs a vocalized name and a latin label');
+});
+assert.equal(letterBox.window.AsmaData.arLetter('إ').name, 'أَلِف', 'Hamza on alif keeps the alif name');
+assert.equal(letterBox.window.AsmaData.arLetter('ة').name, 'تَاء مَرْبُوطَة', 'Ta marbuta keeps its own name');
+assert.ok(readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/ExactAlarmScheduler.kt', import.meta.url), 'utf8').includes('400000 + (id.hashCode()'), 'Each fasting and greeting notice must keep its own Android alarm id');
+assert.ok(readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/AdhanPlayerService.kt', import.meta.url), 'utf8').includes('mark_salah') && readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/AdhanPlayerService.kt', import.meta.url), 'utf8').includes('ACTION_STOP'), 'Adhan notices must offer Stop adhan and Prayed');
+assert.ok(readFileSync(new URL('../android/app/src/main/res/values/strings.xml', import.meta.url), 'utf8').includes('>Prayed<'), 'The Android adhan action must say Prayed');
+assert.ok(appSource.includes("action: 'prayed'") && appSource.includes("action: 'stop-adhan'") && appSource.includes('task-check'), 'The web adhan notice must offer Stop adhan and Prayed, and a finished salah shows a check');
+assert.ok(readFileSync(new URL('../web/index.html', import.meta.url), 'utf8').includes('img/acc-names.jpg') && !readFileSync(new URL('../web/index.html', import.meta.url), 'utf8').includes('land-shot') && readFileSync(new URL('../web/land.css', import.meta.url), 'utf8').includes('accordion-photo'), 'Landing must keep the original accordion layout and put photos only in that carousel');
+assert.ok(appSource.includes("return 'civic.html'") && appSource.includes('isNativePlatform'), 'The APK Civic shortcut must open the bundled civic.html file, not a pretty URL on the website');
 assert.ok(appSource.includes('startQiblaCompass') && appSource.includes('startCompass') && appSource.includes('submitAppReport'), 'Prayer times must use the native compass when present and Settings must post bug reports');
-const redirects = readFileSync(new URL('../web/_redirects', import.meta.url), 'utf8');
-assert.ok(redirects.includes('/civic') && redirects.includes('/civic.html'), 'Netlify must rewrite /civic to civic.html');
+const redirects = readFileSync(new URL('../vercel.json', import.meta.url), 'utf8');
+assert.ok(redirects.includes('/civic') && redirects.includes('/civic.html'), 'Vercel must rewrite /civic to civic.html');
 const alarmsPlugin = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/AsmaAlarmsPlugin.kt', import.meta.url), 'utf8');
 assert.ok(alarmsPlugin.includes('fun startCompass') && alarmsPlugin.includes('TYPE_ROTATION_VECTOR') && alarmsPlugin.includes('TYPE_MAGNETIC_FIELD'), 'Android must expose a rotation-vector compass with magnetometer fallback');
 assert.equal((alarmsPlugin.match(/override fun handleOnResume/g) || []).length, 1, 'Android alarms plugin must define handleOnResume only once');
@@ -281,13 +300,16 @@ assert.ok(dictBatch.words.some(w => /mikaal|mikael|mikail/i.test(w.tr) || (w.als
 assert.ok(dictBatch.words.some(w => (w.also || []).some(a => String(a).replace(/\s+/g, '').toLowerCase() === 'subhanallah') || /subhan/i.test(w.tr)), 'Subhan Allah must be searchable in English');
 const salahLearn = readFileSync(new URL('../web/learn-salah.js', import.meta.url), 'utf8');
 assert.ok(salahLearn.includes("id: 'jamah'") && salahLearn.includes("id: 'alone'"), 'Salah lessons must include congregational and individual accordions');
+assert.ok(appSource.includes('id="salahQ"') && appSource.includes('function applySalahFilter') && appSource.includes("case 'salahHit'"), 'How to pray must search the salah cards in place and open the chosen card');
+assert.ok(appSource.includes('medCollect(st, bits)') && appSource.includes('function salahSnippet'), 'How to pray search must read the whole card and show the matching passage');
+assert.ok(readFileSync(new URL('../web/content.js', import.meta.url), 'utf8').includes('salahSearch:"Search titles and card text"'), 'How to pray search must have an English placeholder');
 assert.ok(salahLearn.includes('اللَّهُ أَكْبَرُ') && salahLearn.includes('قَدْ قَامَتِ الصَّلَاةُ'), 'Adhan and iqamah Arabic must be vocalised');
 const civicCss = readFileSync(new URL('../web/civic.css', import.meta.url), 'utf8');
 assert.ok(civicCss.includes('#d4b15a') && !civicCss.includes('linear-gradient(135deg,#3b7dff'), 'Civic home must use gold, dark and brown without rainbow tiles');
 assert.ok(readFileSync(new URL('../web/style.css', import.meta.url), 'utf8').includes('repeat(7,minmax(0,1fr))'), 'Bottom nav must fill seven tabs after Civic moved to the header');
 
 assert.ok(civicSource.includes('./vendor/neon-js.js') && civicSource.includes('vendor/leaflet/leaflet.js'), 'Civic must load the vendored Neon Auth client and Leaflet map locally');
-assert.ok(civicSource.includes("location.hostname.endsWith('.netlify.app')") && civicSource.includes("NETLIFY_HOST ? '/.netlify/functions'"), 'Netlify deploy previews must use their own functions rather than writing to the production Civic backend');
+assert.ok(civicSource.includes("host.endsWith('.vercel.app')") && civicSource.includes("return '/api'"), 'Vercel hosts must call /api on the same origin');
 assert.ok(civicSource.includes("client.rpc('directory_search_services'"), 'Civic search must query the database, not mock listings');
 assert.ok(civicSource.includes("client.rpc('directory_save_profile'"), 'Civic profile and services must be submitted through the atomic RLS-protected RPC');
 assert.ok(civicSource.includes("client.rpc('directory_my_profile')"), 'Civic private contact fields must be fetched through the owner-only RPC');
@@ -353,13 +375,13 @@ assert.ok(!civicLanding.includes('civic-wave') && !civicLanding.includes('civic-
 assert.ok(civicLanding.includes('icons/civic-logo.jpg') && civicLanding.includes('civic-account') && civicLanding.includes('civic-reload') && civicLanding.includes('civic-welcome'), 'Civic home must use the Civic logo, Google account control, reload control and welcome banner');
 const landingHome = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
 assert.ok(landingHome.includes('href="/civic"') && !html.includes('admin.html') && !html.includes('Moderator'), 'Asma Clock home must expose Civic without moderator shortcut');
-assert.ok(landingHome.includes('id="features"') && !landingHome.includes('id="soon"') && !landingHome.includes('soon-grid') && landingHome.includes('feat-grid') && landingHome.includes('featCivicH') && landingHome.includes('featLearnH') && landingHome.includes('featRootsH') && landingHome.includes('featClockH') && landingHome.includes('featGamesH') && landingHome.includes('href="/docs"') && landingHome.includes('luma-stats') && landingHome.includes('land-hills'), 'The landing page must list the shipped catalogue (clock, Civic, games, Learn, roots) with a Docs link and no Soon block');
+assert.ok(landingHome.includes('id="features"') && !landingHome.includes('id="soon"') && !landingHome.includes('soon-grid') && landingHome.includes('feat-grid') && landingHome.includes('featCivicH') && landingHome.includes('featLearnH') && landingHome.includes('featMedH') && landingHome.includes('featClockH') && landingHome.includes('featGamesH') && landingHome.includes('href="/docs"') && landingHome.includes('luma-stats') && landingHome.includes('land-hills'), 'The landing page must list the shipped catalogue (clock, Civic, games, Learn, roots) with a Docs link and no Soon block');
 assert.ok(landingHome.includes('class="home-tabs"') && landingHome.includes('href="/civic"') && landingHome.includes('navClock'), 'The landing home tabs must keep Civic visible on phones');
 assert.ok(landingHome.includes('data-lang-cycle') && !landingHome.includes('data-lang="fr"'), 'Landing language control is one cycling button');
 assert.ok(!existsSync(new URL('../web/civic/index.html', import.meta.url)), 'A civic/ folder must not shadow the /civic rewrite');
 const docsPage = readFileSync(new URL('../web/docs.html', import.meta.url), 'utf8');
 assert.ok(docsPage.includes('href="/land.css"') && docsPage.includes('src="/docs.js"') && docsPage.includes('id="civic"') && docsPage.includes('id="sign"') && docsPage.includes('doc-shell') && docsPage.includes('data-lang-cycle'), 'Public /docs must explain Civic and Google sign-in without inline scripts');
-assert.ok(redirects.includes('/docs') && redirects.includes('/docs.html') && redirects.includes('/Docs'), 'Netlify must rewrite /docs to docs.html');
+assert.ok(redirects.includes('/docs') && redirects.includes('/docs.html') && redirects.includes('/Docs'), 'Vercel must rewrite /docs to docs.html');
 assert.ok(sw.includes("'docs.html'") && sw.includes("'docs.js'"), 'The service worker must cache the public documentation page');
 assert.ok(existsSync(new URL('../DOCUMENT.md', import.meta.url)), 'The repository must keep one public Markdown system document');
 assert.ok(!existsSync(new URL('../README.md', import.meta.url)) && !existsSync(new URL('../docs/PROJECT.md', import.meta.url)) && !existsSync(new URL('../AGENTS.md', import.meta.url)), 'Older Markdown guides must not remain beside DOCUMENT.md');
@@ -383,8 +405,9 @@ assert.ok(civicAdminAllowlist.includes('directory_admin_email_allowlist') && !/@
 assert.ok(civicAdminAllowlist.includes('u."emailVerified" is true') && civicAdminAllowlist.includes('coalesce(u.banned, false) is false'), 'Email allowlisting must require a verified, unbanned Neon Auth user');
 assert.ok(civicAdminAllowlist.includes('never become moderators by default') && civicAdminAllowlist.includes('directory_admin_email_allowlist'), 'New Google emails must never auto-grant admin; only the Neon allowlist and directory_admins table can');
 assert.ok(civicSource.includes('nominatim.openstreetmap.org') && civicSource.includes('store_here') && civicSource.includes('1024*1024'), 'Civic registration must reverse-geocode stored location and cap photos at 1 MB');
+assert.ok(civicSource.includes('const foundGps=await locate(false)') && civicSource.includes('if (fillAddress) await setLocation'), 'Civic must pan the map to GPS without filling the listing address unless the owner opts in');
 assert.ok(mainActivity.includes('AsmaBack') && mainActivity.includes('OnBackPressedCallback'), 'Android hardware back must ask the web app before leaving Asma Clock');
-assert.ok(html.includes('https://asmaulhusnal.netlify.app') && html.includes('connect-src') && html.includes('nominatim.openstreetmap.org'), 'Android CSP must allow the Civic Netlify configuration endpoint and Nominatim');
+assert.ok(html.includes('https://asmaulhusnal.vercel.app') && html.includes('connect-src') && html.includes('nominatim.openstreetmap.org'), 'Android CSP must allow the Civic Vercel configuration endpoint and Nominatim');
 assert.ok(civicSource.includes("signInWithIdToken({provider:'google',token:credential.idToken"), 'Native Google ID tokens must be exchanged through Neon Auth, not trusted locally');
 assert.ok(civicSource.includes("y-startY>72") && civicLanding.includes('civic-account'), 'Civic must offer pull-to-refresh and a visible account control');
 assert.ok(!civicSource.includes("window.addEventListener('error'"), 'Leaflet map zoom must not mark Civic unavailable through window error');

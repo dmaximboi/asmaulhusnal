@@ -7,8 +7,8 @@ const gitignore = readFileSync(new URL('../.gitignore', import.meta.url), 'utf8'
 const capacitor = JSON.parse(readFileSync(new URL('../capacitor.config.json', import.meta.url), 'utf8'));
 const civicSource = readFileSync(new URL('../web/civic.js', import.meta.url), 'utf8');
 const portal = readFileSync(new URL('../web/civic-review-portal.js', import.meta.url), 'utf8');
-const cors = readFileSync(new URL('../netlify/functions/_cors.js', import.meta.url), 'utf8');
-const upload = readFileSync(new URL('../netlify/functions/civic-image-upload.js', import.meta.url), 'utf8');
+const cors = readFileSync(new URL('../api/_cors.js', import.meta.url), 'utf8');
+const upload = readFileSync(new URL('../api/civic-image-upload.js', import.meta.url), 'utf8');
 
 assert.ok(migration.includes('round(loc.latitude::numeric, 2)'), 'Search must round latitude before distance work');
 assert.ok(migration.includes('round(loc.longitude::numeric, 2)'), 'Search must round longitude before distance work');
@@ -72,7 +72,7 @@ assert.equal(capacitor.server.allowNavigation, undefined);
 assert.ok(civicSource.includes("data-civic=\"report\"") && civicSource.includes('private_address'));
 assert.ok(civicSource.includes('service.search_terms') && civicSource.includes('loc.data.private_address'));
 assert.ok(portal.includes('contact_phone') && portal.includes('search_terms') && portal.includes('civic-queue-photo'));
-assert.ok(cors.includes('PREVIEW_ORIGIN') && cors.includes('https://localhost'));
+assert.ok(cors.includes('vercelHostAllowed') && cors.includes('https://localhost') && cors.includes('asmaulhusnal.vercel.app'));
 assert.ok(upload.includes("stored.includes('/civic-profiles/')"));
 
 console.log('Civic privacy, reports and release-APK checks passed. Exact pin', exactLat, exactLon, 'is not recoverable; public pin is', publicLat, publicLon);

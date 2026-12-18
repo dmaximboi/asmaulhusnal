@@ -22,10 +22,11 @@ function methodOf(request) {
 
 function clientIp(request) {
   const headers = request && request.headers ? request.headers : {};
-  // Netlify injects this connection metadata. Never trust caller-controlled forwarding headers.
-  const value = headers['x-nf-client-connection-ip'] ||
-    headers['X-Nf-Client-Connection-Ip'] || 'unknown';
-  return String(value).trim().slice(0, 80) || 'unknown';
+  const value = headers['x-asma-client-ip'] ||
+    headers['x-real-ip'] ||
+    headers['x-vercel-forwarded-for'] ||
+    'unknown';
+  return String(value).trim().split(',')[0].slice(0, 80) || 'unknown';
 }
 
 function privacyPreservingKey(connectionString, ip) {
@@ -79,11 +80,3 @@ export async function handleHealth(request = {}, { sqlFactory = defaultSql } = {
 export async function handler(event) {
   return handleHealth(event);
 }
-
-export default async (request) => {
-  const result = await handleHealth(request);
-  return new Response(result.body, {
-    status: result.statusCode,
-    headers: result.headers
-  });
-};

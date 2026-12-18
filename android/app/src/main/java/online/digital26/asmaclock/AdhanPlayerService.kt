@@ -35,7 +35,7 @@ class AdhanPlayerService : Service() {
         val body = intent?.getStringExtra(ExactAlarmScheduler.EXTRA_BODY)
             ?: getString(if (test) R.string.alarm_notif_body else R.string.adhan_notif_body)
         val notifId = if (test) NOTIF_TEST else NOTIF_ADHAN
-        val notif = buildNotif(title, body, test)
+        val notif = buildNotif(title, body, test, key)
         try {
             if (Build.VERSION.SDK_INT >= 29) {
                 startForeground(notifId, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
@@ -100,7 +100,7 @@ class AdhanPlayerService : Service() {
         }
     }
 
-    private fun buildNotif(title: String, body: String, test: Boolean): Notification {
+    private fun buildNotif(title: String, body: String, test: Boolean, salahKey: String): Notification {
         val open = Intent(this, MainActivity::class.java)
         var flags = PendingIntent.FLAG_UPDATE_CURRENT
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -120,6 +120,11 @@ class AdhanPlayerService : Service() {
             val stop = Intent(this, AdhanPlayerService::class.java).setAction(ACTION_STOP)
             val stopTap = PendingIntent.getService(this, 2, stop, flags)
             builder.addAction(R.drawable.ic_notify, getString(R.string.stop_adhan), stopTap)
+            val salah = Intent(this, MainActivity::class.java)
+                .putExtra(EXTRA_SALAH, salahKey)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            val salahTap = PendingIntent.getActivity(this, 12, salah, flags)
+            builder.addAction(R.drawable.ic_notify, getString(R.string.mark_salah), salahTap)
         }
         return builder.build()
     }
@@ -152,6 +157,7 @@ class AdhanPlayerService : Service() {
 
     companion object {
         const val ACTION_STOP = "online.digital26.asmaclock.STOP_ADHAN"
+        const val EXTRA_SALAH = "salah"
         const val CHANNEL_ID = "asma-adhan"
         const val NOTIF_TEST = 2601
         const val NOTIF_ADHAN = 2701

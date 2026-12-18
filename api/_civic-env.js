@@ -1,8 +1,7 @@
-// Resolve public Civic endpoints and server-only credentials by Netlify deploy host.
-// Preview deploys must never inherit production Neon endpoints or database credentials.
 function isPreviewHost(host) {
   const value = String(host || '').toLowerCase().split(':')[0];
-  return value.endsWith('--asmaulhusnal.netlify.app') && value !== 'asmaulhusnal.netlify.app';
+  if (value === 'asmaulhusnal.vercel.app') return false;
+  return value.endsWith('.vercel.app') && value.startsWith('asmaulhusnal');
 }
 
 function safeNeonUrl(value) {

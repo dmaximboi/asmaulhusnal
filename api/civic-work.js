@@ -1,3 +1,4 @@
+const { attach } = require('./_http.cjs');
 const { corsHeaders } = require('./_cors.js');
 const { getCivicEnvironment } = require('./_civic-env.js');
 const { createPublicKey, verify } = require('node:crypto');
@@ -84,7 +85,7 @@ async function ensureTables(sql) {
     )`;
 }
 
-exports.handler = async (event) => {
+async function handler(event) {
   const env = getCivicEnvironment(event);
   const headers = corsHeaders(event, {
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
@@ -155,4 +156,6 @@ exports.handler = async (event) => {
   } catch (_) {
     return { statusCode: 503, headers, body: JSON.stringify({ error: 'Work posts are temporarily unavailable.' }) };
   }
-};
+}
+
+module.exports = attach(handler);

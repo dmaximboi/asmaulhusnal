@@ -1,6 +1,9 @@
-const SITE_ORIGIN = 'https://asmaulhusnal.netlify.app';
-const PREVIEW_ORIGIN = /^https:\/\/[a-z0-9-]+--asmaulhusnal\.netlify\.app$/;
+const SITE_ORIGIN = 'https://asmaulhusnal.vercel.app';
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+function vercelHostAllowed(host) {
+  return host === 'asmaulhusnal.vercel.app' || (host.endsWith('.vercel.app') && host.startsWith('asmaulhusnal'));
+}
 
 function originAllowed(origin) {
   if (!origin) return false;
@@ -8,7 +11,7 @@ function originAllowed(origin) {
     const url = new URL(origin);
     const host = url.hostname.toLowerCase();
     if (url.origin === SITE_ORIGIN) return true;
-    if (PREVIEW_ORIGIN.test(url.origin)) return true;
+    if (url.protocol === 'https:' && vercelHostAllowed(host)) return true;
     if (url.origin === 'https://localhost') return true;
     if (LOCAL_HOSTS.has(host) && (url.protocol === 'http:' || url.protocol === 'https:')) {
       return true;

@@ -33,6 +33,17 @@
     const g = readS().games || {};
     return { connect: g.connect || 1, cross: g.cross || 1, puzzle: g.puzzle || 1, solved: g.solved || {} };
   }
+  function letterMark(ch) {
+    const row = window.AsmaData && window.AsmaData.arLetter ? window.AsmaData.arLetter(ch) : { name: ch, tr: '', fr: '' };
+    const lang = (readS().lang) || 'en';
+    const latin = lang === 'ar' ? '' : (lang === 'fr' ? row.fr : row.tr);
+    const name = row.name || ch;
+    return { name: name, label: latin ? (name + ', ' + latin) : name };
+  }
+  function letterTile(ch, cls, attrs) {
+    const m = letterMark(ch);
+    return '<button type="button" class="' + cls + '" aria-label="' + esc(m.label) + '" title="' + esc(m.label) + '"' + attrs + '><b>' + esc(ch) + '</b><small>' + esc(m.name) + '</small></button>';
+  }
   function wordById(id) {
     const list = (pack && pack.words) || [];
     for (let i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
@@ -210,7 +221,7 @@
     s += '<div class="game-path">' + esc(cur || t('gameTapLetters')) + '</div>';
     s += '<div class="game-ring">';
     letters.forEach((ch, i) => {
-      s += '<button type="button" class="game-ch' + (path.indexOf(i) >= 0 ? ' on' : '') + '" data-act="gameTap" data-i="' + i + '">' + esc(ch) + '</button>';
+      s += letterTile(ch, 'game-ch' + (path.indexOf(i) >= 0 ? ' on' : ''), ' data-act="gameTap" data-i="' + i + '"');
     });
     s += '</div>';
     s += '<div class="btns"><button class="btn sm" data-act="gameClear">' + esc(t('gameClear')) + '</button><button class="btn sm" data-act="gameEnter">' + esc(t('gameEnter')) + '</button></div>';
@@ -329,7 +340,8 @@
         if (!map[key]) { s += '<i class="off" aria-hidden="true"></i>'; continue; }
         const used = (lv.words || []).some(p => found.indexOf(p.id) >= 0 && (wordPathKeys(p) || []).indexOf(key) >= 0);
         const fresh = lastHitKeys.indexOf(key) >= 0;
-        s += '<button type="button" class="game-cell' + (used ? ' ok' : '') + (fresh ? ' hit' : '') + '" data-trace-cell data-k="' + key + '" aria-label="Arabic letter ' + esc(map[key]) + '">' + esc(map[key]) + '</button>';
+        const mark = letterMark(map[key]);
+        s += '<button type="button" class="game-cell' + (used ? ' ok' : '') + (fresh ? ' hit' : '') + '" data-trace-cell data-k="' + key + '" aria-label="' + esc(mark.label) + '" title="' + esc(mark.label) + '">' + esc(map[key]) + '</button>';
       }
     }
     s += '</div><svg class="game-trace-lines" aria-hidden="true"></svg></div><div class="game-found">';
@@ -354,7 +366,7 @@
     s += '<div class="game-path">' + esc(cur || t('gameTapLetters')) + '</div>';
     s += '<div class="game-bank">';
     bank.forEach((ch, i) => {
-      s += '<button type="button" class="game-ch' + (puzzlePath.indexOf(i) >= 0 ? ' on' : '') + '" data-act="gamePuz" data-i="' + i + '">' + esc(ch) + '</button>';
+      s += letterTile(ch, 'game-ch' + (puzzlePath.indexOf(i) >= 0 ? ' on' : ''), ' data-act="gamePuz" data-i="' + i + '"');
     });
     s += '</div>';
     s += '<div class="btns"><button class="btn sm" data-act="gameClear">' + esc(t('gameClear')) + '</button></div>';

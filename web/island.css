@@ -14,7 +14,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .isl.e1{width:420px;height:274px;border-radius:28px}
 .isl.e2{width:420px;height:196px;border-radius:28px}
 .isl.e3{width:420px;height:187px;border-radius:28px}
-.isl.al{width:440px;height:210px;border-radius:28px;border-color:#3b4300}
+.isl.al{width:440px;height:230px;border-radius:28px;border-color:#3b4300}
 
 .collapsed{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;direction:ltr;opacity:1;transition:opacity .2s ease .12s}
 .isl:not(.c) .collapsed{opacity:0;pointer-events:none;transition:opacity .1s}
@@ -90,6 +90,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .pf .row{display:flex;justify-content:space-between;align-items:center}
 .btn{background:#1c1c1a;border:1px solid #333;border-radius:11px;padding:5px 11px;font-size:12px}
 .btn.pri{background:var(--acc);color:#111;border-color:var(--acc);font-weight:600}
+.chk{display:inline-flex;align-items:center;gap:8px;font-size:12px}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.al-acts{display:flex;flex-wrap:wrap;gap:6px;flex:none}
 .ft{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .ft div{background:var(--isl-tile);border:1px solid var(--line);border-radius:14px;padding:8px 12px;text-align:center}
 .ft small{display:block;font-size:11px;color:var(--mut)}

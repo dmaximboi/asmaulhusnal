@@ -1,9 +1,10 @@
 // Same-origin OSM tiles with a real User-Agent. Direct Carto/OSM <img> loads
 // fail in the APK (API key wall / 403). Leaflet uses this as image URLs.
+const { attach } = require('./_http.cjs');
 const { corsHeaders } = require('./_cors.js');
 
 const OSM = 'https://tile.openstreetmap.org';
-const UA = 'AsmaClock/1.23 (https://asmaulhusnal.netlify.app; civic-map)';
+const UA = 'AsmaClock/1.25 (https://asmaulhusnal.vercel.app; civic-map)';
 
 function tileParts(event) {
   const q = event.queryStringParameters || {};
@@ -23,7 +24,7 @@ function validTile(z, x, y) {
   return true;
 }
 
-exports.handler = async (event) => {
+async function handler(event) {
   const headers = corsHeaders(event, {
     'Access-Control-Allow-Methods': 'GET, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type'
@@ -55,7 +56,7 @@ exports.handler = async (event) => {
       headers: {
         ...headers,
         'Content-Type': 'image/png',
-        'Cache-Control': 'public, max-age=86400'
+        'Cache-Control': 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800'
       },
       body: bytes.toString('base64'),
       isBase64Encoded: true
@@ -63,4 +64,6 @@ exports.handler = async (event) => {
   } catch (_) {
     return { statusCode: 502, headers: { ...headers, 'Content-Type': 'text/plain' }, body: 'tile unavailable' };
   }
-};
+}
+
+module.exports = attach(handler);

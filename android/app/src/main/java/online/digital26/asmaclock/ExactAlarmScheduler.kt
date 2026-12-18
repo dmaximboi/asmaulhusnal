@@ -37,12 +37,7 @@ object ExactAlarmScheduler {
             "asr" -> 103
             "maghrib" -> 104
             "isha" -> 105
-            "fast-eve" -> 110
-            "fast-morn" -> 111
-            "fajr-dua" -> 112
-            "jumuah-kahf" -> 113
-            "fast-iftar" -> 114
-            else -> (id.hashCode() and 0x7fffffff) % 9000 + 200
+            else -> 400000 + (id.hashCode() and 0x7fffffff) % 500000000
         }
     }
 

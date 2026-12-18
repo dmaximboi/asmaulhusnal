@@ -27,7 +27,7 @@ public class GoogleCredentialPlugin extends Plugin {
     private static final String TAG = "AsmaGoogleCredential";
     private static final String GOOGLE_ID_TOKEN_TYPE =
         "com.google.android.libraries.identity.googleid.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL";
-    private static final String MODERATOR_URL = "https://asmaulhusnal.netlify.app/civic-review-portal-7m4q9x.html";
+    private static final String MODERATOR_URL = "https://asmaulhusnal.vercel.app/civic-review-portal-7m4q9x.html";
 
     @PluginMethod
     public void signIn(PluginCall call) {

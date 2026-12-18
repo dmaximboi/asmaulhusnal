@@ -1,6 +1,6 @@
 # Asma Clock
 
-Asma Clock is a free Islamic clock and learning app. Owner: Maxim (Digital26). The product ships on three clients from one repository: the Netlify website, the Capacitor Android APK, and the Electron Windows island. English, French and Arabic are first-class. Arabic layouts are RTL.
+Asma Clock is a free Islamic clock and learning app. Owner: Maxim (Digital26). The product ships on three clients from one repository: the Vercel website, the Capacitor Android APK, and the Electron Windows island. English, French and Arabic are first-class. Arabic layouts are RTL.
 
 This is the only Markdown file in the repository. It is both the public system description and the working guide for anyone who changes the code. The public website copy of this guide lives at `/docs`.
 
@@ -11,13 +11,15 @@ The analog face is a 99 Names dial. The second hand completes one lap per minute
 Around that clock the same app holds:
 
 - Prayer times (Muslim World League default), next prayer, and Qibla. On phones that support it, a live compass turns the rose.
-- Exact-time Adhan on Android through native alarms. Notifications need permission on Android 13 and later.
-- Fasting: suhoor, imsak, iftar. A Maghrib notice can carry the sourced iftar dua.
+- Exact-time Adhan on Android through native alarms. The Adhan notice has Stop adhan and Prayed, so you can stop the sound or mark the salah. Prayed ticks that prayer on the daily salah task list and stops the adhan. A finished salah on the Prayer page shows a check. Notifications need permission on Android 13 and later.
+- Daily salah ticks with a streak, stored in `asma.v1`. A salah can be marked only while its time is still open. A missed salah stays missed.
+- Fasting: suhoor, imsak, iftar, and the sunnah-day notices. The clock shows the fasting card only on a fasting day. In Ramadan the countdown is on by itself, and the Prayer page records each day; only the current Hijri day can be marked. On a sunnah day (Monday, Thursday, the white days, Arafah, Ashura, and a day of the six of Shawwal) a switch appears so that day can be marked. Ordinary days do not show the card. If every day of that Ramadan is marked, the last day shows a short congratulations when that page is opened. Monday and Thursday sunnah fasts each keep their own Fajr and Maghrib-eve alarms. A Maghrib notice can carry the sourced iftar dua. The Maghrib Adhan plays first; fasting notices wait four minutes.
+- Greeting notices on the Hijri dates the Prophet himself observed: Ashura, the first of Ramadan, Eid al-Fitr, the Day of Arafah, and Eid al-Adha. One day before Ramadan, and the evenings before the two Eids, the phone sends a short greeting. Nothing extra is invented.
 - Hijri and Gregorian calendar. The Hijri day turns at Maghrib. A plus or minus one day adjustment exists for local moon sighting.
 - Routine planner tied to the five prayers, sourced duas, and Friday al-Kahf.
 - Duas, morning and evening adhkar, and the 40 Rabbana. Every religious text cites a source. Nothing is invented.
-- Learn: faceless salah diagrams, fasting notes, sourced etiquette.
-- Dictionary by Arabic letter, with English and French search aliases, plus Arabic roots from cited lexicons.
+- Learn: faceless salah diagrams and prophetic medicine (hadith-attested materials, with research and safety notes kept separate from the narration). Common mistakes and What if keep every earlier card and add school-aware cases on doubt, sujud as-sahw, the imam, nawafil, travel, missed prayers, and recognised differences among the four Sunni schools. That material is a comparative guide, not a personal fatwa. Each medicine card includes a freely licensed photo of the material, with the photographer and license on the detail. The photos show plants, seeds, resins, minerals, or the substance itself. The medicine search filters the cards in place, in English, French, or Arabic. How to pray has the same kind of search across the seven salah sections. Where the four Sunni schools differ on wudu, tayammum, or the prayer itself, the card keeps the practice it already taught and names the other school rulings beside it. It reads each card title and the card text, the result shows the matching passage, and a result opens that card. Text can be copied only in Duas and Learn. Search boxes and settings fields stay editable.
+- Dictionary by Arabic letter, with English and French search aliases. A word card can still show a cited lexical root. There is no separate root library.
 - Three quiet word games. The Names of Allah are never game pieces. No gambling, no music, no pictures of people or animals.
 - Civic: a reviewed community directory of local skills, with approximate map pins and Google sign-in.
 - Android overlay island (sun or moon when collapsed) and a matching Windows island window.
@@ -29,9 +31,9 @@ Downloads: Android APK and Windows installer from GitHub Releases. The website c
 ## How the website is laid out
 
 - `/` landing page: what the product is, downloads, and every shipped feature.
-- `/docs` this documentation for readers. Netlify rewrites `/docs` to `docs.html`.
+- `/docs` this documentation for readers. Vercel rewrites `/docs` to `docs.html`.
 - `/app.html` the full clock app (also opened from the landing Open in this browser control).
-- `/civic` the Civic directory. Netlify rewrites `/civic` to `civic.html`.
+- `/civic` the Civic directory. Vercel rewrites `/civic` to `civic.html`.
 - Settings inside the app: language, calculation method, location, sound, updates, About, and a bug report that posts to the Civic review workspace.
 
 The landing page must list shipped work. It must not use a Soon block.
@@ -46,7 +48,7 @@ Android is Capacitor 6 wrapping `web/`, plus Kotlin for alarms, the widget, the 
 
 Windows is Electron. The island is a small always-on-top window. Notifications and installer behaviour must stay working. The installer is unsigned, so SmartScreen may warn.
 
-All three clients use the same Netlify functions and Neon database. Never put database credentials, ImageKit private keys, or Google client secrets in `web/`, APKs, or the Windows installer.
+All three clients use the same Vercel `/api` backend and the Neon database. Never put database credentials, ImageKit private keys, or Google client secrets in `web/`, APKs, or the Windows installer.
 
 A feature is not done because it works in a browser. Report web, Android, and Windows results, plus platform limits.
 
@@ -73,7 +75,7 @@ If Credential Manager or Play Services never returns a token, Neon never sees a 
 
 Monday and Thursday sunnah fasts each get their own Fajr and Maghrib-eve alarms for the next week. The notice reads the yawm name (Yaomul-Ithnayn for Monday), the Hijri date, then a request to fast if able and share the reminder.
 
-Civic moderator lists `directory_moderation_reports` and `asma_moderation_app_reports` live in migrations 005, 008 and 009. If the Data API returns PGRST202, apply 009 on the Civic Neon database and reload the PostgREST schema cache. `frame-ancestors` belongs on the HTTP CSP header in `web/_headers`, not in a meta element.
+Civic moderator lists `directory_moderation_reports` and `asma_moderation_app_reports` live in migrations 005, 008 and 009. If the Data API returns PGRST202, apply 009 on the Civic Neon database and reload the PostgREST schema cache. `frame-ancestors` belongs on the HTTP CSP header in `vercel.json`, not in a meta element.
 
 Android OAuth client (same Google Cloud project as the Web client):
 
@@ -83,15 +85,15 @@ Android OAuth client (same Google Cloud project as the Web client):
 - Also register Play App Signing fingerprints if distributing through Play
 - Pass the Web client ID as `webClientId`. Never put the Android client ID there. Never put a client secret in the APK.
 
-Trusted origins must include the production site and `https://localhost`.
+Trusted origins must include `https://asmaulhusnal.vercel.app` and `https://localhost`.
 
 Do not add `http://localhost` or `https://localhost` as a Google Cloud OAuth redirect URI. Google’s redirect URI is Neon’s callback (`.../neondb/auth/callback/google`). Android does not use a browser redirect. If Google opens a neonauth hostname and then fails to load, the app was using website OAuth. The APK must exchange an ID token in place. `https://localhost` belongs on Neon Auth trusted origins only.
 
-Civic maps load OpenStreetMap tiles through `/.netlify/functions/map-tile` with a proper User-Agent. Direct OSM and Carto image URLs 403 or show an API-key tile in the APK.
+Civic maps load OpenStreetMap tiles through `/api/map-tile` (Vercel) with a proper User-Agent. Direct OSM and Carto image URLs 403 or show an API-key tile in the APK.
 
 ### After a real session
 
-`getSession()` must return a user. Civic paints the name instead of Guest, shows Sign out, and can call owner RPCs (`directory_my_profile`, `directory_save_profile`) and Data API queries with the JWT. Image uploads go through a Netlify function that verifies that JWT. Moderators are not auto-created: emails live in `directory_admin_email_allowlist` on Neon, plus `directory_admins`.
+`getSession()` must return a user. Civic paints the name instead of Guest, shows Sign out, and can call owner RPCs (`directory_my_profile`, `directory_save_profile`) and Data API queries with the JWT. Image uploads go through `/api/civic-image-upload`, which verifies that JWT. Moderators are not auto-created: emails live in `directory_admin_email_allowlist` on Neon, plus `directory_admins`.
 
 ## Database and backend
 
@@ -99,7 +101,13 @@ SQL lives in `db/migrations/` (001 Civic directory through 008 app bug reports).
 
 Public reads use public views, not base tables. Writes go through security-definer RPCs. RLS uses `auth.user_id()`. Anonymous can search approved listings. Authenticated owners edit only their rows. Moderators use queue and review RPCs.
 
-Netlify functions in `netlify/functions/` include Civic config, Civic image upload, health, and app reports. Set Functions-scope variables in the Netlify UI, not in `netlify.toml`:
+The Civic map, config, photo upload, work RPCs, health, and in-app reports are Vercel serverless routes in `api/` (`/api/map-tile`, `/api/civic-config`, and the rest).
+
+Those functions are why a hosting plan fills up. Civic config, photos, reports, and health run a few times per session. Map tiles do not. Leaflet asks for one PNG per visible square. A single pan or zoom can request dozens of tiles. Each uncached tile is one function run plus outbound bandwidth to OpenStreetMap. That is the quota, not the clock itself. The clock, Adhan, and APK update check do not use these functions (updates read GitHub `version.json`).
+
+Tile responses send `Cache-Control` with `s-maxage` so the CDN can reuse the same PNG instead of running the function again.
+
+Set server-only variables on the Vercel project:
 
 - Production: `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`, `NEON_DATA_API_URL`, `DATABASE_URL`
 - Deploy previews: the matching `NEON_PREVIEW_*` variables so previews never write production
@@ -110,17 +118,19 @@ Health is GET-only, rate limited, and fails closed without `DATABASE_URL`.
 ## Repository layout
 
 ```
-web/                 Shared app. Netlify publish directory.
+web/                 Shared app. Vercel outputDirectory.
 android/             Capacitor and Kotlin.
 desktop/             Electron. desktop/app is generated and gitignored.
-netlify/functions/   Serverless API.
+api/                 Vercel serverless routes.
 db/migrations/       Postgres.
 tests/               Node tests. Run npm test.
-.github/workflows/   Android, Windows, and Netlify production deploys.
+.github/workflows/   Android and Windows builds.
 DOCUMENT.md          This file. The only Markdown file in git.
 ```
 
-GitHub `main` is the source of the website. Netlify must publish the `web/` folder from this repository, production branch `main`, with auto publishing on. If `https://asmaulhusnal.netlify.app/version.json` shows an older `apkCode` than git, the live site is frozen: open Netlify Deploys and Trigger deploy. `/docs` and `/civic` return 404 until that publish finishes. To deploy from GitHub Actions, set repository secrets `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`.
+GitHub `main` is the source of the website. Import this repository in Vercel, production branch `main`, output directory `web`, project name `asmaulhusnal` so production is `https://asmaulhusnal.vercel.app`. Copy the Neon and ImageKit variables into Vercel Environment Variables. Add `https://asmaulhusnal.vercel.app` to Neon Auth trusted origins and to Google Cloud authorized JavaScript origins. Do not add `http://localhost` as a Google redirect URI.
+
+APK and Windows Civic calls go to `https://asmaulhusnal.vercel.app/api/...`. Install APK 1.25 or later after this ships.
 
 Do not rename globals `AsmaData`, `AsmaCore`, `NAMES`, or the key `asma.v1`.
 

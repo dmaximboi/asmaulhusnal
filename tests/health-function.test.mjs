@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { handleHealth, handler } from '../netlify/functions/health.mjs';
+import { handleHealth, handler } from '../api/_health.mjs';
 
 const JSON_TYPE = 'application/json';
 const NO_STORE = 'no-store';
@@ -95,7 +95,7 @@ test('health quota uses a hashed trusted client IP and returns 429 when shared q
     const result = await handleHealth({
       httpMethod: 'GET',
       headers: {
-        'x-nf-client-connection-ip': '203.0.113.9',
+        'x-real-ip': '203.0.113.9',
         'x-forwarded-for': '198.51.100.44'
       }
     }, { sqlFactory });

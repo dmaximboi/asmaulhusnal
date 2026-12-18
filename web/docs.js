@@ -31,7 +31,7 @@
       clockH: 'Clock, prayer, fasting, calendar, routine',
       clockP: 'The second hand walks the Names once per minute. Prayer times default to the Muslim World League method and your location. Qibla is a bearing from true north; on supporting phones the compass moves. Fasting can keep a notice until Maghrib. The Hijri date turns at Maghrib. Routine items can sit on a prayer or on a delay after Fajr. Android can fire Adhan with exact alarms when the app is closed.',
       learnH: 'Duas, adhkar, Learn, dictionary, games',
-      learnP: 'Dua cards, morning and evening adhkar, and the 40 Rabbana all show a source. Learn uses faceless salah diagrams. The dictionary searches Arabic, English and French. Roots sit beside the letter list. Games use dictionary words only: Word Connect, Word Cross and Puzzle. The Names of Allah are not used as pieces. There is no music and no pictures of people or animals.',
+      learnP: 'Dua cards, morning and evening adhkar, and the 40 Rabbana all show a source. Learn uses faceless salah diagrams. The dictionary searches Arabic, English and French. Prophetic medicine lists hadith-attested materials with the research and the cautions beside them. Games use dictionary words only: Word Connect, Word Cross and Puzzle. The Names of Allah are not used as pieces. There is no music and no pictures of people or animals.',
       civicH: 'Civic directory',
       civicP: 'Civic is a community board for skills and local services. You can search without signing in. To list your work you sign in, fill the form, place an approximate pin, and submit for review. Nothing is public until a moderator approves it. Civic does not verify a person’s religion, identity or background, and it does not guarantee the quality of a service.',
       signH: 'Google sign-in',
@@ -42,7 +42,7 @@
       installH: 'Install on each platform',
       installP: 'Android: download the APK from the home page, allow install from that source if asked, then grant notifications, exact alarms, and display over other apps if you want the island. Windows: run the installer. SmartScreen may warn because the file is unsigned; that is expected. Web: open the clock, then use the browser menu to install the site on the home screen. The island and widget are native on the phone; they are not a webpage stuck on the home screen.',
       sourcesH: 'Sources and limits',
-      sourcesP: 'Religious wording comes from cited books and sites shown on each card. Dictionary and root notes name their lexicons. The app is not a fatwa service. Games stay free in this build. Owner: Maxim, Digital26. Open source.'
+      sourcesP: 'Religious wording comes from cited books and sites shown on each card. Dictionary notes name their lexicons. Prophetic medicine cites the hadith and the research papers on each entry. The app is not a fatwa service. Games stay free in this build. Owner: Maxim, Digital26. Open source.'
     },
     fr: {
       title: 'Documentation Horloge Asma',
@@ -75,7 +75,7 @@
       clockH: 'Horloge, priere, jeune, calendrier, routine',
       clockP: 'L aiguille des secondes parcourt les Noms une fois par minute. Les heures de priere utilisent la Ligue islamique mondiale et ta position. La Qibla est un relevement; le compas tourne sur les telephones qui le permettent. Le jeune peut garder un avis jusqu a Maghrib. Le jour hijri change a Maghrib. La routine peut s accrocher a une priere ou a un delai apres Fajr. Android peut lancer l adhan avec des alarmes exactes, app fermee.',
       learnH: 'Douas, adhkar, Apprendre, dictionnaire, jeux',
-      learnP: 'Les cartes de dua, les adhkar du matin et du soir, et les 40 Rabbana citent une source. Apprendre utilise des schemas de salah sans visages. Le dictionnaire cherche en arabe, anglais et francais. Les racines restent a cote des lettres. Les jeux n utilisent que le dictionnaire: Word Connect, Word Cross, Puzzle. Les Noms d Allah ne sont pas des pieces. Pas de musique, pas d images de personnes ou d animaux.',
+      learnP: 'Les cartes de dua, les adhkar du matin et du soir, et les 40 Rabbana citent une source. Apprendre utilise des schemas de salah sans visages. Le dictionnaire cherche en arabe, anglais et francais. La medecine prophetique liste des matieres attestees par un hadith, avec la recherche et les precautions. Les jeux n utilisent que le dictionnaire: Word Connect, Word Cross, Puzzle. Les Noms d Allah ne sont pas des pieces. Pas de musique, pas d images de personnes ou d animaux.',
       civicH: 'Annuaire Civic',
       civicP: 'Civic est un tableau de competences et de services locaux. Tu peux chercher sans compte. Pour publier, tu te connectes, tu remplis le formulaire, tu places un repere approximatif, tu envoies pour relecture. Rien n est public avant validation. Civic ne verifie ni religion, ni identite, ni antecedents, et ne garantit pas la qualite.',
       signH: 'Connexion Google',
@@ -86,7 +86,7 @@
       installH: 'Installer partout',
       installP: 'Android: telecharge l APK, autorise cette source si demande, puis notifications, alarmes exactes, et affichage par-dessus les apps pour l ile. Windows: lance l installeur. SmartScreen peut prevenir car le fichier n est pas signe. Web: ouvre l horloge, puis le menu du navigateur pour l installer. L ile et le widget sont natifs sur le telephone.',
       sourcesH: 'Sources et limites',
-      sourcesP: 'Les textes religieux viennent de livres et sites cites sur chaque carte. Le dictionnaire et les racines nomment leurs lexiques. Ce n est pas un service de fatwa. Les jeux restent libres dans cette version. Proprietaire: Maxim, Digital26. Open source.'
+      sourcesP: 'Les textes religieux viennent de livres et sites cites sur chaque carte. Le dictionnaire nomme ses lexiques. La medecine prophetique cite le hadith et les etudes sur chaque fiche. Ce n est pas un service de fatwa. Les jeux restent libres dans cette version. Proprietaire: Maxim, Digital26. Open source.'
     },
     ar: {
       title: 'توثيق ساعة الأسماء',
@@ -119,7 +119,7 @@
       clockH: 'الساعة والصلاة والصيام والتقويم والروتين',
       clockP: 'عقرب الثواني يمر على الأسماء مرة في الدقيقة. المواقيت افتراضيا برابطة العالم الإسلامي وموقعك. القبلة من الشمال الحقيقي؛ والبوصلة تدور على الهواتف التي تدعمها. يمكن للصيام إبقاء تنبيه حتى المغرب. اليوم الهجري يتبدل عند المغرب. الروتين يُربط بصلاة أو بتأخير بعد الفجر. أندرويد يطلق الأذان بمنبّهات دقيقة والتطبيق مغلق.',
       learnH: 'الأدعية والأذكار والتعلم والمعجم والألعاب',
-      learnP: 'بطاقات الدعاء وأذكار الصباح والمساء وأدعية ربنا الأربعون تذكر مصدرا. التعلم يستخدم رسوم صلاة بلا وجوه. المعجم يبحث بالعربية والإنجليزية والفرنسية. الجذور بجانب الحروف. الألعاب من كلمات المعجم فقط. أسماء الله ليست قطعا. لا موسيقى ولا صور ناس أو حيوانات.',
+      learnP: 'بطاقات الدعاء وأذكار الصباح والمساء وأدعية ربنا الأربعون تذكر مصدرا. التعلم يستخدم رسوم صلاة بلا وجوه. المعجم يبحث بالعربية والإنجليزية والفرنسية. الطب النبوي يعرض مواد ورد فيها حديث، مع البحث والاحتياط. الألعاب من كلمات المعجم فقط. أسماء الله ليست قطعا. لا موسيقى ولا صور ناس أو حيوانات.',
       civicH: 'دليل Civic',
       civicP: 'Civic لوحة مهارات وخدمات محلية. يمكنك البحث دون تسجيل. لنشر عملك تسجّل وتملأ النموذج وتضع علامة تقريبية وترسل للمراجعة. لا شيء علني قبل موافقة المشرف. Civic لا يتحقق من الدين أو الهوية أو السوابق ولا يضمن جودة الخدمة.',
       signH: 'تسجيل الدخول عبر Google',
@@ -130,7 +130,7 @@
       installH: 'التثبيت على كل منصة',
       installP: 'أندرويد: نزّل الملف من الصفحة الأولى، اسمح بالمصدر إن طُلب، ثم الإشعارات والمنبّهات الدقيقة والعرض فوق التطبيقات للجزيرة. ويندوز: شغّل المثبّت. قد يحذّر SmartScreen لأن الملف غير موقّع. الويب: افتح الساعة ثم قائمة المتصفح للتثبيت. الجزيرة والودجة أصليتان على الهاتف.',
       sourcesH: 'المصادر والحدود',
-      sourcesP: 'النصوص الدينية من كتب ومواقع مذكورة على كل بطاقة. المعجم والجذور يسميان مراجعهما. هذا ليس خدمة فتوى. الألعاب مجانية في هذا الإصدار. المالك: مكسيم، Digital26. مصدر مفتوح.'
+      sourcesP: 'النصوص الدينية من كتب ومواقع مذكورة على كل بطاقة. المعجم يسمي مراجعه. الطب النبوي يذكر الحديث والدراسات في كل مادة. هذا ليس خدمة فتوى. الألعاب مجانية في هذا الإصدار. المالك: مكسيم، Digital26. مصدر مفتوح.'
     }
   };
 

@@ -18,7 +18,7 @@ on:
       - "desktop/**"
       - "android/**"
       - "web/**"
-      - "netlify/**"
+      - "api/**"
       - "db/**"
       - ".github/workflows/security-audit.yml"
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src 'self' https://app.netlify.com; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://asmaulhusnal.netlify.app https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://ik.imagekit.io; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://asmaulhusnal.netlify.app https://*.neon.build https://*.neon.tech https://nominatim.openstreetmap.org https://upload.imagekit.io; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://asmaulhusnal.vercel.app https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://ik.imagekit.io; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://asmaulhusnal.vercel.app https://*.neon.build https://*.neon.tech https://nominatim.openstreetmap.org https://upload.imagekit.io; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Asma Clock</title>
 <meta name="description" content="Analog clock with the 99 Names of Allah, prayer times, Hijri calendar and daily routine.">
@@ -51,6 +51,15 @@
 </div></nav>
 
 <div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
+<div id="ask" hidden>
+  <div class="ask-card">
+    <p id="askMsg"></p>
+    <div class="btns">
+      <button type="button" class="btn" data-act="askNo">Cancel</button>
+      <button type="button" class="btn pri" data-act="askYes">OK</button>
+    </div>
+  </div>
+</div>
 <div id="upd" hidden></div>
 <div id="toast"></div>
 
@@ -62,6 +71,9 @@
 <script src="rabbana.js"></script>
 <script src="adhkar.js"></script>
 <script src="learn-salah.js"></script>
+<script src="learn-salah-more.js"></script>
+<script src="learn-salah-advanced.js"></script>
+<script src="learn-salah-advanced-2.js"></script>
 <script src="core.js"></script>
 <script src="island-themes.js"></script>
 <script src="games.js"></script>

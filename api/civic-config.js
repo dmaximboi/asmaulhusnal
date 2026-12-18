@@ -1,8 +1,8 @@
-// Public Civic configuration only. Never return database credentials or private keys.
+const { attach } = require('./_http.cjs');
 const { corsHeaders } = require('./_cors.js');
 const { getCivicEnvironment } = require('./_civic-env.js');
 
-exports.handler = async (event) => {
+async function handler(event) {
   const headers = corsHeaders(event, {
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Allow-Methods': 'GET, OPTIONS',
@@ -30,4 +30,6 @@ exports.handler = async (event) => {
       environment: env.environment
     })
   };
-};
+}
+
+module.exports = attach(handler);
