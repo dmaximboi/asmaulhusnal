@@ -361,7 +361,7 @@ revoke all on function public.civic_admin_listing_analytics() from public,anonym
 grant execute on function public.civic_admin_listing_analytics() to authenticated;
 
 create or replace function public.civic_track_work_post_views(target_user_id text,target_work_ids uuid[])
-returns void language plpgsql security definer set search_path=public,pg_temp as $
+returns void language plpgsql security definer set search_path=public,pg_temp as $$
 begin
   if target_user_id is null or target_work_ids is null or cardinality(target_work_ids)>80 then
     raise exception 'Invalid work view batch' using errcode='22023';
@@ -371,7 +371,7 @@ begin
   where w.id=any(target_work_ids) and w.moderation_status='approved'
   on conflict(work_id,actor_user_id,event_type,event_day) do nothing;
 end;
-$;
+$$;
 revoke all on function public.civic_track_work_post_views(text,uuid[]) from public,anonymous,authenticated;
 
 create or replace function public.civic_admin_work_analytics()
