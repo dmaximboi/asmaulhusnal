@@ -31,19 +31,18 @@ async function dispatchQueued(sql,headers){
   if(!process.env.CIVIC_VAPID_PUBLIC_KEY||!process.env.CIVIC_VAPID_PRIVATE_KEY||!process.env.CIVIC_VAPID_SUBJECT)return json(503,headers,{error:'Web Push VAPID credentials are not configured.'});
   let webpush;try{webpush=require('web-push');}catch(_){return json(503,headers,{error:'The web-push package is not installed.'});}
   webpush.setVapidDetails(process.env.CIVIC_VAPID_SUBJECT,process.env.CIVIC_VAPID_PUBLIC_KEY,process.env.CIVIC_VAPID_PRIVATE_KEY);
-  const batch=await sql`select q.id,q.recipient_user_id,q.payload,s.id as subscription_id,s.subscription
-    from public.civic_push_queue q join public.civic_push_subscriptions s on s.user_id=q.recipient_user_id
-    where q.delivered_at is null and q.attempts<5 order by q.created_at limit 100`;
+  const batch=await sql`select queue_id as id,recipient_user_id,payload,subscription_id,subscription
+    from public.civic_claim_push_queue(100)`;
   let sent=0,failed=0;
   for(const row of batch){
     try{
       await webpush.sendNotification(row.subscription,JSON.stringify(row.payload),{TTL:86400});
-      await sql`update public.civic_push_queue set delivered_at=now(),attempts=attempts+1,last_error=null where id=${row.id}`;
+      await sql`update public.civic_push_queue set delivered_at=now(),locked_at=null,attempts=attempts+1,last_error=null where id=${row.id}`;
       sent++;
     }catch(err){
       const code=Number(err&&err.statusCode||0);
       if(code===404||code===410)await sql`delete from public.civic_push_subscriptions where id=${row.subscription_id}`;
-      await sql`update public.civic_push_queue set attempts=attempts+1,last_error=${String(err&&err.message||'Push delivery failed').slice(0,300)} where id=${row.id}`;
+      await sql`update public.civic_push_queue set attempts=attempts+1,locked_at=null,last_error=${String(err&&err.message||'Push delivery failed').slice(0,300)} where id=${row.id}`;
       failed++;
     }
   }
