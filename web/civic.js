@@ -756,6 +756,21 @@
     });
     return Array.from(grouped.values());
   }
+  function showMapBusinessPanel(item) {
+    let panel=document.getElementById('civic-map-business-panel');
+    if(!panel){
+      panel=document.createElement('aside');panel.id='civic-map-business-panel';panel.className='civic-map-business-panel';panel.setAttribute('aria-live','polite');
+      const close=document.createElement('button');close.type='button';close.className='civic-map-panel-close';close.setAttribute('aria-label','Close business location');close.textContent='×';close.addEventListener('click',()=>panel.hidden=true);
+      const heading=document.createElement('h3');heading.dataset.mapName='1';
+      const location=document.createElement('p');location.dataset.mapLocation='1';
+      const services=document.createElement('p');services.dataset.mapServices='1';
+      panel.append(close,heading,location,services);document.body.appendChild(panel);
+    }
+    panel.querySelector('[data-map-name]').textContent=String(item.display_name||'Civic service');
+    panel.querySelector('[data-map-location]').textContent=[item.neighbourhood,item.city,item.distance_band||'Approximate location'].filter(Boolean).join(' · ');
+    panel.querySelector('[data-map-services]').textContent=(item.services||[]).map(x=>x.service_title).filter(Boolean).join(', ');
+    panel.hidden=false;
+  }
   async function renderResultsMap(items) {
     const el=$('#civic-results-map'); if(!el) return;
     const profiles=groupResults(items);
@@ -789,6 +804,7 @@
         const pin=leaflet.marker([Number(item.map_latitude),Number(item.map_longitude)],{icon:civicPinIcon('service'),keyboard:true,title:String(item.display_name||'Civic service')}).addTo(resultsMap);
         const titles=item.services.map(service=>esc(service.service_title)).join(', ');
         pin.bindPopup('<strong>'+esc(item.display_name)+'</strong><br>'+titles+'<br>'+esc(item.distance_band||'Approximate area'));
+        pin.on('click',()=>showMapBusinessPanel(item));
         resultsMarkers.push(pin);
       });
       const bounds=leaflet.latLngBounds(resultsMarkers.map(item=>item.getLatLng()));
