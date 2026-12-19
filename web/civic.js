@@ -1200,6 +1200,15 @@
       const form=$('#civic-form');
       if (profile && form) {
         Object.keys(profile).forEach(key=>{const input=form.elements.namedItem(key);if(input && profile[key]!=null) input.value=profile[key];});
+        const socialResult=await client.rpc('civic_my_social_links',{target_profile_id:profile.id});
+        if(!socialResult.error)(socialResult.data||[]).forEach(link=>{
+          const key='social_'+String(link.platform||'').toLowerCase();
+          const input=form.elements.namedItem(key);if(input)input.value=link.profile_url||'';
+        });
+        if(profile.social_platform&&profile.social_url){
+          const legacy=form.elements.namedItem('social_'+String(profile.social_platform).toLowerCase());
+          if(legacy&&!legacy.value)legacy.value=profile.social_url;
+        }
         const otherInput=form.elements.namedItem('other_services'); if(otherInput) otherInput.value=existingServices.slice(1).map(service=>service.title).join(', ');
         if (existingServices[0]) {
           const service=existingServices[0];
