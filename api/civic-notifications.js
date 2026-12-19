@@ -1,0 +1,95 @@
+const { attach } = require('./_http.cjs');
+const { corsHeaders } = require('./_cors.js');
+const { getCivicEnvironment } = require('./_civic-env.js');
+const { createPublicKey, verify } = require('node:crypto');
+
+const jwksCache = new Map();
+async function verifyUser(event, env) {
+  const auth=(event.headers||{}).authorization||(event.headers||{}).Authorization||'';
+  const match=/^Bearer\\s+([A-Za-z0-9._~-]+)$/i.exec(auth);
+  if(!match||!env.authUrl||!env.jwksUrl)return null;
+  const parts=match[1].split('.');if(parts.length!==3)return null;
+  let header,payload;
+  try{header=JSON.parse(Buffer.from(parts[0],'base64url').toString());payload=JSON.parse(Buffer.from(parts[1],'base64url').toString());}catch(_){return null;}
+  const issuer=new URL(env.authUrl).origin,now=Math.floor(Date.now()/1000);
+  if(header.alg!=='EdDSA'||typeof header.kid!=='string'||!payload.sub||payload.role!=='authenticated'||payload.iss!==issuer||payload.aud!==issuer||!Number.isFinite(payload.exp)||payload.exp<=now)return null;
+  let cached=jwksCache.get(env.jwksUrl);
+  if(!cached||Date.now()-cached.at>300000){
+    const response=await fetch(env.jwksUrl,{headers:{Accept:'application/json'}});
+    if(!response.ok)throw new Error('JWKS unavailable');
+    const body=await response.json();if(!Array.isArray(body.keys))throw new Error('Invalid JWKS');
+    cached={body,at:Date.now()};jwksCache.set(env.jwksUrl,cached);
+  }
+  const key=cached.body.keys.find(k=>k.kid===header.kid&&k.kty==='OKP'&&k.crv==='Ed25519');
+  if(!key)return null;
+  try{return verify(null,Buffer.from(parts[0]+'.'+parts[1]),createPublicKey({key,format:'jwk'}),Buffer.from(parts[2],'base64url'))?payload:null;}catch(_){return null;}
+}
+async function sqlClient(url){const {neon}=await import('@neondatabase/serverless');return neon(url);}
+function json(statusCode,headers,body){return{statusCode,headers,body:JSON.stringify(body)};}
+async function handler(event){
+  const headers=corsHeaders(event,{'Access-Control-Allow-Headers':'Content-Type, Authorization','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8'});
+  if(event.httpMethod==='OPTIONS')return{statusCode:204,headers,body:''};
+  if(!['GET','POST'].includes(event.httpMethod))return json(405,headers,{error:'Method not allowed'});
+  const env=getCivicEnvironment(event);
+  if(!env.databaseUrl)return json(503,headers,{error:'Civic notifications are not configured.'});
+  const sql=await sqlClient(env.databaseUrl);
+  if(event.httpMethod==='GET'){
+    let user;try{user=await verifyUser(event,env);}catch(_){return json(503,headers,{error:'Could not verify account.'});}
+    if(!user)return json(401,headers,{error:'Sign in to manage nearby notifications.'});
+    const rows=await sql`select work_posts_enabled,service_listings_enabled,radius_km from public.civic_push_preferences where user_id=${String(user.sub)} limit 1`;
+    const subs=await sql`select id from public.civic_push_subscriptions where user_id=${String(user.sub)} limit 1`;
+    return json(200,headers,{publicKey:process.env.CIVIC_VAPID_PUBLIC_KEY||'',enabled:!!subs.length,preferences:rows[0]||{work_posts_enabled:true,service_listings_enabled:true,radius_km:10}});
+  }
+  let input;try{input=JSON.parse(event.body||'{}');}catch(_){return json(400,headers,{error:'Invalid request.'});}
+  // Scheduled delivery is authenticated separately and never accepts a browser user token.
+  const cronSecret=process.env.CIVIC_PUSH_CRON_SECRET||'';
+  const auth=(event.headers||{}).authorization||(event.headers||{}).Authorization||'';
+  if(input.action==='dispatch'){
+    if(!cronSecret||auth!=='Bearer '+cronSecret)return json(401,headers,{error:'Not authorised.'});
+    if(!process.env.CIVIC_VAPID_PUBLIC_KEY||!process.env.CIVIC_VAPID_PRIVATE_KEY||!process.env.CIVIC_VAPID_SUBJECT)return json(503,headers,{error:'Web Push VAPID credentials are not configured.'});
+    let webpush;try{webpush=require('web-push');}catch(_){return json(503,headers,{error:'The web-push package is not installed.'});}
+    webpush.setVapidDetails(process.env.CIVIC_VAPID_SUBJECT,process.env.CIVIC_VAPID_PUBLIC_KEY,process.env.CIVIC_VAPID_PRIVATE_KEY);
+    const batch=await sql`select q.id,q.recipient_user_id,q.payload,s.id as subscription_id,s.subscription
+      from public.civic_push_queue q join public.civic_push_subscriptions s on s.user_id=q.recipient_user_id
+      where q.delivered_at is null and q.attempts<5 order by q.created_at limit 100`;
+    let sent=0,failed=0;
+    for(const row of batch){
+      try{
+        await webpush.sendNotification(row.subscription,JSON.stringify(row.payload),{TTL:86400});
+        await sql`update public.civic_push_queue set delivered_at=now(),attempts=attempts+1,last_error=null where id=${row.id}`;
+        sent++;
+      }catch(err){
+        const code=Number(err&&err.statusCode||0);
+        if(code===404||code===410)await sql`delete from public.civic_push_subscriptions where id=${row.subscription_id}`;
+        await sql`update public.civic_push_queue set attempts=attempts+1,last_error=${String(err&&err.message||'Push delivery failed').slice(0,300)} where id=${row.id}`;
+        failed++;
+      }
+    }
+    return json(200,headers,{processed:batch.length,sent,failed});
+  }
+  let user;try{user=await verifyUser(event,env);}catch(_){return json(503,headers,{error:'Could not verify account.'});}
+  if(!user)return json(401,headers,{error:'Sign in to manage nearby notifications.'});
+  const userId=String(user.sub);
+  if(input.action==='subscribe'){
+    const sub=input.subscription;
+    if(!sub||typeof sub.endpoint!=='string'||!/^https:\\/\\//.test(sub.endpoint)||!sub.keys||typeof sub.keys.p256dh!=='string'||typeof sub.keys.auth!=='string'||sub.endpoint.length>2048)return json(400,headers,{error:'Invalid push subscription.'});
+    await sql`insert into public.civic_push_subscriptions(user_id,endpoint,subscription)
+      values(${userId},${sub.endpoint},${JSON.stringify(sub)}::jsonb)
+      on conflict(endpoint) do update set user_id=excluded.user_id,subscription=excluded.subscription,updated_at=now()`;
+    await sql`insert into public.civic_push_preferences(user_id) values(${userId}) on conflict(user_id) do nothing`;
+    return json(200,headers,{ok:true});
+  }
+  if(input.action==='unsubscribe'){
+    await sql`delete from public.civic_push_subscriptions where user_id=${userId}`;
+    return json(200,headers,{ok:true});
+  }
+  if(input.action==='preferences'){
+    const work=!!input.workPosts,services=!!input.serviceListings;
+    await sql`insert into public.civic_push_preferences(user_id,work_posts_enabled,service_listings_enabled,radius_km,updated_at)
+      values(${userId},${work},${services},10,now())
+      on conflict(user_id) do update set work_posts_enabled=excluded.work_posts_enabled,service_listings_enabled=excluded.service_listings_enabled,radius_km=10,updated_at=now()`;
+    return json(200,headers,{ok:true,radiusKm:10});
+  }
+  return json(400,headers,{error:'Unknown notification action.'});
+}
+module.exports=attach(handler);
