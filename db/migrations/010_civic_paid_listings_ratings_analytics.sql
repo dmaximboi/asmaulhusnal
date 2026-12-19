@@ -107,6 +107,11 @@ create table if not exists public.civic_listing_events (
   created_at timestamptz not null default now()
 );
 create index if not exists civic_listing_events_profile_day_idx on public.civic_listing_events(profile_id,event_day);
+alter table public.civic_listing_events add column if not exists actor_user_id text;
+create unique index if not exists civic_listing_events_actor_day_uidx
+  on public.civic_listing_events(profile_id,actor_user_id,event_type,event_day)
+  where actor_user_id is not null;
+
 create index if not exists civic_listing_ratings_profile_idx on public.civic_listing_ratings(profile_id,created_at desc);
 
 alter table public.civic_subscriptions enable row level security;
@@ -261,11 +266,28 @@ returns void language plpgsql security definer set search_path=public,pg_temp as
 begin
   if kind not in ('view','contact','whatsapp','social','map') then raise exception 'Invalid event' using errcode='22023'; end if;
   if not exists(select 1 from public.directory_profiles where id=target_profile_id and moderation_status='approved' and is_active) then return; end if;
-  insert into public.civic_listing_events(profile_id,event_type) values(target_profile_id,kind);
+  insert into public.civic_listing_events(profile_id,actor_user_id,event_type) values(target_profile_id,auth.user_id(),kind) on conflict(profile_id,actor_user_id,event_type,event_day) where actor_user_id is not null do nothing;
 end;
 $$;
 revoke all on function public.civic_track_listing_event(uuid,text) from public,anonymous;
 grant execute on function public.civic_track_listing_event(uuid,text) to authenticated;
+
+create or replace function public.civic_track_listing_views(target_profile_ids uuid[])
+returns void language plpgsql security definer set search_path=public,pg_temp as $
+declare viewer text := auth.user_id();
+begin
+  if viewer is null then raise exception 'Authentication required' using errcode='42501'; end if;
+  if target_profile_ids is null or cardinality(target_profile_ids)>100 then
+    raise exception 'Invalid listing view batch' using errcode='22023';
+  end if;
+  insert into public.civic_listing_events(profile_id,actor_user_id,event_type)
+  select p.id,viewer,'view' from public.directory_profiles p
+  where p.id=any(target_profile_ids) and p.moderation_status='approved' and p.is_active
+  on conflict(profile_id,actor_user_id,event_type,event_day) where actor_user_id is not null do nothing;
+end;
+$;
+revoke all on function public.civic_track_listing_views(uuid[]) from public,anonymous;
+grant execute on function public.civic_track_listing_views(uuid[]) to authenticated;
 
 create or replace function public.civic_admin_analytics()
 returns table(total_users bigint,active_users_30d bigint,pending_profiles bigint,approved_profiles bigint,open_reports bigint,total_work_posts bigint,total_listing_events bigint)
