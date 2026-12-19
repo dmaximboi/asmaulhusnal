@@ -175,8 +175,8 @@ language plpgsql stable security definer set search_path=public,pg_temp as $$
 begin
   if not public.is_directory_admin() then raise exception 'Moderator access required' using errcode='42501'; end if;
   return query select
-    (select count(*) from public.directory_profiles),
-    (select count(distinct user_id) from public.directory_profiles where updated_at > now()-interval '30 days'),
+    (select count(*) from neon_auth."user"),
+    ((select count(distinct user_id) from public.directory_profiles where updated_at > now()-interval '30 days') + (select count(distinct owner_user_id) from public.directory_work_posts where created_at > now()-interval '30 days')),
     (select count(*) from public.directory_profiles where moderation_status='pending'),
     (select count(*) from public.directory_profiles where moderation_status='approved' and is_active),
     (select count(*) from public.directory_reports where moderation_status='pending'),
@@ -186,6 +186,34 @@ end;
 $$;
 revoke all on function public.civic_admin_analytics() from public,anonymous;
 grant execute on function public.civic_admin_analytics() to authenticated;
+
+create or replace function public.civic_admin_clients()
+returns table(user_id text,email text,display_name text,service_listings bigint,work_posts bigint,member_reports bigint,last_activity timestamptz)
+language plpgsql stable security definer set search_path=public,pg_temp as $
+begin
+  if not public.is_directory_admin() then raise exception 'Moderator access required' using errcode='42501'; end if;
+  return query
+  with account_ids as (
+    select u.id::text as uid,u.email from neon_auth."user" u
+    union
+    select p.user_id,null::text from public.directory_profiles p
+    union
+    select w.owner_user_id,null::text from public.directory_work_posts w
+  )
+  select a.uid,coalesce(a.email,u.email),p.display_name,
+    (select count(*) from public.directory_services ds join public.directory_profiles dp on dp.id=ds.profile_id where dp.user_id=a.uid),
+    (select count(*) from public.directory_work_posts w where w.owner_user_id=a.uid),
+    (select count(*) from public.directory_reports r join public.directory_profiles rp on rp.id=r.profile_id where rp.user_id=a.uid),
+    greatest(p.updated_at,(select max(w.created_at) from public.directory_work_posts w where w.owner_user_id=a.uid))
+  from account_ids a
+  left join neon_auth."user" u on u.id::text=a.uid
+  left join public.directory_profiles p on p.user_id=a.uid
+  order by greatest(p.updated_at,(select max(w.created_at) from public.directory_work_posts w where w.owner_user_id=a.uid)) desc nulls last
+  limit 500;
+end;
+$;
+revoke all on function public.civic_admin_clients() from public,anonymous;
+grant execute on function public.civic_admin_clients() to authenticated;
 
 create or replace function public.civic_admin_listing_analytics()
 returns table(profile_id uuid,display_name text,clicks bigint,views bigint,contacts bigint,average_rating numeric,rating_count bigint)
