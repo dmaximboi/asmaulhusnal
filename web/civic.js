@@ -776,11 +776,11 @@
         resultsMarkers.forEach(item=>item.remove()); resultsMarkers=[];
       }
       if (searchLat!=null && searchLon!=null) {
-        const viewer=leaflet.circleMarker([searchLat,searchLon],{radius:6,color:'#80b6ff',fillColor:'#80b6ff',fillOpacity:.9}).addTo(resultsMap);
-        viewer.bindPopup('Search location'); resultsMarkers.push(viewer);
+        const viewer=leaflet.marker([searchLat,searchLon],{icon:civicPinIcon('you'),keyboard:true,title:'Your search location'}).addTo(resultsMap);
+        viewer.bindPopup('Your search location'); resultsMarkers.push(viewer);
       }
       points.forEach(item=>{
-        const pin=leaflet.circleMarker([Number(item.map_latitude),Number(item.map_longitude)],{radius:7,color:'#d6df8c',fillColor:'#d6df8c',fillOpacity:.85}).addTo(resultsMap);
+        const pin=leaflet.marker([Number(item.map_latitude),Number(item.map_longitude)],{icon:civicPinIcon('service'),keyboard:true,title:String(item.display_name||'Civic service')}).addTo(resultsMap);
         const titles=item.services.map(service=>esc(service.service_title)).join(', ');
         pin.bindPopup('<strong>'+esc(item.display_name)+'</strong><br>'+titles+'<br>'+esc(item.distance_band||'Approximate area'));
         resultsMarkers.push(pin);
@@ -814,14 +814,20 @@
         '<div class="civic-actions">'+(phone?'<a class="btn" href="tel:'+esc(phone)+'">Call</a>':'')+(whatsapp?'<a class="btn" href="https://wa.me/'+esc(whatsapp)+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'')+(social?'<a class="btn" href="'+esc(social)+'" target="_blank" rel="noopener noreferrer">'+esc(item.social_platform||'Social')+'</a>':'')+(item.profile_id?'<button class="btn" type="button" data-civic="report" data-profile="'+esc(item.profile_id)+'">'+esc(t('report'))+'</button>':'')+'</div></div></article>';
     }).join('');
   }
+  function civicPinIcon(kind) {
+    const tone = kind === 'you' ? 'you' : 'service';
+    return leaflet.divIcon({
+      className: 'civic-map-pin-wrap',
+      html: '<span class="civic-map-pin civic-map-pin--'+tone+'" aria-hidden="true"><svg viewBox="0 0 32 42" focusable="false"><path d="M16 1.8C8.3 1.8 2.1 8 2.1 15.7c0 10.2 13.9 24.1 13.9 24.1s13.9-13.9 13.9-24.1C29.9 8 23.7 1.8 16 1.8Z"/><circle cx="16" cy="15.5" r="5.1"/></svg></span>',
+      iconSize: [34, 44],
+      iconAnchor: [17, 42],
+      popupAnchor: [0, -38]
+    });
+  }
   function setPin(lat,lon) {
     if (!map || !leaflet) return;
-    if (leaflet.circleMarker) {
-      if (marker) marker.setLatLng([lat,lon]);
-      else marker=leaflet.circleMarker([lat,lon],{radius:9,color:'#d6df8c',fillColor:'#d6df8c',fillOpacity:.85}).addTo(map);
-    } else {
-      const coords=$('#civic-coords'); if(coords) coords.textContent=lat.toFixed(5)+', '+lon.toFixed(5);
-    }
+    if (marker) marker.setLatLng([lat,lon]);
+    else marker=leaflet.marker([lat,lon],{icon:civicPinIcon('selected'),keyboard:true,title:'Selected listing location'}).addTo(map);
     const c=$('#civic-coords'); if(c) c.textContent=lat.toFixed(5)+', '+lon.toFixed(5)+' · private';
   }
   async function uploadPhoto(file) {
