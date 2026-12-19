@@ -68,9 +68,9 @@ begin
       then coalesce(pref.work_posts_enabled,true)
       else coalesce(pref.service_listings_enabled,true) end)
     and (6371 * 2 * asin(sqrt(
-      power(sin(radians(listing_lat-p.map_latitude)/2),2) +
-      cos(radians(p.map_latitude))*cos(radians(listing_lat))*
-      power(sin(radians(listing_lon-p.map_longitude)/2),2)
+      power(sin(radians(round(listing_lat::numeric,2)::double precision-round(p.map_latitude::numeric,2)::double precision)/2),2) +
+      cos(radians(round(p.map_latitude::numeric,2)::double precision))*cos(radians(round(listing_lat::numeric,2)::double precision))*
+      power(sin(radians(round(listing_lon::numeric,2)::double precision-round(p.map_longitude::numeric,2)::double precision)/2),2)
     ))) <= 10
   on conflict(recipient_user_id,source_type,source_id) do nothing;
 end;
