@@ -26,7 +26,30 @@ async function verifyUser(event, env) {
 }
 async function sqlClient(url){const {neon}=await import('@neondatabase/serverless');return neon(url);}
 function json(statusCode,headers,body){return{statusCode,headers,body:JSON.stringify(body)};}
-async function handler(event){
+
+async function dispatchQueued(sql,headers){
+  if(!process.env.CIVIC_VAPID_PUBLIC_KEY||!process.env.CIVIC_VAPID_PRIVATE_KEY||!process.env.CIVIC_VAPID_SUBJECT)return json(503,headers,{error:'Web Push VAPID credentials are not configured.'});
+  let webpush;try{webpush=require('web-push');}catch(_){return json(503,headers,{error:'The web-push package is not installed.'});}
+  webpush.setVapidDetails(process.env.CIVIC_VAPID_SUBJECT,process.env.CIVIC_VAPID_PUBLIC_KEY,process.env.CIVIC_VAPID_PRIVATE_KEY);
+  const batch=await sql`select q.id,q.recipient_user_id,q.payload,s.id as subscription_id,s.subscription
+    from public.civic_push_queue q join public.civic_push_subscriptions s on s.user_id=q.recipient_user_id
+    where q.delivered_at is null and q.attempts<5 order by q.created_at limit 100`;
+  let sent=0,failed=0;
+  for(const row of batch){
+    try{
+      await webpush.sendNotification(row.subscription,JSON.stringify(row.payload),{TTL:86400});
+      await sql`update public.civic_push_queue set delivered_at=now(),attempts=attempts+1,last_error=null where id=${row.id}`;
+      sent++;
+    }catch(err){
+      const code=Number(err&&err.statusCode||0);
+      if(code===404||code===410)await sql`delete from public.civic_push_subscriptions where id=${row.subscription_id}`;
+      await sql`update public.civic_push_queue set attempts=attempts+1,last_error=${String(err&&err.message||'Push delivery failed').slice(0,300)} where id=${row.id}`;
+      failed++;
+    }
+  }
+  return json(200,headers,{processed:batch.length,sent,failed});
+}
+\nasync function handler(event){
   const headers=corsHeaders(event,{'Access-Control-Allow-Headers':'Content-Type, Authorization','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8'});
   if(event.httpMethod==='OPTIONS')return{statusCode:204,headers,body:''};
   if(!['GET','POST'].includes(event.httpMethod))return json(405,headers,{error:'Method not allowed'});
@@ -42,30 +65,9 @@ async function handler(event){
   }
   let input;try{input=JSON.parse(event.body||'{}');}catch(_){return json(400,headers,{error:'Invalid request.'});}
   // Scheduled delivery is authenticated separately and never accepts a browser user token.
-  const cronSecret=process.env.CIVIC_PUSH_CRON_SECRET||'';
-  const auth=(event.headers||{}).authorization||(event.headers||{}).Authorization||'';
   if(input.action==='dispatch'){
-    if(!cronSecret||auth!=='Bearer '+cronSecret)return json(401,headers,{error:'Not authorised.'});
-    if(!process.env.CIVIC_VAPID_PUBLIC_KEY||!process.env.CIVIC_VAPID_PRIVATE_KEY||!process.env.CIVIC_VAPID_SUBJECT)return json(503,headers,{error:'Web Push VAPID credentials are not configured.'});
-    let webpush;try{webpush=require('web-push');}catch(_){return json(503,headers,{error:'The web-push package is not installed.'});}
-    webpush.setVapidDetails(process.env.CIVIC_VAPID_SUBJECT,process.env.CIVIC_VAPID_PUBLIC_KEY,process.env.CIVIC_VAPID_PRIVATE_KEY);
-    const batch=await sql`select q.id,q.recipient_user_id,q.payload,s.id as subscription_id,s.subscription
-      from public.civic_push_queue q join public.civic_push_subscriptions s on s.user_id=q.recipient_user_id
-      where q.delivered_at is null and q.attempts<5 order by q.created_at limit 100`;
-    let sent=0,failed=0;
-    for(const row of batch){
-      try{
-        await webpush.sendNotification(row.subscription,JSON.stringify(row.payload),{TTL:86400});
-        await sql`update public.civic_push_queue set delivered_at=now(),attempts=attempts+1,last_error=null where id=${row.id}`;
-        sent++;
-      }catch(err){
-        const code=Number(err&&err.statusCode||0);
-        if(code===404||code===410)await sql`delete from public.civic_push_subscriptions where id=${row.subscription_id}`;
-        await sql`update public.civic_push_queue set attempts=attempts+1,last_error=${String(err&&err.message||'Push delivery failed').slice(0,300)} where id=${row.id}`;
-        failed++;
-      }
-    }
-    return json(200,headers,{processed:batch.length,sent,failed});
+    if(!cronSecret||authHeader!=='Bearer '+cronSecret)return json(401,headers,{error:'Not authorised.'});
+    return dispatchQueued(sql,headers);
   }
   let user;try{user=await verifyUser(event,env);}catch(_){return json(503,headers,{error:'Could not verify account.'});}
   if(!user)return json(401,headers,{error:'Sign in to manage nearby notifications.'});
