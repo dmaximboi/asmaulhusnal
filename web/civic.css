@@ -108,3 +108,21 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
   .civic-feed-tabs button{font-size:14px;padding:14px 6px 12px}
   .civic-footer{align-items:start;flex-direction:column;gap:12px}
 }
+
+/* Trust levels and compact social actions. */
+.civic-page .civic-trust{display:inline-grid;place-items:center;width:19px;height:19px;margin-left:5px;border-radius:50%;font:800 12px/1 Arial,sans-serif;vertical-align:middle;color:#fff;border:1px solid rgba(255,255,255,.55)}
+.civic-page .civic-trust--gold{background:#c79a32;color:#211706;border-color:#f4d98b;box-shadow:0 0 0 2px rgba(212,177,90,.14)}
+.civic-page .civic-trust--blue{background:#2879d0;color:#fff;border-color:#a9d3ff}
+.civic-page .civic-social-icon{min-width:36px;min-height:36px;padding:7px 10px;display:inline-grid;place-items:center;font-weight:800;font-size:15px}
+.civic-page .civic-result{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--civic-line);border-radius:16px;background:rgba(255,255,255,.025);margin:12px 0}
+.civic-page .civic-result-main{min-width:0;flex:1}
+.civic-page .civic-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.civic-page textarea{min-height:112px;resize:vertical;line-height:1.5}
+.civic-page .civic-register form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.civic-page .civic-register form>label,.civic-page .civic-register form>p,.civic-page .civic-register form>h4,.civic-page .civic-register form>.civic-price-row,.civic-page .civic-register form>#civic-map,.civic-page .civic-register form>#civic-coords,.civic-page .civic-register form>button{grid-column:1/-1}
+.civic-page .civic-register .civic-price-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.civic-page .civic-register label{min-width:0}
+.civic-page .civic-register input,.civic-page .civic-register select,.civic-page .civic-register textarea{width:100%;max-width:100%;box-sizing:border-box}
+.civic-page .civic-register .civic-check{display:flex;align-items:center;gap:10px}
+.civic-page .civic-register .civic-check input{width:18px;height:18px;flex:none}
+@media(max-width:560px){.civic-page .civic-register form{grid-template-columns:1fr}.civic-page .civic-register .civic-price-row{grid-template-columns:1fr}.civic-page .civic-result{gap:10px;padding:12px}.civic-page .civic-result .civic-avatar{width:48px;height:48px}}
