@@ -126,3 +126,7 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
 .civic-page .civic-register .civic-check{display:flex;align-items:center;gap:10px}
 .civic-page .civic-register .civic-check input{width:18px;height:18px;flex:none}
 @media(max-width:560px){.civic-page .civic-register form{grid-template-columns:1fr}.civic-page .civic-register .civic-price-row{grid-template-columns:1fr}.civic-page .civic-result{gap:10px;padding:12px}.civic-page .civic-result .civic-avatar{width:48px;height:48px}}
+
+.civic-profile-only .civic-chips,.civic-profile-only .civic-feed-tabs,.civic-profile-only .civic-feed,.civic-profile-only .civic-admin{display:none!important}
+.civic-profile-only .civic-register{display:block!important}
+.civic-profile-only .civic-main{padding-bottom:40px}
