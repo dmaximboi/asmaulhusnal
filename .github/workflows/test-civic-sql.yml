@@ -19,6 +19,10 @@ on:
       - "db/tests/**"
       - ".github/workflows/test-civic-sql.yml"
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   postgres:
     runs-on: ubuntu-latest
