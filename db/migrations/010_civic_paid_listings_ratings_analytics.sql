@@ -86,6 +86,18 @@ create table if not exists public.civic_listing_ratings (
   created_at timestamptz not null default now(),
   unique(profile_id, reviewer_user_id)
 );
+create table if not exists public.civic_work_post_events (
+  id bigserial primary key,
+  work_id uuid not null references public.directory_work_posts(id) on delete cascade,
+  actor_user_id text not null,
+  event_type text not null check(event_type in ('view','apply')),
+  event_day date not null default current_date,
+  created_at timestamptz not null default now(),
+  unique(work_id,actor_user_id,event_type,event_day)
+);
+alter table public.civic_work_post_events enable row level security;
+revoke all on public.civic_work_post_events from public,anonymous,authenticated;
+
 create table if not exists public.civic_listing_events (
   id bigserial primary key,
   profile_id uuid not null references public.directory_profiles(id) on delete cascade,
@@ -325,6 +337,23 @@ end;
 $$;
 revoke all on function public.civic_admin_listing_analytics() from public,anonymous;
 grant execute on function public.civic_admin_listing_analytics() to authenticated;
+
+create or replace function public.civic_admin_work_analytics()
+returns table(work_id uuid,title text,city text,owner_email text,views bigint,applications bigint,created_at timestamptz)
+language plpgsql stable security definer set search_path=public,pg_temp as $
+begin
+  if not public.is_directory_admin() then raise exception 'Moderator access required' using errcode='42501'; end if;
+  return query select w.id,w.title,w.city,u.email,
+    (select count(*) from public.civic_work_post_events e where e.work_id=w.id and e.event_type='view'),
+    (select count(*) from public.directory_work_applications a where a.work_id=w.id),
+    w.created_at
+  from public.directory_work_posts w
+  left join neon_auth."user" u on u.id::text=w.owner_user_id
+  order by w.created_at desc limit 200;
+end;
+$;
+revoke all on function public.civic_admin_work_analytics() from public,anonymous;
+grant execute on function public.civic_admin_work_analytics() to authenticated;
 
 create or replace function public.civic_admin_delete_reported_listing(target_profile_id uuid)
 returns void language plpgsql security definer set search_path=public,pg_temp as $$
