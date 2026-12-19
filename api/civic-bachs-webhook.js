@@ -104,5 +104,6 @@ async function route(req,res){
   }catch(_){send(res,{statusCode:500,body:'Webhook processing failed'});}
 }
 route.handler=handler;
+route.verifySignature=verifySignature;
 route.config={api:{bodyParser:false}};
 module.exports=route;
