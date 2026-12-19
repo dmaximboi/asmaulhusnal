@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+
+const migration = await readFile(new URL('../db/migrations/011_civic_nearby_push_notifications.sql', import.meta.url), 'utf8');
+const endpoint = await readFile(new URL('../api/civic-notifications.js', import.meta.url), 'utf8');
+const client = await readFile(new URL('../web/civic.js', import.meta.url), 'utf8');
+const worker = await readFile(new URL('../web/sw.js', import.meta.url), 'utf8');
+const vercel = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+
+test('nearby push uses the private saved Civic location, not nonexistent public profile columns', () => {
+  assert.match(migration, /join public\.directory_private_locations loc on loc\.profile_id=p\.id/);
+  assert.match(migration, /loc\.latitude/);
+  assert.match(migration, /loc\.longitude/);
+  assert.doesNotMatch(migration, /p\.map_latitude|p\.map_longitude/);
+});
+
+test('only subscribed, approved, active nearby users are queued and the radius is 10 km', () => {
+  assert.match(migration, /join public\.civic_push_subscriptions sub on sub\.user_id=p\.user_id/);
+  assert.match(migration, /p\.moderation_status='approved' and p\.is_active=true/);
+  assert.match(migration, /\)\)\) <= 10/);
+  assert.match(migration, /radius_km = 10\.0/);
+});
+
+test('work and service notifications are queued after publication and use actual service columns', () => {
+  assert.match(migration, /'work',new\.id,new\.owner_user_id/);
+  assert.match(migration, /'service',new\.id,owner_id/);
+  assert.match(migration, /select id,title from public\.directory_services/);
+  assert.doesNotMatch(migration, /new\.service_title|service_row\.service_title/);
+  assert.match(migration, /after update of moderation_status/);
+  assert.match(migration, /after update of moderation_status,is_active/);
+});
+
+test('notification API authenticates users and protects scheduled dispatch', () => {
+  assert.match(endpoint, /verifyUser\(event,env\)/);
+  assert.match(endpoint, /authHeader!=='Bearer '\+cronSecret/);
+  assert.match(endpoint, /attempts<5/);
+  assert.match(endpoint, /code===404\|\|code===410/);
+});
+
+test('Civic exposes both notification types with a fixed 10 km radius', () => {
+  assert.match(client, /id="civic-push-work"/);
+  assert.match(client, /id="civic-push-services"/);
+  assert.match(client, /radiusKm:10/);
+  assert.match(client, /pushManager\.subscribe/);
+  assert.match(client, /pushRequest\('preferences'/);
+});
+
+test('service worker displays nearby push notifications and opens Civic on click', () => {
+  assert.match(worker, /addEventListener\('push'/);
+  assert.match(worker, /showNotification/);
+  assert.match(worker, /startsWith\('\/civic'\)/);
+  assert.match(worker, /notificationclick/);
+});
+
+test('Vercel runs the authenticated delivery endpoint every minute', () => {
+  assert.ok(vercel.crons.some(cron => cron.path === '/api/civic-notifications' && cron.schedule === '* * * * *'));
+});
