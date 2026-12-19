@@ -21,6 +21,22 @@ create table if not exists public.directory_work_applications (
   primary key(work_id,applicant_user_id)
 );
 
+create table if not exists public.civic_work_post_rate_limits (
+  user_id text primary key,
+  window_started_at timestamptz not null,
+  hit_count integer not null check(hit_count > 0)
+);
+create table if not exists public.civic_admin_audit_log (
+  id bigserial primary key,
+  admin_user_id text not null,
+  action text not null,
+  profile_id uuid,
+  report_id uuid,
+  metadata jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+revoke all on public.civic_work_post_rate_limits,public.civic_admin_audit_log from public,anonymous,authenticated;
+
 create table if not exists public.civic_subscriptions (
   user_id text primary key,
   provider text not null,
@@ -102,7 +118,16 @@ create or replace function public.civic_create_work_post(
   post_city text, post_neighbourhood text, post_lat double precision, post_lon double precision
 ) returns uuid language plpgsql security definer set search_path=public,pg_temp as $$
 declare new_id uuid;
+declare current_hits integer;
 begin
+  perform pg_advisory_xact_lock(hashtextextended(target_user_id, 19));
+  insert into public.civic_work_post_rate_limits(user_id,window_started_at,hit_count)
+  values(target_user_id,now(),1)
+  on conflict(user_id) do update set
+    window_started_at=case when public.civic_work_post_rate_limits.window_started_at <= now()-interval '10 minutes' then now() else public.civic_work_post_rate_limits.window_started_at end,
+    hit_count=case when public.civic_work_post_rate_limits.window_started_at <= now()-interval '10 minutes' then 1 else public.civic_work_post_rate_limits.hit_count+1 end
+  returning hit_count into current_hits;
+  if current_hits > 5 then raise exception 'WORK_RATE_LIMIT: too many work post attempts' using errcode='P0001'; end if;
   perform public.civic_assert_listing_quota(target_user_id);
   insert into public.directory_work_posts(owner_user_id,title,description,city,neighbourhood,map_latitude,map_longitude)
   values(target_user_id,left(trim(post_title),120),left(trim(post_description),800),left(trim(post_city),100),
@@ -194,6 +219,8 @@ begin
   if not exists(select 1 from public.directory_reports where profile_id=target_profile_id and moderation_status='pending') then
     raise exception 'Listing has no open report' using errcode='P0002';
   end if;
+  insert into public.civic_admin_audit_log(admin_user_id,action,profile_id,metadata)
+  values(auth.user_id(),'delete_reported_listing',target_profile_id,jsonb_build_object('open_report_count',(select count(*) from public.directory_reports where profile_id=target_profile_id and moderation_status='pending')));
   delete from public.directory_profiles where id=target_profile_id;
   if not found then raise exception 'Listing not found' using errcode='P0002'; end if;
 end;
