@@ -127,6 +127,13 @@ async function handler(event) {
     try { input = JSON.parse(event.body || '{}'); }
     catch (_) { return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid request.' }) }; }
 
+    if (input.action === 'views') {
+      const workIds=Array.isArray(input.workIds)?input.workIds.slice(0,80):[];
+      if(workIds.some(id=>!/^[0-9a-f-]{36}$/i.test(String(id))))return{statusCode:400,headers,body:JSON.stringify({error:'Invalid work post selection.'})};
+      await sql`select public.civic_track_work_post_views(${user.sub},${workIds}::uuid[])`;
+      return{statusCode:200,headers,body:JSON.stringify({ok:true})};
+    }
+
     if (input.action === 'view' || input.action === 'apply') {
       const workId = String(input.workId || '');
       if (!/^[0-9a-f-]{36}$/i.test(workId)) {
