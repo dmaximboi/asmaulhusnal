@@ -825,7 +825,7 @@
   async function renderResults(items) {
     const out=$('#civic-results'); if(!out) return;
     const profiles=groupResults(items);
-    if(client&&user)profiles.forEach(item=>client.rpc('civic_track_listing_event',{target_profile_id:item.profile_id,kind:'view'}).catch(()=>{}));
+    if(client&&user){const viewedIds=[...new Set(profiles.map(item=>item.profile_id).filter(Boolean))];if(viewedIds.length)client.rpc('civic_track_listing_views',{target_profile_ids:viewedIds}).catch(()=>{});}
     let socialByProfile=Object.create(null);
     if(client&&profiles.length){
       try{
