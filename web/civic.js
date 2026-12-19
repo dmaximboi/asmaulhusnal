@@ -254,6 +254,10 @@
     const dir=document.getElementById('directory');
     if (dir) dir.scrollIntoView({behavior:'smooth',block:'start'});
     if (kind==='nearby') { setFeed('nearby'); locate(false); }
+    if (kind==='map') {
+      setFeed('nearby');
+      const m=$('#civic-results-map'); if(m){m.scrollIntoView({behavior:'smooth',block:'center'});m.focus&&m.focus();}
+    }
     if (kind==='search') {
       setFeed('nearby');
       const q=$('#civic-query'); if (q) { q.focus(); q.scrollIntoView({behavior:'smooth',block:'center'}); }
@@ -267,6 +271,7 @@
     }
     if (kind==='profile') {
       if (!user) { signIn(); return; }
+      if (!location.pathname.endsWith('/civic-profile.html')) { location.href='/civic-profile.html'; return; }
       const r=$('#civic-register');
       if (r) { r.hidden=false; r.scrollIntoView({behavior:'smooth',block:'start'}); }
       loadMap();
@@ -509,6 +514,7 @@
       const foundGps=await locate(false);
       if (!foundGps) await search();
       await loadWorkPosts();
+      if (location.pathname.endsWith('/civic-profile.html') && user) jumpCivic('profile');
       const accessState=new URLSearchParams(location.search).get('access');
       if (accessState==='denied') status(t('signInError'),true);
       else if (accessState==='signin') status(t('auth'),true);
