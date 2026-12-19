@@ -48,7 +48,7 @@ async function handler(event){
   if(eventBody.type==='customer.subscription.deleted')status='canceled';
   const allowed=new Set(['active','trialing','past_due','unpaid','canceled','incomplete','paused']);
   const createdAt=new Date(eventBody.created_at);
-  if(!userId||!subscriptionId||!customerId||!productId||!allowed.has(status)||!Number.isFinite(createdAt.getTime())){
+  if(!userId||!subscriptionId||!customerId||!productId||!allowed.has(status)||!sub.current_period_end||!Number.isFinite(new Date(sub.current_period_end).getTime())||!Number.isFinite(createdAt.getTime())){
     return{statusCode:422,headers,body:JSON.stringify({error:'Subscription event is missing required trusted fields'})};
   }
   try{
