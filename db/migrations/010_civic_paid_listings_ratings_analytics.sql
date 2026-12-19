@@ -194,13 +194,13 @@ begin
   if not public.is_directory_admin() then raise exception 'Moderator access required' using errcode='42501'; end if;
   return query
   with account_ids as (
-    select u.id::text as uid,u.email from neon_auth."user" u
+    select u.id::text as uid from neon_auth."user" u
     union
-    select p.user_id,null::text from public.directory_profiles p
+    select p.user_id from public.directory_profiles p
     union
-    select w.owner_user_id,null::text from public.directory_work_posts w
+    select w.owner_user_id from public.directory_work_posts w
   )
-  select a.uid,coalesce(a.email,u.email),p.display_name,
+  select a.uid,u.email,p.display_name,
     (select count(*) from public.directory_services ds join public.directory_profiles dp on dp.id=ds.profile_id where dp.user_id=a.uid),
     (select count(*) from public.directory_work_posts w where w.owner_user_id=a.uid),
     (select count(*) from public.directory_reports r join public.directory_profiles rp on rp.id=r.profile_id where rp.user_id=a.uid),
