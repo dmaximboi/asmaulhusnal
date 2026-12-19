@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feat/arabic-cross-tracing
+      - civic-production-upgrade
     paths:
       - "db/migrations/**"
       - "db/tests/**"
