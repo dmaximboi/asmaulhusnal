@@ -975,6 +975,7 @@
       const where=[item.city,item.neighbourhood].filter(Boolean).join(' · ');
       return '<article class="civic-result"><div class="civic-result-main"><div class="civic-result-person">'+esc(item.title||'')+'</div>'+
         '<div class="civic-result-meta">'+esc(where)+'</div>'+
+        '<div class="civic-result-meta">'+esc(item.views||0)+' views · '+esc(item.applications||0)+' applications</div>'+
         '<p>'+esc(item.description||'')+'</p>'+
         '<div class="civic-actions"><button class="btn pri" type="button" data-civic="apply-work" data-work="'+esc(id)+'">'+esc(t('applyProfile'))+'</button></div></div></article>';
     }).join('');
