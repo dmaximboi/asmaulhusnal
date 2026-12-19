@@ -1,0 +1,179 @@
+-- Civic paid listing entitlement, combined quota, ratings, analytics and moderator actions.
+-- Apply after migrations 001-009. Payment activation is performed only by a verified
+-- provider webhook or trusted server-side reconciliation; clients cannot grant access.
+
+create table if not exists public.civic_subscriptions (
+  user_id text primary key,
+  provider text not null,
+  provider_customer_id text,
+  provider_subscription_id text unique,
+  status text not null check (status in ('active','past_due','cancelled','expired')),
+  current_period_start timestamptz,
+  current_period_end timestamptz,
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.civic_listing_ratings (
+  id uuid primary key default gen_random_uuid(),
+  profile_id uuid not null references public.directory_profiles(id) on delete cascade,
+  reviewer_user_id text not null,
+  rating smallint not null check (rating between 1 and 5),
+  comment text not null default '' check (char_length(comment) <= 500),
+  created_at timestamptz not null default now(),
+  unique(profile_id, reviewer_user_id),
+  check (reviewer_user_id <> (select user_id from public.directory_profiles where id=profile_id))
+);
+create table if not exists public.civic_listing_events (
+  id bigserial primary key,
+  profile_id uuid not null references public.directory_profiles(id) on delete cascade,
+  service_id uuid references public.directory_services(id) on delete set null,
+  event_type text not null check (event_type in ('view','contact','whatsapp','social','map')),
+  event_day date not null default current_date,
+  created_at timestamptz not null default now()
+);
+create index if not exists civic_listing_events_profile_day_idx on public.civic_listing_events(profile_id,event_day);
+create index if not exists civic_listing_ratings_profile_idx on public.civic_listing_ratings(profile_id,created_at desc);
+
+alter table public.civic_subscriptions enable row level security;
+alter table public.civic_listing_ratings enable row level security;
+alter table public.civic_listing_events enable row level security;
+revoke all on public.civic_subscriptions, public.civic_listing_ratings, public.civic_listing_events from public, anonymous, authenticated;
+
+create or replace function public.civic_user_has_paid_listing_access(target_user_id text)
+returns boolean language sql stable security definer set search_path=public,pg_temp as $$
+  select exists(select 1 from public.civic_subscriptions s
+    where s.user_id=target_user_id and s.status='active'
+      and (s.current_period_end is null or s.current_period_end > now()));
+$$;
+revoke all on function public.civic_user_has_paid_listing_access(text) from public,anonymous,authenticated;
+
+create or replace function public.civic_assert_listing_quota(target_user_id text)
+returns void language plpgsql security definer set search_path=public,pg_temp as $$
+declare used_count integer;
+begin
+  if target_user_id is null or length(target_user_id)=0 then
+    raise exception 'Authentication required' using errcode='42501';
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended(target_user_id, 0));
+  if public.civic_user_has_paid_listing_access(target_user_id) then return; end if;
+  select
+    (select count(*) from public.directory_services s join public.directory_profiles p on p.id=s.profile_id where p.user_id=target_user_id)
+    + (select count(*) from public.directory_work_posts w where w.owner_user_id=target_user_id)
+  into used_count;
+  if used_count >= 2 then
+    raise exception 'FREE_LISTING_LIMIT: two free listings used. Subscribe for $2/month to add more.' using errcode='P0001';
+  end if;
+end;
+$$;
+revoke all on function public.civic_assert_listing_quota(text) from public,anonymous,authenticated;
+
+create or replace function public.civic_enforce_service_quota()
+returns trigger language plpgsql security definer set search_path=public,pg_temp as $$
+declare owner_id text;
+begin
+  select p.user_id into owner_id from public.directory_profiles p where p.id=new.profile_id;
+  perform public.civic_assert_listing_quota(owner_id);
+  return new;
+end;
+$$;
+drop trigger if exists civic_service_quota_guard on public.directory_services;
+create trigger civic_service_quota_guard before insert on public.directory_services
+for each row execute function public.civic_enforce_service_quota();
+
+create or replace function public.civic_create_work_post(
+  target_user_id text, post_title text, post_description text,
+  post_city text, post_neighbourhood text, post_lat double precision, post_lon double precision
+) returns uuid language plpgsql security definer set search_path=public,pg_temp as $$
+declare new_id uuid;
+begin
+  perform public.civic_assert_listing_quota(target_user_id);
+  insert into public.directory_work_posts(owner_user_id,title,description,city,neighbourhood,map_latitude,map_longitude)
+  values(target_user_id,left(trim(post_title),120),left(trim(post_description),800),left(trim(post_city),100),
+    nullif(left(trim(coalesce(post_neighbourhood,'')),100),''),post_lat,post_lon)
+  returning id into new_id;
+  return new_id;
+end;
+$$;
+revoke all on function public.civic_create_work_post(text,text,text,text,text,double precision,double precision) from public,anonymous,authenticated;
+
+create or replace function public.civic_rate_listing(target_profile_id uuid, score integer, note text default '')
+returns void language plpgsql security definer set search_path=public,pg_temp as $$
+declare reviewer text := auth.user_id();
+begin
+  if reviewer is null then raise exception 'Authentication required' using errcode='42501'; end if;
+  if score < 1 or score > 5 then raise exception 'Rating must be between 1 and 5' using errcode='22023'; end if;
+  if reviewer=(select user_id from public.directory_profiles where id=target_profile_id) then
+    raise exception 'You cannot rate your own listing' using errcode='42501';
+  end if;
+  if not exists(select 1 from public.directory_profiles where id=target_profile_id and moderation_status='approved' and is_active) then
+    raise exception 'Listing is not available' using errcode='P0002';
+  end if;
+  insert into public.civic_listing_ratings(profile_id,reviewer_user_id,rating,comment)
+  values(target_profile_id,reviewer,score,left(coalesce(note,''),500))
+  on conflict(profile_id,reviewer_user_id) do update set rating=excluded.rating,comment=excluded.comment,created_at=now();
+end;
+$$;
+revoke all on function public.civic_rate_listing(uuid,integer,text) from public,anonymous;
+grant execute on function public.civic_rate_listing(uuid,integer,text) to authenticated;
+
+create or replace function public.civic_track_listing_event(target_profile_id uuid, kind text)
+returns void language plpgsql security definer set search_path=public,pg_temp as $$
+begin
+  if kind not in ('view','contact','whatsapp','social','map') then raise exception 'Invalid event' using errcode='22023'; end if;
+  if not exists(select 1 from public.directory_profiles where id=target_profile_id and moderation_status='approved' and is_active) then return; end if;
+  insert into public.civic_listing_events(profile_id,event_type) values(target_profile_id,kind);
+end;
+$$;
+revoke all on function public.civic_track_listing_event(uuid,text) from public,anonymous;
+grant execute on function public.civic_track_listing_event(uuid,text) to authenticated;
+
+create or replace function public.civic_admin_analytics()
+returns table(total_users bigint,active_users_30d bigint,pending_profiles bigint,approved_profiles bigint,open_reports bigint,total_work_posts bigint,total_listing_events bigint)
+language plpgsql stable security definer set search_path=public,pg_temp as $$
+begin
+  if not public.is_directory_admin() then raise exception 'Moderator access required' using errcode='42501'; end if;
+  return query select
+    (select count(*) from public.directory_profiles),
+    (select count(distinct user_id) from public.directory_profiles where updated_at > now()-interval '30 days'),
+    (select count(*) from public.directory_profiles where moderation_status='pending'),
+    (select count(*) from public.directory_profiles where moderation_status='approved' and is_active),
+    (select count(*) from public.directory_reports where moderation_status='pending'),
+    (select count(*) from public.directory_work_posts),
+    (select count(*) from public.civic_listing_events);
+end;
+$$;
+revoke all on function public.civic_admin_analytics() from public,anonymous;
+grant execute on function public.civic_admin_analytics() to authenticated;
+
+create or replace function public.civic_admin_listing_analytics()
+returns table(profile_id uuid,display_name text,clicks bigint,views bigint,contacts bigint,average_rating numeric,rating_count bigint)
+language plpgsql stable security definer set search_path=public,pg_temp as $$
+begin
+  if not public.is_directory_admin() then raise exception 'Moderator access required' using errcode='42501'; end if;
+  return query select p.id,p.display_name,
+    count(e.id),count(e.id) filter(where e.event_type='view'),
+    count(e.id) filter(where e.event_type in ('contact','whatsapp','social')),
+    round(avg(r.rating)::numeric,2),count(distinct r.id)
+  from public.directory_profiles p
+  left join public.civic_listing_events e on e.profile_id=p.id
+  left join public.civic_listing_ratings r on r.profile_id=p.id
+  group by p.id,p.display_name order by count(e.id) desc limit 200;
+end;
+$$;
+revoke all on function public.civic_admin_listing_analytics() from public,anonymous;
+grant execute on function public.civic_admin_listing_analytics() to authenticated;
+
+create or replace function public.civic_admin_delete_reported_listing(target_profile_id uuid)
+returns void language plpgsql security definer set search_path=public,pg_temp as $$
+begin
+  if not public.is_directory_admin() then raise exception 'Moderator access required' using errcode='42501'; end if;
+  if not exists(select 1 from public.directory_reports where profile_id=target_profile_id and moderation_status='pending') then
+    raise exception 'Listing has no open report' using errcode='P0002';
+  end if;
+  delete from public.directory_profiles where id=target_profile_id;
+  if not found then raise exception 'Listing not found' using errcode='P0002'; end if;
+end;
+$$;
+revoke all on function public.civic_admin_delete_reported_listing(uuid) from public,anonymous;
+grant execute on function public.civic_admin_delete_reported_listing(uuid) to authenticated;
+
+notify pgrst, 'reload schema';
