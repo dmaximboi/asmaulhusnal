@@ -104,7 +104,9 @@ async function handler(event) {
 
     if (event.httpMethod === 'GET') {
       const rows = await sql`
-        select id, title, description, city, neighbourhood, map_latitude, map_longitude, created_at
+        select id, title, description, city, neighbourhood, map_latitude, map_longitude, created_at,
+          (select count(*) from public.civic_work_post_events e where e.work_id=directory_work_posts.id and e.event_type='view') as views,
+          (select count(*) from public.directory_work_applications a where a.work_id=directory_work_posts.id) as applications
         from public.directory_work_posts
         where moderation_status = 'approved'
         order by created_at desc
@@ -125,15 +127,25 @@ async function handler(event) {
     try { input = JSON.parse(event.body || '{}'); }
     catch (_) { return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid request.' }) }; }
 
-    if (input.action === 'apply') {
+    if (input.action === 'view' || input.action === 'apply') {
       const workId = String(input.workId || '');
       if (!/^[0-9a-f-]{36}$/i.test(workId)) {
         return { statusCode: 400, headers, body: JSON.stringify({ error: 'Choose a work post.' }) };
       }
-      await sql`
-        insert into public.directory_work_applications (work_id, applicant_user_id)
-        values (${workId}, ${user.sub})
-        on conflict do nothing`;
+      const visible = await sql`select id from public.directory_work_posts where id=${workId} and moderation_status='approved' limit 1`;
+      if (!visible.length) return { statusCode: 404, headers, body: JSON.stringify({ error: 'That work post is no longer available.' }) };
+      if (input.action === 'view') {
+        await sql`
+          insert into public.civic_work_post_events(work_id,actor_user_id,event_type)
+          values (${workId},${user.sub},'view') on conflict do nothing`;
+      } else {
+        await sql`
+          insert into public.directory_work_applications (work_id, applicant_user_id)
+          values (${workId}, ${user.sub}) on conflict do nothing`;
+        await sql`
+          insert into public.civic_work_post_events(work_id,actor_user_id,event_type)
+          values (${workId},${user.sub},'apply') on conflict do nothing`;
+      }
       return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
     }
 
