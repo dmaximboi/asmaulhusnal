@@ -340,6 +340,7 @@
       '<section class="civic-hero"><h3>'+esc(t('lead'))+'</h3><p>'+esc(t('intro'))+'</p></section>' +
       '<div class="civic-status" id="civic-status" hidden></div>' +
       '<section class="civic-auth card"><div id="civic-user">'+esc(t('auth'))+'</div><div class="civic-actions"><button class="btn pri" data-civic="google">'+esc(t('signIn'))+'</button><button class="btn" data-civic="signout" hidden>'+esc(t('signOut'))+'</button></div></section>' +
+      '<section class="card civic-notification-settings" aria-labelledby="civic-notification-title"><h3 id="civic-notification-title">Nearby notifications</h3><p class="note">Get alerts about new work and services within 10 km of your saved Civic location.</p><label class="civic-check"><input id="civic-push-work" type="checkbox" checked> Work posts</label><label class="civic-check"><input id="civic-push-services" type="checkbox" checked> Service listings</label><div class="civic-actions"><button type="button" class="btn pri" data-civic="push-enable">Enable notifications</button><button type="button" class="btn" data-civic="push-save">Save preferences</button><button type="button" class="btn" data-civic="push-disable">Turn off</button></div><p class="note" id="civic-push-status" role="status">Sign in and enable notifications to receive nearby alerts.</p></section>' +
       '<div class="civic-feed-tabs" role="tablist">' +
         '<button type="button" class="on" data-civic="feed" data-feed="nearby">'+esc(t('feedNearby'))+'</button>' +
         '<button type="button" data-civic="feed" data-feed="work">'+esc(t('feedOffered'))+'</button>' +
@@ -480,6 +481,7 @@
       try {
         await loadOwnProfile();
         paintAuthState();
+        await loadPushPreferences();
         await loadMap();
         if (map) setTimeout(()=>map && map.invalidateSize(),150);
         await loadAdminPanel();
@@ -1314,6 +1316,81 @@
       if(message.includes('FREE_LISTING_LIMIT'))showBillingAction('You have used your two free Civic listings. Subscribe for $2/month to add more.','subscribe');else status(t('saveError'),true);
     }
   }
+
+  function pushStatus(message,bad){
+    const el=$('#civic-push-status');if(!el)return;
+    el.textContent=message;el.classList.toggle('bad',!!bad);
+  }
+  function vapidBytes(value){
+    const padding='='.repeat((4-value.length%4)%4);
+    const raw=atob((value+padding).replace(/-/g,'+').replace(/_/g,'/'));
+    return Uint8Array.from(raw,c=>c.charCodeAt(0));
+  }
+  async function pushRequest(action,extra){
+    const bearer=await civicBearer();if(!bearer)throw new Error('Sign in to manage notifications.');
+    const response=await fetch(API+'/civic-notifications',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+bearer},body:JSON.stringify({action,...(extra||{})})});
+    const body=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(body.error||'Notification settings could not be saved.');
+    return body;
+  }
+  async function loadPushPreferences(){
+    if(!user)return;
+    try{
+      const bearer=await civicBearer();if(!bearer)return;
+      const response=await fetch(API+'/civic-notifications',{headers:{Accept:'application/json',Authorization:'Bearer '+bearer},cache:'no-store'});
+      const body=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(body.error||'Notification settings unavailable.');
+      const work=$('#civic-push-work'),services=$('#civic-push-services');
+      if(work)work.checked=body.preferences?body.preferences.work_posts_enabled!==false:true;
+      if(services)services.checked=body.preferences?body.preferences.service_listings_enabled!==false:true;
+      const enable=$('[data-civic="push-enable"]'),disable=$('[data-civic="push-disable"]');
+      if(enable)enable.textContent=body.enabled?'Notifications enabled':'Enable notifications';
+      if(disable)disable.hidden=!body.enabled;
+      pushStatus(body.enabled?'Nearby notifications are enabled for a 10 km radius.':'Choose the alerts you want, then enable notifications.');
+    }catch(err){hideFault(err);pushStatus('Sign in to configure nearby notifications.',true);}
+  }
+  async function savePushPreferences(){
+    if(!user){pushStatus('Sign in to manage nearby notifications.',true);signIn();return;}
+    try{
+      const work=$('#civic-push-work'),services=$('#civic-push-services');
+      await pushRequest('preferences',{workPosts:!!(work&&work.checked),serviceListings:!!(services&&services.checked)});
+      pushStatus('Preferences saved. Both alert types use a 10 km radius.');
+    }catch(err){pushStatus(String(err&&err.message||'Could not save preferences.'),true);}
+  }
+  async function enablePushNotifications(){
+    if(!user){pushStatus('Sign in to enable nearby notifications.',true);signIn();return;}
+    if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){
+      pushStatus('Web Push is not supported in this browser or app container.',true);return;
+    }
+    try{
+      const bearer=await civicBearer();
+      const configResponse=await fetch(API+'/civic-notifications',{headers:{Accept:'application/json',Authorization:'Bearer '+bearer},cache:'no-store'});
+      const configBody=await configResponse.json().catch(()=>({}));
+      if(!configResponse.ok||!configBody.publicKey)throw new Error('Push delivery is not configured yet. The Civic VAPID keys must be added to the server.');
+      const permission=await Notification.requestPermission();
+      if(permission!=='granted')throw new Error('Notification permission was not granted.');
+      let registration=await navigator.serviceWorker.getRegistration('/');
+      if(!registration)registration=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
+      registration=await navigator.serviceWorker.ready;
+      let subscription=await registration.pushManager.getSubscription();
+      if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vapidBytes(configBody.publicKey)});
+      await pushRequest('subscribe',{subscription:subscription.toJSON()});
+      await savePushPreferences();
+      pushStatus('Nearby notifications are enabled. Work posts and service listings within 10 km will be sent here.');
+      const disable=$('[data-civic="push-disable"]');if(disable)disable.hidden=false;
+    }catch(err){hideFault(err);pushStatus(String(err&&err.message||'Could not enable notifications.'),true);}
+  }
+  async function disablePushNotifications(){
+    if(!user){pushStatus('Sign in to manage notifications.',true);return;}
+    try{
+      const registration=await navigator.serviceWorker.getRegistration('/');
+      const subscription=registration&&await registration.pushManager.getSubscription();
+      if(subscription)await subscription.unsubscribe();
+      await pushRequest('unsubscribe');
+      const disable=$('[data-civic="push-disable"]');if(disable)disable.hidden=true;
+      pushStatus('Nearby notifications are turned off.');
+    }catch(err){hideFault(err);pushStatus(String(err&&err.message||'Could not turn off notifications.'),true);}
+  }
   function bind() {
     const el=root(); if(!el || el.dataset.civicBound) return;
     el.dataset.civicBound='1';
@@ -1336,6 +1413,9 @@
       }
       if(action==='report') reportListing(button.dataset.profile);
       if(action==='rate') rateListing(button.dataset.profile);
+      if(action==='push-enable') enablePushNotifications();
+      if(action==='push-save') savePushPreferences();
+      if(action==='push-disable') disablePushNotifications();
       if(action==='report-review') reviewReport(button.dataset.report,button.dataset.decision);
     });
     el.addEventListener('submit',event=>{
