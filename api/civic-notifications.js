@@ -6,7 +6,7 @@ const { createPublicKey, verify } = require('node:crypto');
 const jwksCache = new Map();
 async function verifyUser(event, env) {
   const auth=(event.headers||{}).authorization||(event.headers||{}).Authorization||'';
-  const match=/^Bearer\\s+([A-Za-z0-9._~-]+)$/i.exec(auth);
+  const match=/^Bearer\s+([A-Za-z0-9._~-]+)$/i.exec(auth);
   if(!match||!env.authUrl||!env.jwksUrl)return null;
   const parts=match[1].split('.');if(parts.length!==3)return null;
   let header,payload;
@@ -49,7 +49,8 @@ async function dispatchQueued(sql,headers){
   }
   return json(200,headers,{processed:batch.length,sent,failed});
 }
-\nasync function handler(event){
+
+async function handler(event){
   const headers=corsHeaders(event,{'Access-Control-Allow-Headers':'Content-Type, Authorization','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8'});
   if(event.httpMethod==='OPTIONS')return{statusCode:204,headers,body:''};
   if(!['GET','POST'].includes(event.httpMethod))return json(405,headers,{error:'Method not allowed'});
