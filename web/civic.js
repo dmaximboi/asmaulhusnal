@@ -956,7 +956,11 @@
       form.reset();
       status(t('workSaved'));
       await loadWorkPosts();
-    } catch (err) { hideFault(err); status(t('saveError'),true); }
+    } catch (err) {
+      hideFault(err);
+      const message=String(err&&err.message||'');
+      status(message.includes('two free Civic listings')?message:(message.includes('too many work-post attempts')?message:t('saveError')),true);
+    }
   }
   async function applyWork(workId) {
     if (!user) { status(t('workNeedSignIn'),true); signIn(); return; }
@@ -1232,7 +1236,11 @@
       existingServices=serviceRows;
       status(t('saved'));
       await search();
-    } catch (err) { hideFault(err); status(t('saveError'),true); }
+    } catch (err) {
+      hideFault(err);
+      const message=String(err&&err.message||'');
+      status(message.includes('FREE_LISTING_LIMIT')?'You have used your two free Civic listings. A $2/month subscription is required for additional listings.':t('saveError'),true);
+    }
   }
   function bind() {
     const el=root(); if(!el || el.dataset.civicBound) return;
