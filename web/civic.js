@@ -967,9 +967,17 @@
     button.addEventListener('click',()=>runBillingAction(action));
     el.appendChild(button);
   }
+  async function trackWorkPostViews(posts){
+    if(!user||!Array.isArray(posts)||!posts.length)return;
+    try{
+      const bearer=await civicBearer();if(!bearer)return;
+      await fetch(API+'/civic-work',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+bearer},body:JSON.stringify({action:'views',workIds:posts.map(item=>item.id).filter(Boolean).slice(0,80)})});
+    }catch(err){hideFault(err);}
+  }
   function renderWorkPosts(posts) {
     const out=$('#civic-work-results'); if(!out) return;
     if (!posts || !posts.length) { out.innerHTML='<p class="note">'+esc(t('workEmpty'))+'</p>'; return; }
+    trackWorkPostViews(posts);
     out.innerHTML=posts.map(item=>{
       const id=item.id||'';
       const where=[item.city,item.neighbourhood].filter(Boolean).join(' · ');
