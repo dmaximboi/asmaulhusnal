@@ -29,12 +29,37 @@ create table if not exists public.civic_push_queue (
   payload jsonb not null,
   created_at timestamptz not null default now(),
   delivered_at timestamptz,
+  locked_at timestamptz,
   attempts integer not null default 0,
   last_error text,
   unique(recipient_user_id,source_type,source_id)
 );
 create index if not exists civic_push_queue_pending_idx
   on public.civic_push_queue(created_at) where delivered_at is null;
+
+alter table public.civic_push_queue add column if not exists locked_at timestamptz;
+
+create or replace function public.civic_claim_push_queue(batch_size integer default 100)
+returns table(queue_id bigint,recipient_user_id text,payload jsonb,subscription_id uuid,subscription jsonb)
+language sql security definer set search_path=public,pg_temp as $
+  with candidates as (
+    select q.id
+    from public.civic_push_queue q
+    where q.delivered_at is null and q.attempts<5
+      and (q.locked_at is null or q.locked_at < now()-interval '5 minutes')
+      and exists(select 1 from public.civic_push_subscriptions s where s.user_id=q.recipient_user_id)
+    order by q.created_at
+    limit least(greatest(coalesce(batch_size,100),1),100)
+    for update of q skip locked
+  ), claimed as (
+    update public.civic_push_queue q set locked_at=now()
+    from candidates c where q.id=c.id
+    returning q.id,q.recipient_user_id,q.payload
+  )
+  select c.id,c.recipient_user_id,c.payload,s.id,s.subscription
+  from claimed c join public.civic_push_subscriptions s on s.user_id=c.recipient_user_id;
+$;
+revoke all on function public.civic_claim_push_queue(integer) from public,anonymous,authenticated;
 
 alter table public.civic_push_preferences enable row level security;
 alter table public.civic_push_subscriptions enable row level security;
