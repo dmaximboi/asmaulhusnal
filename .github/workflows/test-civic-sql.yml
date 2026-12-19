@@ -8,6 +8,9 @@ on:
     paths:
       - "db/migrations/**"
       - "db/tests/**"
+      - "db/migrations/008_app_bug_reports.sql"
+      - "db/migrations/009_moderation_rpc_schema_cache.sql"
+      - "db/migrations/010_civic_paid_listings_ratings_analytics.sql"
       - ".github/workflows/test-civic-sql.yml"
   pull_request:
     paths:
@@ -82,6 +85,14 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_migration_smoke.sql
       - name: Exercise Civic abuse controls and report permissions
         run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_security_smoke.sql
+      - name: Apply app report migration
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/008_app_bug_reports.sql
+      - name: Apply moderator RPC schema cache migration
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/009_moderation_rpc_schema_cache.sql
+      - name: Apply Civic paid listings, ratings and analytics
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/010_civic_paid_listings_ratings_analytics.sql
+      - name: Exercise combined Civic listing quota and paid entitlement
+        run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_paid_listings_smoke.sql
       - name: Apply shared health endpoint rate limit
         run: psql -v ON_ERROR_STOP=1 -f db/migrations/007_health_rate_limit.sql
       - name: Exercise shared health endpoint rate limit
