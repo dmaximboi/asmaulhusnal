@@ -6,6 +6,8 @@ const require = createRequire(import.meta.url);
 const civicConfig = require('../api/civic-config.js');
 const civicUpload = require('../api/civic-image-upload.js');
 const bachsWebhook = require('../api/civic-bachs-webhook.js');
+const civicBilling = require('../api/civic-billing.js');
+assert.equal(typeof civicBilling.handler,'function','Civic billing API must expose a testable handler');
 const { createHmac } = require('node:crypto');
 const webhookBody = '{"id":"evt_test","type":"customer.subscription.created"}';
 const webhookSecret = 'test-webhook-secret';
