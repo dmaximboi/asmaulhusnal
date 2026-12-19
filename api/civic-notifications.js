@@ -56,6 +56,9 @@ async function dispatchQueued(sql,headers){
   const env=getCivicEnvironment(event);
   if(!env.databaseUrl)return json(503,headers,{error:'Civic notifications are not configured.'});
   const sql=await sqlClient(env.databaseUrl);
+  const cronSecret=process.env.CIVIC_PUSH_CRON_SECRET||process.env.CRON_SECRET||'';
+  const authHeader=(event.headers||{}).authorization||(event.headers||{}).Authorization||'';
+  if(event.httpMethod==='GET'&&cronSecret&&authHeader==='Bearer '+cronSecret)return dispatchQueued(sql,headers);
   if(event.httpMethod==='GET'){
     let user;try{user=await verifyUser(event,env);}catch(_){return json(503,headers,{error:'Could not verify account.'});}
     if(!user)return json(401,headers,{error:'Sign in to manage nearby notifications.'});
