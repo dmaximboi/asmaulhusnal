@@ -36,8 +36,8 @@ Object.assign(D.T.ar, { secLbl: '(الثواني)', secUp: 'الثواني', min
 
 /* ---------- state ---------- */
 const SKEY = 'asma.v1';
-const APP_BUILD = 31;
-const APP_NAME = '1.27';
+const APP_BUILD = 32;
+const APP_NAME = '1.28';
 const SITE_URL = 'https://asmaulhusnal.vercel.app/';
 const UPDATE_URLS = [
   'https://raw.githubusercontent.com/dmaximboi/asmaulhusnal/main/web/version.json',
@@ -2373,6 +2373,13 @@ function openHttp(url) {
     if (typeof window.asmaDesktop.openUrl === 'function') window.asmaDesktop.openUrl(url);
     return;
   }
+  const alarms = capPlugin('AsmaAlarms');
+  if (alarms && typeof alarms.openUrl === 'function') {
+    Promise.resolve(alarms.openUrl({ url: String(url) })).catch(function () {
+      try { console.error('[Open download] the phone browser did not open'); } catch (_) {}
+    });
+    return;
+  }
   window.open(url, '_blank');
 }
 function hideUpd() {
@@ -2386,10 +2393,7 @@ function showUpd(kind, url, code, body) {
   updUrl = url || '';
   updCode = code || 0;
   const go = kind === 'web' ? t('updReload') : t('updGet');
-  const href = kind === 'web' ? '' : esc(url || '');
-  const goBtn = kind === 'web'
-    ? '<button class="btn sm" data-act="updGo">' + esc(go) + '</button>'
-    : '<a class="btn sm" href="' + href + '" target="_blank" rel="noopener noreferrer" data-act="updGo">' + esc(go) + '</a>';
+  const goBtn = '<button type="button" class="btn sm" data-act="updGo">' + esc(go) + '</button>';
   el.innerHTML = '<p>' + esc(t('updTitle') + '. ' + body) + '</p><div class="btns">' + goBtn + '<button class="btn sm" data-act="updLater">' + esc(t('updLater')) + '</button></div>';
   el.hidden = false;
   if (S.notif && 'Notification' in window && Notification.permission === 'granted') {

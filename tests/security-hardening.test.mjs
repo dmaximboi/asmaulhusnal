@@ -81,18 +81,19 @@ assert.ok(readFileSync(new URL('../android/app/src/main/java/online/digital26/as
 assert.ok(readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/GoogleCredentialPlugin.java', import.meta.url), 'utf8').includes('error.getClass().getSimpleName()'), 'Android must classify the Google Credential Manager failure without dumping the raw exception');
 assert.ok(readFileSync(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8').includes('android:launchMode="singleTask"'), 'Capacitor Android activity must preserve a single native auth activity');
 
-assert.ok(appSource.includes('const APP_BUILD = 31;'), 'Shared app update code must advance when shipping the Windows release');
+assert.ok(appSource.includes('const APP_BUILD = 32;'), 'Shared app update code must advance when shipping the Windows release');
 assert.ok(appSource.includes("const updateKind = isWindows ? 'win' : 'apk'") && appSource.includes("t('updWinBody')"), 'Windows users must receive a Windows installer update prompt, not APK instructions');
 assert.ok(contentSource.includes('updWinBody:"An updated Windows installer is available.'), 'Windows update instructions must be defined in the shared language content');
-assert.equal(releaseVersion.apkCode, 31, 'Published release metadata must match the shared app build');
-assert.ok(androidGradle.includes('versionCode 31') && androidGradle.includes('versionName "1.27"'), 'Android release metadata must match the shared app build');
+assert.equal(releaseVersion.apkCode, 32, 'Published release metadata must match the shared app build');
+assert.ok(androidGradle.includes('versionCode 32') && androidGradle.includes('versionName "1.28"'), 'Android release metadata must match the shared app build');
+assert.ok(readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/AsmaWebViewClient.java', import.meta.url), 'utf8').includes('openExternally') && readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/AsmaAlarmsPlugin.kt', import.meta.url), 'utf8').includes('fun openUrl'), 'Android must open the GitHub APK download in the phone browser');
 assert.ok(islandAndroid.includes('s.allowContentAccess = false'), 'Android Island WebView must not load content-provider URLs');
 assert.ok(islandAndroid.includes('assetPath.startsWith("/android_asset/public/")'), 'Android Island WebView must be restricted to its bundled public asset directory');
 assert.ok(islandAndroid.includes('it == ".."'), 'Android Island WebView must reject path traversal');
 assert.ok(headers.includes("style-src-attr 'unsafe-inline'"), 'CSP must explicitly permit the app’s existing style attributes');
 assert.ok(appHtml.includes("style-src-attr 'unsafe-inline'"), 'Meta CSP must match the deployed header policy');
 assert.ok(appHtml.includes('https://api.github.com'), 'Meta CSP must allow the app’s GitHub API update check');
-assert.ok(serviceWorker.includes("const CACHE = 'asma-v102'"), 'Offline cache must be versioned');
+assert.ok(serviceWorker.includes("const CACHE = 'asma-v103'"), 'Offline cache must be versioned');
 for (const asset of ['island.html', 'island.css', 'island.js', 'android-bridge.js', 'audio/adhan-1.m4a', 'civic.html', 'civic-review-portal.js']) {
   assert.ok(serviceWorker.includes(`'${asset}'`), `Offline cache must include ${asset}`);
 }

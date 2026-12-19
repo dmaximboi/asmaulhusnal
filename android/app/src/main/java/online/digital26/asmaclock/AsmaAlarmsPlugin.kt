@@ -91,6 +91,22 @@ class AsmaAlarmsPlugin : Plugin(), SensorEventListener {
     }
 
     @PluginMethod
+    fun openUrl(call: PluginCall) {
+        val raw = call.getString("url") ?: ""
+        val uri = try {
+            Uri.parse(raw)
+        } catch (_: Exception) {
+            null
+        }
+        if (uri == null || !AsmaWebViewClient.canOpenExternally(uri)) {
+            call.reject("failed")
+            return
+        }
+        if (AsmaWebViewClient.openExternally(context, uri)) call.resolve()
+        else call.reject("unavailable")
+    }
+
+    @PluginMethod
     fun pushStore(call: PluginCall) {
         val json = call.getString("json") ?: ""
         AsmaStore.write(context, json)

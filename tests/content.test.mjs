@@ -189,7 +189,7 @@ assert.ok(islandSource.includes('function finishIslandGesture'), 'Island swipe n
 assert.ok(islandSource.includes('mode === \'e\' && dy > 32'), 'Swiping up should move to the next Island page');
 assert.ok(islandCss.includes('touch-action:none'), 'Island must accept touch swipes without browser gesture interception');
 assert.ok(appCss.includes('.game-trace-grid.word-search .game-cell'), 'Word-search tiles must be compact');
-assert.ok(sw.includes('asma-v102'), 'Offline cache must refresh after the game and Island changes');
+assert.ok(sw.includes('asma-v103'), 'Offline cache must refresh after the game and Island changes');
 
 
 const adhkarContext = { window: {} };
@@ -222,7 +222,7 @@ assert.match(adhkar.find(item => item.id === 30).note, /da.if|weak/i, 'The weak 
 assert.match(adhkar.find(item => item.id === 15).note, /fabricated|weak/i, 'Unverified wording must not be presented as authenticated');
 assert.ok(html.includes('<script src="adhkar.js"></script>'), 'The app must load the adhkar collection');
 assert.ok(sw.includes("'adhkar.js'"), 'The service worker must cache adhkar data offline');
-assert.ok(sw.includes('asma-v102'), 'Offline cache must refresh after adding the adhkar collection');
+assert.ok(sw.includes('asma-v103'), 'Offline cache must refresh after adding the adhkar collection');
 assert.ok(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8').includes("duaTab === 'morning' || duaTab === 'evening'"), 'Both morning and evening tabs must render the adhkar collection');
 
 
@@ -243,7 +243,7 @@ assert.ok(desktopMain.includes('contextIsolation: true') && desktopMain.includes
 assert.ok(appSource.includes("tab === 'civic'") && appSource.includes('civic.html') && appSource.includes('window.AsmaBack'), 'The header Civic page must return to Asma Clock on hardware back');
 assert.ok(appSource.includes('sourceHisnLink') && appSource.includes('sourceDorarLink') && appSource.includes('Dua & Adhkar App'), 'Settings must credit the Qur’an, hadith, Hisn al-Muslim, grading and Dua & Adhkar app sources');
 assert.ok(appSource.includes('aboutTitle') && appSource.includes('aboutBody') && appSource.includes('about-app'), 'Settings must include a multilingual About Asma Clock section before the source credits');
-assert.ok(sw.includes("'civic.js'") && sw.includes("'civic.html'") && sw.includes("'civic.css'") && sw.includes('asma-v102') && sw.includes('vendor/leaflet/leaflet.js') && sw.includes('vendor/neon-js.js') && sw.includes('icons/civic-logo.jpg'), 'Civic client, map assets and standalone landing page must be cached and invalidate the previous offline cache');
+assert.ok(sw.includes("'civic.js'") && sw.includes("'civic.html'") && sw.includes("'civic.css'") && sw.includes('asma-v103') && sw.includes('vendor/leaflet/leaflet.js') && sw.includes('vendor/neon-js.js') && sw.includes('icons/civic-logo.jpg'), 'Civic client, map assets and standalone landing page must be cached and invalidate the previous offline cache');
 assert.ok(readFileSync(new URL('../web/manifest.webmanifest', import.meta.url), 'utf8').includes('icons/civic-logo.jpg') && !readFileSync(new URL('../web/manifest.webmanifest', import.meta.url), 'utf8').includes('icon-192.png'), 'The installed app icon must be the Civic logo');
 assert.ok(readFileSync(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8').includes('@drawable/civic_logo'), 'The Android launcher must use the Civic logo');
 assert.ok(existsSync(new URL('../android/app/src/main/res/drawable/civic_logo.jpg', import.meta.url)), 'The Android package must contain the Civic logo');
@@ -266,10 +266,11 @@ const installerGuard = readFileSync(new URL('../desktop/build/installer.nsh', im
 assert.ok(installerGuard.includes('CurrentBuildNumber') && installerGuard.includes('17763'), 'The installer must reject Windows builds older than Windows 10 1809');
 const appVersion = JSON.parse(readFileSync(new URL('../web/version.json', import.meta.url), 'utf8'));
 const androidBuild = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
-assert.equal(appVersion.apkCode, 31, 'Web update manifest and Android build code must advance together');
-assert.equal(appVersion.apkName, '1.27', 'The update manifest must expose the new app version');
-assert.ok(androidBuild.includes('versionCode 31') && androidBuild.includes('versionName "1.27"'), 'Android version metadata must match the web update manifest');
-assert.ok(appSource.includes('const APP_BUILD = 31;') && appSource.includes("const APP_NAME = '1.27';"), 'The app runtime must use the same version metadata');
+assert.equal(appVersion.apkCode, 32, 'Web update manifest and Android build code must advance together');
+assert.equal(appVersion.apkName, '1.28', 'The update manifest must expose the new app version');
+assert.ok(androidBuild.includes('versionCode 32') && androidBuild.includes('versionName "1.28"'), 'Android version metadata must match the web update manifest');
+assert.ok(appSource.includes('const APP_BUILD = 32;') && appSource.includes("const APP_NAME = '1.28';"), 'The app runtime must use the same version metadata');
+assert.ok(appSource.includes("alarms.openUrl({ url: String(url) })") && appSource.includes('data-act="updGo"') && !appSource.includes('target="_blank" rel="noopener noreferrer" data-act="updGo"'), 'Open download must ask the Android plugin to open the GitHub APK');
 assert.ok(appSource.includes("hostname === 'localhost'") && appSource.includes('function nativeInstall'), 'The APK update check must treat https://localhost as a native install');
 assert.ok(appSource.includes("'fast-morn-'") && appSource.includes("'fast-eve-'") && readFileSync(new URL('../web/content.js', import.meta.url), 'utf8').includes('Yaomul-Ithnayn') && readFileSync(new URL('../web/content.js', import.meta.url), 'utf8').includes('fastPlease'), 'Monday and Thursday fasting notices must be scheduled for the coming week with yawm names');
 assert.ok(appSource.includes("'greet-'") && appSource.includes("'ramadan-eve-'") && appSource.includes("'greet-eve-'") && appSource.includes('AsmaMarkSalah') && appSource.includes('renderTaskBoard') && appSource.includes('taskSetup'), 'Salah tasks, Ramadan-eve and Islamic date greetings must be scheduled');

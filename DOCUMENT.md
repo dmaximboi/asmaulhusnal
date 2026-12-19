@@ -26,7 +26,7 @@ Around that clock the same app holds:
 - Home-screen widget, 2 by 2 cells, with the Names dial and Arabic date. It paints as soon as it is placed, keeps a minute alarm if the live tick service cannot start, and redraws after reboot or a clock change.
 - Offline use through a versioned service worker. Settings stay in `localStorage` key `asma.v1`.
 
-Downloads: Android APK and Windows installer from GitHub Releases. The website clock also installs as a PWA from the browser menu.
+Downloads: Android APK and Windows installer from GitHub Releases. The website clock also installs as a PWA from the browser menu. When a newer APK is available, Open download opens that GitHub file in the phone browser.
 
 ## How the website is laid out
 
