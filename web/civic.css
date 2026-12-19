@@ -142,3 +142,7 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
 .civic-billing-manage{border:1px solid rgba(212,177,90,.45);border-radius:999px;background:#2b241b;color:#e8c879;padding:8px 12px;font:600 11px var(--sans);cursor:pointer}
 .civic-billing-manage[hidden]{display:none}
 .civic-page .civic-billing-action{display:inline-flex;margin:12px 0 0;align-items:center;justify-content:center;min-height:40px}
+
+.civic-signout{width:42px;height:42px;flex:none;display:grid;place-items:center;padding:0;border:1px solid var(--civic-line);border-radius:50%;background:#2a241c;color:#e8e0d4;cursor:pointer}
+.civic-signout svg{width:20px;height:20px}
+.civic-signout[hidden]{display:none}
