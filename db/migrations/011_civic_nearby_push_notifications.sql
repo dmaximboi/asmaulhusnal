@@ -60,17 +60,18 @@ begin
       'tag','civic-'||listing_kind||'-'||listing_id::text
     )
   from public.directory_profiles p
+  join public.directory_private_locations loc on loc.profile_id=p.id
+  join public.civic_push_subscriptions sub on sub.user_id=p.user_id
   left join public.civic_push_preferences pref on pref.user_id=p.user_id
   where p.user_id is not null and p.user_id<>owner_id
     and p.moderation_status='approved' and p.is_active=true
-    and p.map_latitude is not null and p.map_longitude is not null
     and (case when listing_kind='work'
       then coalesce(pref.work_posts_enabled,true)
       else coalesce(pref.service_listings_enabled,true) end)
     and (6371 * 2 * asin(sqrt(
-      power(sin(radians(round(listing_lat::numeric,2)::double precision-round(p.map_latitude::numeric,2)::double precision)/2),2) +
-      cos(radians(round(p.map_latitude::numeric,2)::double precision))*cos(radians(round(listing_lat::numeric,2)::double precision))*
-      power(sin(radians(round(listing_lon::numeric,2)::double precision-round(p.map_longitude::numeric,2)::double precision)/2),2)
+      power(sin(radians(round(listing_lat::numeric,2)::double precision-loc.latitude)/2),2) +
+      cos(radians(loc.latitude))*cos(radians(round(listing_lat::numeric,2)::double precision))*
+      power(sin(radians(round(listing_lon::numeric,2)::double precision-loc.longitude)/2),2)
     ))) <= 10
   on conflict(recipient_user_id,source_type,source_id) do nothing;
 end;
@@ -97,14 +98,16 @@ create or replace function public.civic_queue_service_push()
 returns trigger language plpgsql security definer set search_path=public,pg_temp as $$
 declare owner_id text; lat double precision; lon double precision; title text; city_name text;
 begin
-  select p.user_id,p.map_latitude,p.map_longitude,p.display_name,p.city
+  select p.user_id,loc.latitude,loc.longitude,p.display_name,p.city
     into owner_id,lat,lon,title,city_name
-  from public.directory_profiles p where p.id=new.profile_id
+  from public.directory_profiles p
+  join public.directory_private_locations loc on loc.profile_id=p.id
+  where p.id=new.profile_id
     and p.moderation_status='approved' and p.is_active=true;
   if owner_id is not null then
     perform public.civic_queue_nearby_push(
       'service',new.id,owner_id,lat,lon,
-      coalesce(new.service_title,title,'New service'),city_name
+      coalesce(new.title,title,'New service'),city_name
     );
   end if;
   return new;
@@ -138,10 +141,10 @@ declare service_row record;
 begin
   if (old.moderation_status is distinct from 'approved' or old.is_active is distinct from true)
      and new.moderation_status='approved' and new.is_active=true then
-    for service_row in select id,service_title from public.directory_services where profile_id=new.id loop
+    for service_row in select id,title from public.directory_services where profile_id=new.id loop
       perform public.civic_queue_nearby_push(
         'service',service_row.id,new.user_id,new.map_latitude,new.map_longitude,
-        coalesce(service_row.service_title,new.display_name),new.city
+        coalesce(service_row.title,new.display_name),new.city
       );
     end loop;
   end if;
