@@ -176,7 +176,7 @@ begin
   if not public.is_directory_admin() then raise exception 'Moderator access required' using errcode='42501'; end if;
   return query select
     (select count(*) from neon_auth."user"),
-    ((select count(distinct user_id) from public.directory_profiles where updated_at > now()-interval '30 days') + (select count(distinct owner_user_id) from public.directory_work_posts where created_at > now()-interval '30 days')),
+    (select count(*) from (select user_id as uid from public.directory_profiles where updated_at > now()-interval '30 days' union select owner_user_id as uid from public.directory_work_posts where created_at > now()-interval '30 days') active_accounts),
     (select count(*) from public.directory_profiles where moderation_status='pending'),
     (select count(*) from public.directory_profiles where moderation_status='approved' and is_active),
     (select count(*) from public.directory_reports where moderation_status='pending'),
