@@ -287,6 +287,7 @@
       if (action==='google') { event.preventDefault(); signIn(); }
       if (action==='reload') { event.preventDefault(); location.reload(); }
       if (action==='signout') { event.preventDefault(); signOut(); }
+      if (action==='billing') { event.preventDefault(); runBillingAction('portal'); }
       if (action==='profile') { event.preventDefault(); jumpCivic('profile'); }
       if (action==='jump') {
         event.preventDefault();
@@ -498,6 +499,7 @@
         const n=$('#civic-photo-note'); if(n) n.textContent=t('noImage');
       }
       await refreshUser();
+      await refreshBillingStatus();
       try {
         const verifier=new URLSearchParams(location.search).get('neon_auth_session_verifier');
         if (verifier) {
@@ -515,6 +517,7 @@
       if (!foundGps) await search();
       await loadWorkPosts();
       if (location.pathname.endsWith('/civic-profile.html') && user) jumpCivic('profile');
+      if(new URLSearchParams(location.search).get('billing')==='success')status('Checking your Bachs subscription confirmation. Listing access begins only after the verified webhook arrives.');
       const accessState=new URLSearchParams(location.search).get('access');
       if (accessState==='denied') status(t('signInError'),true);
       else if (accessState==='signin') status(t('auth'),true);
@@ -911,6 +914,37 @@
     const tokenResult=await client.auth.token();
     return (tokenResult && tokenResult.data && tokenResult.data.token) || (tokenResult && tokenResult.token) || '';
   }
+  async function refreshBillingStatus(){
+    if(!user)return;
+    const button=document.getElementById('civic-billing-manage');
+    try{
+      const bearer=await civicBearer();if(!bearer)return;
+      const response=await fetch(API+'/civic-billing',{headers:{Accept:'application/json',Authorization:'Bearer '+bearer},cache:'no-store'});
+      const body=await response.json().catch(()=>({}));
+      if(response.ok&&button)button.hidden=!body.canManage;
+    }catch(err){hideFault(err);}
+  }
+  async function runBillingAction(action){
+    if(!user){status(t('reportNeedSignIn'),true);signIn();return;}
+    try{
+      const bearer=await civicBearer();if(!bearer)throw new Error('auth');
+      const response=await fetch(API+'/civic-billing',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+bearer},body:JSON.stringify({action})});
+      const body=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(body.error||'Billing request failed.');
+      const target=action==='portal'?body.url:body.checkoutUrl;
+      const allowed=action==='portal'?/^https:\/\/portal\.bachs\.io\//.test(target||''):/^https:\/\/checkout\.bachs\.io\//.test(target||'');
+      if(!allowed)throw new Error('Bachs returned an invalid billing URL.');
+      location.assign(target);
+    }catch(err){hideFault(err);status(String(err&&err.message||'Could not open billing.'),true);}
+  }
+  function showBillingAction(message,action){
+    status(message,true);
+    const el=$('#civic-status');if(!el||!user)return;
+    const button=document.createElement('button');button.type='button';button.className='btn pri civic-billing-action';
+    button.textContent=action==='portal'?'Manage billing':'Subscribe · $2/month';
+    button.addEventListener('click',()=>runBillingAction(action));
+    el.appendChild(button);
+  }
   function renderWorkPosts(posts) {
     const out=$('#civic-work-results'); if(!out) return;
     if (!posts || !posts.length) { out.innerHTML='<p class="note">'+esc(t('workEmpty'))+'</p>'; return; }
@@ -959,7 +993,7 @@
     } catch (err) {
       hideFault(err);
       const message=String(err&&err.message||'');
-      status(message.includes('two free Civic listings')?message:(message.includes('too many work-post attempts')?message:t('saveError')),true);
+      if(message.includes('two free Civic listings'))showBillingAction(message,'subscribe');else status(message.includes('too many work-post attempts')?message:t('saveError'),true);
     }
   }
   async function applyWork(workId) {
@@ -1239,7 +1273,7 @@
     } catch (err) {
       hideFault(err);
       const message=String(err&&err.message||'');
-      status(message.includes('FREE_LISTING_LIMIT')?'You have used your two free Civic listings. A $2/month subscription is required for additional listings.':t('saveError'),true);
+      if(message.includes('FREE_LISTING_LIMIT'))showBillingAction('You have used your two free Civic listings. Subscribe for $2/month to add more.','subscribe');else status(t('saveError'),true);
     }
   }
   function bind() {
