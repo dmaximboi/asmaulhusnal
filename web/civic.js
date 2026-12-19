@@ -808,10 +808,10 @@
           (service.service_description?'<p>'+esc(service.service_description)+'</p>':'')+'</div>';
       }).join('');
       return '<article class="civic-result">'+(avatar?'<img class="civic-avatar" src="'+esc(avatar)+'" alt="">':'<div class="civic-avatar civic-avatar-empty">C</div>')+
-        '<div class="civic-result-main"><div class="civic-result-person">'+esc(item.display_name)+(item.is_verified?' · '+esc(t('verified')):'')+'</div>'+
+        '<div class="civic-result-main"><div class="civic-result-person">'+esc(item.display_name)+(item.is_verified?' <span class="civic-trust civic-trust--gold" role="img" aria-label="Gold verified badge" title="Gold verified">✓</span>':' <span class="civic-trust civic-trust--blue" role="img" aria-label="Approved listing" title="Approved">✓</span>')+'</div>'+
         '<div class="civic-result-meta">'+esc(item.neighbourhood||item.service_area||item.city||'')+(item.distance_band?' · '+esc(item.distance_band):'')+'</div>'+
         '<div class="civic-service-list">'+services+'</div>'+
-        '<div class="civic-actions">'+(phone?'<a class="btn" href="tel:'+esc(phone)+'">Call</a>':'')+(whatsapp?'<a class="btn" href="https://wa.me/'+esc(whatsapp)+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'')+(social?'<a class="btn" href="'+esc(social)+'" target="_blank" rel="noopener noreferrer">'+esc(item.social_platform||'Social')+'</a>':'')+(item.profile_id?'<button class="btn" type="button" data-civic="report" data-profile="'+esc(item.profile_id)+'">'+esc(t('report'))+'</button>':'')+'</div></div></article>';
+        '<div class="civic-actions">'+(phone?'<a class="btn" aria-label="Call" title="Call" href="tel:'+esc(phone)+'">☎</a>':'')+(whatsapp?'<a class="btn civic-social-icon" aria-label="WhatsApp" title="WhatsApp" href="https://wa.me/'+esc(whatsapp)+'" target="_blank" rel="noopener noreferrer">◉</a>':'')+(social?'<a class="btn civic-social-icon" aria-label="'+esc(item.social_platform||'Social')+'" title="'+esc(item.social_platform||'Social')+'" href="'+esc(social)+'" target="_blank" rel="noopener noreferrer">'+(item.social_platform==='Instagram'?'◎':item.social_platform==='Facebook'?'f':item.social_platform==='TikTok'?'♪':item.social_platform==='YouTube'?'▶':item.social_platform==='LinkedIn'?'in':'↗')+'</a>':'')+(item.profile_id?'<button class="btn" type="button" data-civic="rate" data-profile="'+esc(item.profile_id)+'">★ Rate</button><button class="btn" type="button" data-civic="report" data-profile="'+esc(item.profile_id)+'">'+esc(t('report'))+'</button>':'')+'</div></div></article>';
     }).join('');
   }
   function civicPinIcon(kind) {
@@ -1059,6 +1059,19 @@
       await loadModerationReports();
     } catch (err) { hideFault(err); status(t('adminError'),true); }
   }
+  async function rateListing(profileId) {
+    if (!client || !user) { status(t('reportNeedSignIn'),true); signIn(); return; }
+    const scoreRaw=window.prompt('Rate this listing from 1 to 5 stars','5');
+    if (scoreRaw===null) return;
+    const score=Number(scoreRaw);
+    if (!Number.isInteger(score)||score<1||score>5) { status('Choose a rating from 1 to 5.',true); return; }
+    const comment=window.prompt('Add a short comment (optional).','')||'';
+    try {
+      const {error}=await client.rpc('civic_rate_listing',{target_profile_id:profileId,score,note:comment.slice(0,500)});
+      if(error) throw error;
+      status('Thank you for rating this listing.');
+    } catch(err) { hideFault(err); status('Your rating could not be saved.',true); }
+  }
   async function reportListing(profileId) {
     if (!client || !user) { status(t('reportNeedSignIn'),true); return; }
     const reasonRaw=window.prompt(t('reportPrompt'),'other');
@@ -1218,6 +1231,7 @@
         reviewProfile(button.dataset.profile,button.dataset.decision,verified,note);
       }
       if(action==='report') reportListing(button.dataset.profile);
+      if(action==='rate') rateListing(button.dataset.profile);
       if(action==='report-review') reviewReport(button.dataset.report,button.dataset.decision);
     });
     el.addEventListener('submit',event=>{
