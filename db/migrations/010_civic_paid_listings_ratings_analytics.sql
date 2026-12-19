@@ -21,6 +21,23 @@ create table if not exists public.directory_work_applications (
   primary key(work_id,applicant_user_id)
 );
 
+alter table public.civic_subscriptions
+  add column if not exists provider_customer_id text,
+  add column if not exists product_id text,
+  add column if not exists cancel_at_period_end boolean not null default false,
+  add column if not exists event_created_at timestamptz;
+alter table public.civic_subscriptions drop constraint if exists civic_subscriptions_status_check;
+alter table public.civic_subscriptions add constraint civic_subscriptions_status_check
+  check(status in ('active','trialing','past_due','unpaid','canceled','cancelled','expired','incomplete','paused'));
+
+create table if not exists public.civic_bachs_webhook_events (
+  event_id text primary key,
+  event_type text not null,
+  event_created_at timestamptz not null,
+  received_at timestamptz not null default now()
+);
+revoke all on public.civic_bachs_webhook_events from public,anonymous,authenticated;
+
 create table if not exists public.civic_work_post_rate_limits (
   user_id text primary key,
   window_started_at timestamptz not null,
@@ -75,7 +92,7 @@ revoke all on public.civic_subscriptions, public.civic_listing_ratings, public.c
 create or replace function public.civic_user_has_paid_listing_access(target_user_id text)
 returns boolean language sql stable security definer set search_path=public,pg_temp as $$
   select exists(select 1 from public.civic_subscriptions s
-    where s.user_id=target_user_id and s.status='active'
+    where s.user_id=target_user_id and s.status in ('active','trialing','past_due')
       and (s.current_period_end is null or s.current_period_end > now()));
 $$;
 revoke all on function public.civic_user_has_paid_listing_access(text) from public,anonymous,authenticated;
