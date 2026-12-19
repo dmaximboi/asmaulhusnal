@@ -169,7 +169,7 @@ $$;
 revoke all on function public.civic_create_work_post(text,text,text,text,text,double precision,double precision) from public,anonymous,authenticated;
 
 create or replace function public.civic_save_social_links(target_profile_id uuid, links_payload jsonb)
-returns void language plpgsql security definer set search_path=public,pg_temp as $
+returns void language plpgsql security definer set search_path=public,pg_temp as $$
 declare owner_id text := auth.user_id(); item jsonb;
 begin
   if owner_id is null then raise exception 'Authentication required' using errcode='42501'; end if;
@@ -190,13 +190,13 @@ begin
     values(target_profile_id,item->>'platform',item->>'url');
   end loop;
 end;
-$;
+$$;
 revoke all on function public.civic_save_social_links(uuid,jsonb) from public,anonymous;
 grant execute on function public.civic_save_social_links(uuid,jsonb) to authenticated;
 
 create or replace function public.civic_my_social_links(target_profile_id uuid)
 returns table(platform text,profile_url text)
-language plpgsql stable security definer set search_path=public,pg_temp as $
+language plpgsql stable security definer set search_path=public,pg_temp as $$
 begin
   if not exists(select 1 from public.directory_profiles where id=target_profile_id and user_id=auth.user_id()) then
     raise exception 'Profile ownership required' using errcode='42501';
@@ -204,20 +204,20 @@ begin
   return query select l.platform,l.profile_url from public.civic_profile_social_links l
     where l.profile_id=target_profile_id order by l.platform;
 end;
-$;
+$$;
 revoke all on function public.civic_my_social_links(uuid) from public,anonymous;
 grant execute on function public.civic_my_social_links(uuid) to authenticated;
 
 create or replace function public.civic_public_social_links(target_profile_ids uuid[])
 returns table(profile_id uuid,platform text,profile_url text)
-language sql stable security definer set search_path=public,pg_temp as $
+language sql stable security definer set search_path=public,pg_temp as $$
   select l.profile_id,l.platform,l.profile_url
   from public.civic_profile_social_links l
   join public.directory_profiles p on p.id=l.profile_id
   where l.profile_id=any(target_profile_ids)
     and p.moderation_status='approved' and p.is_active=true
   order by l.platform;
-$;
+$$;
 revoke all on function public.civic_public_social_links(uuid[]) from public;
 grant execute on function public.civic_public_social_links(uuid[]) to anonymous,authenticated;
 
