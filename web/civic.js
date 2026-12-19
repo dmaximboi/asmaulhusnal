@@ -8,7 +8,6 @@
     return SITE + '/api';
   }
   const API = civicApiRoot();
-  const GOOGLE_WEB_CLIENT_ID = '1065021645538-smbot3si87mdf5t8bk36vhitgbrlrvon.apps.googleusercontent.com';
   const PUBLIC_CIVIC = {
     authUrl: 'https://ep-frosty-poetry-bhy1c2x8.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth',
     dataApiUrl: 'https://ep-frosty-poetry-bhy1c2x8.apirest.c-10.eu-central-1.aws.neon.tech/neondb/rest/v1',
@@ -374,13 +373,6 @@
       '<section class="card civic-admin" id="civic-admin" hidden><h3>'+esc(t('adminTitle'))+'</h3><div id="civic-admin-queue"><p class="note">'+esc(t('adminLoading'))+'</p></div><h3>'+esc(t('adminReports'))+'</h3><div id="civic-admin-reports"><p class="note">'+esc(t('adminLoading'))+'</p></div></section>' +
       '</div>';
   }
-  function makeNonce() {
-    const bytes=new Uint8Array(32);
-    (window.crypto||crypto).getRandomValues(bytes);
-    let bin='';
-    for (let i=0;i<bytes.length;i++) bin+=String.fromCharCode(bytes[i]);
-    return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  }
   async function getConfig() {
     if (config) return config;
     try {
@@ -447,12 +439,6 @@
     const user=identityUser((payload && payload.user) || (session && session.user) || null);
     return {session:session && typeof session==='object' ? session : null,user};
   }
-  function unwrapGoogleCredential(credential) {
-    if (!credential || typeof credential !== 'object') return credential;
-    if (typeof credential.idToken === 'string' && credential.idToken) return credential;
-    if (credential.value && typeof credential.value === 'object') return unwrapGoogleCredential(credential.value);
-    return credential;
-  }
   function paintAuthState() {
     const authText=$('#civic-user');
     if (authText) authText.textContent=user ? (user.name || user.email || 'Signed in') : t('auth');
@@ -469,9 +455,8 @@
     try {
       const result=await client.auth.getSession();
       const found=extractSession(result);
-      // signInWithIdToken returns only after Neon has verified the Google token
-      // and persisted a session. Keep that verified identity if a second
-      // immediate getSession read races the SDK's local session cache.
+      // Keep a just-verified identity if a second immediate getSession read
+      // races the SDK session cache after Google returns.
       user=preferredUser || found.user || null;
     } catch (err) {
       user=preferredUser || null;
@@ -508,6 +493,17 @@
         const n=$('#civic-photo-note'); if(n) n.textContent=t('noImage');
       }
       await refreshUser();
+      try {
+        const verifier=new URLSearchParams(location.search).get('neon_auth_session_verifier');
+        if (verifier) {
+          if (user) status('');
+          else {
+            try { console.error('[Civic Google sign-in] session verifier did not create a session'); } catch (_) {}
+            status(t('signInError'), true);
+          }
+          history.replaceState({},'',location.pathname+(location.hash||''));
+        }
+      } catch (err) { hideFault(err); }
       await loadMap();
       if (selectedLat!=null && selectedLon!=null && map) { map.setView([selectedLat,selectedLon],15); setPin(selectedLat,selectedLon); }
       const foundGps=await locate(false);
@@ -556,13 +552,38 @@
   }
   async function waitNativeAuth() {
     let plugin=nativePlugin('GoogleCredential');
-    if (plugin && typeof plugin.signIn==='function') return plugin;
+    if (plugin && typeof plugin.openBrowser==='function') return plugin;
     for (let i=0;i<20;i++) {
       await new Promise(resolve=>setTimeout(resolve,50));
       plugin=nativePlugin('GoogleCredential');
-      if (plugin && typeof plugin.signIn==='function') return plugin;
+      if (plugin && typeof plugin.openBrowser==='function') return plugin;
     }
     return plugin;
+  }
+  function authBase() {
+    const url=config && config.authUrl ? String(config.authUrl) : '';
+    return url.replace(/\/$/,'');
+  }
+  async function signInAndroid() {
+    const nativeAuth=await waitNativeAuth();
+    if (!nativeAuth || typeof nativeAuth.openBrowser!=='function') throw new Error('unavailable');
+    const base=authBase();
+    if (!base) throw new Error('unavailable');
+    const returnTo=SITE+'/civic-oauth-return.html';
+    const response=await fetch(base+'/sign-in/social',{
+      method:'POST',
+      credentials:'include',
+      headers:{'Content-Type':'application/json',Accept:'application/json'},
+      body:JSON.stringify({provider:'google',callbackURL:returnTo,errorCallbackURL:returnTo,disableRedirect:true})
+    });
+    let body=null;
+    try { body=await response.json(); } catch (err) { hideFault(err); }
+    if (!response.ok || !body || typeof body.url!=='string' || body.url.indexOf('/sign-in/social/init')<0) {
+      try { console.error('[Civic Google sign-in]', { status: response.status, body: body }); } catch (_) {}
+      throw new Error('signIn');
+    }
+    await nativeAuth.openBrowser({url:body.url});
+    status(t('nativeAuth'));
   }
   async function signIn() {
     try {
@@ -571,20 +592,7 @@
       const cap=window.Capacitor;
       const isNative=cap && typeof cap.isNativePlatform==='function' && cap.isNativePlatform();
       if (androidShell() || (isNative && cap.getPlatform && cap.getPlatform()==='android')) {
-        const nativeAuth=await waitNativeAuth();
-        if (!nativeAuth || typeof nativeAuth.signIn!=='function') throw new Error('unavailable');
-        const nonce=makeNonce();
-        const credential=unwrapGoogleCredential(await nativeAuth.signIn({webClientId:GOOGLE_WEB_CLIENT_ID,nonce:nonce}));
-        if (!credential || !credential.idToken) throw new Error('signIn');
-        if (!client.auth || typeof client.auth.signInWithIdToken !== 'function') throw new Error('signIn');
-        const result=await client.auth.signInWithIdToken({provider:'google',token:credential.idToken,nonce:nonce});
-        if (!result || result.error) throw (result && result.error) || new Error('Neon did not return a sign-in result.');
-        const authData=result.data || {};
-        const signedInUser=authData.user || (authData.session && authData.session.user) || null;
-        if (!signedInUser || !authData.session) throw new Error('Google returned a credential, but Neon did not establish an authenticated session.');
-        const authenticated=await refreshUser(signedInUser);
-        if (!authenticated) throw new Error('The Google session could not be restored in this app. Check the Android OAuth client configuration and trusted origins.');
-        status('');
+        await signInAndroid();
         return;
       }
       if (window.asmaDesktop && typeof window.asmaDesktop.openUrl==='function') {
@@ -606,14 +614,13 @@
       if (result && result.error) throw result.error;
     } catch (err) {
       hideFault(err);
-      try { console.error('[Civic Google sign-in diagnostic]', { name: err && err.name, code: err && err.code, message: err && err.message, stack: err && err.stack }); } catch (_) {}
-      // TEMPORARY DIAGNOSTIC: revert to status(signInStatus(err),true) after the APK error is known.
-      status(signInStatus(err) + ' [' + String((err && (err.message || err.code || err)) || '') + ']', true);
+      try { console.error('[Civic Google sign-in]', { name: err && err.name, code: err && err.code, message: err && err.message }); } catch (_) {}
+      status(signInStatus(err), true);
     }
   }
   async function signOut() {
     try { await client.auth.signOut(); user=null; profile=null; refreshUser(); status(''); }
-    catch (err) { status(t('signInError'),true); }
+    catch (err) { hideFault(err); status(t('signInError'),true); }
   }
   async function reverseGeocode(lat, lon) {
     const url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon)+'&zoom=18&addressdetails=1';

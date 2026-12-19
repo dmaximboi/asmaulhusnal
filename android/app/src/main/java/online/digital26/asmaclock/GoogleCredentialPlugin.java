@@ -125,16 +125,36 @@ public class GoogleCredentialPlugin extends Plugin {
                             return;
                         } catch (Exception retryError) {
                             Log.e(TAG, "Explicit Google sign-in fallback could not start: " + retryError.getClass().getSimpleName() + ": " + String.valueOf(retryError.getMessage()));
-                            // TEMPORARY DIAGNOSTIC: revert to call.reject(code) after the APK error is known.
-                            call.reject(code + ": " + (error != null ? error.getMessage() : "null"));
+                            call.reject(code);
                             return;
                         }
                     }
                     Log.e(TAG, "Google Credential Manager failed: " + code + " / " + (error == null ? "null" : error.getClass().getSimpleName() + ": " + error.getMessage()));
-                    // TEMPORARY DIAGNOSTIC: revert to call.reject(code) after the APK error is known.
-                    call.reject(code + ": " + (error != null ? error.getMessage() : "null"));
+                    call.reject(code);
                 }
             });
+    }
+
+    @PluginMethod
+    public void openBrowser(PluginCall call) {
+        String url = call.getString("url");
+        try {
+            Uri uri = Uri.parse(url == null ? "" : url);
+            String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
+            String path = uri.getPath() == null ? "" : uri.getPath();
+            if (!"https".equalsIgnoreCase(uri.getScheme()) || !host.endsWith(".neon.tech") || !path.contains("/sign-in/social/init")) {
+                Log.e(TAG, "Refused to open a sign-in address that is not the Neon Auth start page");
+                call.reject("failed");
+                return;
+            }
+            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(intent);
+            call.resolve();
+        } catch (Exception error) {
+            Log.e(TAG, "Google sign-in browser could not open: " + error.getClass().getSimpleName() + ": " + String.valueOf(error.getMessage()));
+            call.reject("unavailable");
+        }
     }
 
     @PluginMethod

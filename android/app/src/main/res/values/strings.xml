@@ -4,27 +4,14 @@
     <string name="title_activity_main">Asma Clock</string>
     <string name="package_name">online.digital26.asmaclock</string>
     <string name="custom_url_scheme">online.digital26.asmaclock</string>
-    <string name="alarm_test_title">Exact alarm test</string>
-    <string name="alarm_test_body">This checks whether Android can fire a notification at an exact time, which we need for the adhan. Tap the button, then leave the app or lock the phone. A notification should appear after one minute.</string>
-    <string name="alarm_test_schedule">Notify in 1 minute</string>
-    <string name="alarm_test_open_clock">Open Asma Clock</string>
-    <string name="alarm_test_status_idle">No test scheduled yet.</string>
-    <string name="alarm_test_status_set">Notification set for %1$s. You can leave the app.</string>
-    <string name="alarm_test_need_notif">Allow notifications, then tap again.</string>
-    <string name="alarm_test_need_exact">Allow exact alarms for this app, then tap again.</string>
-    <string name="alarm_channel_name">Adhan</string>
-    <string name="alarm_channel_desc">Prayer adhan and the exact-alarm test</string>
     <string name="adhan_channel_name">Adhan</string>
     <string name="adhan_channel_desc">Prayer adhan at the scheduled time</string>
     <string name="alarm_notif_title">Asma Clock</string>
-    <string name="alarm_notif_body">Exact alarm test. This notification was scheduled one minute ago.</string>
+    <string name="alarm_notif_body">Time for prayer</string>
     <string name="adhan_notif_body">Time for prayer</string>
     <string name="stop_adhan">Stop adhan</string>
     <string name="mark_salah">Prayed</string>
     <string name="mark_fast">I fasted</string>
-    <string name="alarm_test_battery">Allow alerts while idle</string>
-    <string name="alarm_test_battery_ok">Battery saving is already off for this app.</string>
-    <string name="alarm_test_battery_need">Turn off battery optimisation for Asma Clock, then return here.</string>
     <string name="fast_channel_name">Fasting reminders</string>
     <string name="fast_channel_desc">Sunnah and Ramadan fasting notices that stay in the shade until you dismiss them</string>
     <string name="share_fast">Share this fasting reminder</string>
@@ -39,4 +26,3 @@
     <string name="widget_tick_title">Asma Clock widget</string>
     <string name="widget_tick_body">The 99 Names dial is updating on the home screen.</string>
 </resources>
-

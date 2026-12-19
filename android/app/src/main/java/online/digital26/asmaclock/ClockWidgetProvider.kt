@@ -1,5 +1,6 @@
 package online.digital26.asmaclock
 
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -7,23 +8,40 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import android.widget.RemoteViews
 
 class ClockWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         paint(context, manager, ids)
-        WidgetTickService.start(context)
+        keepFresh(context)
     }
 
     override fun onEnabled(context: Context) {
-        WidgetTickService.start(context)
+        keepFresh(context)
     }
 
     override fun onDisabled(context: Context) {
         WidgetTickService.stop(context)
+        cancelAlarm(context)
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        val action = intent.action ?: ""
+        if (action == ACTION_TICK || action == Intent.ACTION_TIME_CHANGED ||
+            action == Intent.ACTION_TIMEZONE_CHANGED || action == Intent.ACTION_DATE_CHANGED
+        ) {
+            refreshAll(context)
+            return
+        }
+        super.onReceive(context, intent)
     }
 
     companion object {
+        const val ACTION_TICK = "online.digital26.asmaclock.WIDGET_TICK"
+        private const val TAG = "AsmaClockWidget"
+        private const val ALARM_CODE = 2711
+
         fun ids(ctx: Context): IntArray {
             val mgr = AppWidgetManager.getInstance(ctx)
             return mgr.getAppWidgetIds(ComponentName(ctx, ClockWidgetProvider::class.java))
@@ -33,13 +51,20 @@ class ClockWidgetProvider : AppWidgetProvider() {
             val list = ids(ctx)
             if (list.isEmpty()) {
                 WidgetTickService.stop(ctx)
+                cancelAlarm(ctx)
                 return
             }
             paint(ctx, AppWidgetManager.getInstance(ctx), list)
+            keepFresh(ctx)
+        }
+
+        fun keepFresh(ctx: Context) {
+            if (ids(ctx).isEmpty()) return
+            WidgetTickService.start(ctx)
+            scheduleAlarm(ctx)
         }
 
         fun paint(ctx: Context, manager: AppWidgetManager, ids: IntArray) {
-            val bmp = NamesDialBitmap.draw(sizePx = 360)
             val now = java.util.Calendar.getInstance()
             var h24 = false
             var lang = "en"
@@ -51,28 +76,83 @@ class ClockWidgetProvider : AppWidgetProvider() {
                     lang = o.optString("lang", "en")
                     if (lang.isEmpty()) lang = "en"
                 }
-            } catch (_: Exception) { /* keep defaults */ }
+            } catch (error: Exception) {
+                Log.e(TAG, "Widget settings could not be read: " + error.javaClass.simpleName)
+            }
             val date = WidgetCopy.dateLine(now)
             val time = WidgetCopy.timeLine(now, h24)
             val dua = WidgetDuas.pick(now)
+            val dial = drawDial()
             ids.forEach { id ->
-                val views = RemoteViews(ctx.packageName, R.layout.widget_clock)
-                views.setImageViewBitmap(R.id.widget_dial, bmp)
-                views.setTextViewText(R.id.widget_date, date)
-                views.setTextViewText(R.id.widget_digital, time)
-                views.setTextViewText(R.id.widget_daily_label, WidgetDuas.label(lang))
-                views.setTextViewText(R.id.widget_daily_ar, dua.ar)
-                views.setTextViewText(R.id.widget_daily_src, dua.src)
-                val open = Intent(ctx, MainActivity::class.java)
-                var flags = PendingIntent.FLAG_UPDATE_CURRENT
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    flags = flags or PendingIntent.FLAG_IMMUTABLE
+                try {
+                    val views = RemoteViews(ctx.packageName, R.layout.widget_clock)
+                    if (dial != null) views.setImageViewBitmap(R.id.widget_dial, dial)
+                    views.setTextViewText(R.id.widget_date, date)
+                    views.setTextViewText(R.id.widget_digital, time)
+                    views.setTextViewText(R.id.widget_daily_label, WidgetDuas.label(lang))
+                    views.setTextViewText(R.id.widget_daily_ar, dua.ar)
+                    views.setTextViewText(R.id.widget_daily_src, dua.src)
+                    val open = Intent(ctx, MainActivity::class.java)
+                    open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    var flags = PendingIntent.FLAG_UPDATE_CURRENT
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        flags = flags or PendingIntent.FLAG_IMMUTABLE
+                    }
+                    views.setOnClickPendingIntent(
+                        R.id.widget_root,
+                        PendingIntent.getActivity(ctx, 40 + id, open, flags)
+                    )
+                    manager.updateAppWidget(id, views)
+                } catch (error: Exception) {
+                    Log.e(TAG, "Widget " + id + " could not be painted: " + error.javaClass.simpleName + ": " + error.message)
                 }
-                views.setOnClickPendingIntent(
-                    R.id.widget_root,
-                    PendingIntent.getActivity(ctx, 40 + id, open, flags)
-                )
-                manager.updateAppWidget(id, views)
+            }
+        }
+
+        private fun drawDial(): android.graphics.Bitmap? {
+            return try {
+                NamesDialBitmap.draw(sizePx = 360)
+            } catch (error: Exception) {
+                Log.e(TAG, "Names dial could not be drawn: " + error.javaClass.simpleName)
+                try {
+                    NamesDialBitmap.draw(sizePx = 240)
+                } catch (retry: Exception) {
+                    Log.e(TAG, "Smaller names dial could not be drawn: " + retry.javaClass.simpleName)
+                    null
+                }
+            }
+        }
+
+        private fun alarmIntent(ctx: Context): PendingIntent {
+            val intent = Intent(ctx, ClockWidgetProvider::class.java).setAction(ACTION_TICK)
+            var flags = PendingIntent.FLAG_UPDATE_CURRENT
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                flags = flags or PendingIntent.FLAG_IMMUTABLE
+            }
+            return PendingIntent.getBroadcast(ctx, ALARM_CODE, intent, flags)
+        }
+
+        private fun scheduleAlarm(ctx: Context) {
+            try {
+                val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+                val at = System.currentTimeMillis() + 60_000L
+                val pending = alarmIntent(ctx)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+                } else {
+                    am.set(AlarmManager.RTC_WAKEUP, at, pending)
+                }
+            } catch (error: Exception) {
+                Log.e(TAG, "Widget refresh alarm could not be set: " + error.javaClass.simpleName)
+            }
+        }
+
+        private fun cancelAlarm(ctx: Context) {
+            try {
+                val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+                am.cancel(alarmIntent(ctx))
+            } catch (error: Exception) {
+                Log.e(TAG, "Widget refresh alarm could not be cancelled: " + error.javaClass.simpleName)
             }
         }
     }

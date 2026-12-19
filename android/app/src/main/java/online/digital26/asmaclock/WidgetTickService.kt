@@ -28,10 +28,15 @@ class WidgetTickService : Service() {
         super.onCreate()
         ensureChannel()
         val n = notice()
-        if (Build.VERSION.SDK_INT >= 34) {
-            startForeground(NOTIF, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-        } else {
-            startForeground(NOTIF, n)
+        try {
+            if (Build.VERSION.SDK_INT >= 34) {
+                startForeground(NOTIF, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            } else {
+                startForeground(NOTIF, n)
+            }
+        } catch (error: Exception) {
+            android.util.Log.e("AsmaClockWidget", "Widget tick service could not stay in the foreground: " + error.javaClass.simpleName)
+            stopSelf()
         }
     }
 
@@ -97,7 +102,9 @@ class WidgetTickService : Service() {
                 } else {
                     ctx.startService(i)
                 }
-            } catch (_: Exception) { }
+            } catch (error: Exception) {
+                android.util.Log.e("AsmaClockWidget", "Widget tick service could not start: " + error.javaClass.simpleName)
+            }
         }
 
         fun stop(ctx: Context) {

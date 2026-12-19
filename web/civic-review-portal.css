@@ -23,6 +23,8 @@
 .admin-queue-item textarea{display:block;width:100%;margin-top:5px;padding:10px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;resize:vertical}
 .admin-check{display:flex!important;align-items:center;gap:8px}
 .admin-check input{width:auto}
+.admin-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.admin-tabs .btn.on{background:var(--civic-lime,#dde59a);color:#171b12;border-color:transparent}
 .admin-footer{margin-top:22px;color:var(--mut);font-size:11px;line-height:1.6}
 @media(max-width:480px){.admin-wrap{padding:18px 14px 40px}.admin-card{padding:13px}.admin-header h1{font-size:28px}}
 

@@ -117,7 +117,6 @@ class AsmaAlarmsPlugin : Plugin(), SensorEventListener {
         val mgr = AppWidgetManager.getInstance(context)
         val cn = ComponentName(context, ClockWidgetProvider::class.java)
         try {
-            WidgetTickService.start(context)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && mgr.isRequestPinAppWidgetSupported) {
                 mgr.requestPinAppWidget(cn, null, null)
                 call.resolve(JSObject().put("ok", true))
@@ -415,7 +414,7 @@ class AsmaAlarmsPlugin : Plugin(), SensorEventListener {
             IslandOverlayService.start(context)
         }
         if (ClockWidgetProvider.ids(context).isNotEmpty()) {
-            WidgetTickService.start(context)
+            ClockWidgetProvider.refreshAll(context)
         }
         if (compassWanted) registerCompass()
     }

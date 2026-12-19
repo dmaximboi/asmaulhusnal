@@ -1,8 +1,8 @@
 {
-  "apkCode": 30,
-  "apkName": "1.26",
+  "apkCode": 31,
+  "apkName": "1.27",
   "apkUrl": "https://asmaulhusnal.vercel.app/#download",
   "apkFile": "https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/asma-clock.apk",
   "winFile": "https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/Asma-Island-Setup.exe",
-  "notes": "Asma Clock 1.26: salah teaching with the four schools, prophetic medicine, Civic on Vercel, and Adhan Stop and Prayed."
+  "notes": "Asma Clock 1.27: Civic logo, Civic Google sign-in on Android, a steadier home widget, and bug reports to the admin desk."
 }

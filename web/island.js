@@ -674,7 +674,7 @@ function emitIslandNotice(title, body, tag, duaId) {
     try {
       new Notification(title, {
         body: body || title,
-        icon: 'icons/icon-192.png',
+        icon: 'icons/civic-logo.jpg',
         tag: tag || 'asma-notice',
         renotify: true,
         silent: true,
@@ -705,7 +705,7 @@ function showAlert(it, at) {
     try {
       new Notification(t('timeFor') + ' ' + itemLabel(it), {
         body,
-        icon: 'icons/icon-192.png',
+        icon: 'icons/civic-logo.jpg',
         tag: 'asma-' + String(it.id || 'alert'),
         renotify: true,
         silent: true,

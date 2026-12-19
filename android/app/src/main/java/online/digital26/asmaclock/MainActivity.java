@@ -25,7 +25,10 @@ public class MainActivity extends BridgeActivity {
                     || type == WebView.HitTestResult.EMAIL_TYPE
                     || type == WebView.HitTestResult.GEO_TYPE;
             });
-            view.postDelayed(() -> deliverTaskIntent(getIntent()), 900);
+            view.postDelayed(() -> {
+                deliverTaskIntent(getIntent());
+                deliverCivicAuth(getIntent());
+            }, 900);
         }
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -57,6 +60,7 @@ public class MainActivity extends BridgeActivity {
         super.onNewIntent(intent);
         setIntent(intent);
         deliverTaskIntent(intent);
+        deliverCivicAuth(intent);
     }
 
     private void deliverTaskIntent(Intent intent) {
@@ -76,5 +80,20 @@ public class MainActivity extends BridgeActivity {
         getBridge().getWebView().evaluateJavascript(js, null);
         intent.removeExtra(AdhanPlayerService.EXTRA_SALAH);
         intent.removeExtra("fast");
+    }
+
+    private void deliverCivicAuth(Intent intent) {
+        if (intent == null || getBridge() == null || getBridge().getWebView() == null) return;
+        android.net.Uri data = intent.getData();
+        if (data == null) return;
+        if (!"online.digital26.asmaclock".equals(data.getScheme()) || !"civic-auth".equals(data.getHost())) return;
+        String verifier = data.getQueryParameter("neon_auth_session_verifier");
+        if (verifier == null || !verifier.matches("^[A-Za-z0-9._~-]{8,512}$")) {
+            android.util.Log.e("AsmaCivicAuth", "Google return did not include a usable session verifier");
+            return;
+        }
+        String url = "https://localhost/civic.html?neon_auth_session_verifier=" + android.net.Uri.encode(verifier);
+        getBridge().getWebView().loadUrl(url);
+        intent.setData(null);
     }
 }

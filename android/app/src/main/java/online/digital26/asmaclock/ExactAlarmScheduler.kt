@@ -9,7 +9,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 object ExactAlarmScheduler {
-    const val REQUEST_CODE = 2601
     const val EXTRA_WHEN = "when"
     const val EXTRA_ID = "id"
     const val EXTRA_KEY = "key"
@@ -39,18 +38,6 @@ object ExactAlarmScheduler {
             "isha" -> 105
             else -> 400000 + (id.hashCode() and 0x7fffffff) % 500000000
         }
-    }
-
-    fun scheduleInOneMinute(context: Context): Long {
-        val whenAt = System.currentTimeMillis() + 60_000L
-        val intent = Intent(context, ExactAlarmReceiver::class.java)
-            .putExtra(EXTRA_WHEN, whenAt)
-            .putExtra(EXTRA_TEST, true)
-            .putExtra(EXTRA_KEY, "test")
-            .putExtra(EXTRA_TITLE, context.getString(R.string.alarm_notif_title))
-            .putExtra(EXTRA_BODY, context.getString(R.string.alarm_notif_body))
-        setExact(context, REQUEST_CODE, whenAt, intent)
-        return whenAt
     }
 
     fun replacePrayers(context: Context, items: JSONArray) {

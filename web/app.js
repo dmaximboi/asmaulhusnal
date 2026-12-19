@@ -36,8 +36,8 @@ Object.assign(D.T.ar, { secLbl: '(الثواني)', secUp: 'الثواني', min
 
 /* ---------- state ---------- */
 const SKEY = 'asma.v1';
-const APP_BUILD = 30;
-const APP_NAME = '1.26';
+const APP_BUILD = 31;
+const APP_NAME = '1.27';
 const SITE_URL = 'https://asmaulhusnal.vercel.app/';
 const UPDATE_URLS = [
   'https://raw.githubusercontent.com/dmaximboi/asmaulhusnal/main/web/version.json',
@@ -837,8 +837,15 @@ function submitAppReport(details) {
     })
   }).then(function (res) {
     return res.json().then(function (body) {
-      if (!res.ok || !body || !body.ok) throw new Error((body && body.error) || 'report failed');
+      if (!res.ok || !body || !body.ok) {
+        const err = new Error((body && body.error) || 'report failed');
+        err.status = res.status;
+        throw err;
+      }
       return body;
+    }).catch(function (err) {
+      try { console.error('[Bug report]', { status: err && err.status, message: err && err.message }); } catch (_) {}
+      throw err;
     });
   });
 }
@@ -1140,7 +1147,7 @@ function applySalahFilter() {
 }
 function renderSalahLearn() {
   const sections = (window.AsmaSalah && window.AsmaSalah.SECTIONS) || [];
-  let s = '<div class="pagehead"><h2>' + esc(t('learnSalahTitle')) + '</h2><p>' + esc(t('learnSalahSub')) + '</p></div>';
+  let s = '<div class="pagehead"><h2>' + esc(t('learnSalahTitle')) + '</h2></div>';
   s += '<input class="search" id="salahQ" type="search" enterkeyhint="search" placeholder="' + esc(t('salahSearch')) + '" value="' + esc(salahQ) + '" autocomplete="off" autocapitalize="off" spellcheck="false">';
   s += '<p class="med-count" id="salahCount"></p>';
   s += '<div id="salahHits" hidden></div>';
@@ -1426,7 +1433,6 @@ function renderMedDetail(item) {
   }
   s += '<div class="card med-sec"><h3>' + esc(t('medSafety')) + '</h3><ul class="med-points">' + (item.safety || []).map(p => '<li>' + esc(p) + '</li>').join('') + '</ul></div>';
   s += '<div class="card med-sec"><h3>' + esc(t('medSources')) + '</h3><ul class="med-points">' + (item.sources || []).map(p => '<li>' + esc(p) + '</li>').join('') + '</ul></div>';
-  s += '<p class="note">' + esc(t('medNote')) + '</p>';
   return s;
 }
 function renderMedLearn() {
@@ -1437,7 +1443,7 @@ function renderMedLearn() {
     medId = '';
   }
   const q = foldSearch(medQ.trim());
-  let s = '<div class="pagehead"><h2>' + esc(t('learnNavMed')) + '</h2><p>' + esc(t('medNote')) + '</p></div>';
+  let s = '<div class="pagehead"><h2>' + esc(t('learnNavMed')) + '</h2></div>';
   s += '<input class="search" id="medQ" type="search" enterkeyhint="search" placeholder="' + esc(t('medSearch')) + '" value="' + esc(medQ) + '" autocomplete="off" autocapitalize="off" spellcheck="false">';
   s += '<p class="med-count" id="medCount">' + (q && items.length ? esc(nA(items.filter(it => medMatch(it, q)).length) + ' / ' + nA(items.length)) : '') + '</p>';
   s += '<div id="medList">' + medCardsHtml(items, q) + '</div>';
@@ -2115,7 +2121,7 @@ function quoteLine(q) {
 function emitNotice(title, body, tag) {
   toast(title + (body ? '. ' + body.split('\n')[0] : ''), { big: true, ms: 12000 });
   if (S.notif && 'Notification' in window && Notification.permission === 'granted') {
-    const opts = { body: body || title, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: tag || 'asma-day', renotify: true, lang: S.lang, dir: S.lang === 'ar' ? 'rtl' : 'ltr' };
+    const opts = { body: body || title, icon: 'icons/civic-logo.jpg', badge: 'icons/civic-logo.jpg', tag: tag || 'asma-day', renotify: true, lang: S.lang, dir: S.lang === 'ar' ? 'rtl' : 'ltr' };
     if (navigator.serviceWorker && navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(r => r.showNotification(title, opts)).catch(() => { try { new Notification(title, opts); } catch (e) { /* ignore */ } });
     else try { new Notification(title, opts); } catch (e) { /* ignore */ }
   }
@@ -2242,7 +2248,7 @@ function fireAlert(it, at) {
     };
   }
   if (S.notif && 'Notification' in window && Notification.permission === 'granted') {
-    const opts = { body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'asma-' + it.id, renotify: true, lang: S.lang, dir: S.lang === 'ar' ? 'rtl' : 'ltr', silent: true };
+    const opts = { body, icon: 'icons/civic-logo.jpg', badge: 'icons/civic-logo.jpg', tag: 'asma-' + it.id, renotify: true, lang: S.lang, dir: S.lang === 'ar' ? 'rtl' : 'ltr', silent: true };
     if (useAdhan && it.key && SALAH_KEYS.indexOf(it.key) >= 0) {
       opts.actions = [
         { action: 'stop-adhan', title: t('stopAdhan') },
@@ -2387,7 +2393,7 @@ function showUpd(kind, url, code, body) {
   el.innerHTML = '<p>' + esc(t('updTitle') + '. ' + body) + '</p><div class="btns">' + goBtn + '<button class="btn sm" data-act="updLater">' + esc(t('updLater')) + '</button></div>';
   el.hidden = false;
   if (S.notif && 'Notification' in window && Notification.permission === 'granted') {
-    const opts = { body: body, tag: 'asma-update', renotify: true, icon: 'icons/icon-192.png' };
+    const opts = { body: body, tag: 'asma-update', renotify: true, icon: 'icons/civic-logo.jpg' };
     if (navigator.serviceWorker && navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(r => r.showNotification(t('updTitle'), opts)).catch(() => { try { new Notification(t('updTitle'), opts); } catch (e) { /* ignore */ } });
     else try { new Notification(t('updTitle'), opts); } catch (e) { /* ignore */ }
   }
@@ -2605,7 +2611,8 @@ document.addEventListener('click', ev => {
       submitAppReport(body).then(function () {
         toast(t('reportBugSent'));
         closeSheet();
-      }).catch(function () {
+      }).catch(function (err) {
+        try { console.error('[Bug report] send failed', err && err.message); } catch (_) {}
         openHttp(issueUrl('Bug or content report', body));
         toast(t('reportBugFallback'));
       }).then(function () { btn.disabled = false; });

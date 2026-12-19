@@ -23,7 +23,7 @@ Around that clock the same app holds:
 - Three quiet word games. The Names of Allah are never game pieces. No gambling, no music, no pictures of people or animals.
 - Civic: a reviewed community directory of local skills, with approximate map pins and Google sign-in.
 - Android overlay island (sun or moon when collapsed) and a matching Windows island window.
-- Home-screen widget, 2 by 2 cells, with the Names dial and Arabic date.
+- Home-screen widget, 2 by 2 cells, with the Names dial and Arabic date. It paints as soon as it is placed, keeps a minute alarm if the live tick service cannot start, and redraws after reboot or a clock change.
 - Offline use through a versioned service worker. Settings stay in `localStorage` key `asma.v1`.
 
 Downloads: Android APK and Windows installer from GitHub Releases. The website clock also installs as a PWA from the browser menu.
@@ -34,7 +34,7 @@ Downloads: Android APK and Windows installer from GitHub Releases. The website c
 - `/docs` this documentation for readers. Vercel rewrites `/docs` to `docs.html`.
 - `/app.html` the full clock app (also opened from the landing Open in this browser control).
 - `/civic` the Civic directory. Vercel rewrites `/civic` to `civic.html`.
-- Settings inside the app: language, calculation method, location, sound, updates, About, and a bug report that posts to the Civic review workspace.
+- Settings inside the app: language, calculation method, location, sound, updates, About, and a bug report that posts over the internet to `/api/app-report`. The Civic review workspace has a Bug report tab that shows what was sent, the platform, the app build, and the time.
 
 The landing page must list shipped work. It must not use a Soon block.
 
@@ -45,6 +45,8 @@ The landing page must list shipped work. It must not use a Soon block.
 `desktop/app` is generated from `web/` by `desktop/scripts/sync-web.js`. Never edit `desktop/app` by hand.
 
 Android is Capacitor 6 wrapping `web/`, plus Kotlin for alarms, the widget, the overlay island, hardware back, and Google Credential Manager. Package id: `online.digital26.asmaclock`. WebView origin: `https://localhost`.
+
+The Civic mark at `web/icons/civic-logo.jpg` is the one app logo. The website, PWA, notifications, Android launcher, Android splash, and Windows installer all use that image. Do not add a second logo.
 
 Windows is Electron. The island is a small always-on-top window. Notifications and installer behaviour must stay working. The installer is unsigned, so SmartScreen may warn.
 
@@ -63,7 +65,7 @@ Neon Auth is Managed Better Auth. Users and sessions live in `neon_auth`. The ve
 Civic must create the client with `SupabaseAuthAdapter`. That adapter maps:
 
 - Website: `signInWithOAuth({ provider: 'google', options: { redirectTo: current page } })` onto Better Auth `/sign-in/social`. After Google, Neon sets the session cookie and writes `neon_auth.user` / `neon_auth.session`.
-- Android: Google Credential Manager (in-app account sheet, not Chrome) returns an ID token. Civic calls `signInWithIdToken({ provider: 'google', token, nonce })`. The adapter exchanges that token with Better Auth. There is no Android redirect URI for this path. The WebView must not navigate to neonauth or accounts.google.com.
+- Android: Managed Neon Auth currently ignores a Google ID token on `/sign-in/social` and returns a browser start URL instead. The adapter then reports `Failed to sign in with ID token`. The APK therefore starts Google in the phone browser. Civic posts `/sign-in/social` from the WebView so the session challenge cookie stays in the app, opens only the Neon `sign-in/social/init` address, and returns through `civic-oauth-return.html` to `online.digital26.asmaclock://civic-auth`. The WebView then loads `civic.html` with `neon_auth_session_verifier`, and `getSession()` exchanges that verifier. The WebView itself must not navigate to neonauth or accounts.google.com.
 
 If the adapter is missing, Google can show an account picker and still leave Civic as Guest. Nothing is written in the database. Search and profile RPCs run as anonymous.
 
@@ -71,7 +73,7 @@ Windows does not run Google OAuth inside Electron. It opens the production Civic
 
 ### Android Google errors
 
-If Credential Manager or Play Services never returns a token, Neon never sees a login. Typical device text is that Google is unavailable. The plugin returns short codes (`timeout`, `cancelled`, `unavailable`, `failed`). Build 1.23 temporarily appends the Play Services message so the owner can read the real failure; revert those two diagnostic lines after the APK log is captured. Do not use website OAuth inside the APK: Capacitor would open Chrome, Google would return to `https://localhost/civic`, and that page cannot load in the phone browser.
+The phone browser must return to `https://asmaulhusnal.vercel.app/civic-oauth-return.html`, not to `https://localhost/civic`. The return page sends only the session verifier back into the app. If the verifier is missing or the challenge cookie was not stored, Civic stays signed out and logs the failure.
 
 Monday and Thursday sunnah fasts each get their own Fajr and Maghrib-eve alarms for the next week. The notice reads the yawm name (Yaomul-Ithnayn for Monday), the Hijri date, then a request to fast if able and share the reminder.
 
@@ -87,7 +89,7 @@ Android OAuth client (same Google Cloud project as the Web client):
 
 Trusted origins must include `https://asmaulhusnal.vercel.app` and `https://localhost`.
 
-Do not add `http://localhost` or `https://localhost` as a Google Cloud OAuth redirect URI. Google’s redirect URI is Neon’s callback (`.../neondb/auth/callback/google`). Android does not use a browser redirect. If Google opens a neonauth hostname and then fails to load, the app was using website OAuth. The APK must exchange an ID token in place. `https://localhost` belongs on Neon Auth trusted origins only.
+Do not add `http://localhost` or `https://localhost` as a Google Cloud OAuth redirect URI. Google’s redirect URI is Neon’s callback (`.../neondb/auth/callback/google`). After Google, Neon returns to the Vercel return page, and that page opens the app. `https://localhost` belongs on Neon Auth trusted origins so the APK can start sign-in and exchange the verifier.
 
 Civic maps load OpenStreetMap tiles through `/api/map-tile` (Vercel) with a proper User-Agent. Direct OSM and Carto image URLs 403 or show an API-key tile in the APK.
 

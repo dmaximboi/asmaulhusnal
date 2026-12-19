@@ -62,7 +62,7 @@ assert.ok(islandWeb.includes("const selfTestMode = new URLSearchParams(location.
 assert.ok(desktop.includes("query: { selftest: '1' }") && desktop.includes('window.__island.testHoverExit()'), 'Windows installer smoke test must verify the pointer-exit collapse timer');
 assert.ok(islandWeb.includes('// resetting it on every outside sample (every 90 ms) prevents it ever firing.'), 'The Windows hover regression must remain documented beside the state transition');
 assert.ok(civicScript.includes('async function refreshUser(preferredUser)') && civicScript.includes('user=preferredUser || found.user || null'), 'A verified native sign-in identity must survive an immediate stale session-cache read');
-assert.ok(civicScript.includes('const signedInUser=authData.user || (authData.session && authData.session.user) || null;') && civicScript.includes('!signedInUser || !authData.session'), 'Android Civic sign-in must reject incomplete or guest-only authentication results');
+assert.ok(civicScript.includes("credentials:'include'") && civicScript.includes('neon_auth_session_verifier'), 'Android Civic sign-in must keep the Neon challenge cookie and exchange the returned session verifier');
 assert.ok(civicScript.includes('const nativePlugins=Object.create(null);') && civicScript.includes('nativePlugins[name]=cap.registerPlugin(name)'), 'Native Capacitor plugins must be registered and cached without mutating the Capacitor Plugins object');
 
 assert.ok(vercelConfig.includes('"/civic"') && vercelConfig.includes('/civic.html'), 'The public web directory must have a clean /civic route');
@@ -71,28 +71,28 @@ assert.ok(civicScript.includes("return SITE + '/civic'"), 'Civic must use the cl
 assert.ok(appSource.includes("return 'https://asmaulhusnal.vercel.app/civic'"), 'The app header must use the clean web route without breaking the Windows local Civic page');
 assert.ok(appSource.includes("return 'civic.html'") && appSource.includes("hostname === 'localhost'"), 'The APK origin https://localhost must open bundled civic.html');
 assert.ok(civicPage.includes("style-src-attr 'unsafe-inline'"), 'Civic CSP must permit its existing style attributes');
-assert.ok(civicScript.includes("signInWithIdToken({provider:'google',token:credential.idToken,nonce:nonce})"), 'Android must exchange its Google ID token directly with Neon Auth instead of relying on a browser redirect');
+assert.ok(civicScript.includes("callbackURL:returnTo") && civicScript.includes("civic-oauth-return.html") && civicScript.includes('openBrowser'), 'Android must start Neon Google sign-in in the phone browser and return through the Vercel return page');
 assert.ok(civicScript.includes('SupabaseAuthAdapter'), 'Civic Neon client must use the adapter that creates neon_auth users and sessions');
 assert.ok(civicScript.includes("options:{redirectTo:returnTo, skipBrowserRedirect:false}"), 'Browser OAuth must return to the public /civic page, not a localhost or Neon Auth URL');
-assert.ok(civicScript.includes("location.protocol==='capacitor:'") && civicScript.includes('function androidShell'), 'Native apps must not accidentally fall through to browser OAuth redirects');
+assert.ok(civicScript.includes("location.protocol==='capacitor:'") && civicScript.includes('function androidShell') && civicScript.includes('function signInAndroid'), 'Native apps must use the Android sign-in path instead of the website redirect');
 assert.ok(readFileSync(new URL('../api/_cors.js', import.meta.url), 'utf8').includes("url.origin === 'https://localhost'"), 'The Capacitor Android origin must be allowed to fetch Civic configuration');
 assert.ok(readFileSync(new URL('../capacitor.config.json', import.meta.url), 'utf8').includes('"androidScheme": "https"'), 'Android auth origin must remain https://localhost');
 assert.ok(readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/MainActivity.java', import.meta.url), 'utf8').includes('registerPlugin(GoogleCredentialPlugin.class)'), 'Android must register the native Google Credential Manager plugin');
 assert.ok(readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/GoogleCredentialPlugin.java', import.meta.url), 'utf8').includes('error.getClass().getSimpleName()'), 'Android must classify the Google Credential Manager failure without dumping the raw exception');
 assert.ok(readFileSync(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8').includes('android:launchMode="singleTask"'), 'Capacitor Android activity must preserve a single native auth activity');
 
-assert.ok(appSource.includes('const APP_BUILD = 30;'), 'Shared app update code must advance when shipping the Windows release');
+assert.ok(appSource.includes('const APP_BUILD = 31;'), 'Shared app update code must advance when shipping the Windows release');
 assert.ok(appSource.includes("const updateKind = isWindows ? 'win' : 'apk'") && appSource.includes("t('updWinBody')"), 'Windows users must receive a Windows installer update prompt, not APK instructions');
 assert.ok(contentSource.includes('updWinBody:"An updated Windows installer is available.'), 'Windows update instructions must be defined in the shared language content');
-assert.equal(releaseVersion.apkCode, 30, 'Published release metadata must match the shared app build');
-assert.ok(androidGradle.includes('versionCode 30') && androidGradle.includes('versionName "1.26"'), 'Android release metadata must match the shared app build');
+assert.equal(releaseVersion.apkCode, 31, 'Published release metadata must match the shared app build');
+assert.ok(androidGradle.includes('versionCode 31') && androidGradle.includes('versionName "1.27"'), 'Android release metadata must match the shared app build');
 assert.ok(islandAndroid.includes('s.allowContentAccess = false'), 'Android Island WebView must not load content-provider URLs');
 assert.ok(islandAndroid.includes('assetPath.startsWith("/android_asset/public/")'), 'Android Island WebView must be restricted to its bundled public asset directory');
 assert.ok(islandAndroid.includes('it == ".."'), 'Android Island WebView must reject path traversal');
 assert.ok(headers.includes("style-src-attr 'unsafe-inline'"), 'CSP must explicitly permit the app’s existing style attributes');
 assert.ok(appHtml.includes("style-src-attr 'unsafe-inline'"), 'Meta CSP must match the deployed header policy');
 assert.ok(appHtml.includes('https://api.github.com'), 'Meta CSP must allow the app’s GitHub API update check');
-assert.ok(serviceWorker.includes("const CACHE = 'asma-v100'"), 'Offline cache must be versioned');
+assert.ok(serviceWorker.includes("const CACHE = 'asma-v102'"), 'Offline cache must be versioned');
 for (const asset of ['island.html', 'island.css', 'island.js', 'android-bridge.js', 'audio/adhan-1.m4a', 'civic.html', 'civic-review-portal.js']) {
   assert.ok(serviceWorker.includes(`'${asset}'`), `Offline cache must include ${asset}`);
 }

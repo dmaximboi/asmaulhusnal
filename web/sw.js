@@ -1,5 +1,5 @@
 /* Service worker: versioned offline shell + notification display */
-const CACHE = 'asma-v100';
+const CACHE = 'asma-v102';
 const CORE_ASSETS = [
   'index.html', 'land.css', 'land.js', 'boot.js', 'docs.html', 'docs.js',
   'app.html', 'style.css', 'app.js', 'dial.js', 'core.js', 'content.js',
@@ -30,8 +30,7 @@ const OPTIONAL_ASSETS = [
   'img/med/wheat.jpg', 'img/med/zamzam.jpg',
   'fonts/amiri-arabic-400-normal.woff2', 'fonts/amiri-arabic-700-normal.woff2',
   'audio/adhan-1.m4a', 'audio/adhan-2.m4a', 'audio/adhan-3.m4a',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
-  'icons/apple-touch-icon.png', 'icons/civic-logo.jpg',
+  'icons/civic-logo.jpg',
   'img/acc-names.jpg', 'img/acc-prayer.jpg', 'img/acc-dua.jpg', 'img/acc-civic.jpg', 'img/acc-island.jpg'
 ];
 

@@ -95,17 +95,32 @@
   async function loadAppReports(){
     if(!client||!isAdmin)return;
     const out=$('admin-app-reports'); if(!out)return;
-    out.textContent='Loading app reports…';
+    out.textContent='Loading bug reports…';
     try{
       const result=await client.rpc('asma_moderation_app_reports');
       if(result.error)throw result.error;
       renderAppReports(result.data||[]);
-    }catch(error){try{console.error(error);}catch(_){ }out.textContent='Could not load app reports. Apply migration 008 on Neon if this list stays empty.';}
+    }catch(error){try{console.error('[Bug report]', error);}catch(_){ }out.textContent='Could not load bug reports.';}
   }
   function renderAppReports(items){
     const out=$('admin-app-reports'); if(!out)return;
-    if(!items.length){out.innerHTML='<p class="note">No open app reports.</p>';return;}
-    out.innerHTML=items.map(item=>'<article class="admin-queue-item" data-report="'+esc(item.report_id)+'"><h4>'+esc(item.kind||'bug')+' · '+esc(item.platform||'')+' · '+esc(item.app_name||'')+'</h4><p>'+esc(item.details||'')+'</p><p class="note">Build '+esc(item.app_build==null?'':item.app_build)+'</p><div class="admin-actions"><button class="btn" type="button" data-action="app-report-review" data-report="'+esc(item.report_id)+'" data-decision="reviewed">Mark reviewed</button><button class="btn" type="button" data-action="app-report-review" data-report="'+esc(item.report_id)+'" data-decision="dismissed">Dismiss</button></div></article>').join('');
+    if(!items.length){out.innerHTML='<p class="note">No open bug reports.</p>';return;}
+    out.innerHTML=items.map(item=>{
+      const when=item.created_at?String(item.created_at).replace('T',' ').replace(/\.\d+Z$/,' UTC'):'';
+      return '<article class="admin-queue-item" data-report="'+esc(item.report_id)+'"><h4>Bug report</h4><p><strong>What they sent</strong></p><p>'+esc(item.details||'')+'</p><p>Kind: '+esc(item.kind||'bug')+'</p><p>Platform: '+esc(item.platform||'unknown')+'</p><p>App: '+esc(item.app_name||'unknown')+'</p><p>Build: '+esc(item.app_build==null?'unknown':item.app_build)+'</p><p>Received: '+esc(when||'unknown')+'</p><p class="note">Report id: '+esc(item.report_id)+'</p><div class="admin-actions"><button class="btn" type="button" data-action="app-report-review" data-report="'+esc(item.report_id)+'" data-decision="reviewed">Mark reviewed</button><button class="btn" type="button" data-action="app-report-review" data-report="'+esc(item.report_id)+'" data-decision="dismissed">Dismiss</button></div></article>';
+    }).join('');
+  }
+  function showAdminTab(name){
+    const panes={queue:'admin-pane-queue',reports:'admin-pane-reports',bugs:'admin-pane-bugs'};
+    Object.keys(panes).forEach(key=>{
+      const pane=$(panes[key]);
+      if(pane) pane.hidden=key!==name;
+    });
+    document.querySelectorAll('[data-action="tab"]').forEach(button=>{
+      const on=button.dataset.tab===name;
+      button.classList.toggle('on', on);
+      button.setAttribute('aria-selected', on?'true':'false');
+    });
   }
   async function reviewAppReport(button){
     if(!isAdmin||!client)return;
@@ -130,6 +145,7 @@
   }
   document.addEventListener('click',event=>{
     const button=event.target.closest('[data-action]');if(!button)return;
+    if(button.dataset.action==='tab'){showAdminTab(button.dataset.tab||'queue');}
     if(button.dataset.action==='refresh'){loadQueue();loadReports();loadAppReports();}
     if(button.dataset.action==='signout'&&client){client.auth.signOut().finally(()=>location.replace(civicHome()));}
     if(button.dataset.action==='review')review(button);

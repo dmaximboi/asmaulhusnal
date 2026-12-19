@@ -69,12 +69,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (!(Test-Path $env:ASMA_SELFTEST)) { throw "Island smoke-test screenshot was not created." }
           if (!(Test-Path "$env:ASMA_SELFTEST.app.png")) { throw "Main-app smoke-test screenshot was not created." }
-      - name: Generate valid Windows icon
-        working-directory: desktop
-        shell: pwsh
-        run: |
-          python -m pip install --disable-pip-version-check --quiet Pillow
-          python scripts/create-windows-icon.py
       - name: Build installer
         working-directory: desktop
         run: npm run dist
