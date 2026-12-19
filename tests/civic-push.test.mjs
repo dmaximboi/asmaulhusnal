@@ -37,13 +37,16 @@ test('notification API authenticates users and protects scheduled dispatch', () 
   assert.match(endpoint, /verifyUser\(event,env\)/);
   assert.match(endpoint, /authHeader!=='Bearer '\+cronSecret/);
   assert.match(endpoint, /attempts<5/);
+  assert.match(endpoint, /civic_claim_push_queue\(100\)/);
+  assert.match(migration, /for update of q skip locked/);
+  assert.match(migration, /locked_at < now\(\)-interval '5 minutes'/);
   assert.match(endpoint, /code===404\|\|code===410/);
 });
 
 test('Civic exposes both notification types with a fixed 10 km radius', () => {
   assert.match(client, /id="civic-push-work"/);
   assert.match(client, /id="civic-push-services"/);
-  assert.match(client, /radiusKm:10/);
+  assert.match(endpoint, /radiusKm:10/);
   assert.match(client, /pushManager\.subscribe/);
   assert.match(client, /pushRequest\('preferences'/);
 });
