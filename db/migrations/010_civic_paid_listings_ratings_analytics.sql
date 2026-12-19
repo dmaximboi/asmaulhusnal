@@ -19,8 +19,7 @@ create table if not exists public.civic_listing_ratings (
   rating smallint not null check (rating between 1 and 5),
   comment text not null default '' check (char_length(comment) <= 500),
   created_at timestamptz not null default now(),
-  unique(profile_id, reviewer_user_id),
-  check (reviewer_user_id <> (select user_id from public.directory_profiles where id=profile_id))
+  unique(profile_id, reviewer_user_id)
 );
 create table if not exists public.civic_listing_events (
   id bigserial primary key,
