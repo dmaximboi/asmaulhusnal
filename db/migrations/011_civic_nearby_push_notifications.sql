@@ -115,3 +115,39 @@ create trigger civic_service_nearby_push after insert on public.directory_servic
 for each row execute function public.civic_queue_service_push();
 
 notify pgrst,'reload schema';
+
+-- Queue posts/services that become public after moderator approval.
+create or replace function public.civic_queue_approved_work_push()
+returns trigger language plpgsql security definer set search_path=public,pg_temp as $$
+begin
+  if old.moderation_status is distinct from 'approved' and new.moderation_status='approved' then
+    perform public.civic_queue_nearby_push(
+      'work',new.id,new.owner_user_id,new.map_latitude,new.map_longitude,new.title,new.city
+    );
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists civic_work_approved_nearby_push on public.directory_work_posts;
+create trigger civic_work_approved_nearby_push after update of moderation_status on public.directory_work_posts
+for each row execute function public.civic_queue_approved_work_push();
+
+create or replace function public.civic_queue_approved_profile_services_push()
+returns trigger language plpgsql security definer set search_path=public,pg_temp as $$
+declare service_row record;
+begin
+  if (old.moderation_status is distinct from 'approved' or old.is_active is distinct from true)
+     and new.moderation_status='approved' and new.is_active=true then
+    for service_row in select id,service_title from public.directory_services where profile_id=new.id loop
+      perform public.civic_queue_nearby_push(
+        'service',service_row.id,new.user_id,new.map_latitude,new.map_longitude,
+        coalesce(service_row.service_title,new.display_name),new.city
+      );
+    end loop;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists civic_profile_approved_services_nearby_push on public.directory_profiles;
+create trigger civic_profile_approved_services_nearby_push after update of moderation_status,is_active
+on public.directory_profiles for each row execute function public.civic_queue_approved_profile_services_push();
