@@ -55,7 +55,7 @@ async function handler(event){
     const rows=await sql`select provider_customer_id,status,current_period_end,cancel_at_period_end from public.civic_subscriptions where user_id=${String(user.sub)} limit 1`;
     const saved=rows[0]||null;
     if(event.httpMethod==='GET'){
-      const active=!!(saved&&['active','trialing','past_due'].includes(saved.status)&&(!saved.current_period_end||new Date(saved.current_period_end)>new Date()));
+      const active=!!(saved&&['active','trialing','past_due'].includes(saved.status)&&(saved.current_period_end&&new Date(saved.current_period_end)>new Date()));
       return{statusCode:200,headers,body:JSON.stringify({configured:true,active,status:saved?saved.status:'none',currentPeriodEnd:saved&&saved.current_period_end||null,cancelAtPeriodEnd:!!(saved&&saved.cancel_at_period_end),canManage:!!(saved&&saved.provider_customer_id)})};
     }
     if(input.action==='portal'){
@@ -69,7 +69,7 @@ async function handler(event){
       return{statusCode:200,headers,body:JSON.stringify({url:body.url})};
     }
     if(input.action!=='subscribe')return{statusCode:400,headers,body:JSON.stringify({error:'Unknown billing action.'})};
-    if(saved&&['active','trialing','past_due'].includes(saved.status)&&(!saved.current_period_end||new Date(saved.current_period_end)>new Date())){
+    if(saved&&['active','trialing','past_due'].includes(saved.status)&&(saved.current_period_end&&new Date(saved.current_period_end)>new Date())){
       return{statusCode:409,headers,body:JSON.stringify({error:'Your Civic subscription is already active.',code:'SUBSCRIPTION_ACTIVE'})};
     }
     const email=typeof user.email==='string'?user.email:'';
