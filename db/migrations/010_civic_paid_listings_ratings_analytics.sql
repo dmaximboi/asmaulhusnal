@@ -95,7 +95,7 @@ create or replace function public.civic_user_has_paid_listing_access(target_user
 returns boolean language sql stable security definer set search_path=public,pg_temp as $$
   select exists(select 1 from public.civic_subscriptions s
     where s.user_id=target_user_id and s.status in ('active','trialing','past_due')
-      and (s.current_period_end is null or s.current_period_end > now()));
+      and s.current_period_end > now());
 $$;
 revoke all on function public.civic_user_has_paid_listing_access(text) from public,anonymous,authenticated;
 
