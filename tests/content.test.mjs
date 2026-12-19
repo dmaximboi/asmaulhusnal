@@ -319,7 +319,7 @@ assert.ok(civicSource.includes("client.rpc('directory_search_services'"), 'Civic
 assert.ok(civicSource.includes("client.rpc('directory_save_profile'"), 'Civic profile and services must be submitted through the atomic RLS-protected RPC');
 assert.ok(civicSource.includes("client.rpc('directory_my_profile')"), 'Civic private contact fields must be fetched through the owner-only RPC');
 assert.ok(civicSource.includes('client.auth.token()'), 'ImageKit signing must use the Neon JWT endpoint, not the opaque session cookie');
-assert.ok(civicSource.includes("API + '/map-tile?z={z}&x={x}&y={y}'") && civicSource.includes('leaflet.circleMarker'), 'Civic must provide a selectable map pin on proxied OpenStreetMap tiles');
+assert.ok(civicSource.includes("API + '/map-tile?z={z}&x={x}&y={y}'") && civicSource.includes('function civicPinIcon') && civicSource.includes('leaflet.marker') && civicSource.includes('leaflet.divIcon'), 'Civic must provide selectable custom map pin icons on proxied OpenStreetMap tiles');
 assert.ok(civicSource.includes('renderResultsMap') && civicSource.includes('map_latitude'), 'Civic search must plot only the approximate public service areas');
 assert.ok(civicSource.includes('id="civic-results-map"'), 'The Civic search page must render its approximate location map container');
 assert.ok(civicSource.includes('function groupResults(items)') && civicSource.includes('grouped.get(key).services.push'), 'Civic search results must group multiple services under one person');
