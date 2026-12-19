@@ -21,6 +21,9 @@ create table if not exists public.directory_work_applications (
   created_at timestamptz not null default now(),
   primary key(work_id,applicant_user_id)
 );
+alter table public.directory_work_posts enable row level security;
+alter table public.directory_work_applications enable row level security;
+revoke all on public.directory_work_posts,public.directory_work_applications from public,anonymous,authenticated;
 
 create table if not exists public.civic_work_post_rate_limits (
   user_id text primary key,
