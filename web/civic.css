@@ -76,6 +76,16 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
 .civic-page input,.civic-page select,.civic-page textarea{background:#161410!important;border:1px solid var(--civic-line)!important;border-radius:9px!important;color:#f3eee6!important;padding:12px!important}
 .civic-page .note,.civic-page .civic-status{color:var(--civic-muted)}
 .civic-page .civic-map{height:280px;min-height:280px;border:1px solid var(--civic-line);border-radius:12px;overflow:hidden;background:#222}
+
+/* Recognisable map pins: replace anonymous yellow dots with accessible pin markers. */
+.civic-page .civic-map-pin-wrap{background:transparent!important;border:0!important}
+.civic-page .civic-map-pin{display:block;width:34px;height:44px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.42))}
+.civic-page .civic-map-pin svg{display:block;width:34px;height:44px;overflow:visible}
+.civic-page .civic-map-pin path{fill:#d4b15a;stroke:#fff1c7;stroke-width:1.35}
+.civic-page .civic-map-pin circle{fill:#17130f;stroke:#fff1c7;stroke-width:1.2}
+.civic-page .civic-map-pin--you path{fill:#3988ed;stroke:#dcecff}
+.civic-page .civic-map-pin--you circle{fill:#fff;stroke:#dcecff}
+
 .civic-page .civic-results{color:#eef0e8}
 .civic-page .civic-result{border-color:var(--civic-line)}
 .civic-queue-photo{width:72px;height:72px;object-fit:cover;border-radius:12px;display:block;margin:0 0 10px;background:#1a1612}
