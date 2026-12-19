@@ -817,7 +817,7 @@
         '<div class="civic-result-main"><div class="civic-result-person">'+esc(item.display_name)+(item.is_verified?' <span class="civic-trust civic-trust--gold" role="img" aria-label="Gold verified badge" title="Gold verified">✓</span>':' <span class="civic-trust civic-trust--blue" role="img" aria-label="Approved listing" title="Approved">✓</span>')+'</div>'+
         '<div class="civic-result-meta">'+esc(item.neighbourhood||item.service_area||item.city||'')+(item.distance_band?' · '+esc(item.distance_band):'')+'</div>'+
         '<div class="civic-service-list">'+services+'</div>'+
-        '<div class="civic-actions">'+(phone?'<a class="btn" aria-label="Call" title="Call" href="tel:'+esc(phone)+'">☎</a>':'')+(whatsapp?'<a class="btn civic-social-icon" aria-label="WhatsApp" title="WhatsApp" href="https://wa.me/'+esc(whatsapp)+'" target="_blank" rel="noopener noreferrer">◉</a>':'')+(social?'<a class="btn civic-social-icon" aria-label="'+esc(item.social_platform||'Social')+'" title="'+esc(item.social_platform||'Social')+'" href="'+esc(social)+'" target="_blank" rel="noopener noreferrer">'+(item.social_platform==='Instagram'?'◎':item.social_platform==='Facebook'?'f':item.social_platform==='TikTok'?'♪':item.social_platform==='YouTube'?'▶':item.social_platform==='LinkedIn'?'in':'↗')+'</a>':'')+(item.profile_id?'<button class="btn" type="button" data-civic="rate" data-profile="'+esc(item.profile_id)+'">★ Rate</button><button class="btn" type="button" data-civic="report" data-profile="'+esc(item.profile_id)+'">'+esc(t('report'))+'</button>':'')+'</div></div></article>';
+        '<div class="civic-actions">'+(phone?'<a class="btn" data-civic-track="contact" data-profile="'+esc(item.profile_id)+'" aria-label="Call" title="Call" href="tel:'+esc(phone)+'">☎</a>':'')+(whatsapp?'<a class="btn civic-social-icon" data-civic-track="whatsapp" data-profile="'+esc(item.profile_id)+'" aria-label="WhatsApp" title="WhatsApp" href="https://wa.me/'+esc(whatsapp)+'" target="_blank" rel="noopener noreferrer">◉</a>':'')+(social?'<a class="btn civic-social-icon" data-civic-track="social" data-profile="'+esc(item.profile_id)+'" aria-label="'+esc(item.social_platform||'Social')+'" title="'+esc(item.social_platform||'Social')+'" href="'+esc(social)+'" target="_blank" rel="noopener noreferrer">'+(item.social_platform==='Instagram'?'◎':item.social_platform==='Facebook'?'f':item.social_platform==='TikTok'?'♪':item.social_platform==='YouTube'?'▶':item.social_platform==='LinkedIn'?'in':'↗')+'</a>':'')+(item.profile_id?'<button class="btn" type="button" data-civic="rate" data-profile="'+esc(item.profile_id)+'">★ Rate</button><button class="btn" type="button" data-civic="report" data-profile="'+esc(item.profile_id)+'">'+esc(t('report'))+'</button>':'')+'</div></div></article>';
     }).join('');
   }
   function civicPinIcon(kind) {
@@ -1222,6 +1222,8 @@
     const el=root(); if(!el || el.dataset.civicBound) return;
     el.dataset.civicBound='1';
     el.addEventListener('click',event=>{
+      const tracked=event.target.closest('[data-civic-track]');
+      if(tracked && client && user) client.rpc('civic_track_listing_event',{target_profile_id:tracked.dataset.profile,kind:tracked.dataset.civicTrack}).catch(()=>{});
       const button=event.target.closest('[data-civic]'); if(!button) return;
       const action=button.dataset.civic;
       if(action==='google') signIn();
