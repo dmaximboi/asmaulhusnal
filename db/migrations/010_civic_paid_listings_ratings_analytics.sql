@@ -273,7 +273,7 @@ revoke all on function public.civic_track_listing_event(uuid,text) from public,a
 grant execute on function public.civic_track_listing_event(uuid,text) to authenticated;
 
 create or replace function public.civic_track_listing_views(target_profile_ids uuid[])
-returns void language plpgsql security definer set search_path=public,pg_temp as $
+returns void language plpgsql security definer set search_path=public,pg_temp as $$
 declare viewer text := auth.user_id();
 begin
   if viewer is null then raise exception 'Authentication required' using errcode='42501'; end if;
@@ -285,7 +285,7 @@ begin
   where p.id=any(target_profile_ids) and p.moderation_status='approved' and p.is_active
   on conflict(profile_id,actor_user_id,event_type,event_day) where actor_user_id is not null do nothing;
 end;
-$;
+$$;
 revoke all on function public.civic_track_listing_views(uuid[]) from public,anonymous;
 grant execute on function public.civic_track_listing_views(uuid[]) to authenticated;
 
