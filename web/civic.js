@@ -811,7 +811,7 @@
         const pin=leaflet.marker([Number(item.map_latitude),Number(item.map_longitude)],{icon:civicPinIcon('service'),keyboard:true,title:String(item.display_name||'Civic service')}).addTo(resultsMap);
         const titles=item.services.map(service=>esc(service.service_title)).join(', ');
         pin.bindPopup('<strong>'+esc(item.display_name)+'</strong><br>'+titles+'<br>'+esc(item.distance_band||'Approximate area'));
-        pin.on('click',()=>showMapBusinessPanel(item));
+        pin.on('click',()=>{showMapBusinessPanel(item);if(client&&user)client.rpc('civic_track_listing_event',{target_profile_id:item.profile_id,kind:'map'}).catch(()=>{});});
         resultsMarkers.push(pin);
       });
       const bounds=leaflet.latLngBounds(resultsMarkers.map(item=>item.getLatLng()));
@@ -823,6 +823,7 @@
   async function renderResults(items) {
     const out=$('#civic-results'); if(!out) return;
     const profiles=groupResults(items);
+    if(client&&user)profiles.forEach(item=>client.rpc('civic_track_listing_event',{target_profile_id:item.profile_id,kind:'view'}).catch(()=>{}));
     let socialByProfile=Object.create(null);
     if(client&&profiles.length){
       try{
