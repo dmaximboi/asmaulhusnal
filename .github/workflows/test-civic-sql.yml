@@ -98,6 +98,10 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f db/migrations/010_civic_paid_listings_ratings_analytics.sql
       - name: Exercise combined Civic listing quota and paid entitlement
         run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_paid_listings_smoke.sql
+      - name: Apply Civic nearby push notifications
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/011_civic_nearby_push_notifications.sql
+      - name: Exercise Civic nearby push notifications
+        run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_push_smoke.sql
       - name: Apply shared health endpoint rate limit
         run: psql -v ON_ERROR_STOP=1 -f db/migrations/007_health_rate_limit.sql
       - name: Exercise shared health endpoint rate limit
