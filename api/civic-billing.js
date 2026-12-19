@@ -1,5 +1,5 @@
 const { attach } = require('./_http.cjs');
-const { corsHeaders, originAllowed } = require('./_cors.js');
+const { corsHeaders } = require('./_cors.js');
 const { getCivicEnvironment } = require('./_civic-env.js');
 const { createPublicKey, verify } = require('node:crypto');
 
@@ -35,12 +35,12 @@ async function sqlClient(url){const {neon}=await import('@neondatabase/serverles
 async function handler(event){
   const headers=corsHeaders(event,{
     'Access-Control-Allow-Headers':'Content-Type, Authorization',
-    'Access-Control-Allow-Methods':'POST, OPTIONS',
+    'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
     'Cache-Control':'no-store',
     'Content-Type':'application/json; charset=utf-8'
   });
   if(event.httpMethod==='OPTIONS')return{statusCode:204,headers,body:''};
-  if(event.httpMethod!=='POST')return{statusCode:405,headers,body:JSON.stringify({error:'Method not allowed'})};
+  if(!['GET','POST'].includes(event.httpMethod))return{statusCode:405,headers,body:JSON.stringify({error:'Method not allowed'})};
   const env=getCivicEnvironment(event);
   if(!env.databaseUrl||!process.env.BACHS_API_KEY||!process.env.BACHS_CIVIC_MONTHLY_PRODUCT_ID||!apiBase()){
     return{statusCode:503,headers,body:JSON.stringify({error:'Civic billing is not configured. Set the Bachs server environment variables.'})};
@@ -48,11 +48,16 @@ async function handler(event){
   let user;
   try{user=await verifyUser(event,env);}catch(_){return{statusCode:503,headers,body:JSON.stringify({error:'Could not verify the signed-in account.'})};}
   if(!user)return{statusCode:401,headers,body:JSON.stringify({error:'Sign in to manage your Civic subscription.'})};
-  let input;try{input=JSON.parse(event.body||'{}');}catch(_){return{statusCode:400,headers,body:JSON.stringify({error:'Invalid request.'})};}
+  let input={};
+  if(event.httpMethod==='POST'){try{input=JSON.parse(event.body||'{}');}catch(_){return{statusCode:400,headers,body:JSON.stringify({error:'Invalid request.'})};}}
   try{
     const sql=await sqlClient(env.databaseUrl);
-    const rows=await sql`select provider_customer_id,status,current_period_end from public.civic_subscriptions where user_id=${String(user.sub)} limit 1`;
+    const rows=await sql`select provider_customer_id,status,current_period_end,cancel_at_period_end from public.civic_subscriptions where user_id=${String(user.sub)} limit 1`;
     const saved=rows[0]||null;
+    if(event.httpMethod==='GET'){
+      const active=!!(saved&&['active','trialing','past_due'].includes(saved.status)&&(!saved.current_period_end||new Date(saved.current_period_end)>new Date()));
+      return{statusCode:200,headers,body:JSON.stringify({configured:true,active,status:saved?saved.status:'none',currentPeriodEnd:saved&&saved.current_period_end||null,cancelAtPeriodEnd:!!(saved&&saved.cancel_at_period_end),canManage:!!(saved&&saved.provider_customer_id)})};
+    }
     if(input.action==='portal'){
       if(!saved||!saved.provider_customer_id)return{statusCode:409,headers,body:JSON.stringify({error:'No Bachs billing customer is linked to this account yet.'})};
       const response=await fetch(apiBase()+'/v1/customers/'+encodeURIComponent(saved.provider_customer_id)+'/portal-sessions',{
