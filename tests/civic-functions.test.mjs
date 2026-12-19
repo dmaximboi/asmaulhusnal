@@ -5,6 +5,16 @@ import { generateKeyPairSync, sign } from 'node:crypto';
 const require = createRequire(import.meta.url);
 const civicConfig = require('../api/civic-config.js');
 const civicUpload = require('../api/civic-image-upload.js');
+const bachsWebhook = require('../api/civic-bachs-webhook.js');
+const { createHmac } = require('node:crypto');
+const webhookBody = '{"id":"evt_test","type":"customer.subscription.created"}';
+const webhookSecret = 'test-webhook-secret';
+const webhookTimestamp = Math.floor(Date.now()/1000);
+const webhookSignature = createHmac('sha256',webhookSecret).update(String(webhookTimestamp)+'.'+webhookBody,'utf8').digest('hex');
+assert.equal(bachsWebhook.verifySignature({'x-bachs-signature-v2':`t=${webhookTimestamp},v1=${webhookSignature}`},webhookBody,webhookSecret),true,'Bachs V2 webhook signatures must verify');
+assert.equal(bachsWebhook.verifySignature({'x-bachs-signature-v2':`t=${webhookTimestamp-600},v1=${webhookSignature}`},webhookBody,webhookSecret),false,'Stale Bachs webhook deliveries must be rejected');
+assert.equal(bachsWebhook.verifySignature({'x-bachs-signature-v2':`t=${webhookTimestamp},v1=${'0'.repeat(64)}`},webhookBody,webhookSecret),false,'Invalid Bachs signatures must be rejected');
+
 
 const envKeys = [
   'NEON_AUTH_BASE_URL', 'NEON_AUTH_JWKS_URL', 'NEON_DATA_API_URL', 'DATABASE_URL',
