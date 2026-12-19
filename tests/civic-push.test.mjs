@@ -13,6 +13,7 @@ test('nearby push uses the private saved Civic location, not nonexistent public 
   assert.match(migration, /loc\.latitude/);
   assert.match(migration, /loc\.longitude/);
   assert.doesNotMatch(migration, /p\.map_latitude|p\.map_longitude/);
+  assert.doesNotMatch(migration.split('create or replace function public.civic_queue_approved_profile_services_push')[1], /new\.map_latitude|new\.map_longitude/);
 });
 
 test('only subscribed, approved, active nearby users are queued and the radius is 10 km', () => {
@@ -22,13 +23,14 @@ test('only subscribed, approved, active nearby users are queued and the radius i
   assert.match(migration, /radius_km = 10\.0/);
 });
 
-test('work and service notifications are queued after publication and use actual service columns', () => {
+test('work and service notifications are queued only after publication', () => {
   assert.match(migration, /'work',new\.id,new\.owner_user_id/);
   assert.match(migration, /'service',new\.id,owner_id/);
-  assert.match(migration, /select id,title from public\.directory_services/);
-  assert.doesNotMatch(migration, /new\.service_title|service_row\.service_title/);
+  assert.match(migration, /select id,title from public\.directory_services where profile_id=new\.id and moderation_status='approved' and is_active=true/);
+  assert.match(migration, /after insert or update of moderation_status,is_active on public\.directory_services/);
   assert.match(migration, /after update of moderation_status/);
   assert.match(migration, /after update of moderation_status,is_active/);
+  assert.doesNotMatch(migration, /new\.service_title|service_row\.service_title/);
 });
 
 test('notification API authenticates users and protects scheduled dispatch', () => {
