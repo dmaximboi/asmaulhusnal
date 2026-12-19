@@ -103,7 +103,8 @@ begin
   from public.directory_profiles p
   join public.directory_private_locations loc on loc.profile_id=p.id
   where p.id=new.profile_id
-    and p.moderation_status='approved' and p.is_active=true;
+    and p.moderation_status='approved' and p.is_active=true
+    and new.moderation_status='approved' and new.is_active=true;
   if owner_id is not null then
     perform public.civic_queue_nearby_push(
       'service',new.id,owner_id,lat,lon,
@@ -114,7 +115,7 @@ begin
 end;
 $$;
 drop trigger if exists civic_service_nearby_push on public.directory_services;
-create trigger civic_service_nearby_push after insert on public.directory_services
+create trigger civic_service_nearby_push after insert or update of moderation_status,is_active on public.directory_services
 for each row execute function public.civic_queue_service_push();
 
 notify pgrst,'reload schema';
@@ -137,13 +138,14 @@ for each row execute function public.civic_queue_approved_work_push();
 
 create or replace function public.civic_queue_approved_profile_services_push()
 returns trigger language plpgsql security definer set search_path=public,pg_temp as $$
-declare service_row record;
+declare service_row record; lat double precision; lon double precision;
 begin
   if (old.moderation_status is distinct from 'approved' or old.is_active is distinct from true)
      and new.moderation_status='approved' and new.is_active=true then
-    for service_row in select id,title from public.directory_services where profile_id=new.id loop
+    select loc.latitude,loc.longitude into lat,lon from public.directory_private_locations loc where loc.profile_id=new.id;
+    for service_row in select id,title from public.directory_services where profile_id=new.id and moderation_status='approved' and is_active=true loop
       perform public.civic_queue_nearby_push(
-        'service',service_row.id,new.user_id,new.map_latitude,new.map_longitude,
+        'service',service_row.id,new.user_id,lat,lon,
         coalesce(service_row.title,new.display_name),new.city
       );
     end loop;
