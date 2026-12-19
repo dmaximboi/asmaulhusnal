@@ -1,0 +1,117 @@
+-- Civic nearby Web Push notifications.
+-- Defaults: 10 km; work posts and service listings enabled.
+-- Apply manually to the Civic Neon database after reviewing the migration.
+
+create table if not exists public.civic_push_preferences (
+  user_id text primary key,
+  radius_km numeric(4,1) not null default 10.0 check (radius_km = 10.0),
+  work_posts_enabled boolean not null default true,
+  service_listings_enabled boolean not null default true,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.civic_push_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  user_id text not null,
+  endpoint text not null unique check (endpoint like 'https://%'),
+  subscription jsonb not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists civic_push_subscriptions_user_idx
+  on public.civic_push_subscriptions(user_id);
+
+create table if not exists public.civic_push_queue (
+  id bigserial primary key,
+  recipient_user_id text not null,
+  source_type text not null check (source_type in ('work','service')),
+  source_id uuid not null,
+  payload jsonb not null,
+  created_at timestamptz not null default now(),
+  delivered_at timestamptz,
+  attempts integer not null default 0,
+  last_error text,
+  unique(recipient_user_id,source_type,source_id)
+);
+create index if not exists civic_push_queue_pending_idx
+  on public.civic_push_queue(created_at) where delivered_at is null;
+
+alter table public.civic_push_preferences enable row level security;
+alter table public.civic_push_subscriptions enable row level security;
+alter table public.civic_push_queue enable row level security;
+revoke all on public.civic_push_preferences,public.civic_push_subscriptions,public.civic_push_queue
+  from public,anonymous,authenticated;
+
+create or replace function public.civic_queue_nearby_push(
+  listing_kind text, listing_id uuid, owner_id text, listing_lat double precision,
+  listing_lon double precision, listing_title text, listing_city text
+) returns void language plpgsql security definer set search_path=public,pg_temp as $$
+begin
+  if listing_lat is null or listing_lon is null
+     or listing_lat not between -90 and 90 or listing_lon not between -180 and 180 then
+    return;
+  end if;
+  insert into public.civic_push_queue(recipient_user_id,source_type,source_id,payload)
+  select p.user_id,listing_kind,listing_id,
+    jsonb_build_object(
+      'title',case when listing_kind='work' then 'Nearby work opportunity' else 'Nearby service listing' end,
+      'body',left(coalesce(listing_title,'A new Civic listing')||' · '||coalesce(listing_city,''),180),
+      'url','/civic',
+      'tag','civic-'||listing_kind||'-'||listing_id::text
+    )
+  from public.directory_profiles p
+  left join public.civic_push_preferences pref on pref.user_id=p.user_id
+  where p.user_id is not null and p.user_id<>owner_id
+    and p.moderation_status='approved' and p.is_active=true
+    and p.map_latitude is not null and p.map_longitude is not null
+    and (case when listing_kind='work'
+      then coalesce(pref.work_posts_enabled,true)
+      else coalesce(pref.service_listings_enabled,true) end)
+    and (6371 * 2 * asin(sqrt(
+      power(sin(radians(listing_lat-p.map_latitude)/2),2) +
+      cos(radians(p.map_latitude))*cos(radians(listing_lat))*
+      power(sin(radians(listing_lon-p.map_longitude)/2),2)
+    ))) <= 10
+  on conflict(recipient_user_id,source_type,source_id) do nothing;
+end;
+$$;
+revoke all on function public.civic_queue_nearby_push(text,uuid,text,double precision,double precision,text,text)
+  from public,anonymous,authenticated;
+
+create or replace function public.civic_queue_work_post_push()
+returns trigger language plpgsql security definer set search_path=public,pg_temp as $$
+begin
+  if new.moderation_status='approved' then
+    perform public.civic_queue_nearby_push(
+      'work',new.id,new.owner_user_id,new.map_latitude,new.map_longitude,new.title,new.city
+    );
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists civic_work_nearby_push on public.directory_work_posts;
+create trigger civic_work_nearby_push after insert on public.directory_work_posts
+for each row execute function public.civic_queue_work_post_push();
+
+create or replace function public.civic_queue_service_push()
+returns trigger language plpgsql security definer set search_path=public,pg_temp as $$
+declare owner_id text; lat double precision; lon double precision; title text; city_name text;
+begin
+  select p.user_id,p.map_latitude,p.map_longitude,p.display_name,p.city
+    into owner_id,lat,lon,title,city_name
+  from public.directory_profiles p where p.id=new.profile_id
+    and p.moderation_status='approved' and p.is_active=true;
+  if owner_id is not null then
+    perform public.civic_queue_nearby_push(
+      'service',new.id,owner_id,lat,lon,
+      coalesce(new.service_title,title,'New service'),city_name
+    );
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists civic_service_nearby_push on public.directory_services;
+create trigger civic_service_nearby_push after insert on public.directory_services
+for each row execute function public.civic_queue_service_push();
+
+notify pgrst,'reload schema';
