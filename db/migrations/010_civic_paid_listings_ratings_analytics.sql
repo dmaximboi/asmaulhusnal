@@ -137,7 +137,7 @@ create or replace function public.civic_create_work_post(
   post_city text, post_neighbourhood text, post_lat double precision, post_lon double precision
 ) returns uuid language plpgsql security definer set search_path=public,pg_temp as $$
 declare new_id uuid;
-declare current_hits integer;
+  current_hits integer;
 begin
   perform pg_advisory_xact_lock(hashtextextended(target_user_id, 19));
   insert into public.civic_work_post_rate_limits(user_id,window_started_at,hit_count)
