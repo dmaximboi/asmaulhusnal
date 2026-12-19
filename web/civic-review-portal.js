@@ -37,6 +37,7 @@
     await loadQueue();
     await loadReports();
     await loadAppReports();
+    await loadAnalytics();
   }
   function safeHttps(value){
     try{const u=new URL(value);return u.protocol==='https:'?u.href:'';}catch(_){return '';}
@@ -80,7 +81,7 @@
   function renderReports(items){
     const out=$('admin-reports'); if(!out)return;
     if(!items.length){out.innerHTML='<p class="note">No open reports.</p>';return;}
-    out.innerHTML=items.map(item=>'<article class="admin-queue-item" data-profile="'+esc(item.profile_id)+'" data-report="'+esc(item.report_id)+'"><h4>'+esc(item.display_name)+' · '+esc(item.city||'')+'</h4><p>'+esc(item.reason)+'</p><p>'+esc(item.details||'')+'</p><div class="admin-actions"><button class="btn" type="button" data-action="review" data-profile="'+esc(item.profile_id)+'" data-decision="suspended">Suspend listing</button><button class="btn" type="button" data-action="report-review" data-report="'+esc(item.report_id)+'" data-decision="dismissed">Dismiss report</button></div></article>').join('');
+    out.innerHTML=items.map(item=>'<article class="admin-queue-item" data-profile="'+esc(item.profile_id)+'" data-report="'+esc(item.report_id)+'"><h4>'+esc(item.display_name)+' · '+esc(item.city||'')+'</h4><p>'+esc(item.reason)+'</p><p>'+esc(item.details||'')+'</p><div class="admin-actions"><button class="btn" type="button" data-action="review" data-profile="'+esc(item.profile_id)+'" data-decision="suspended">Suspend listing</button><button class="btn" type="button" data-action="delete-reported" data-profile="'+esc(item.profile_id)+'">Delete listing</button><button class="btn" type="button" data-action="report-review" data-report="'+esc(item.report_id)+'" data-decision="dismissed">Dismiss report</button></div></article>').join('');
   }
   async function reviewReport(button){
     if(!isAdmin||!client)return;
@@ -110,8 +111,25 @@
       return '<article class="admin-queue-item" data-report="'+esc(item.report_id)+'"><h4>Bug report</h4><p><strong>What they sent</strong></p><p>'+esc(item.details||'')+'</p><p>Kind: '+esc(item.kind||'bug')+'</p><p>Platform: '+esc(item.platform||'unknown')+'</p><p>App: '+esc(item.app_name||'unknown')+'</p><p>Build: '+esc(item.app_build==null?'unknown':item.app_build)+'</p><p>Received: '+esc(when||'unknown')+'</p><p class="note">Report id: '+esc(item.report_id)+'</p><div class="admin-actions"><button class="btn" type="button" data-action="app-report-review" data-report="'+esc(item.report_id)+'" data-decision="reviewed">Mark reviewed</button><button class="btn" type="button" data-action="app-report-review" data-report="'+esc(item.report_id)+'" data-decision="dismissed">Dismiss</button></div></article>';
     }).join('');
   }
+  async function loadAnalytics(){
+    if(!client||!isAdmin)return;
+    const summary=$('admin-analytics-summary'),listing=$('admin-listing-analytics');
+    try{
+      const [totals,rows]=await Promise.all([client.rpc('civic_admin_analytics'),client.rpc('civic_admin_listing_analytics')]);
+      if(totals.error)throw totals.error;if(rows.error)throw rows.error;
+      const item=Array.isArray(totals.data)?totals.data[0]:totals.data;
+      if(summary)summary.innerHTML=Object.entries({'Total users':item.total_users,'Active users · 30 days':item.active_users_30d,'Pending profiles':item.pending_profiles,'Approved profiles':item.approved_profiles,'Open reports':item.open_reports,'Work posts':item.total_work_posts,'Listing events':item.total_listing_events}).map(([label,value])=>'<div class="admin-metric"><span>'+esc(label)+'</span><strong>'+esc(value==null?0:value)+'</strong></div>').join('');
+      if(listing){const data=rows.data||[];listing.innerHTML=data.length?'<div class="admin-table-wrap"><table class="admin-analytics-table"><thead><tr><th>Listing</th><th>Clicks</th><th>Views</th><th>Contacts</th><th>Rating</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+esc(x.display_name)+'</td><td>'+esc(x.clicks)+'</td><td>'+esc(x.views)+'</td><td>'+esc(x.contacts)+'</td><td>'+esc(x.average_rating==null?'—':x.average_rating)+' ('+esc(x.rating_count||0)+')</td></tr>').join('')+'</tbody></table></div>':'<p class="note">No listing activity has been recorded yet.</p>';}
+    }catch(error){try{console.error(error);}catch(_){}if(summary)summary.textContent='Analytics unavailable. Apply Civic migration 010.';if(listing)listing.textContent='Listing analytics unavailable.';}
+  }
+  async function deleteReported(button){
+    if(!client||!isAdmin||!window.confirm('Permanently delete this reported listing and its associated data?'))return;
+    button.disabled=true;
+    try{const result=await client.rpc('civic_admin_delete_reported_listing',{target_profile_id:button.dataset.profile});if(result.error)throw result.error;status('Reported listing deleted.');await loadReports();await loadQueue();await loadAnalytics();}
+    catch(error){button.disabled=false;try{console.error(error);}catch(_){}status('Could not delete this listing.',true);}
+  }
   function showAdminTab(name){
-    const panes={queue:'admin-pane-queue',reports:'admin-pane-reports',bugs:'admin-pane-bugs'};
+    const panes={queue:'admin-pane-queue',reports:'admin-pane-reports',bugs:'admin-pane-bugs',analytics:'admin-pane-analytics'};
     Object.keys(panes).forEach(key=>{
       const pane=$(panes[key]);
       if(pane) pane.hidden=key!==name;
@@ -146,9 +164,10 @@
   document.addEventListener('click',event=>{
     const button=event.target.closest('[data-action]');if(!button)return;
     if(button.dataset.action==='tab'){showAdminTab(button.dataset.tab||'queue');}
-    if(button.dataset.action==='refresh'){loadQueue();loadReports();loadAppReports();}
+    if(button.dataset.action==='refresh'){loadQueue();loadReports();loadAppReports();loadAnalytics();}
     if(button.dataset.action==='signout'&&client){client.auth.signOut().finally(()=>location.replace(civicHome()));}
     if(button.dataset.action==='review')review(button);
+    if(button.dataset.action==='delete-reported')deleteReported(button);
     if(button.dataset.action==='report-review')reviewReport(button);
     if(button.dataset.action==='app-report-review')reviewAppReport(button);
   });
