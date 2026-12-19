@@ -1,6 +1,7 @@
 -- Civic paid listing entitlement, combined quota, ratings, analytics and moderator actions.
 -- Apply after migrations 001-009. Payment activation is performed only by a verified
 -- provider webhook or trusted server-side reconciliation; clients cannot grant access.
+-- Bachs events are signature-checked, timestamp-bounded, deduplicated and ordered.
 
 create table if not exists public.directory_work_posts (
   id uuid primary key default gen_random_uuid(),
