@@ -228,15 +228,17 @@
     const p=account && account.querySelector('.civic-person');
     const out=document.getElementById('civic-signout');
     if (account) {
+      account.hidden=!!user;
       account.classList.toggle('on', !!user);
-      account.dataset.civicChrome=user ? 'profile' : 'google';
-      account.setAttribute('aria-label', user ? t('chipProfile') : t('signInGoogle'));
-      if (g) g.hidden=!!user;
-      if (p) p.hidden=!user;
+      account.dataset.civicChrome='google';
+      account.setAttribute('aria-label', t('signInGoogle'));
+      if (g) g.hidden=false;
+      if (p) p.hidden=true;
     }
     if (out) {
       out.hidden=!user;
-      out.textContent=t('signOut');
+      out.setAttribute('aria-label',t('signOut'));
+      out.setAttribute('title',t('signOut'));
     }
   }
   function setFeed(name) {
