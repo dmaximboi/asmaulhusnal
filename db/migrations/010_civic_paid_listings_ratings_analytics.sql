@@ -2,6 +2,25 @@
 -- Apply after migrations 001-009. Payment activation is performed only by a verified
 -- provider webhook or trusted server-side reconciliation; clients cannot grant access.
 
+create table if not exists public.directory_work_posts (
+  id uuid primary key default gen_random_uuid(),
+  owner_user_id text not null,
+  title text not null,
+  description text not null,
+  city text not null,
+  neighbourhood text,
+  map_latitude double precision,
+  map_longitude double precision,
+  moderation_status text not null default 'approved',
+  created_at timestamptz not null default now()
+);
+create table if not exists public.directory_work_applications (
+  work_id uuid not null references public.directory_work_posts(id) on delete cascade,
+  applicant_user_id text not null,
+  created_at timestamptz not null default now(),
+  primary key(work_id,applicant_user_id)
+);
+
 create table if not exists public.civic_subscriptions (
   user_id text primary key,
   provider text not null,
@@ -148,14 +167,21 @@ returns table(profile_id uuid,display_name text,clicks bigint,views bigint,conta
 language plpgsql stable security definer set search_path=public,pg_temp as $$
 begin
   if not public.is_directory_admin() then raise exception 'Moderator access required' using errcode='42501'; end if;
-  return query select p.id,p.display_name,
-    count(e.id),count(e.id) filter(where e.event_type='view'),
-    count(e.id) filter(where e.event_type in ('contact','whatsapp','social')),
-    round(avg(r.rating)::numeric,2),count(distinct r.id)
+  return query
+  select p.id,p.display_name,
+    coalesce(e.clicks,0),coalesce(e.views,0),coalesce(e.contacts,0),
+    r.average_rating,coalesce(r.rating_count,0)
   from public.directory_profiles p
-  left join public.civic_listing_events e on e.profile_id=p.id
-  left join public.civic_listing_ratings r on r.profile_id=p.id
-  group by p.id,p.display_name order by count(e.id) desc limit 200;
+  left join lateral (
+    select count(*) as clicks,count(*) filter(where event_type='view') as views,
+      count(*) filter(where event_type in ('contact','whatsapp','social')) as contacts
+    from public.civic_listing_events x where x.profile_id=p.id
+  ) e on true
+  left join lateral (
+    select round(avg(rating)::numeric,2) as average_rating,count(*) as rating_count
+    from public.civic_listing_ratings x where x.profile_id=p.id
+  ) r on true
+  order by coalesce(e.clicks,0) desc limit 200;
 end;
 $$;
 revoke all on function public.civic_admin_listing_analytics() from public,anonymous;
