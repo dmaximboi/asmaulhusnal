@@ -194,6 +194,20 @@ $;
 revoke all on function public.civic_save_social_links(uuid,jsonb) from public,anonymous;
 grant execute on function public.civic_save_social_links(uuid,jsonb) to authenticated;
 
+create or replace function public.civic_my_social_links(target_profile_id uuid)
+returns table(platform text,profile_url text)
+language plpgsql stable security definer set search_path=public,pg_temp as $
+begin
+  if not exists(select 1 from public.directory_profiles where id=target_profile_id and user_id=auth.user_id()) then
+    raise exception 'Profile ownership required' using errcode='42501';
+  end if;
+  return query select l.platform,l.profile_url from public.civic_profile_social_links l
+    where l.profile_id=target_profile_id order by l.platform;
+end;
+$;
+revoke all on function public.civic_my_social_links(uuid) from public,anonymous;
+grant execute on function public.civic_my_social_links(uuid) to authenticated;
+
 create or replace function public.civic_public_social_links(target_profile_ids uuid[])
 returns table(profile_id uuid,platform text,profile_url text)
 language sql stable security definer set search_path=public,pg_temp as $
