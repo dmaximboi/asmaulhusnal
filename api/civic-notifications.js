@@ -78,7 +78,7 @@ async function handler(event){
   const userId=String(user.sub);
   if(input.action==='subscribe'){
     const sub=input.subscription;
-    if(!sub||typeof sub.endpoint!=='string'||!/^https:\\/\\//.test(sub.endpoint)||!sub.keys||typeof sub.keys.p256dh!=='string'||typeof sub.keys.auth!=='string'||sub.endpoint.length>2048)return json(400,headers,{error:'Invalid push subscription.'});
+    if(!sub||typeof sub.endpoint!=='string'||!sub.endpoint.startsWith('https://')||!sub.keys||typeof sub.keys.p256dh!=='string'||typeof sub.keys.auth!=='string'||sub.endpoint.length>2048)return json(400,headers,{error:'Invalid push subscription.'});
     await sql`insert into public.civic_push_subscriptions(user_id,endpoint,subscription)
       values(${userId},${sub.endpoint},${JSON.stringify(sub)}::jsonb)
       on conflict(endpoint) do update set user_id=excluded.user_id,subscription=excluded.subscription,updated_at=now()`;
