@@ -1,5 +1,5 @@
 /* Service worker: versioned offline shell + notification display */
-const CACHE = 'asma-v103';
+const CACHE = 'asma-v104';
 const CORE_ASSETS = [
   'index.html', 'land.css', 'land.js', 'boot.js', 'docs.html', 'docs.js',
   'app.html', 'style.css', 'app.js', 'dial.js', 'core.js', 'content.js',
@@ -119,10 +119,29 @@ self.addEventListener('fetch', event => {
   })());
 });
 
+
+self.addEventListener('push', event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch { data = {}; }
+  const title = String(data.title || 'Civic nearby update').slice(0, 80);
+  const body = String(data.body || 'A new listing is available near you.').slice(0, 180);
+  const url = typeof data.url === 'string' && data.url.startsWith('/civic') ? data.url : '/civic';
+  event.waitUntil(self.registration.showNotification(title, {
+    body,
+    icon: '/icons/civic-logo.jpg',
+    badge: '/icons/civic-logo.jpg',
+    tag: String(data.tag || 'civic-nearby').slice(0, 120),
+    renotify: false,
+    data: { url }
+  }));
+});
+
 self.addEventListener('notificationclick', event => {
   event.notification.close();
   const action = event.action || '';
   const salah = event.notification.data && event.notification.data.salah;
+  const notificationUrl = event.notification.data && event.notification.data.url;
+  const civicTarget = typeof notificationUrl === 'string' && notificationUrl.startsWith('/civic') ? notificationUrl : '/civic';
   const known = /^(fajr|dhuhr|asr|maghrib|isha)$/.test(salah || '');
   event.waitUntil((async () => {
     const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
@@ -133,14 +152,15 @@ self.addEventListener('notificationclick', event => {
     if (!client && list.length) client = list[0];
     if (client && 'focus' in client) {
       await client.focus();
+      if (notificationUrl) { client.navigate(new URL(civicTarget, self.registration.scope).href); }
       if (known && (action === 'stop-adhan' || action === 'prayed')) {
         client.postMessage({ type: 'asma-adhan', action: action, salah: salah });
       }
       return;
     }
-    const page = known && (action === 'stop-adhan' || action === 'prayed')
+    const page = notificationUrl ? civicTarget : (known && (action === 'stop-adhan' || action === 'prayed')
       ? 'app.html?adhan=' + encodeURIComponent(action) + '&salah=' + encodeURIComponent(salah)
-      : 'app.html';
+      : 'app.html');
     await self.clients.openWindow(page);
   })());
 });
