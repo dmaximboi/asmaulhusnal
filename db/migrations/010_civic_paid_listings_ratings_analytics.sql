@@ -340,7 +340,7 @@ grant execute on function public.civic_admin_listing_analytics() to authenticate
 
 create or replace function public.civic_admin_work_analytics()
 returns table(work_id uuid,title text,city text,owner_email text,views bigint,applications bigint,created_at timestamptz)
-language plpgsql stable security definer set search_path=public,pg_temp as $
+language plpgsql stable security definer set search_path=public,pg_temp as $$
 begin
   if not public.is_directory_admin() then raise exception 'Moderator access required' using errcode='42501'; end if;
   return query select w.id,w.title,w.city,u.email,
@@ -351,7 +351,7 @@ begin
   left join neon_auth."user" u on u.id::text=w.owner_user_id
   order by w.created_at desc limit 200;
 end;
-$;
+$$;
 revoke all on function public.civic_admin_work_analytics() from public,anonymous;
 grant execute on function public.civic_admin_work_analytics() to authenticated;
 
