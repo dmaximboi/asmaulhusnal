@@ -147,13 +147,14 @@ async function handler(event) {
     const lat = roundPin(input.lat);
     const lon = roundPin(input.lon);
     const rows = await sql`
-      insert into public.directory_work_posts
-        (owner_user_id, title, description, city, neighbourhood, map_latitude, map_longitude)
-      values
-        (${user.sub}, ${title}, ${description}, ${city}, ${neighbourhood}, ${lat}, ${lon})
-      returning id`;
+      select public.civic_create_work_post(
+        ${user.sub}, ${title}, ${description}, ${city},
+        ${neighbourhood}, ${lat}, ${lon}
+      ) as id`;
     return { statusCode: 200, headers, body: JSON.stringify({ id: rows[0] && rows[0].id }) };
   } catch (_) {
+    const message = String(_ && _.message || '');
+    if (message.includes('FREE_LISTING_LIMIT')) return { statusCode: 402, headers, body: JSON.stringify({ error: 'You have used your two free Civic listings. Subscribe for $2/month to add more.', code: 'FREE_LISTING_LIMIT' }) };
     return { statusCode: 503, headers, body: JSON.stringify({ error: 'Work posts are temporarily unavailable.' }) };
   }
 }
