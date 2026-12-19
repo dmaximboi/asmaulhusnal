@@ -207,7 +207,7 @@ grant execute on function public.civic_admin_analytics() to authenticated;
 
 create or replace function public.civic_admin_clients()
 returns table(user_id text,email text,display_name text,service_listings bigint,work_posts bigint,member_reports bigint,last_activity timestamptz)
-language plpgsql stable security definer set search_path=public,pg_temp as $
+language plpgsql stable security definer set search_path=public,pg_temp as $$
 begin
   if not public.is_directory_admin() then raise exception 'Moderator access required' using errcode='42501'; end if;
   return query
@@ -229,7 +229,7 @@ begin
   order by greatest(p.updated_at,(select max(w.created_at) from public.directory_work_posts w where w.owner_user_id=a.uid)) desc nulls last
   limit 500;
 end;
-$;
+$$;
 revoke all on function public.civic_admin_clients() from public,anonymous;
 grant execute on function public.civic_admin_clients() to authenticated;
 
