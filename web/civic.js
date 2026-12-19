@@ -366,9 +366,13 @@
       '<label>'+esc(t('category'))+'<input name="category" required maxlength="60" placeholder="e.g. mechanic, cook, cleaning"></label>' +
       '<label>'+esc(t('description'))+'<textarea name="description" maxlength="800" rows="3"></textarea></label>' +
       '<label>'+esc(t('keywords'))+'<input name="search_terms" maxlength="300" placeholder="kitchen, cooking, catering"></label>' +
-      '<label>'+esc(t('social'))+'<select name="social_platform"><option value="">—</option><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>WhatsApp</option><option>LinkedIn</option><option>Other</option></select></label>' +
-      '<label>'+esc(t('handle'))+'<input name="social_handle" maxlength="100"></label>' +
-      '<label>'+esc(t('socialUrl'))+'<input name="social_url" type="url" maxlength="300"></label>' +
+      '<h4>Social accounts</h4><p class="note">Add at most one account for each platform. Use the full public HTTPS profile link.</p>' +
+      '<label>Instagram<input name="social_instagram" type="url" maxlength="400" placeholder="https://instagram.com/yourname"></label>' +
+      '<label>Facebook<input name="social_facebook" type="url" maxlength="400" placeholder="https://facebook.com/yourname"></label>' +
+      '<label>TikTok<input name="social_tiktok" type="url" maxlength="400" placeholder="https://tiktok.com/@yourname"></label>' +
+      '<label>YouTube<input name="social_youtube" type="url" maxlength="400" placeholder="https://youtube.com/@yourname"></label>' +
+      '<label>LinkedIn<input name="social_linkedin" type="url" maxlength="400" placeholder="https://linkedin.com/in/yourname"></label>' +
+      '<label>X<input name="social_x" type="url" maxlength="400" placeholder="https://x.com/yourname"></label>' +
       '<label>'+esc(t('photo'))+'<input id="civic-photo" type="file" accept="image/jpeg,image/png,image/webp"></label><div id="civic-photo-note" class="note">'+esc(t('photoLimit'))+'</div>' +
       '<label>'+esc(t('price'))+'<select name="price_type" id="civic-price-type"><option value="negotiable">'+esc(t('negotiable'))+'</option><option value="fixed">'+esc(t('fixed'))+'</option><option value="range">'+esc(t('range'))+'</option></select></label>' +
       '<div class="civic-price-row"><label>'+esc(t('priceMin'))+'<input name="price_min" type="number" min="0" step="0.01"></label><label>'+esc(t('priceMax'))+'<input name="price_max" type="number" min="0" step="0.01"></label></div>' +
@@ -816,12 +820,27 @@
       setTimeout(()=>resultsMap && resultsMap.invalidateSize(),100);
     } catch (err) { el.style.display='none'; }
   }
-  function renderResults(items) {
+  async function renderResults(items) {
     const out=$('#civic-results'); if(!out) return;
     const profiles=groupResults(items);
+    let socialByProfile=Object.create(null);
+    if(client&&profiles.length){
+      try{
+        const ids=[...new Set(profiles.map(item=>item.profile_id).filter(Boolean))];
+        if(ids.length){
+          const result=await client.rpc('civic_public_social_links',{target_profile_ids:ids});
+          if(!result.error)(result.data||[]).forEach(link=>{(socialByProfile[link.profile_id]||(socialByProfile[link.profile_id]=[])).push(link);});
+        }
+      }catch(err){hideFault(err);}
+    }
     if (!profiles.length) { out.innerHTML='<p class="note">'+esc(t('empty'))+'</p>'; return; }
     out.innerHTML=profiles.map(item=>{
       const social=safeLink(item.social_url);
+      const socialAccounts=socialByProfile[item.profile_id]||[];
+      const socialIcons=socialAccounts.map(link=>{
+        const icon=link.platform==='Instagram'?'◎':link.platform==='Facebook'?'f':link.platform==='TikTok'?'♪':link.platform==='YouTube'?'▶':link.platform==='LinkedIn'?'in':'𝕏';
+        return '<a class="btn civic-social-icon" data-civic-track="social" data-profile="'+esc(item.profile_id)+'" aria-label="'+esc(link.platform)+'" title="'+esc(link.platform)+'" href="'+esc(safeLink(link.profile_url))+'" target="_blank" rel="noopener noreferrer">'+icon+'</a>';
+      }).join('');
       const phone=String(item.contact_phone||'').replace(/[^+0-9]/g,'');
       const whatsapp=String(item.whatsapp_phone||'').replace(/[^0-9]/g,'');
       const avatar=safeLink(item.avatar_url);
@@ -836,7 +855,7 @@
         '<div class="civic-result-main"><div class="civic-result-person">'+esc(item.display_name)+(item.is_verified?' <span class="civic-trust civic-trust--gold" role="img" aria-label="Gold verified badge" title="Gold verified">✓</span>':' <span class="civic-trust civic-trust--blue" role="img" aria-label="Approved listing" title="Approved">✓</span>')+'</div>'+
         '<div class="civic-result-meta">'+esc(item.neighbourhood||item.service_area||item.city||'')+(item.distance_band?' · '+esc(item.distance_band):'')+'</div>'+
         '<div class="civic-service-list">'+services+'</div>'+
-        '<div class="civic-actions">'+(phone?'<a class="btn" data-civic-track="contact" data-profile="'+esc(item.profile_id)+'" aria-label="Call" title="Call" href="tel:'+esc(phone)+'">☎</a>':'')+(whatsapp?'<a class="btn civic-social-icon" data-civic-track="whatsapp" data-profile="'+esc(item.profile_id)+'" aria-label="WhatsApp" title="WhatsApp" href="https://wa.me/'+esc(whatsapp)+'" target="_blank" rel="noopener noreferrer">◉</a>':'')+(social?'<a class="btn civic-social-icon" data-civic-track="social" data-profile="'+esc(item.profile_id)+'" aria-label="'+esc(item.social_platform||'Social')+'" title="'+esc(item.social_platform||'Social')+'" href="'+esc(social)+'" target="_blank" rel="noopener noreferrer">'+(item.social_platform==='Instagram'?'◎':item.social_platform==='Facebook'?'f':item.social_platform==='TikTok'?'♪':item.social_platform==='YouTube'?'▶':item.social_platform==='LinkedIn'?'in':'↗')+'</a>':'')+(item.profile_id?'<button class="btn" type="button" data-civic="rate" data-profile="'+esc(item.profile_id)+'">★ Rate</button><button class="btn" type="button" data-civic="report" data-profile="'+esc(item.profile_id)+'">'+esc(t('report'))+'</button>':'')+'</div></div></article>';
+        '<div class="civic-actions">'+(phone?'<a class="btn" data-civic-track="contact" data-profile="'+esc(item.profile_id)+'" aria-label="Call" title="Call" href="tel:'+esc(phone)+'">☎</a>':'')+(whatsapp?'<a class="btn civic-social-icon" data-civic-track="whatsapp" data-profile="'+esc(item.profile_id)+'" aria-label="WhatsApp" title="WhatsApp" href="https://wa.me/'+esc(whatsapp)+'" target="_blank" rel="noopener noreferrer">◉</a>':'')+(socialIcons|| (social?'<a class="btn civic-social-icon" data-civic-track="social" data-profile="'+esc(item.profile_id)+'" aria-label="Social profile" title="Social profile" href="'+esc(social)+'" target="_blank" rel="noopener noreferrer">↗</a>':''))+(item.profile_id?'<button class="btn" type="button" data-civic="rate" data-profile="'+esc(item.profile_id)+'">★ Rate</button><button class="btn" type="button" data-civic="report" data-profile="'+esc(item.profile_id)+'">'+esc(t('report'))+'</button>':'')+'</div></div></article>';
     }).join('');
   }
   function civicPinIcon(kind) {
@@ -1026,7 +1045,7 @@
         search_text:query || null, viewer_lat:searchLat, viewer_lon:searchLon, limit_count:100
       });
       if (error) throw error;
-      renderResults(data || []);
+      await renderResults(data || []);
       await renderResultsMap(data || []);
     } catch (err) {
       out.innerHTML='<p class="note">'+esc(t('searchError'))+'</p>';
@@ -1221,18 +1240,14 @@
       const note=$('#civic-photo-note'); if(note) note.textContent=t('uploading');
       try { await uploadPhoto(photo); } catch (err) { hideFault(err); status(t('photoError'),true); }
     }
-    const socialPlatform=get('social_platform'), handle=get('social_handle');
-    let socialUrl=safeLink(get('social_url'));
-    if (!socialUrl && socialPlatform && handle) {
-      const h=handle.replace(/^@/,'');
-      const bases={Instagram:'https://instagram.com/',Facebook:'https://facebook.com/',TikTok:'https://tiktok.com/@',YouTube:'https://youtube.com/@',LinkedIn:'https://linkedin.com/in/'};
-      if (bases[socialPlatform]) socialUrl=bases[socialPlatform]+encodeURIComponent(h);
-    }
+    const socialInputs=[['Instagram','social_instagram'],['Facebook','social_facebook'],['TikTok','social_tiktok'],['YouTube','social_youtube'],['LinkedIn','social_linkedin'],['X','social_x']];
+    const socialLinks=socialInputs.map(([platform,key])=>({platform,url:safeLink(get(key))})).filter(item=>item.url);
+    if(socialLinks.length!==socialInputs.filter(([,key])=>get(key)).length){status('Every social account must use a valid HTTPS profile URL.',true);return;}
     const profilePayload={
       display_name, category, description:get('description'), avatar_url:imageUrl||null,
       city, neighbourhood:get('neighbourhood')||null, service_area:get('neighbourhood')||null,
-      website_url:null, social_url:socialUrl||null, social_platform:socialPlatform||null,
-      social_handle:handle||null, contact_phone, whatsapp_phone:contact_phone,
+      website_url:null, social_url:null, social_platform:null,
+      social_handle:null, contact_phone, whatsapp_phone:contact_phone,
       contact_visibility:fd.get('contact_visibility')==='public'?'public':'private'
     };
     status(t('loading'));
@@ -1266,6 +1281,8 @@
         services_payload:serviceRows
       });
       if (saveError) throw saveError;
+      const {error:socialError}=await client.rpc('civic_save_social_links',{target_profile_id:profileId,links_payload:socialLinks});
+      if(socialError)throw socialError;
       profile={...profilePayload,id:profileId};
       existingServices=serviceRows;
       status(t('saved'));
