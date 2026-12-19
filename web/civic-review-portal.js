@@ -115,11 +115,13 @@
     if(!client||!isAdmin)return;
     const summary=$('admin-analytics-summary'),listing=$('admin-listing-analytics');
     try{
-      const [totals,rows]=await Promise.all([client.rpc('civic_admin_analytics'),client.rpc('civic_admin_listing_analytics')]);
-      if(totals.error)throw totals.error;if(rows.error)throw rows.error;
+      const [totals,rows,clients]=await Promise.all([client.rpc('civic_admin_analytics'),client.rpc('civic_admin_listing_analytics'),client.rpc('civic_admin_clients')]);
+      if(totals.error)throw totals.error;if(rows.error)throw rows.error;if(clients.error)throw clients.error;
       const item=Array.isArray(totals.data)?totals.data[0]:totals.data;
       if(summary)summary.innerHTML=Object.entries({'Total users':item.total_users,'Active users · 30 days':item.active_users_30d,'Pending profiles':item.pending_profiles,'Approved profiles':item.approved_profiles,'Open reports':item.open_reports,'Work posts':item.total_work_posts,'Listing events':item.total_listing_events}).map(([label,value])=>'<div class="admin-metric"><span>'+esc(label)+'</span><strong>'+esc(value==null?0:value)+'</strong></div>').join('');
       if(listing){const data=rows.data||[];listing.innerHTML=data.length?'<div class="admin-table-wrap"><table class="admin-analytics-table"><thead><tr><th>Listing</th><th>Clicks</th><th>Views</th><th>Contacts</th><th>Rating</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+esc(x.display_name)+'</td><td>'+esc(x.clicks)+'</td><td>'+esc(x.views)+'</td><td>'+esc(x.contacts)+'</td><td>'+esc(x.average_rating==null?'—':x.average_rating)+' ('+esc(x.rating_count||0)+')</td></tr>').join('')+'</tbody></table></div>':'<p class="note">No listing activity has been recorded yet.</p>';}
+      const clientTable=$('admin-clients');
+      if(clientTable){const data=clients.data||[];clientTable.innerHTML=data.length?'<div class="admin-table-wrap"><table class="admin-analytics-table"><thead><tr><th>Email</th><th>Client</th><th>Service listings</th><th>Work posts</th><th>Reports</th><th>Last activity</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+esc(x.email||'Email unavailable')+'</td><td>'+esc(x.display_name||x.user_id)+'</td><td>'+esc(x.service_listings)+'</td><td>'+esc(x.work_posts)+'</td><td>'+esc(x.member_reports)+'</td><td>'+esc(x.last_activity?new Date(x.last_activity).toLocaleString():'—')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="note">No client accounts found.</p>';}
     }catch(error){try{console.error(error);}catch(_){}if(summary)summary.textContent='Analytics unavailable. Apply Civic migration 010.';if(listing)listing.textContent='Listing analytics unavailable.';}
   }
   async function deleteReported(button){
