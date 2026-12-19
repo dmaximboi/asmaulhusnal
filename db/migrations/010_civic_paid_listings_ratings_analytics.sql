@@ -173,8 +173,11 @@ returns void language plpgsql security definer set search_path=public,pg_temp as
 declare owner_id text := auth.user_id(); item jsonb;
 begin
   if owner_id is null then raise exception 'Authentication required' using errcode='42501'; end if;
-  if jsonb_typeof(links_payload) is distinct from 'array' or jsonb_array_length(links_payload)>6 then
-    raise exception 'Social links must be an array of at most six entries' using errcode='22023';
+  if jsonb_typeof(links_payload) is distinct from 'array' then
+    raise exception 'Social links must be an array' using errcode='22023';
+  end if;
+  if jsonb_array_length(links_payload)>6 then
+    raise exception 'A maximum of six social links is allowed' using errcode='22023';
   end if;
   if not exists(select 1 from public.directory_profiles where id=target_profile_id and user_id=owner_id) then
     raise exception 'Profile ownership required' using errcode='42501';
