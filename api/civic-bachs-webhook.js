@@ -41,6 +41,9 @@ async function handler(event){
   const subscriptionId=String(sub.subscription_id||'');
   const customerId=String(sub.customer&&sub.customer.customer_id||'');
   const productId=String(sub.product_id||'');
+  if(!process.env.BACHS_CIVIC_MONTHLY_PRODUCT_ID || productId!==process.env.BACHS_CIVIC_MONTHLY_PRODUCT_ID || !sub.metadata || sub.metadata.product!=='civic_monthly'){
+    return{statusCode:200,headers,body:JSON.stringify({received:true,ignored:true})};
+  }
   let status=String(sub.status||'');
   if(eventBody.type==='customer.subscription.deleted')status='canceled';
   const allowed=new Set(['active','trialing','past_due','unpaid','canceled','incomplete','paused']);
