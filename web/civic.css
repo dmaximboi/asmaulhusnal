@@ -130,3 +130,11 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
 .civic-profile-only .civic-chips,.civic-profile-only .civic-feed-tabs,.civic-profile-only .civic-feed,.civic-profile-only .civic-admin{display:none!important}
 .civic-profile-only .civic-register{display:block!important}
 .civic-profile-only .civic-main{padding-bottom:40px}
+
+.civic-map-fab{position:fixed;z-index:850;right:max(18px,env(safe-area-inset-right));bottom:max(20px,calc(env(safe-area-inset-bottom) + 14px));width:54px;height:54px;border:1px solid #f2d88f;border-radius:50%;background:#d4b15a;color:#17130f;box-shadow:0 8px 26px rgba(0,0,0,.38);display:grid;place-items:center;cursor:pointer}
+.civic-map-fab svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.civic-map-business-panel{position:fixed;z-index:900;right:18px;bottom:88px;width:min(340px,calc(100vw - 36px));padding:20px 46px 18px 18px;border:1px solid rgba(212,177,90,.5);border-radius:16px;background:#211c17;color:#f3eee6;box-shadow:0 14px 44px rgba(0,0,0,.48)}
+.civic-map-business-panel[hidden]{display:none}
+.civic-map-business-panel h3{margin:0 0 8px;font-size:16px}.civic-map-business-panel p{margin:6px 0;color:#bcb3a6;font-size:13px;line-height:1.5}
+.civic-map-panel-close{position:absolute;right:10px;top:8px;width:32px;height:32px;border:0;border-radius:50%;background:#332a20;color:#fff;font-size:23px;cursor:pointer}
+@media(min-width:900px){.civic-map-business-panel{right:max(28px,calc((100vw - 720px)/2));bottom:100px}}
