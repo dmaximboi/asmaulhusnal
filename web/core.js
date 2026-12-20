@@ -127,10 +127,10 @@ function hijriArith(y, m, d) {
   return { y: 30 * n + j - 30, m: mo, d: da };
 }
 /* date: any Date. adjDays shifts the civil day first. Uses the local civil Y/M/D. */
-function hijri(date, adjDays) {
+function hijri(date, adjDays, calendarMode) {
   initHijri();
   const base = new Date(date.getFullYear(), date.getMonth(), date.getDate() + (adjDays || 0), 12);
-  if (hMode === 'intl') {
+  if (hMode === 'intl' && calendarMode !== 'arith') {
     const o = {};
     hFmt.formatToParts(base).forEach(p => { o[p.type] = p.value; });
     const y = parseInt(o.year, 10), m = parseInt(o.month, 10), d = parseInt(o.day, 10);
