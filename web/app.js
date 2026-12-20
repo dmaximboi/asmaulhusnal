@@ -1574,6 +1574,8 @@ function renderSettings() {
   s += '<div class="set"><div class="st">' + esc(t('setLocation')) + '</div>' +
     '<div class="r"><span>' + esc(S.loc.name) + '<small>' + nA(S.loc.lat.toFixed(3)) + ', ' + nA(S.loc.lng.toFixed(3)) + '</small></span><button class="btn sm" data-act="locUpdate">' + esc(t('locUpdate')) + '</button></div>' +
     '<div class="r"><span>' + esc(t('locManual')) + '</span>' + select('city', curCity, cityOpts) + '</div>' +
+    '<div class="r"><span>' + esc(t('locSearchLabel')) + '</span></div>' +
+    '<div class="field"><input type="search" id="locSearch" maxlength="120" placeholder="' + esc(t('locSearchPlaceholder')) + '"><button class="btn sm" type="button" data-act="locSearch">' + esc(t('locSearchButton')) + '</button></div>' +
     '<label class="field"><span>' + esc(t('latLbl')) + '</span><input type="number" id="locLat" step="0.0001" min="-90" max="90" value="' + S.loc.lat + '"></label>' +
     '<label class="field"><span>' + esc(t('lngLbl')) + '</span><input type="number" id="locLng" step="0.0001" min="-180" max="180" value="' + S.loc.lng + '"></label>' +
     '<label class="field"><span>' + esc(t('locName')) + '</span><input type="text" id="locName" maxlength="60" value="' + esc(S.loc.auto ? '' : S.loc.name) + '"></label>' +
@@ -2307,6 +2309,29 @@ async function resolveLocationTimeZone(lat, lng) {
   timezoneCache.set(key, zone);
   return zone;
 }
+async function searchGlobalLocation() {
+  const input=$('#locSearch');
+  const query=String(input&&input.value||'').trim();
+  if(query.length<2){toast(t('locSearchPlaceholder'));return;}
+  try {
+    const url='https://photon.komoot.io/api/?q='+encodeURIComponent(query)+'&limit=1&lang=en';
+    const response=await fetch(url,{headers:{Accept:'application/json'}});
+    if(!response.ok) throw new Error('Location search failed');
+    const body=await response.json();
+    const feature=body&&body.features&&body.features[0];
+    const coords=feature&&feature.geometry&&feature.geometry.coordinates;
+    if(!coords||coords.length<2) throw new Error('No matching place');
+    const props=feature.properties||{};
+    const lat=Number(coords[1]),lng=Number(coords[0]);
+    if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat > 90||lng < -180||lng > 180) throw new Error('Invalid coordinates');
+    const timeZone=await resolveLocationTimeZone(lat,lng);
+    const name=[props.name,props.city||props.town||props.village,props.state,props.country].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ')||query;
+    S.loc={auto:false,lat,lng,name,timeZone}; S.fresh=false;
+    invalidate();save();renderAll(true);syncAndroidAlarms();
+    toast(t('locOk')+': '+name);
+    if(!$('#sheet').hidden)renderSettings();
+  } catch(error) { toast(t('locFail')+' — '+String(error&&error.message||'')); }
+}
 async function applyCustomLocation() {
   const lat = parseFloat($('#locLat') && $('#locLat').value);
   const lng = parseFloat($('#locLng') && $('#locLng').value);
@@ -2654,6 +2679,7 @@ document.addEventListener('click', ev => {
     }
     case 'locUpdate': refreshLocation(true).then(() => { if (!$('#sheet').hidden) renderSettings(); }); break;
     case 'locApply': applyCustomLocation(); break;
+    case 'locSearch': searchGlobalLocation(); break;
     case 'soundTest': {
       unlockAudio();
       if (S.sound === 'off') { toast(t('soundOff')); break; }
