@@ -105,7 +105,7 @@ async function handler(event) {
     if (event.httpMethod === 'GET') {
       const rows = await sql`
         select w.id, w.title, w.description, w.city, w.neighbourhood, w.map_latitude, w.map_longitude, w.created_at,
-          p.display_name, p.avatar_url,
+          p.display_name, p.avatar_url, p.is_verified,
           case when p.contact_visibility='public' and p.moderation_status='approved' and p.is_active=true then p.contact_phone else null end as contact_phone,
           case when p.contact_visibility='public' and p.moderation_status='approved' and p.is_active=true then p.whatsapp_phone else null end as whatsapp_phone,
           (select count(*) from public.civic_work_post_events e where e.work_id=w.id and e.event_type='view') as views,
