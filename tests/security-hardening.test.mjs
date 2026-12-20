@@ -81,11 +81,11 @@ assert.ok(readFileSync(new URL('../android/app/src/main/java/online/digital26/as
 assert.ok(readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/GoogleCredentialPlugin.java', import.meta.url), 'utf8').includes('error.getClass().getSimpleName()'), 'Android must classify the Google Credential Manager failure without dumping the raw exception');
 assert.ok(readFileSync(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8').includes('android:launchMode="singleTask"'), 'Capacitor Android activity must preserve a single native auth activity');
 
-assert.ok(appSource.includes('const APP_BUILD = 33;'), 'Shared app update code must advance when shipping the Windows release');
+assert.ok(appSource.includes('const APP_BUILD = 34;'), 'Shared app update code must advance when shipping the Windows release');
 assert.ok(appSource.includes("const updateKind = isWindows ? 'win' : 'apk'") && appSource.includes("t('updWinBody')"), 'Windows users must receive a Windows installer update prompt, not APK instructions');
 assert.ok(contentSource.includes('updWinBody:"An updated Windows installer is available.'), 'Windows update instructions must be defined in the shared language content');
-assert.equal(releaseVersion.apkCode, 33, 'Published release metadata must match the shared app build');
-assert.ok(androidGradle.includes('versionCode 33') && androidGradle.includes('versionName "1.29"'), 'Android release metadata must match the shared app build');
+assert.equal(releaseVersion.apkCode, 34, 'Published release metadata must match the shared app build');
+assert.ok(androidGradle.includes('versionCode 34') && androidGradle.includes('versionName "1.30"'), 'Android release metadata must match the shared app build');
 assert.ok(readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/AsmaWebViewClient.java', import.meta.url), 'utf8').includes('openExternally') && readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/AsmaAlarmsPlugin.kt', import.meta.url), 'utf8').includes('fun openUrl'), 'Android must open the GitHub APK download in the phone browser');
 assert.ok(islandAndroid.includes('s.allowContentAccess = false'), 'Android Island WebView must not load content-provider URLs');
 assert.ok(islandAndroid.includes('assetPath.startsWith("/android_asset/public/")'), 'Android Island WebView must be restricted to its bundled public asset directory');
