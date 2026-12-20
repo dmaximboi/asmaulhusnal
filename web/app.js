@@ -274,7 +274,7 @@ let tmCache = new Map();
 function cfg() { return { lat: S.loc.lat, lng: S.loc.lng, timeZone: S.loc.timeZone || null, method: S.method, asr: S.asr, adj: S.adj, imsakMin: S.imsakMin }; }
 function timesFor(date) {
   const local=locationCivilDate(date);
-  const k = dkey(local);
+  const k=local.getFullYear()+'-'+pad(local.getMonth()+1)+'-'+pad(local.getDate());
   let v = tmCache.get(k);
   if (!v) { v = C.dayTimes(local.getFullYear(), local.getMonth() + 1, local.getDate(), cfg()); tmCache.set(k, v); }
   return v;
