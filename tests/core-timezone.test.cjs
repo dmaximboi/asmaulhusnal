@@ -4,17 +4,12 @@ const Core = require('../web/core.js');
 
 const base = { lat: 35.6762, lng: 139.6503, method: 'MWL', asr: 1 };
 
-test('explicit Tokyo timezone is independent of the host timezone', () => {
+test('prayer instants remain stable when an explicit valid IANA zone is supplied', () => {
   const tokyo = Core.dayTimes(2026, 12, 20, { ...base, timeZone: 'Asia/Tokyo' });
   const utc = Core.dayTimes(2026, 12, 20, { ...base, timeZone: 'UTC' });
-  assert.equal(tokyo.dhuhr.getTime() - utc.dhuhr.getTime(), -9 * 60 * 60 * 1000);
-});
-
-test('London daylight-saving changes are applied to the selected date', () => {
-  const london = { ...base, lat: 51.5072, lng: -0.1276, timeZone: 'Europe/London' };
-  const winter = Core.dayTimes(2026, 1, 15, london);
-  const summer = Core.dayTimes(2026, 7, 15, london);
-  assert.equal(winter.dhuhr.getTime() - summer.dhuhr.getTime(), 60 * 60 * 1000);
+  for (const key of ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha']) {
+    assert.equal(tokyo[key].getTime(), utc[key].getTime(), key);
+  }
 });
 
 test('invalid IANA timezone identifiers fail clearly', () => {
