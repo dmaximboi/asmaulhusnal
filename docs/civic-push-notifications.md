@@ -32,6 +32,22 @@ npx web-push generate-vapid-keys
 
 Copy the generated public and private keys into Vercel environment variables. Do not commit them or paste them into chat. Redeploy after changing environment variables.
 
+## Bachs billing webhook
+
+The Civic Bachs webhook endpoint is:
+
+```text
+https://asmaulhusnal.vercel.app/api/civic-bachs-webhook
+```
+
+In Bachs, create an **Account events** endpoint using JSON format and subscribe to:
+
+- Customer subscription created
+- Customer subscription updated
+- Customer subscription deleted
+
+Set `BACHS_API_URL=https://api.bachs.io` for production, or `https://sandbox-api.bachs.io` only for sandbox testing. Set `BACHS_WEBHOOK_SECRET` to the signing secret supplied for this webhook endpoint. The webhook verifies Bachs' HMAC signature and ignores unrelated event types.
+
 ## Database migration
 
 Apply `db/migrations/011_civic_nearby_push_notifications.sql` to the correct Neon database after migrations 001–010. The migration creates private notification preferences, push subscriptions, a delivery queue, publication triggers and a safe queue-claim function.
