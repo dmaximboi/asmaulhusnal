@@ -52,32 +52,32 @@ async function handler(event,dependencies={}){
     try{
       const sql=dependencies.sql||await sqlClient(env.databaseUrl);
       const status=eventBody.type==='invoice.paid'?'active':'past_due';
-      const result=await sql\`
+      const result=await sql`
         with target as materialized (
           select s.user_id from public.civic_subscriptions s
-          where s.provider='bachs' and s.provider_subscription_id=\${subscriptionId}
-            and s.product_id=\${process.env.BACHS_CIVIC_MONTHLY_PRODUCT_ID} and s.status<>'canceled'
+          where s.provider='bachs' and s.provider_subscription_id=${subscriptionId}
+            and s.product_id=${process.env.BACHS_CIVIC_MONTHLY_PRODUCT_ID} and s.status<>'canceled'
           for update
         ), accepted_event as (
           insert into public.civic_bachs_webhook_events(event_id,event_type,event_created_at)
-          select \${String(eventBody.id)},\${String(eventBody.type)},\${createdAt.toISOString()}
+          select ${String(eventBody.id)},${String(eventBody.type)},${createdAt.toISOString()}
           where exists(select 1 from target)
           on conflict(event_id) do nothing returning event_id
         ), updated as (
           update public.civic_subscriptions s
-          set status=\${status},
-              current_period_start=case when \${status}='active' then \${invoice.period_start||null} else s.current_period_start end,
-              current_period_end=case when \${status}='active' then \${invoice.period_end} else s.current_period_end end,
-              past_due_since=case when \${status}='past_due' then coalesce(s.past_due_since,\${createdAt.toISOString()}) else null end,
-              event_created_at=\${createdAt.toISOString()},updated_at=now()
+          set status=${status},
+              current_period_start=case when ${status}='active' then ${invoice.period_start||null} else s.current_period_start end,
+              current_period_end=case when ${status}='active' then ${invoice.period_end} else s.current_period_end end,
+              past_due_since=case when ${status}='past_due' then coalesce(s.past_due_since,${createdAt.toISOString()}) else null end,
+              event_created_at=${createdAt.toISOString()},updated_at=now()
           from target,accepted_event
-          where s.user_id=target.user_id and (s.event_created_at is null or \${createdAt.toISOString()}>=s.event_created_at)
+          where s.user_id=target.user_id and (s.event_created_at is null or ${createdAt.toISOString()}>=s.event_created_at)
           returning s.user_id
         )
         select exists(select 1 from target) as subscription_found,
                exists(select 1 from accepted_event) as event_accepted,
                exists(select 1 from updated) as updated
-      \`;
+      `;
       const state=result[0]||{};
       if(!state.subscription_found)return{statusCode:503,headers,body:JSON.stringify({error:'The subscription is not linked yet; Bachs should retry this event.'})};
       return{statusCode:200,headers,body:JSON.stringify({received:true,updated:state.updated===true,duplicate:state.event_accepted!==true})};
