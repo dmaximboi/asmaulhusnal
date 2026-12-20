@@ -2711,30 +2711,108 @@ document.addEventListener('keydown', ev => {
 
 const TABS = ['clock', 'prayer', 'calendar', 'routine', 'duas', 'learn', 'games'];
 let swipeX = 0, swipeY = 0, swipeOn = false;
+let swipeDirection = 0, swipeTarget = '', swipeCurrent = null, swipeIncoming = null, swipeMain = null, swipeWidth = 0, swipeSettling = false;
 function swipeBlocked(el) {
-  if (!$('#sheet').hidden) return true;
+  if (!$('#sheet').hidden || swipeSettling) return true;
   if ($('#duaSide') && $('#duaSide').classList.contains('on')) return true;
   return !!(el && el.closest && el.closest('input, textarea, select, .nav, .sheet, .dua-side, .dua-mask, .acc-track, .acc-head, .acc-nav, .dict-letters, .dict-index, #v-games, .game-ring, .game-grid, .game-bank, .civic-map, .leaflet-container'));
 }
+function clearSwipeStage(commit) {
+  const target = swipeTarget;
+  [swipeCurrent, swipeIncoming].forEach(el => {
+    if (!el) return;
+    el.classList.remove('swipe-current', 'swipe-next');
+    el.style.position = '';
+    el.style.inset = '';
+    el.style.width = '';
+    el.style.zIndex = '';
+    el.style.transition = '';
+    el.style.transform = '';
+  });
+  if (swipeMain) {
+    swipeMain.classList.remove('is-swiping');
+    swipeMain.style.minHeight = '';
+  }
+  swipeDirection = 0; swipeTarget = ''; swipeCurrent = null; swipeIncoming = null; swipeMain = null; swipeWidth = 0; swipeSettling = false;
+  if (commit && target) showTab(target);
+}
+function stageSwipe(dx) {
+  if (swipeDirection || Math.abs(dx) < 8) return !!swipeDirection;
+  swipeDirection = dx < 0 ? -1 : 1;
+  const i = TABS.indexOf(S.tab), next = i + (swipeDirection < 0 ? 1 : -1);
+  if (i < 0 || next < 0 || next >= TABS.length) { swipeDirection = 0; return false; }
+  swipeTarget = TABS[next];
+  swipeMain = document.querySelector('#app main');
+  swipeCurrent = document.getElementById('v-' + S.tab);
+  swipeIncoming = document.getElementById('v-' + swipeTarget);
+  if (!swipeMain || !swipeCurrent || !swipeIncoming) { swipeDirection = 0; return false; }
+  swipeWidth = swipeMain.getBoundingClientRect().width || window.innerWidth;
+  renderTab(swipeTarget);
+  swipeMain.style.minHeight = Math.max(swipeCurrent.scrollHeight, swipeCurrent.offsetHeight) + 'px';
+  swipeMain.classList.add('is-swiping');
+  [swipeCurrent, swipeIncoming].forEach(el => {
+    el.classList.add('on');
+    el.style.position = 'absolute';
+    el.style.inset = '0 auto auto 0';
+    el.style.width = '100%';
+    el.style.zIndex = el === swipeCurrent ? '1' : '2';
+    el.style.transition = 'none';
+  });
+  swipeCurrent.classList.add('swipe-current');
+  swipeIncoming.classList.add('swipe-next');
+  swipeCurrent.style.transform = 'translate3d(0,0,0)';
+  swipeIncoming.style.transform = 'translate3d(' + (-swipeDirection * swipeWidth) + 'px,0,0)';
+  return true;
+}
+function settleSwipe(commit) {
+  if (!swipeDirection || !swipeCurrent || !swipeIncoming || swipeSettling) return;
+  swipeSettling = true;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const duration = reduced ? '0ms' : '220ms';
+  swipeCurrent.style.transition = 'transform ' + duration + ' cubic-bezier(.22,.75,.25,1)';
+  swipeIncoming.style.transition = 'transform ' + duration + ' cubic-bezier(.22,.75,.25,1)';
+  if (commit) {
+    swipeCurrent.style.transform = 'translate3d(' + (swipeDirection * swipeWidth) + 'px,0,0)';
+    swipeIncoming.style.transform = 'translate3d(0,0,0)';
+  } else {
+    swipeCurrent.style.transform = 'translate3d(0,0,0)';
+    swipeIncoming.style.transform = 'translate3d(' + (-swipeDirection * swipeWidth) + 'px,0,0)';
+  }
+  window.setTimeout(() => clearSwipeStage(commit), reduced ? 0 : 235);
+}
 document.addEventListener('touchstart', ev => {
-  if (ev.touches.length !== 1) { swipeOn = false; return; }
-  if (swipeBlocked(ev.target)) { swipeOn = false; return; }
-  swipeOn = true;
-  swipeX = ev.touches[0].clientX;
-  swipeY = ev.touches[0].clientY;
+  if (ev.touches.length !== 1 || swipeBlocked(ev.target)) { swipeOn = false; return; }
+  swipeOn = true; swipeDirection = 0; swipeTarget = '';
+  swipeX = ev.touches[0].clientX; swipeY = ev.touches[0].clientY;
 }, { passive: true });
-document.addEventListener('touchcancel', () => { swipeOn = false; });
+document.addEventListener('touchmove', ev => {
+  if (!swipeOn || ev.touches.length !== 1) return;
+  const p = ev.touches[0], dx = p.clientX - swipeX, dy = p.clientY - swipeY;
+  if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 1.15) return;
+  if (!stageSwipe(dx)) return;
+  ev.preventDefault();
+  if (swipeCurrent && swipeIncoming && !swipeSettling) {
+    swipeCurrent.style.transform = 'translate3d(' + dx + 'px,0,0)';
+    swipeIncoming.style.transform = 'translate3d(' + (dx - swipeDirection * swipeWidth) + 'px,0,0)';
+  }
+}, { passive: false });
+document.addEventListener('touchcancel', () => { swipeOn = false; settleSwipe(false); });
 document.addEventListener('touchend', ev => {
   if (!swipeOn) return;
   swipeOn = false;
-  const t = ev.changedTouches && ev.changedTouches[0];
-  if (!t) return;
-  const dx = t.clientX - swipeX, dy = t.clientY - swipeY;
-  if (Math.abs(dx) < 72 || Math.abs(dx) < Math.abs(dy) * 1.15) return;
-  const i = TABS.indexOf(S.tab);
-  if (i < 0) return;
-  if (dx < 0 && i < TABS.length - 1) showTab(TABS[i + 1]);
-  else if (dx > 0 && i > 0) showTab(TABS[i - 1]);
+  const p = ev.changedTouches && ev.changedTouches[0];
+  if (!p) { settleSwipe(false); return; }
+  const dx = p.clientX - swipeX, dy = p.clientY - swipeY;
+  if (!swipeDirection) {
+    if (Math.abs(dx) < 72 || Math.abs(dx) < Math.abs(dy) * 1.15) return;
+    if (stageSwipe(dx)) {
+      if (swipeCurrent && swipeIncoming) {
+        swipeCurrent.style.transform = 'translate3d(' + dx + 'px,0,0)';
+        swipeIncoming.style.transform = 'translate3d(' + (dx - swipeDirection * swipeWidth) + 'px,0,0)';
+      }
+    }
+  }
+  if (swipeDirection) settleSwipe(Math.abs(dx) >= 72 && Math.abs(dx) > Math.abs(dy) * 1.15);
 }, { passive: true });
 
 /* ---------- start ---------- */
