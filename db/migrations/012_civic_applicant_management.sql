@@ -2,6 +2,13 @@
 -- Applications remain private: only the owner of the relevant work post may
 -- read applicant profiles or update application status.
 
+create table if not exists public.directory_work_applications (
+  work_id uuid not null references public.directory_work_posts(id) on delete cascade,
+  applicant_user_id text not null,
+  created_at timestamptz not null default now(),
+  primary key (work_id, applicant_user_id)
+);
+
 alter table public.directory_work_applications
   add column if not exists status text not null default 'pending'
   check (status in ('pending','shortlisted','accepted','rejected'));
