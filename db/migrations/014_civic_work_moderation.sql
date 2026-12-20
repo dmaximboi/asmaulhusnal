@@ -25,6 +25,13 @@ create table if not exists public.civic_work_reports (
 alter table public.civic_work_reports enable row level security;
 revoke all on public.civic_work_reports from public, anonymous, authenticated;
 
+create table if not exists public.civic_work_report_rate_limits (
+  user_id text primary key,
+  window_started_at timestamptz not null default now(),
+  attempt_count integer not null default 0 check (attempt_count >= 0)
+);
+revoke all on public.civic_work_report_rate_limits from public,anonymous,authenticated;
+
 create or replace function public.civic_report_work_post(
   target_work_id uuid,
   reporter_user_id text,
@@ -36,6 +43,16 @@ declare reporter text := nullif(trim(reporter_user_id),'');
 begin
   if reporter is null then
     raise exception 'Authentication required' using errcode='42501';
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended(reporter,42));
+  insert into public.civic_work_report_rate_limits(user_id,window_started_at,attempt_count)
+  values(reporter,now(),1)
+  on conflict(user_id) do update
+    set window_started_at=case when now()-civic_work_report_rate_limits.window_started_at>interval '10 minutes' then now() else civic_work_report_rate_limits.window_started_at end,
+        attempt_count=case when now()-civic_work_report_rate_limits.window_started_at>interval '10 minutes' then 1 else civic_work_report_rate_limits.attempt_count+1 end
+  returning attempt_count into attempts;
+  if attempts>10 then
+    raise exception 'REPORT_RATE_LIMIT' using errcode='P0001';
   end if;
   if report_reason not in ('spam','fraud','incorrect','abuse','other') then
     raise exception 'Choose a valid report reason' using errcode='22023';
