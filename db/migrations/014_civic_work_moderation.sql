@@ -71,7 +71,7 @@ begin
   end if;
   insert into public.civic_work_reports(work_id,reporter_user_id,reason,details)
   values(target_work_id,reporter,report_reason,left(coalesce(report_details,''),1000))
-  on conflict(work_id,reporter_user_id) do update
+  on conflict do update
     set reason=excluded.reason,details=excluded.details,moderation_status='pending',created_at=now();
 end;
 $$;
