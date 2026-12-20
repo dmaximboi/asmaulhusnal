@@ -757,7 +757,7 @@
   function addMapTiles(target) {
     if (!leaflet || !target) return;
     leaflet.tileLayer(API + '/map-tile?z={z}&x={x}&y={y}',{
-      maxZoom:19, attribution:'© OpenStreetMap'
+      maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>'
     }).addTo(target);
   }
   async function loadLeaflet() {
