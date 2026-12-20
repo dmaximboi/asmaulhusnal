@@ -358,17 +358,17 @@
       '</div></div>' +
       '<section class="card civic-register" id="civic-register" hidden><h3>'+esc(t('profile'))+'</h3><p class="note">'+esc(t('privacy'))+'</p><p class="note">'+esc(t('trust'))+'</p>' +
       '<form id="civic-form">' +
-      '<label class="civic-check"><input name="store_here" type="checkbox"> '+esc(t('storeHere'))+'</label><p class="note">'+esc(t('storeHereHint'))+'</p>' +
+      '<label class="civic-check civic-wide"><input name="store_here" type="checkbox"> '+esc(t('storeHere'))+'</label><p class="note">'+esc(t('storeHereHint'))+'</p>' +
       '<label>'+esc(t('name'))+'<input name="display_name" required maxlength="80"></label>' +
       '<label>'+esc(t('phone'))+'<input name="contact_phone" type="tel" required maxlength="40"></label>' +
       '<label>'+esc(t('city'))+'<input name="city" required maxlength="100"></label>' +
       '<label>'+esc(t('area'))+'<input name="neighbourhood" maxlength="100"></label>' +
-      '<label>'+esc(t('address'))+'<input name="private_address" id="civic-address" maxlength="240"></label>' +
+      '<label class="civic-wide">'+esc(t('address'))+'<input name="private_address" id="civic-address" maxlength="240"></label>' +
       '<label>'+esc(t('service'))+'<input name="title" required maxlength="100"></label>' +
       '<label>'+esc(t('otherServices'))+'<input name="other_services" maxlength="500" placeholder="cook, errand runner, cleaner"></label><p class="note">'+esc(t('extraPriceNote'))+'</p>' +
       '<label>'+esc(t('category'))+'<input name="category" required maxlength="60" placeholder="e.g. mechanic, cook, cleaning"></label>' +
-      '<label>'+esc(t('description'))+'<textarea name="description" maxlength="800" rows="3"></textarea></label>' +
-      '<label>'+esc(t('keywords'))+'<input name="search_terms" maxlength="300" placeholder="kitchen, cooking, catering"></label>' +
+      '<label class="civic-wide">'+esc(t('description'))+'<textarea name="description" maxlength="800" rows="3"></textarea></label>' +
+      '<label class="civic-wide">'+esc(t('keywords'))+'<input name="search_terms" maxlength="300" placeholder="kitchen, cooking, catering"></label>' +
       '<h4>Social accounts</h4><p class="note">Add at most one account for each platform. Use the full public HTTPS profile link.</p>' +
       '<label>Instagram<input name="social_instagram" type="url" maxlength="400" placeholder="https://instagram.com/yourname"></label>' +
       '<label>Facebook<input name="social_facebook" type="url" maxlength="400" placeholder="https://facebook.com/yourname"></label>' +
@@ -376,11 +376,11 @@
       '<label>YouTube<input name="social_youtube" type="url" maxlength="400" placeholder="https://youtube.com/@yourname"></label>' +
       '<label>LinkedIn<input name="social_linkedin" type="url" maxlength="400" placeholder="https://linkedin.com/in/yourname"></label>' +
       '<label>X<input name="social_x" type="url" maxlength="400" placeholder="https://x.com/yourname"></label>' +
-      '<label>'+esc(t('photo'))+'<input id="civic-photo" type="file" accept="image/jpeg,image/png,image/webp"></label><div id="civic-photo-note" class="note">'+esc(t('photoLimit'))+'</div>' +
+      '<label class="civic-wide">'+esc(t('photo'))+'<input id="civic-photo" type="file" accept="image/jpeg,image/png,image/webp"></label><div id="civic-photo-note" class="note">'+esc(t('photoLimit'))+'</div>' +
       '<label>'+esc(t('price'))+'<select name="price_type" id="civic-price-type"><option value="negotiable">'+esc(t('negotiable'))+'</option><option value="fixed">'+esc(t('fixed'))+'</option><option value="range">'+esc(t('range'))+'</option></select></label>' +
       '<div class="civic-price-row"><label>'+esc(t('priceMin'))+'<input name="price_min" type="number" min="0" step="0.01"></label><label>'+esc(t('priceMax'))+'<input name="price_max" type="number" min="0" step="0.01"></label></div>' +
       '<label>'+esc(t('currency'))+'<select name="currency_code"><option value="XOF">XOF</option><option value="NGN">NGN</option><option value="GHS">GHS</option><option value="USD">USD</option></select></label>' +
-      '<label class="civic-check"><input name="contact_visibility" type="checkbox" value="public"> '+esc(t('publicPhone'))+'</label>' +
+      '<label class="civic-check civic-wide"><input name="contact_visibility" type="checkbox" value="public"> '+esc(t('publicPhone'))+'</label>' +
       '<h4>'+esc(t('mapTitle'))+'</h4><p class="note">'+esc(t('mapHint'))+'</p><div id="civic-map" class="civic-map"></div><div class="civic-coords" id="civic-coords">No pin selected</div>' +
       '<button class="btn pri block" type="submit">'+esc(t('save'))+'</button></form></section>' +
       '<section class="card civic-admin" id="civic-admin" hidden><h3>'+esc(t('adminTitle'))+'</h3><div id="civic-admin-queue"><p class="note">'+esc(t('adminLoading'))+'</p></div><h3>'+esc(t('adminReports'))+'</h3><div id="civic-admin-reports"><p class="note">'+esc(t('adminLoading'))+'</p></div></section>' +
