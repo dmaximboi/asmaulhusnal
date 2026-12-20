@@ -23,7 +23,7 @@
   const $ = selector => root() && root().querySelector(selector);
   let config = null, client = null, sdk = null, user = null, profile = null;
   let map = null, marker = null, leaflet = null, resultsMap = null, resultsMarkers = [], existingServices = [], selectedLat = null, selectedLon = null, searchLat = null, searchLon = null;
-  let imageUrl = '', mapReady = false, booting = false, rendered = false, searchTimer = null, geoTimer = null, feedName = 'nearby', geocodeResults = [];
+  let imageUrl = '', mapReady = false, booting = false, rendered = false, searchTimer = null, geoTimer = null, feedName = 'nearby', geocodeResults = [], geocodeSearchSequence = 0;
 
   const copy = {
     en: {
@@ -740,6 +740,7 @@
   async function selectGeocodeResult(index) {
     const hit=geocodeResults[Number(index)];
     if(!hit)return;
+    geocodeSearchSequence++;
     try{
       await setLocation(hit.lat,hit.lon,false);
       applyPhotonFeature(hit);
@@ -748,6 +749,7 @@
     }catch(_){status(t('geocodeError'),true);}
   }
   function scheduleAddressLookup() {
+    const requestId=++geocodeSearchSequence;
     clearTimeout(geoTimer);
     geoTimer=setTimeout(async () => {
       const form=$('#civic-form'); if (!form) return;
@@ -759,6 +761,7 @@
       status(t('lookingUp'));
       try {
         const hits=await forwardGeocode(query);
+        if(requestId!==geocodeSearchSequence)return;
         geocodeResults=Array.isArray(hits)?hits:[];
         if(!geocodeResults.length){if(results)results.innerHTML='<p class="note">'+esc(t('geoNoResults'))+'</p>';status(t('geocodeError'),true);return;}
         if(results)results.innerHTML=geocodeResults.map((hit,index)=>
