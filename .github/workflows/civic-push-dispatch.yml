@@ -1,0 +1,36 @@
+name: Civic push dispatch
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: civic-push-dispatch
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install production dependencies
+        run: npm ci
+      - name: Dispatch queued Civic notifications
+        run: node scripts/dispatch-civic-notifications.mjs
+        env:
+          CIVIC_DATABASE_URL: ${{ secrets.CIVIC_DATABASE_URL }}
+          CIVIC_VAPID_PUBLIC_KEY: ${{ secrets.CIVIC_VAPID_PUBLIC_KEY }}
+          CIVIC_VAPID_PRIVATE_KEY: ${{ secrets.CIVIC_VAPID_PRIVATE_KEY }}
+          CIVIC_VAPID_SUBJECT: ${{ secrets.CIVIC_VAPID_SUBJECT }}
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}

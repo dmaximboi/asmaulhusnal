@@ -62,29 +62,6 @@ async function sqlClient(databaseUrl) {
   return neon(databaseUrl);
 }
 
-async function ensureTables(sql) {
-  await sql`
-    create table if not exists public.directory_work_posts (
-      id uuid primary key default gen_random_uuid(),
-      owner_user_id text not null,
-      title text not null,
-      description text not null,
-      city text not null,
-      neighbourhood text,
-      map_latitude double precision,
-      map_longitude double precision,
-      moderation_status text not null default 'approved',
-      created_at timestamptz not null default now()
-    )`;
-  await sql`
-    create table if not exists public.directory_work_applications (
-      work_id uuid not null references public.directory_work_posts(id) on delete cascade,
-      applicant_user_id text not null,
-      created_at timestamptz not null default now(),
-      primary key (work_id, applicant_user_id)
-    )`;
-}
-
 async function handler(event) {
   const env = getCivicEnvironment(event);
   const headers = corsHeaders(event, {
@@ -100,16 +77,19 @@ async function handler(event) {
 
   try {
     const sql = await sqlClient(env.databaseUrl);
-    await ensureTables(sql);
 
     if (event.httpMethod === 'GET') {
       const rows = await sql`
-        select id, title, description, city, neighbourhood, map_latitude, map_longitude, created_at,
-          (select count(*) from public.civic_work_post_events e where e.work_id=directory_work_posts.id and e.event_type='view') as views,
-          (select count(*) from public.directory_work_applications a where a.work_id=directory_work_posts.id) as applications
-        from public.directory_work_posts
-        where moderation_status = 'approved'
-        order by created_at desc
+        select w.id, w.title, w.description, w.city, w.neighbourhood, w.map_latitude, w.map_longitude, w.created_at,
+          p.display_name, p.avatar_url, p.is_verified,
+          case when p.contact_visibility='public' and p.moderation_status='approved' and p.is_active=true then p.contact_phone else null end as contact_phone,
+          case when p.contact_visibility='public' and p.moderation_status='approved' and p.is_active=true then p.whatsapp_phone else null end as whatsapp_phone,
+          (select count(*) from public.civic_work_post_events e where e.work_id=w.id and e.event_type='view') as views,
+          (select count(*) from public.directory_work_applications a where a.work_id=w.id) as applications
+        from public.directory_work_posts w
+        left join public.directory_profiles p on p.user_id=w.owner_user_id and p.moderation_status='approved' and p.is_active=true
+        where w.moderation_status = 'approved'
+        order by w.created_at desc
         limit 80`;
       return { statusCode: 200, headers, body: JSON.stringify({ posts: rows || [] }) };
     }
@@ -126,6 +106,20 @@ async function handler(event) {
     let input;
     try { input = JSON.parse(event.body || '{}'); }
     catch (_) { return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid request.' }) }; }
+
+    if (input.action === 'report') {
+      const workId = String(input.workId || '');
+      const reason = String(input.reason || 'other').trim().toLowerCase();
+      const details = String(input.details || '').trim().slice(0, 1000);
+      if (!/^[0-9a-f-]{36}$/i.test(workId)) {
+        return { statusCode: 400, headers, body: JSON.stringify({ error: 'Choose a work post.' }) };
+      }
+      if (!['spam','fraud','incorrect','abuse','other'].includes(reason)) {
+        return { statusCode: 400, headers, body: JSON.stringify({ error: 'Choose a valid report reason.' }) };
+      }
+      await sql`select public.civic_report_work_post(${workId}::uuid,${String(user.sub)},${reason},${details})`;
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
+    }
 
     if (input.action === 'views') {
       const workIds=Array.isArray(input.workIds)?input.workIds.slice(0,80):[];
@@ -173,6 +167,7 @@ async function handler(event) {
     return { statusCode: 200, headers, body: JSON.stringify({ id: rows[0] && rows[0].id }) };
   } catch (_) {
     const message = String(_ && _.message || '');
+    if (message.includes('REPORT_RATE_LIMIT')) return { statusCode: 429, headers, body: JSON.stringify({ error: 'You have submitted several reports. Please wait ten minutes before reporting again.', code: 'REPORT_RATE_LIMIT' }) };
     if (message.includes('FREE_LISTING_LIMIT')) return { statusCode: 402, headers, body: JSON.stringify({ error: 'You have used your two free Civic listings. Subscribe for $2/month to add more.', code: 'FREE_LISTING_LIMIT' }) };
     if (message.includes('WORK_RATE_LIMIT')) return { statusCode: 429, headers, body: JSON.stringify({ error: 'Too many work-post attempts. Please wait ten minutes and try again.', code: 'WORK_RATE_LIMIT' }) };
     return { statusCode: 503, headers, body: JSON.stringify({ error: 'Work posts are temporarily unavailable.' }) };

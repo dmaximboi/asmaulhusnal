@@ -35,7 +35,9 @@
     $('admin-queue-card').hidden=false;
     status('Moderator access confirmed.');
     await loadQueue();
+    await loadWorkQueue();
     await loadReports();
+    await loadWorkReports();
     await loadAppReports();
     await loadAnalytics();
   }
@@ -93,6 +95,58 @@
       await loadReports();
     }catch(error){button.disabled=false;try{console.error(error);}catch(_){ }status('Could not update this report.',true);}
   }
+  async function loadWorkQueue(){
+    if(!client||!isAdmin)return;
+    const out=$('admin-work-queue');if(!out)return;
+    out.textContent='Loading work posts…';
+    try{
+      const result=await client.rpc('civic_admin_work_queue');
+      if(result.error)throw result.error;
+      const items=result.data||[];
+      out.innerHTML=items.length?items.map(item=>'<article class="admin-queue-item"><h4>'+esc(item.title)+'</h4><p>'+esc(item.description||'')+'</p><p>'+esc(item.city||'')+(item.neighbourhood?' · '+esc(item.neighbourhood):'')+'</p><p>Owner: '+esc(item.owner_email||item.owner_user_id||'Email unavailable')+'</p><p>Submitted: '+esc(item.created_at?new Date(item.created_at).toLocaleString():'—')+'</p><div class="admin-actions"><button class="btn pri" type="button" data-action="review-work" data-work="'+esc(item.work_id)+'" data-decision="approved">Approve</button><button class="btn" type="button" data-action="review-work" data-work="'+esc(item.work_id)+'" data-decision="rejected">Reject</button></div></article>').join(''):'<p class="note">No work posts are waiting for approval.</p>';
+    }catch(error){try{console.error(error);}catch(_){}out.textContent='Could not load pending work posts.';}
+  }
+  async function reviewWorkPost(button){
+    if(!client||!isAdmin)return;
+    button.disabled=true;
+    try{
+      const result=await client.rpc('civic_admin_review_work_post',{target_work_id:button.dataset.work,decision:button.dataset.decision});
+      if(result.error)throw result.error;
+      status('Work post moderation updated.');
+      await loadWorkQueue();await loadAnalytics();
+    }catch(error){button.disabled=false;try{console.error(error);}catch(_){}status('Could not update this work post.',true);}
+  }
+  async function loadWorkReports(){
+    if(!client||!isAdmin)return;
+    const out=$('admin-work-reports');if(!out)return;
+    out.textContent='Loading work reports…';
+    try{
+      const result=await client.rpc('civic_admin_work_reports');
+      if(result.error)throw result.error;
+      const items=result.data||[];
+      out.innerHTML=items.length?items.map(item=>'<article class="admin-queue-item"><h4>'+esc(item.title)+'</h4><p>Listing owner: '+esc(item.owner_email||item.owner_user_id||'Email unavailable')+'</p><p>Reported by: '+esc(item.reporter_email||item.reporter_user_id||'Email unavailable')+'</p><p>Reason: '+esc(item.reason)+'</p><p>'+esc(item.details||'No extra details supplied.')+'</p><p>Received: '+esc(item.created_at?new Date(item.created_at).toLocaleString():'—')+'</p><div class="admin-actions"><button class="btn" type="button" data-action="dismiss-work-report" data-report="'+esc(item.report_id)+'">Dismiss report</button><button class="btn" type="button" data-action="delete-reported-work" data-work="'+esc(item.work_id)+'">Delete reported work</button></div></article>').join(''):'<p class="note">No open work-post reports.</p>';
+    }catch(error){try{console.error(error);}catch(_){}out.textContent='Could not load work-post reports.';}
+  }
+  async function dismissWorkReport(button){
+    if(!client||!isAdmin)return;
+    button.disabled=true;
+    try{
+      const result=await client.rpc('civic_admin_review_work_report',{target_report_id:button.dataset.report,decision:'dismissed'});
+      if(result.error)throw result.error;
+      status('Work-post report dismissed.');
+      await loadWorkReports();
+    }catch(error){button.disabled=false;try{console.error(error);}catch(_){}status('Could not dismiss this work-post report.',true);}
+  }
+  async function deleteReportedWork(button){
+    if(!client||!isAdmin||!window.confirm('Permanently delete this reported work post and its associated data?'))return;
+    button.disabled=true;
+    try{
+      const result=await client.rpc('civic_admin_delete_reported_work',{target_work_id:button.dataset.work});
+      if(result.error)throw result.error;
+      status('Reported work post deleted.');
+      await loadWorkReports();await loadWorkQueue();await loadAnalytics();
+    }catch(error){button.disabled=false;try{console.error(error);}catch(_){}status('Could not delete this reported work post.',true);}
+  }
   async function loadAppReports(){
     if(!client||!isAdmin)return;
     const out=$('admin-app-reports'); if(!out)return;
@@ -115,16 +169,17 @@
     if(!client||!isAdmin)return;
     const summary=$('admin-analytics-summary'),listing=$('admin-listing-analytics');
     try{
-      const [totals,rows,clients,workRows]=await Promise.all([client.rpc('civic_admin_analytics'),client.rpc('civic_admin_listing_analytics'),client.rpc('civic_admin_clients'),client.rpc('civic_admin_work_analytics')]);
-      if(totals.error)throw totals.error;if(rows.error)throw rows.error;if(clients.error)throw clients.error;if(workRows.error)throw workRows.error;
+      const [totals,rows,clients,workRows,workSummary]=await Promise.all([client.rpc('civic_admin_analytics'),client.rpc('civic_admin_listing_analytics'),client.rpc('civic_admin_clients'),client.rpc('civic_admin_work_analytics'),client.rpc('civic_admin_work_summary')]);
+      if(totals.error)throw totals.error;if(rows.error)throw rows.error;if(clients.error)throw clients.error;if(workRows.error)throw workRows.error;if(workSummary.error)throw workSummary.error;
       const item=Array.isArray(totals.data)?totals.data[0]:totals.data;
-      if(summary)summary.innerHTML=Object.entries({'Total users':item.total_users,'Active contributors · 30 days':item.active_users_30d,'Pending profiles':item.pending_profiles,'Approved profiles':item.approved_profiles,'Open reports':item.open_reports,'Work posts':item.total_work_posts,'Listing events':item.total_listing_events}).map(([label,value])=>'<div class="admin-metric"><span>'+esc(label)+'</span><strong>'+esc(value==null?0:value)+'</strong></div>').join('');
+      const workItem=Array.isArray(workSummary.data)?workSummary.data[0]:workSummary.data;
+      if(summary)summary.innerHTML=Object.entries({'Total users':item.total_users,'Active contributors · 30 days':item.active_users_30d,'Pending profiles':item.pending_profiles,'Approved profiles':item.approved_profiles,'Open service reports':item.open_reports,'Work posts':workItem.total_work_posts,'Pending work posts':workItem.pending_work_posts,'Approved work posts':workItem.approved_work_posts,'Open work reports':workItem.open_work_reports,'Work views':workItem.total_work_views,'Work applications':workItem.total_work_applications,'Listing events':item.total_listing_events}).map(([label,value])=>'<div class="admin-metric"><span>'+esc(label)+'</span><strong>'+esc(value==null?0:value)+'</strong></div>').join('');
       if(listing){const data=rows.data||[];listing.innerHTML=data.length?'<div class="admin-table-wrap"><table class="admin-analytics-table"><thead><tr><th>Listing</th><th>Clicks</th><th>Views</th><th>Contacts</th><th>Rating</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+esc(x.display_name)+'</td><td>'+esc(x.clicks)+'</td><td>'+esc(x.views)+'</td><td>'+esc(x.contacts)+'</td><td>'+esc(x.average_rating==null?'—':x.average_rating)+' ('+esc(x.rating_count||0)+')</td></tr>').join('')+'</tbody></table></div>':'<p class="note">No listing activity has been recorded yet.</p>';}
       const clientTable=$('admin-clients');
       if(clientTable){const data=clients.data||[];clientTable.innerHTML=data.length?'<div class="admin-table-wrap"><table class="admin-analytics-table"><thead><tr><th>Email</th><th>Client</th><th>Service listings</th><th>Work posts</th><th>Reports</th><th>Last activity</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+esc(x.email||'Email unavailable')+'</td><td>'+esc(x.display_name||x.user_id)+'</td><td>'+esc(x.service_listings)+'</td><td>'+esc(x.work_posts)+'</td><td>'+esc(x.member_reports)+'</td><td>'+esc(x.last_activity?new Date(x.last_activity).toLocaleString():'—')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="note">No client accounts found.</p>';}
       const workTable=$('admin-work-analytics');
       if(workTable){const data=workRows.data||[];workTable.innerHTML=data.length?'<div class="admin-table-wrap"><table class="admin-analytics-table"><thead><tr><th>Work post</th><th>City</th><th>Owner email</th><th>Views</th><th>Applications</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.city)+'</td><td>'+esc(x.owner_email||'Email unavailable')+'</td><td>'+esc(x.views)+'</td><td>'+esc(x.applications)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="note">No work posts have been published.</p>';}
-    }catch(error){try{console.error(error);}catch(_){}if(summary)summary.textContent='Analytics unavailable. Apply Civic migration 010.';if(listing)listing.textContent='Listing analytics unavailable.';}
+    }catch(error){try{console.error(error);}catch(_){}if(summary)summary.textContent='Analytics unavailable. Apply Civic migrations 010–014.';if(listing)listing.textContent='Listing analytics unavailable.';}
   }
   async function deleteReported(button){
     if(!client||!isAdmin||!window.confirm('Permanently delete this reported listing and its associated data?'))return;
@@ -168,9 +223,12 @@
   document.addEventListener('click',event=>{
     const button=event.target.closest('[data-action]');if(!button)return;
     if(button.dataset.action==='tab'){showAdminTab(button.dataset.tab||'queue');}
-    if(button.dataset.action==='refresh'){loadQueue();loadReports();loadAppReports();loadAnalytics();}
+    if(button.dataset.action==='refresh'){loadQueue();loadWorkQueue();loadReports();loadWorkReports();loadAppReports();loadAnalytics();}
     if(button.dataset.action==='signout'&&client){client.auth.signOut().finally(()=>location.replace(civicHome()));}
     if(button.dataset.action==='review')review(button);
+    if(button.dataset.action==='review-work')reviewWorkPost(button);
+    if(button.dataset.action==='dismiss-work-report')dismissWorkReport(button);
+    if(button.dataset.action==='delete-reported-work')deleteReportedWork(button);
     if(button.dataset.action==='delete-reported')deleteReported(button);
     if(button.dataset.action==='report-review')reviewReport(button);
     if(button.dataset.action==='app-report-review')reviewAppReport(button);

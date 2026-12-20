@@ -11,6 +11,8 @@ on:
       - "tests/**"
       - "package.json"
       - "package-lock.json"
+      - "scripts/dispatch-civic-notifications.mjs"
+      - ".github/workflows/civic-push-dispatch.yml"
       - ".github/workflows/test-civic.yml"
   pull_request:
     paths:
@@ -36,4 +38,5 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm install
+      - run: node --check scripts/dispatch-civic-notifications.mjs
       - run: npm test

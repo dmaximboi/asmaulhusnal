@@ -60,14 +60,29 @@ function rawHours(y, m, d, lat, lng, tz, methodKey, asrFactor) {
   return { fajr, sunrise, dhuhr, asr: asrT, maghrib, isha };
 }
 
-function tzOf(y, m, d) { return -new Date(y, m - 1, d, 12).getTimezoneOffset() / 60; }
+function tzOf(y, m, d, timeZone) {
+  if (!timeZone) return -new Date(y, m - 1, d, 12).getTimezoneOffset() / 60;
+  try {
+    const instant = Date.UTC(y, m - 1, d, 12);
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+    }).formatToParts(new Date(instant));
+    const v = {};
+    parts.forEach(p => { if (p.type !== 'literal') v[p.type] = Number(p.value); });
+    const represented = Date.UTC(v.year, v.month - 1, v.day, v.hour, v.minute, v.second);
+    return (represented - instant) / 3600000;
+  } catch (_) {
+    throw new RangeError('Invalid IANA time zone: ' + timeZone);
+  }
+}
 function atHour(y, m, d, h, tz) { return Date.UTC(y, m - 1, d) + (h - tz) * 3600000; }
 
-/* cfg: {lat,lng,method,asr,adj:{fajr,sunrise,dhuhr,asr,maghrib,isha},imsakMin}. Returns Date objects. */
+/* cfg: {lat,lng,method,asr,timeZone?,adj,imsakMin}. timeZone is an IANA zone for the selected coordinates. */
 function dayTimes(y, m, d, cfg) {
   const adj = cfg.adj || {};
   const build = (yy, mm, dd) => {
-    const tz = tzOf(yy, mm, dd);
+    const tz = tzOf(yy, mm, dd, cfg.timeZone);
     const h = rawHours(yy, mm, dd, cfg.lat, cfg.lng, tz, cfg.method, cfg.asr);
     const o = {};
     ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(k => {
@@ -76,8 +91,8 @@ function dayTimes(y, m, d, cfg) {
     return o;
   };
   const t = build(y, m, d);
-  const yd = new Date(y, m - 1, d - 1);
-  const prev = build(yd.getFullYear(), yd.getMonth() + 1, yd.getDate());
+  const yd = new Date(Date.UTC(y, m - 1, d - 1));
+  const prev = build(yd.getUTCFullYear(), yd.getUTCMonth() + 1, yd.getUTCDate());
   const night = t.fajr - prev.maghrib;
   const out = {
     imsak: t.fajr - (cfg.imsakMin == null ? 10 : cfg.imsakMin) * 60000,
@@ -143,7 +158,7 @@ function fmtDur(ms) {
   return pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60);
 }
 
-const api = { METHODS, dayTimes, hijri, qibla, distKm, toAr, pad, fmtDur, julian };
+const api = { METHODS, dayTimes, hijri, qibla, distKm, toAr, pad, fmtDur, julian, timezoneOffset: tzOf };
 root.AsmaCore = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -9,6 +9,8 @@ const endpoint = await readFile(new URL('../api/civic-notifications.js', import.
 const client = await readFile(new URL('../web/civic.js', import.meta.url), 'utf8');
 const worker = await readFile(new URL('../web/sw.js', import.meta.url), 'utf8');
 const vercel = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+const dispatcherWorkflow = await readFile(new URL('../.github/workflows/civic-push-dispatch.yml', import.meta.url), 'utf8');
+const dispatcher = await readFile(new URL('../scripts/dispatch-civic-notifications.mjs', import.meta.url), 'utf8');
 
 test('nearby push uses the private saved Civic location, not nonexistent public profile columns', () => {
   assert.match(migration, /join public\.directory_private_locations loc on loc\.profile_id=p\.id/);
@@ -66,8 +68,15 @@ test('service worker displays nearby push notifications and opens Civic on click
   assert.match(worker, /notificationclick/);
 });
 
-test('Vercel runs the authenticated delivery endpoint every minute', () => {
-  assert.ok(vercel.crons.some(cron => cron.path === '/api/civic-notifications' && cron.schedule === '* * * * *'));
+test('Civic push dispatch runs outside Vercel on a five-minute GitHub Actions schedule', () => {
+  assert.equal(vercel.crons, undefined, 'Vercel must not run a background heartbeat');
+  assert.match(dispatcherWorkflow, /schedule:\s*\n\s*- cron: ['\"]\*\/5 \* \* \* \*['\"]/);
+  assert.match(dispatcherWorkflow, /workflow_dispatch/);
+  assert.match(dispatcherWorkflow, /CIVIC_DATABASE_URL/);
+  assert.match(dispatcher, /civic_claim_push_queue\(100\)/);
+  assert.match(dispatcher, /civic_claim_fcm_push_queue\(100\)/);
+  assert.match(dispatcher, /FIREBASE_SERVICE_ACCOUNT_JSON/);
+  assert.match(dispatcher, /CIVIC_VAPID_PRIVATE_KEY/);
 });
 
 test('Android FCM tokens are stored separately with RLS and independent retry state', () => {

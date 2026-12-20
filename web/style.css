@@ -465,3 +465,9 @@ input, textarea, select {
   user-select: text;
   -webkit-touch-callout: default;
 }
+
+
+/* Finger-following page transitions between the main clock tabs */
+#app main{position:relative}
+#app main.is-swiping{overflow:hidden;touch-action:pan-y}
+#app main .view.swipe-current,#app main .view.swipe-next{display:block!important;animation:none!important;will-change:transform}
