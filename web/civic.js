@@ -636,7 +636,10 @@
     }
   }
   async function signOut() {
-    try { await client.auth.signOut(); user=null; profile=null; refreshUser(); status(''); }
+    try {
+      if(androidShell()&&user){try{await pushRequest('fcm-unregister');}catch(err){hideFault(err);}}
+      await client.auth.signOut(); user=null; profile=null; refreshUser(); status('');
+    }
     catch (err) { hideFault(err); status(t('signInError'),true); }
   }
   async function reverseGeocode(lat, lon) {
