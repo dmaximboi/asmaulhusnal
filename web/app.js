@@ -88,7 +88,17 @@ const L = o => (o && (o[S.lang] || o.en)) || '';
 const nA = x => S.arAll ? C.toAr(x) : String(x);
 const nC = x => S.arClock ? C.toAr(x) : String(x);
 const pad = C.pad;
-const dkey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+function locationCivilDate(date) {
+  const zone=S.loc&&S.loc.timeZone;
+  if(!zone) return new Date(date.getFullYear(),date.getMonth(),date.getDate(),12);
+  try {
+    const parts=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'numeric',day:'numeric'}).formatToParts(date);
+    const values={};
+    parts.forEach(part=>{if(part.type!=='literal')values[part.type]=Number(part.value);});
+    return new Date(values.year,values.month-1,values.day,12);
+  } catch (_) { return new Date(date.getFullYear(),date.getMonth(),date.getDate(),12); }
+}
+const dkey = d => { const local=locationCivilDate(d); return local.getFullYear() + '-' + pad(local.getMonth() + 1) + '-' + pad(local.getDate()); };
 const SALAH_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 function salahDay(k) {
   if (!S.salahLog || typeof S.salahLog !== 'object') S.salahLog = {};
@@ -263,9 +273,10 @@ function dur(ms) { return nC(C.fmtDur(ms)); }
 let tmCache = new Map();
 function cfg() { return { lat: S.loc.lat, lng: S.loc.lng, timeZone: S.loc.timeZone || null, method: S.method, asr: S.asr, adj: S.adj, imsakMin: S.imsakMin }; }
 function timesFor(date) {
-  const k = dkey(date);
+  const local=locationCivilDate(date);
+  const k = dkey(local);
   let v = tmCache.get(k);
-  if (!v) { v = C.dayTimes(date.getFullYear(), date.getMonth() + 1, date.getDate(), cfg()); tmCache.set(k, v); }
+  if (!v) { v = C.dayTimes(local.getFullYear(), local.getMonth() + 1, local.getDate(), cfg()); tmCache.set(k, v); }
   return v;
 }
 function invalidate() { tmCache = new Map(); firedKeys.clear(); }
