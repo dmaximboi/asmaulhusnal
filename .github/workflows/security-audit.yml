@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - feat/arabic-cross-tracing
+      - civic-production-upgrade
     paths:
       - "package.json"
       - "package-lock.json"
@@ -35,13 +36,13 @@ jobs:
           node-version: "22"
       - name: Audit root Capacitor dependencies
         run: |
-          npm install --ignore-scripts
+          npm ci --ignore-scripts
           npm audit --json > root-audit.json || true
           npm audit --audit-level=high
       - name: Audit Electron and Windows packaging dependencies
         working-directory: desktop
         run: |
-          npm install --ignore-scripts --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund
           npm audit --json > ../desktop-audit.json || true
           npm audit --audit-level=high
       - uses: actions/upload-artifact@v4
