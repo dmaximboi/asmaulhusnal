@@ -1,0 +1,28 @@
+{
+  "project_info": {
+    "project_number": "236727287431",
+    "project_id": "asma-clock",
+    "storage_bucket": "asma-clock.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:236727287431:android:194b65278319d216ae8222",
+        "android_client_info": {
+          "package_name": "online.digital26.asmaclock"
+        }
+      },
+      "api_key": [
+        {
+          "current_key": "AIzaSyDsbtSqfmBL-AT5qyseOYlVYYt2oiztP3I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
