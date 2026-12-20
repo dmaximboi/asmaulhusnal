@@ -26,3 +26,13 @@ test('legacy callers without a timezone remain supported', () => {
     assert.ok(Number.isFinite(result[key].getTime()));
   }
 });
+
+test('Hijri core supports both Umm al-Qura and arithmetic calendar bases', () => {
+  const date = new Date(2026, 11, 20, 12);
+  for (const mode of ['ummalqura', 'arith']) {
+    const result = Core.hijri(date, 0, mode);
+    assert.ok(result.y > 1400 && result.y < 1600);
+    assert.ok(result.m >= 1 && result.m <= 12);
+    assert.ok(result.d >= 1 && result.d <= 30);
+  }
+});
