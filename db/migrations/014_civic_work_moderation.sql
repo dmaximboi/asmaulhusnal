@@ -172,3 +172,31 @@ end;
 $$;
 revoke all on function public.civic_admin_review_work_report(uuid,text) from public,anonymous;
 grant execute on function public.civic_admin_review_work_report(uuid,text) to authenticated;
+
+
+create or replace function public.civic_admin_work_summary()
+returns table(
+  total_work_posts bigint,
+  pending_work_posts bigint,
+  approved_work_posts bigint,
+  open_work_reports bigint,
+  total_work_views bigint,
+  total_work_applications bigint
+)
+language plpgsql stable security definer set search_path=public,pg_temp as $$
+begin
+  if not public.is_directory_admin() then
+    raise exception 'Moderator access required' using errcode='42501';
+  end if;
+  return query
+  select
+    (select count(*) from public.directory_work_posts),
+    (select count(*) from public.directory_work_posts where moderation_status='pending'),
+    (select count(*) from public.directory_work_posts where moderation_status='approved'),
+    (select count(*) from public.civic_work_reports where moderation_status='pending'),
+    (select count(*) from public.civic_work_post_events where event_type='view'),
+    (select count(*) from public.directory_work_applications);
+end;
+$$;
+revoke all on function public.civic_admin_work_summary() from public,anonymous;
+grant execute on function public.civic_admin_work_summary() to authenticated;
