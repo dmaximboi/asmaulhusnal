@@ -32,3 +32,41 @@ Civic delegates passwords, credential storage, OAuth state/PKCE, session issuanc
 - Confirm moderator allowlist entries and verify that every moderator action is audited.
 
 Do not treat this checklist as a penetration test or a production security certification.
+
+
+## Work-post moderation update
+
+Migration 014 adds a pending-by-default workflow for new work posts. Only approved posts are returned by the public work feed. Signed-in members can report an approved post; the server verifies the Neon Auth JWT and passes the verified account ID to a restricted database function. Moderators can inspect pending work posts and reports, see the owner/reporter email addresses, approve or reject posts, and delete a reported post. Deletions and moderation decisions are recorded in the Civic admin audit log.
+
+The two-free-listing quota remains enforced by the database across service listings and work posts. The existing Bachs plan is USD 2/month; checkout amounts and product identifiers are server-controlled. No Bachs secret belongs in browser code, the APK, Git, or a chat message.
+
+## Twenty-control review status
+
+| Control | Current status |
+| --- | --- |
+| 1. MFA for administrators | Not confirmed/enforced by this application; must be configured and verified in Neon Auth or the identity provider. |
+| 2. Password hashing | Delegated to Neon Auth; Civic currently uses Google sign-in and does not store passwords. |
+| 3. Brute-force and credential-stuffing defence | Google handles credential checks; Civic has database-backed work-post and upload throttles. A separate custom OAuth-attempt limiter is not implemented. |
+| 4. Session expiry and refresh | Session issuance is provider-managed. App-level session revocation across all devices still needs verification. |
+| 5. Role and ownership checks | Implemented through moderator checks, owner-checked RPCs and server-verified JWTs. |
+| 6. Account recovery | Provider-managed; recovery policy and alert behaviour still need verification. |
+| 7. Hosted payment | Bachs hosted checkout is used; raw card data is not handled by Civic. |
+| 8. Server-side price validation | Implemented: the server selects the configured product ID; the browser cannot set the amount. |
+| 9. Payment idempotency | Webhook event IDs are deduplicated. Checkout-request idempotency still needs a provider-supported implementation and test. |
+| 10. Webhook verification | Implemented: raw-body HMAC-SHA256, five-minute timestamp tolerance, constant-time comparison and event deduplication. |
+| 11. 3-D Secure and fraud scoring | Provider-side settings have not yet been verified. |
+| 12. Payment script integrity | CSP restricts scripts to the app origin; third-party script integrity monitoring is not implemented. |
+| 13. Ledger and payout controls | Subscription entitlements and moderator audit events are stored. A financial ledger and dual-approval payout workflow are not part of Civic billing. |
+| 14. HTTPS and HSTS | HTTPS is expected on Vercel and HSTS is configured in vercel.json. |
+| 15. WAF and DDoS controls | Vercel provides edge protections, but project-specific WAF/DDoS policy and thresholds still need review. |
+| 16. CSP and security headers | Implemented in Vercel headers and page CSP. |
+| 17. Injection and input validation | Parameterised SQL, bounded fields, HTTPS URL validation and server-side input checks are used. |
+| 18. CSRF | Civic API mutations use verified bearer tokens rather than ambient cookie authentication; a separate CSRF assessment is still required for the OAuth/browser return flow. |
+| 19. SAST/DAST/SCA | Dependency audit and automated regression checks run in CI. A dedicated SAST/DAST scan has not been evidenced. |
+| 20. Secrets, audit and backups | Bachs secrets are server environment variables; moderator actions are audited. Backup-restore drills and retention schedules still need operational verification. |
+
+## Platform boundary
+
+The web and Android clients are presentation surfaces, not security boundaries. The database and server routes enforce identity, role, ownership, quota, moderation and payment entitlements. Android WebView navigation and IPC restrictions remain in place, but a release APK still needs a physical-device OAuth/session test. A Chrome tab left open after the Android OAuth deep link returns does not itself invalidate the app session; it is a separate browser activity and should not be treated as a sign-out control.
+
+This review is a status record, not a penetration test or a claim of full compliance. Items marked as pending must remain open until the provider setting or real-world test is evidenced.
