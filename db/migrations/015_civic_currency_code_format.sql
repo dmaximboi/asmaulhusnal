@@ -1,5 +1,5 @@
 -- Civic international currency-code validation.
--- Apply after the Civic directory schema migrations (001–014).
+-- Apply after the existing Civic directory, moderation, billing and notification migrations.
 -- The client selector is populated from Intl's supported ISO currency codes;
 -- this database constraint prevents malformed values from direct API callers.
 do $$
