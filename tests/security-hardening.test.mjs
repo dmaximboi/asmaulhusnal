@@ -41,7 +41,7 @@ assert.ok(migration.includes("s.moderation_status = 'approved'"), 'Reported serv
 assert.ok(migration.includes('user_hits <= 8 and ip_hits <= 20'), 'Database quota must enforce both user and IP limits');
 assert.ok(desktopInstaller.includes('!macro customUnInstall') && desktopInstaller.includes('taskkill.exe') && desktopInstaller.includes('DeleteRegValue HKCU'), 'Windows uninstall must stop the resident tray process and remove its startup entry');
 assert.ok(appSource.includes('widgetClockScale') && appSource.includes('data-set="widgetClockScale"'), 'Android settings must expose a separate clock-face size control');
-assert.ok(widgetSource.includes('o.optInt("widgetClockScale", 75).coerceIn(65, 100)') && widgetSource.includes('drawDial(dialScale)'), 'The widget must apply the saved dial scale without changing its outer layout');
+assert.ok(widgetSource.includes('o.optInt("widgetClockScale", 100).coerceIn(65, 100)') && widgetSource.includes('drawDial(dialScale)'), 'The widget must apply the saved dial scale without changing its outer layout');
 assert.ok(widgetSource.includes('Canvas(output).drawBitmap(base, null, RectF('), 'The dial must scale inside a fixed-size transparent bitmap');
 assert.ok(alarmsPlugin.includes('fun refreshWidget(call: PluginCall)') && alarmsPlugin.includes('ClockWidgetProvider.refreshAll(context)'), 'Changing dial size must refresh existing home-screen widgets');
 assert.ok(desktop.includes('function isTrustedIpc(event)'), 'Electron IPC must validate its sender');
