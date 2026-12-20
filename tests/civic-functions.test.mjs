@@ -177,11 +177,14 @@ try {
   const mapTile = require('../api/map-tile.js');
   let osmUrl = '';
   let osmUa = '';
+  let osmReferer = '';
   globalThis.fetch = async (url, options) => {
     osmUrl = String(url);
     osmUa = options && options.headers && options.headers['User-Agent'];
+    osmReferer = options && options.headers && options.headers.Referer;
     return {
       ok: true,
+      headers: { get: name => name.toLowerCase() === 'cache-control' ? 'public, max-age=604800' : null },
       arrayBuffer: async () => Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]).buffer
     };
   };
@@ -195,6 +198,8 @@ try {
   assert.equal(tile.isBase64Encoded, true);
   assert.equal(osmUrl, 'https://tile.openstreetmap.org/2/1/1.png');
   assert.ok(/AsmaClock/.test(osmUa), 'OSM tiles must send a real User-Agent');
+  assert.equal(osmReferer, 'https://asmaulhusnal.vercel.app/');
+  assert.equal(tile.headers['Cache-Control'], 'public, max-age=604800', 'The proxy must preserve the upstream cache policy');
   const badTile = await mapTile.handler({
     httpMethod: 'GET',
     queryStringParameters: { z: '99', x: '1', y: '1' },
