@@ -1,6 +1,6 @@
 # Civic billing (Bachs)
 
-Civic's monthly paid entitlement is driven by Bachs subscription webhooks. The browser never receives a Bachs secret key, and the browser return URL never activates a subscription.
+Civic's monthly paid entitlement is driven by signed Bachs subscription and invoice webhooks. The browser never receives a Bachs secret key, and the browser return URL never activates a subscription. The browser never receives a Bachs secret key, and the browser return URL never activates a subscription.
 
 ## Bachs product setup
 
@@ -36,8 +36,10 @@ Subscribe to:
 - `customer.subscription.created`
 - `customer.subscription.updated`
 - `customer.subscription.deleted`
+- `invoice.paid`
+- `invoice.payment_failed`
 
-The handler verifies the V2 HMAC signature against the unparsed raw request body, rejects timestamps older than five minutes, deduplicates event IDs, checks the exact Civic monthly product ID and metadata, and ignores out-of-order subscription events. It stores the subscription and customer identifiers in `civic_subscriptions`. Only `active`, `trialing` and `past_due` subscriptions within their current period grant paid listing access.
+The handler verifies the V2 HMAC signature against the unparsed raw request body, rejects timestamps older than five minutes and deduplicates event IDs. Subscription events are checked against the exact Civic monthly product ID and metadata. `invoice.paid` extends the matching subscription period and restores `active`; `invoice.payment_failed` marks it `past_due`. Both invoice events match the already-linked subscription ID and cannot activate an unrelated product. Out-of-order events are ignored. Only `active`, `trialing` and `past_due` subscriptions within their current period grant paid listing access.
 
 ## Client endpoints
 
