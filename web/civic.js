@@ -790,7 +790,8 @@
   }
   function addMapTiles(target) {
     if (!leaflet || !target) return;
-    leaflet.tileLayer(API + '/map-tile?z={z}&x={x}&y={y}',{
+    const mapClient = androidShell() ? '&client=native' : '';
+    leaflet.tileLayer(API + '/map-tile?z={z}&x={x}&y={y}' + mapClient,{
       maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>'
     }).addTo(target);
   }
