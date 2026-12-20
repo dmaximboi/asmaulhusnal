@@ -663,9 +663,10 @@
     const city=props.city||props.town||props.village||props.locality||props.county||'';
     const area=props.district||props.suburb||props.neighbourhood||'';
     const streetLine=[props.housenumber,props.street].filter(Boolean).join(' ').trim();
+    const placeName=props.name&&props.name!==props.street?props.name:'';
     const unique=values=>values.map(v=>String(v||'').trim()).filter((v,i,a)=>v&&a.indexOf(v)===i);
-    const display=unique([props.name,streetLine,area,city,props.state,props.country]).join(', ');
-    const title=props.name||streetLine||city||props.state||props.country||'Location';
+    const display=unique([placeName,streetLine,area,city,props.state,props.country]).join(', ');
+    const title=placeName||streetLine||city||props.state||props.country||'Location';
     const subtitle=unique([streetLine,area,city,props.state,props.country]).filter(v=>v!==title).join(' · ');
     return {lat,lon,title,subtitle,display_name:display,address:{city,suburb:area,neighbourhood:area,county:props.county||'',road:props.street||'',house_number:props.housenumber||''}};
   }
