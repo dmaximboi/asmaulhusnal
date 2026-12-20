@@ -29,6 +29,7 @@
     en: {
       title:'Civic', lead:'Find useful people and local services in your community.',
       intro:'Offer your skills, discover nearby help, and connect with people around you.',
+      ageLabel:''+esc(t('ageLabel'))+'', ageNeed:'Enter your date of birth. Civic accounts must be at least 16.', ageError:''+t('ageError')+'',
       signIn:'Continue with Google', signOut:'Sign out', auth:'Sign in to create or manage your Civic profile.',
       search:'Search services, skills or keywords', searchBtn:'Search', near:'Use my location',
       register:'Offer a service', save:'Submit profile for review', name:'Full name', phone:'Phone number',
@@ -82,6 +83,7 @@
     fr: {
       title:'Civic', lead:'Trouvez des personnes utiles et des services près de vous.',
       intro:'Proposez vos compétences, trouvez de l’aide et échangez avec votre communauté.',
+      ageLabel:'Date de naissance (Civic est réservé aux personnes de 16 ans et plus)', ageNeed:'Saisissez votre date de naissance. Civic est réservé aux personnes âgées de 16 ans et plus.', ageError:'Civic est réservé aux personnes âgées de 16 ans et plus. Vérifiez votre date de naissance.',
       signIn:'Continuer avec Google', signOut:'Se déconnecter', auth:'Connectez-vous pour créer ou gérer votre profil Civic.',
       search:'Rechercher un service ou une compétence', searchBtn:'Rechercher', near:'Utiliser ma position',
       register:'Proposer un service', save:'Envoyer le profil pour validation', name:'Nom complet', phone:'Téléphone',
@@ -135,6 +137,7 @@
     ar: {
       title:'Civic', lead:'اعثر على أصحاب المهارات والخدمات القريبة منك.',
       intro:'اعرض مهاراتك وابحث عن المساعدة وتواصل مع مجتمعك.',
+      ageLabel:'تاريخ الميلاد (يجب ألا يقل عمر مستخدمي Civic عن 16 عامًا)', ageNeed:'أدخل تاريخ ميلادك. يجب ألا يقل عمرك عن 16 عامًا لاستخدام Civic.', ageError:'Civic مخصص لمن يبلغون 16 عامًا فأكثر. تحقق من تاريخ ميلادك.',
       signIn:'المتابعة باستخدام Google', signOut:'تسجيل الخروج', auth:'سجّل الدخول لإنشاء ملفك أو إدارته.',
       search:'ابحث عن خدمة أو مهارة', searchBtn:'بحث', near:'استخدم موقعي',
       register:'اعرض خدمة', save:'إرسال الملف للمراجعة', name:'الاسم الكامل', phone:'رقم الهاتف',
@@ -349,7 +352,7 @@
       '<section class="civic-search card civic-feed-pane" data-pane="nearby"><h3>'+esc(t('results'))+'</h3><div class="civic-search-row"><input id="civic-query" type="search" placeholder="'+esc(t('search'))+'"><button class="btn pri" data-civic="search">'+esc(t('searchBtn'))+'</button></div><button class="btn civic-locate" data-civic="locate">'+esc(t('near'))+'</button><div id="civic-results-map" class="civic-map civic-results-map" aria-label="Approximate service locations"></div><div id="civic-results" class="civic-results"><p class="note">'+esc(t('locationRequired'))+'</p></div></section>' +
       '<section class="card civic-feed-pane" data-pane="work"><h3>'+esc(t('feedOffered'))+'</h3><p class="note">'+esc(t('workLead'))+'</p>' +
       '<form id="civic-work-form" hidden>' +
-      '<label>Date of birth (Civic accounts are 16+)<input name="date_of_birth" type="date" required></label>' +
+      '<label>'+esc(t('ageLabel'))+'<input name="date_of_birth" type="date" required></label>' +
       '<label>'+esc(t('workTitle'))+'<input name="work_title" required maxlength="120"></label>' +
       '<label>'+esc(t('workDesc'))+'<textarea name="work_description" required maxlength="800" rows="3"></textarea></label>' +
       '<label>'+esc(t('city'))+'<input name="work_city" required maxlength="100"></label>' +
@@ -360,7 +363,7 @@
       '<section class="card civic-register" id="civic-register" hidden><h3>'+esc(t('profile'))+'</h3><p class="note">'+esc(t('privacy'))+'</p><p class="note">'+esc(t('trust'))+'</p>' +
       '<form id="civic-form">' +
       '<label class="civic-check"><input name="store_here" type="checkbox"> '+esc(t('storeHere'))+'</label><p class="note">'+esc(t('storeHereHint'))+'</p>' +
-      '<label>Date of birth (Civic accounts are 16+)<input name="date_of_birth" type="date" required></label>' +
+      '<label>'+esc(t('ageLabel'))+'<input name="date_of_birth" type="date" required></label>' +
       '<label>'+esc(t('name'))+'<input name="display_name" required maxlength="80"></label>' +
       '<label>'+esc(t('phone'))+'<input name="contact_phone" type="tel" required maxlength="40"></label>' +
       '<label>'+esc(t('city'))+'<input name="city" required maxlength="100"></label>' +
@@ -1079,9 +1082,9 @@
     const city=String(fd.get('work_city')||'').trim();
     const neighbourhood=String(fd.get('work_area')||'').trim();
     const dateOfBirth=String(fd.get('date_of_birth')||'').trim();
-    if(!dateOfBirth){status('Confirm your date of birth. Civic accounts must be at least 16.',true);return;}
+    if(!dateOfBirth){status(''+t('ageNeed')+'',true);return;}
     const ageCheck=await client.rpc('civic_confirm_age',{date_of_birth:dateOfBirth});
-    if(ageCheck.error){status('Civic is for people aged 16 and over. Check your date of birth and try again.',true);return;}
+    if(ageCheck.error){status(''+t('ageError')+'',true);return;}
     if (title.length<3 || description.length<8 || city.length<2) { status(t('needName'),true); return; }
     try {
       const bearer=await civicBearer();
@@ -1322,9 +1325,9 @@
     if (profile && profile.moderation_status==='suspended') { status(t('profileSuspendedSave'),true); return; }
     const fd=new FormData(form), get=k=>String(fd.get(k)||'').trim();
     const dateOfBirth=get('date_of_birth');
-    if(!dateOfBirth){status('Confirm your date of birth. Civic accounts must be at least 16.',true);return;}
+    if(!dateOfBirth){status(''+t('ageNeed')+'',true);return;}
     const ageCheck=await client.rpc('civic_confirm_age',{date_of_birth:dateOfBirth});
-    if(ageCheck.error){status('Civic is for people aged 16 and over. Check your date of birth and try again.',true);return;}
+    if(ageCheck.error){status(''+t('ageError')+'',true);return;}
     const display_name=get('display_name'), contact_phone=get('contact_phone'), city=get('city'), title=get('title'), category=get('category');
     if (!display_name || !contact_phone || !city || !title || !category) { status(t('needName'),true); return; }
     if (selectedLat==null || selectedLon==null) { status(t('needLocation'),true); return; }
