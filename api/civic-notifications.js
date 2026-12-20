@@ -85,6 +85,21 @@ async function handler(event){
     await sql`insert into public.civic_push_preferences(user_id) values(${userId}) on conflict(user_id) do nothing`;
     return json(200,headers,{ok:true});
   }
+  if(input.action==='fcm-register'){
+    const token=typeof input.token==='string'?input.token.trim():'';
+    if(token.length<40||token.length>4096||/\\s/.test(token))return json(400,headers,{error:'Invalid Android push token.'});
+    await sql`insert into public.civic_fcm_tokens(user_id,token,platform)
+      values(${userId},${token},'android')
+      on conflict(token) do update set user_id=excluded.user_id,updated_at=now()`;
+    await sql`insert into public.civic_push_preferences(user_id) values(${userId}) on conflict(user_id) do nothing`;
+    return json(200,headers,{ok:true,platform:'android'});
+  }
+  if(input.action==='fcm-unregister'){
+    const token=typeof input.token==='string'?input.token.trim():'';
+    if(token)await sql`delete from public.civic_fcm_tokens where user_id=${userId} and token=${token}`;
+    else await sql`delete from public.civic_fcm_tokens where user_id=${userId}`;
+    return json(200,headers,{ok:true});
+  }
   if(input.action==='unsubscribe'){
     await sql`delete from public.civic_push_subscriptions where user_id=${userId}`;
     return json(200,headers,{ok:true});
