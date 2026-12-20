@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 const migration = await readFile(new URL('../db/migrations/011_civic_nearby_push_notifications.sql', import.meta.url), 'utf8');
+const fcmMigration = await readFile(new URL('../db/migrations/013_civic_android_fcm_tokens.sql', import.meta.url), 'utf8');
+const packageJson = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
 const endpoint = await readFile(new URL('../api/civic-notifications.js', import.meta.url), 'utf8');
 const client = await readFile(new URL('../web/civic.js', import.meta.url), 'utf8');
 const worker = await readFile(new URL('../web/sw.js', import.meta.url), 'utf8');
@@ -66,4 +68,32 @@ test('service worker displays nearby push notifications and opens Civic on click
 
 test('Vercel runs the authenticated delivery endpoint every minute', () => {
   assert.ok(vercel.crons.some(cron => cron.path === '/api/civic-notifications' && cron.schedule === '* * * * *'));
+});
+
+test('Android FCM tokens are stored separately with RLS and independent retry state', () => {
+  assert.match(fcmMigration, /create table if not exists public\\.civic_fcm_tokens/);
+  assert.match(fcmMigration, /enable row level security/);
+  assert.match(fcmMigration, /revoke all on public\\.civic_fcm_tokens from public,anonymous,authenticated/);
+  assert.match(fcmMigration, /fcm_attempts<5/);
+  assert.match(fcmMigration, /fcm_locked_at < now\\(\\)-interval '5 minutes'/);
+  assert.match(fcmMigration, /civic_claim_fcm_push_queue/);
+  assert.match(fcmMigration, /exists\\(select 1 from public\\.civic_fcm_tokens/);
+  assert.equal(packageJson.dependencies['@capacitor/push-notifications'], '^6.0.3');
+});
+
+test('FCM delivery uses the server-only service account and Firebase HTTP v1', () => {
+  assert.match(endpoint, /FIREBASE_SERVICE_ACCOUNT_JSON/);
+  assert.match(endpoint, /oauth2\\.googleapis\\.com\\/token/);
+  assert.match(endpoint, /fcm\\.googleapis\\.com\\/v1\\/projects/);
+  assert.match(endpoint, /civic_claim_fcm_push_queue\\(100\\)/);
+  assert.match(endpoint, /fcm_delivered_at=now\\(\\)/);
+  assert.doesNotMatch(endpoint, /FIREBASE_SERVICE_ACCOUNT_JSON[^\\n]*console\\.log/);
+});
+
+test('Android Civic UI requests native permission and registers the FCM token', () => {
+  assert.match(client, /enableAndroidPushNotifications/);
+  assert.match(client, /requestPermissions\\(\\)/);
+  assert.match(client, /fcm-register/);
+  assert.match(client, /fcm-unregister/);
+  assert.match(client, /notificationActionPerformed/);
 });
