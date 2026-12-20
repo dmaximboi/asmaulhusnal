@@ -1,8 +1,8 @@
 {
-  "apkCode": 32,
-  "apkName": "1.28",
+  "apkCode": 33,
+  "apkName": "1.29",
   "apkUrl": "https://asmaulhusnal.vercel.app/#download",
   "apkFile": "https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/asma-clock.apk",
   "winFile": "https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/Asma-Island-Setup.exe",
-  "notes": "Asma Clock 1.28: Open download now opens the new APK in the phone browser."
+  "notes": "Asma Clock 1.29: Native Android push notifications and Civic improvements."
 }
