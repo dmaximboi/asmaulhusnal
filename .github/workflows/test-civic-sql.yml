@@ -102,6 +102,14 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f db/migrations/011_civic_nearby_push_notifications.sql
       - name: Exercise Civic nearby push notifications
         run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_push_smoke.sql
+      - name: Apply Civic applicant management
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/012_civic_applicant_management.sql
+      - name: Apply Civic Android FCM token storage
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/013_civic_android_fcm_tokens.sql
+      - name: Apply Civic international currency validation
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/015_civic_currency_code_format.sql
+      - name: Exercise Civic international currency validation
+        run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_currency_code_smoke.sql
       - name: Apply shared health endpoint rate limit
         run: psql -v ON_ERROR_STOP=1 -f db/migrations/007_health_rate_limit.sql
       - name: Exercise shared health endpoint rate limit
