@@ -54,7 +54,7 @@ async function dispatchFcmQueued(sql){
     try{
       const response=await fetch('https://fcm.googleapis.com/v1/projects/'+encodeURIComponent(auth.projectId)+'/messages:send',{
         method:'POST',headers:{Authorization:'Bearer '+auth.token,'Content-Type':'application/json'},
-        body:JSON.stringify({message:{token:row.token,notification:{title:String(row.payload.title||'Civic nearby update').slice(0,80),body:String(row.payload.body||'A new listing is available near you.').slice(0,180)},data:{url:'/civic',tag:String(row.payload.tag||'civic-nearby')}}})
+        body:JSON.stringify({message:{token:row.token,notification:{title:String(row.payload.title||'Civic nearby update').slice(0,80),body:String(row.payload.body||'A new listing is available near you.').slice(0,180)},data:{url:row.payload.url==='/civic'?'/civic.html':String(row.payload.url||'/civic.html'),tag:String(row.payload.tag||'civic-nearby')}}})
       });
       const result=await response.json().catch(()=>({}));
       if(!response.ok){
