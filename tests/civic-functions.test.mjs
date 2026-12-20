@@ -21,7 +21,7 @@ assert.equal(bachsWebhook.verifySignature({'x-bachs-signature-v2':`t=${webhookTi
 const envKeys = [
   'NEON_AUTH_BASE_URL', 'NEON_AUTH_JWKS_URL', 'NEON_DATA_API_URL', 'DATABASE_URL',
   'NEON_PREVIEW_AUTH_BASE_URL', 'NEON_PREVIEW_AUTH_JWKS_URL', 'NEON_PREVIEW_DATA_API_URL', 'NEON_PREVIEW_DATABASE_URL',
-  'IMAGEKIT_PRIVATE_KEY', 'IMAGEKIT_URL_ENDPOINT'
+  'IMAGEKIT_PRIVATE_KEY', 'IMAGEKIT_URL_ENDPOINT', 'BACHS_WEBHOOK_SECRET', 'BACHS_CIVIC_MONTHLY_PRODUCT_ID'
 ];
 const savedEnv = Object.fromEntries(envKeys.map(key => [key, process.env[key]]));
 const originalFetch = globalThis.fetch;
@@ -32,6 +32,41 @@ try {
   process.env.DATABASE_URL = 'postgres://test:test@localhost/test';
   process.env.IMAGEKIT_PRIVATE_KEY = 'test-private-key';
   process.env.IMAGEKIT_URL_ENDPOINT = 'https://ik.imagekit.io/test';
+  process.env.BACHS_WEBHOOK_SECRET = webhookSecret;
+  process.env.BACHS_CIVIC_MONTHLY_PRODUCT_ID = 'prod_civic_monthly_test';
+
+  const invoiceSqlCalls = [];
+  const invoiceSql = async (strings, ...values) => {
+    invoiceSqlCalls.push({ query: strings.join('?'), values });
+    return [{ user_id: 'civic-user-123' }];
+  };
+  function signedBachsEvent(type, data, id) {
+    const body = JSON.stringify({ id, type, created_at: new Date().toISOString(), data });
+    const timestamp = Math.floor(Date.now() / 1000);
+    const signature = createHmac('sha256', webhookSecret).update(String(timestamp) + '.' + body, 'utf8').digest('hex');
+    return { httpMethod: 'POST', headers: { 'x-bachs-signature-v2': `t=${timestamp},v1=${signature}` }, body };
+  }
+  const paidInvoice = await bachsWebhook.handler(signedBachsEvent('invoice.paid', {
+    invoice_id: 'inv_paid_test',
+    subscription: { subscription_id: 'sub_civic_test' },
+    status: 'paid',
+    period_start: '2026-12-20T00:00:00Z',
+    period_end: '2027-01-20T00:00:00Z'
+  }, 'evt_invoice_paid_test'), { sql: invoiceSql });
+  assert.equal(paidInvoice.statusCode, 200, 'A signed invoice.paid event should be accepted');
+  assert.equal(JSON.parse(paidInvoice.body).updated, true);
+  assert.ok(invoiceSqlCalls[0].query.includes('update public.civic_subscriptions'));
+  assert.ok(invoiceSqlCalls[0].values.includes('active'), 'A paid invoice should restore active entitlement');
+
+  const failedInvoice = await bachsWebhook.handler(signedBachsEvent('invoice.payment_failed', {
+    invoice_id: 'inv_failed_test',
+    subscription: { subscription_id: 'sub_civic_test' },
+    status: 'open',
+    period_start: '2026-12-20T00:00:00Z',
+    period_end: '2027-01-20T00:00:00Z'
+  }, 'evt_invoice_failed_test'), { sql: invoiceSql });
+  assert.equal(failedInvoice.statusCode, 200, 'A signed invoice.payment_failed event should be accepted');
+  assert.ok(invoiceSqlCalls[1].values.includes('past_due'), 'A failed invoice should mark the subscription past_due');
 
   delete process.env.NEON_AUTH_JWKS_URL;
   let configResponse = await civicConfig.handler({ httpMethod: 'GET', headers: {} });
