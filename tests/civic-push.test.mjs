@@ -18,10 +18,10 @@ test('nearby push uses the private saved Civic location, not nonexistent public 
 
 test('queue-claim SQL function has a correctly closed dollar-quoted body', () => {
   const claimFunction = migration.split('create or replace function public.civic_claim_push_queue')[1].split('revoke all on function')[0];
-  assert.ok(claimFunction.includes('as $'), 'function body must open with a double-dollar delimiter');
-  assert.ok(claimFunction.trimEnd().endsWith('$;'), 'function body must close with a double-dollar delimiter');
+  const delimiter = '$' + '$';
+  assert.ok(claimFunction.includes('as ' + delimiter), 'function body must open with a double-dollar delimiter');
+  assert.ok(claimFunction.trimEnd().endsWith(delimiter + ';'), 'function body must close with a double-dollar delimiter');
 });
-
 test('only subscribed, approved, active nearby users are queued and the radius is 10 km', () => {
   assert.match(migration, /join public\.civic_push_subscriptions sub on sub\.user_id=p\.user_id/);
   assert.match(migration, /p\.moderation_status='approved' and p\.is_active=true/);
