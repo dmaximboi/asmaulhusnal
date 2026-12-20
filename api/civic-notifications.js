@@ -56,9 +56,10 @@ async function handler(event){
   const env=getCivicEnvironment(event);
   if(!env.databaseUrl)return json(503,headers,{error:'Civic notifications are not configured.'});
   const sql=await sqlClient(env.databaseUrl);
-  const cronSecret=process.env.CIVIC_PUSH_CRON_SECRET||process.env.CRON_SECRET||'';
+  const cronSecrets=[process.env.CIVIC_PUSH_CRON_SECRET,process.env.CRON_SECRET].filter(Boolean);
   const authHeader=(event.headers||{}).authorization||(event.headers||{}).Authorization||'';
-  if(event.httpMethod==='GET'&&cronSecret&&authHeader==='Bearer '+cronSecret)return dispatchQueued(sql,headers);
+  const cronAuthorised=cronSecrets.some(secret=>authHeader==='Bearer '+secret);
+  if(event.httpMethod==='GET'&&cronAuthorised)return dispatchQueued(sql,headers);
   if(event.httpMethod==='GET'){
     let user;try{user=await verifyUser(event,env);}catch(_){return json(503,headers,{error:'Could not verify account.'});}
     if(!user)return json(401,headers,{error:'Sign in to manage nearby notifications.'});
@@ -69,7 +70,7 @@ async function handler(event){
   let input;try{input=JSON.parse(event.body||'{}');}catch(_){return json(400,headers,{error:'Invalid request.'});}
   // Scheduled delivery is authenticated separately and never accepts a browser user token.
   if(input.action==='dispatch'){
-    if(!cronSecret||authHeader!=='Bearer '+cronSecret)return json(401,headers,{error:'Not authorised.'});
+    if(!cronAuthorised)return json(401,headers,{error:'Not authorised.'});
     return dispatchQueued(sql,headers);
   }
   let user;try{user=await verifyUser(event,env);}catch(_){return json(503,headers,{error:'Could not verify account.'});}
