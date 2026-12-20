@@ -2729,6 +2729,7 @@ function clearSwipeStage(commit) {
     el.style.transition = '';
     el.style.transform = '';
   });
+  if (!commit && swipeIncoming) swipeIncoming.classList.remove('on');
   if (swipeMain) {
     swipeMain.classList.remove('is-swiping');
     swipeMain.style.minHeight = '';
