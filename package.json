@@ -16,6 +16,7 @@
     "test:syntax": "node scripts/check-web-syntax.mjs",
     "test:security-hardening": "node --test tests/security-hardening.test.mjs",
     "test:service-worker": "node --test tests/service-worker.test.mjs",
+    "test:seo": "node --test tests/seo-discovery.test.mjs",
     "test:civic-push": "node --test tests/civic-push.test.mjs"
   },
   "dependencies": {
