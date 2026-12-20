@@ -46,7 +46,7 @@ The two-free-listing quota remains enforced by the database across service listi
 | --- | --- |
 | 1. MFA for administrators | Not confirmed/enforced by this application; must be configured and verified in Neon Auth or the identity provider. |
 | 2. Password hashing | Delegated to Neon Auth; Civic currently uses Google sign-in and does not store passwords. |
-| 3. Brute-force and credential-stuffing defence | Google handles credential checks; Civic has database-backed work-post and upload throttles. A separate custom OAuth-attempt limiter is not implemented. |
+| 3. Brute-force and credential-stuffing defence | Google handles credential checks; Civic has database-backed work-post, upload and work-report throttles (work reports are limited to 10 per account per 10 minutes). A separate custom OAuth-attempt limiter is not implemented. |
 | 4. Session expiry and refresh | Session issuance is provider-managed. App-level session revocation across all devices still needs verification. |
 | 5. Role and ownership checks | Implemented through moderator checks, owner-checked RPCs and server-verified JWTs. |
 | 6. Account recovery | Provider-managed; recovery policy and alert behaviour still need verification. |
