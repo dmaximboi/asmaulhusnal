@@ -226,14 +226,17 @@ try {
   const tile = await mapTile.handler({
     httpMethod: 'GET',
     path: '/api/map-tile',
-    queryStringParameters: { z: '2', x: '1', y: '1' },
-    headers: { origin: 'https://localhost' }
+    queryStringParameters: { z: '2', x: '1', y: '1', client: 'web' },
+    headers: { origin: 'https://localhost', referer: 'https://asmaulhusnal.vercel.app/civic' }
   });
   assert.equal(tile.statusCode, 200);
   assert.equal(tile.isBase64Encoded, true);
   assert.equal(osmUrl, 'https://tile.openstreetmap.org/2/1/1.png');
   assert.ok(/AsmaClock/.test(osmUa), 'OSM tiles must send a real User-Agent');
-  assert.equal(osmReferer, 'https://asmaulhusnal.vercel.app/');
+  assert.equal(osmReferer, 'https://asmaulhusnal.vercel.app/civic');
+  const nativeTile = await mapTile.handler({ httpMethod: 'GET', path: '/api/map-tile', queryStringParameters: { z: '2', x: '1', y: '1', client: 'native' }, headers: {} });
+  assert.equal(nativeTile.statusCode, 200);
+  assert.equal(osmReferer, undefined, 'Native app tile requests must not send a Referer to OSM');
   assert.equal(tile.headers['Cache-Control'], 'public, max-age=604800', 'The proxy must preserve the upstream cache policy');
   const badTile = await mapTile.handler({
     httpMethod: 'GET',
