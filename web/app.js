@@ -53,7 +53,7 @@ const UPDATE_URLS = [
   'https://raw.githubusercontent.com/dmaximboi/asmaulhusnal/master/web/version.json'
 ];
 const DEF = {
-  lang: 'en', arClock: true, arAll: false, h24: false, widgetClockScale: 75, method: 'MWL', asr: 1,
+  lang: 'en', arClock: true, arAll: false, h24: false, widgetClockScale: 100, method: 'MWL', asr: 1,
   adj: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
   imsakMin: 10, hijriAdj: 0, hijriCalendar: 'ummalqura', hijriMonthAdj: {}, hijriMaghrib: true, weekStart: 1,
   loc: { auto: true, lat: 5.36, lng: -4.0083, name: 'Abidjan' },
@@ -70,7 +70,7 @@ function load() {
   o.adj = Object.assign(clone(DEF.adj), s.adj || {});
   o.loc = Object.assign(clone(DEF.loc), s.loc || {});
   if (!o.hijriMonthAdj || typeof o.hijriMonthAdj !== 'object' || Array.isArray(o.hijriMonthAdj)) o.hijriMonthAdj = {};
-  o.widgetClockScale = Math.max(65, Math.min(100, Number.isFinite(Number(o.widgetClockScale)) ? Math.round(Number(o.widgetClockScale) / 5) * 5 : 75));
+  o.widgetClockScale = Math.max(65, Math.min(100, Number.isFinite(Number(o.widgetClockScale)) ? Math.round(Number(o.widgetClockScale) / 5) * 5 : 100));
   if (!Array.isArray(o.routine)) o.routine = clone(D.ROUTINE);
   if (!o.fasting || typeof o.fasting !== 'object') o.fasting = {};
   if (!o.salahLog || typeof o.salahLog !== 'object') o.salahLog = {};
@@ -1643,7 +1643,7 @@ function renderSettings() {
       '<div class="set"><div class="st">' + esc(t('androidIsland')) + '</div>' +
       '<p class="note">' + esc(t('androidIslandHint')) + '</p>' +
       '<p class="note">' + esc(t('androidWidgetHint')) + '</p>' +
-      '<div class="r"><span>' + esc(t('widgetClockSize')) + '<small>' + esc(t('widgetClockSizeHint')) + '</small></span><input class="isl-range" type="range" min="65" max="100" step="5" data-set="widgetClockScale" value="' + (+S.widgetClockScale || 75) + '" aria-label="' + esc(t('widgetClockSize')) + '"></div>' +
+      '<div class="r"><span>' + esc(t('widgetClockSize')) + '<small>' + esc(t('widgetClockSizeHint')) + '</small></span><input class="isl-range" type="range" min="65" max="100" step="5" data-set="widgetClockScale" value="' + (+S.widgetClockScale || 100) + '" aria-label="' + esc(t('widgetClockSize')) + '"></div>' +
       '<p class="note" id="androidIslandStatus"></p>' +
       '<div class="btns" style="margin-top:10px"><button class="btn sm" data-act="islandOn">' + esc(t('androidIslandOn')) + '</button><button class="btn sm" data-act="islandOff">' + esc(t('androidIslandOff')) + '</button><button class="btn sm" data-act="pinWidget">' + esc(t('androidWidgetAdd')) + '</button></div></div>') : '');
 
