@@ -127,7 +127,7 @@
       feedNearby:'Travail proche', feedOffered:'Travail proposé',
       workLead:'Annonces de personnes qui cherchent de l’aide. Postulez en envoyant votre profil Civic.',
       workTitle:'De quelle aide avez-vous besoin ?', workDesc:'Decrivez le travail', workPost:'Publier ce travail',
-      workEmpty:'Aucun travail propose pour le moment.', workSaved:'Votre annonce est publiee.',
+      workEmpty:'Aucun travail propose pour le moment.', workSaved:'Votre annonce a été envoyée pour examen. Elle apparaîtra après approbation.',
       workNeedSignIn:'Connectez-vous pour publier ou postuler.',
       applyProfile:'Envoyer mon profil', applied:'Votre profil a ete envoye pour ce travail.',
       applyNeedProfile:'Envoyez d’abord votre profil Civic, puis postulez.'
@@ -180,7 +180,7 @@
       feedNearby:'عمل قريب', feedOffered:'عمل معروض',
       workLead:'منشورات ممن يحتاجون مساعدة. قدّم ملفك في Civic للتقديم.',
       workTitle:'ما المساعدة التي تحتاجها؟', workDesc:'صف العمل', workPost:'انشر هذا العمل',
-      workEmpty:'لا يوجد عمل معروض بعد.', workSaved:'تم نشر طلب العمل.',
+      workEmpty:'لا يوجد عمل معروض بعد.', workSaved:'تم إرسال إعلان العمل للمراجعة. سيظهر بعد موافقة المشرف.',
       workNeedSignIn:'سجّل الدخول للنشر أو التقديم.',
       applyProfile:'أرسل ملفي', applied:'تم إرسال ملفك لهذا العمل.',
       applyNeedProfile:'أرسل ملف Civic أولا ثم قدّم.'
