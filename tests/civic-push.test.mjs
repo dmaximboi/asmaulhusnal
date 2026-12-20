@@ -69,9 +69,9 @@ test('service worker displays nearby push notifications and opens Civic on click
 
 test('Civic delivery uses GitHub Actions scheduling rather than unsupported Vercel Hobby cron', () => {
   assert.equal(vercel.crons, undefined);
-  assert.match(dispatcher, /cron: ["']\\*\\/5 \\* \\* \\* \\*["']/);
-  assert.match(dispatcher, /secrets\\.CIVIC_PUSH_CRON_SECRET/);
-  assert.match(dispatcher, /api\\/civic-notifications/);
+  assert.match(dispatcher, /cron: ["']\*\/5 \* \* \* \*["']/);
+  assert.match(dispatcher, /secrets\.CIVIC_PUSH_CRON_SECRET/);
+  assert.match(dispatcher, /api\/civic-notifications/);
 });
 
 test('Android FCM tokens are stored separately with RLS and independent retry state', () => {
