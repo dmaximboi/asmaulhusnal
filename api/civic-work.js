@@ -73,7 +73,7 @@ async function ensureTables(sql) {
       neighbourhood text,
       map_latitude double precision,
       map_longitude double precision,
-      moderation_status text not null default 'approved',
+      moderation_status text not null default 'pending',
       created_at timestamptz not null default now()
     )`;
   await sql`
@@ -104,12 +104,16 @@ async function handler(event) {
 
     if (event.httpMethod === 'GET') {
       const rows = await sql`
-        select id, title, description, city, neighbourhood, map_latitude, map_longitude, created_at,
-          (select count(*) from public.civic_work_post_events e where e.work_id=directory_work_posts.id and e.event_type='view') as views,
-          (select count(*) from public.directory_work_applications a where a.work_id=directory_work_posts.id) as applications
-        from public.directory_work_posts
-        where moderation_status = 'approved'
-        order by created_at desc
+        select w.id, w.title, w.description, w.city, w.neighbourhood, w.map_latitude, w.map_longitude, w.created_at,
+          p.display_name, p.avatar_url,
+          case when p.contact_visibility='public' and p.moderation_status='approved' and p.is_active=true then p.contact_phone else null end as contact_phone,
+          case when p.contact_visibility='public' and p.moderation_status='approved' and p.is_active=true then p.whatsapp_phone else null end as whatsapp_phone,
+          (select count(*) from public.civic_work_post_events e where e.work_id=w.id and e.event_type='view') as views,
+          (select count(*) from public.directory_work_applications a where a.work_id=w.id) as applications
+        from public.directory_work_posts w
+        left join public.directory_profiles p on p.user_id=w.owner_user_id and p.moderation_status='approved' and p.is_active=true
+        where w.moderation_status = 'approved'
+        order by w.created_at desc
         limit 80`;
       return { statusCode: 200, headers, body: JSON.stringify({ posts: rows || [] }) };
     }
@@ -126,6 +130,20 @@ async function handler(event) {
     let input;
     try { input = JSON.parse(event.body || '{}'); }
     catch (_) { return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid request.' }) }; }
+
+    if (input.action === 'report') {
+      const workId = String(input.workId || '');
+      const reason = String(input.reason || 'other').trim().toLowerCase();
+      const details = String(input.details || '').trim().slice(0, 1000);
+      if (!/^[0-9a-f-]{36}$/i.test(workId)) {
+        return { statusCode: 400, headers, body: JSON.stringify({ error: 'Choose a work post.' }) };
+      }
+      if (!['spam','fraud','incorrect','abuse','other'].includes(reason)) {
+        return { statusCode: 400, headers, body: JSON.stringify({ error: 'Choose a valid report reason.' }) };
+      }
+      await sql`select public.civic_report_work_post(${workId}::uuid,${reason},${details})`;
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
+    }
 
     if (input.action === 'views') {
       const workIds=Array.isArray(input.workIds)?input.workIds.slice(0,80):[];
