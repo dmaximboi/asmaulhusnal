@@ -74,6 +74,14 @@ test('Civic delivery uses GitHub Actions scheduling rather than unsupported Verc
   assert.match(dispatcher, /api\/civic-notifications/);
 });
 
+test('the live FCM migration queues browser and Android recipients using the same 10 km geofence', () => {
+  assert.match(fcmMigration, /exists\(select 1 from public\.civic_push_subscriptions sub where sub\.user_id=p\.user_id\)/);
+  assert.match(fcmMigration, /exists\(select 1 from public\.civic_fcm_tokens tok where tok\.user_id=p\.user_id\)/);
+  assert.match(fcmMigration, /\)\)\) <= 10/);
+  assert.match(fcmMigration, /p\.user_id<>owner_id/);
+  assert.match(fcmMigration, /p\.moderation_status='approved' and p\.is_active=true/);
+});
+
 test('Android FCM tokens are stored separately with RLS and independent retry state', () => {
   assert.ok(fcmMigration.includes('create table if not exists public.civic_fcm_tokens'));
   assert.ok(fcmMigration.includes('enable row level security'));
