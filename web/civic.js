@@ -721,7 +721,7 @@
     selectedLat=lat; selectedLon=lon;
     await panTo(lat, lon, true);
     if (reverse) {
-      try { applyPhotonFeature(await reverseGeocode(lat,lon)); status(t('addressFromGps')); }
+      try { const address=await reverseGeocode(lat,lon); if(!address)throw new Error('geo'); applyPhotonFeature(address); status(t('addressFromGps')); }
       catch (_) { status(t('geocodeError'),true); }
     }
   }
