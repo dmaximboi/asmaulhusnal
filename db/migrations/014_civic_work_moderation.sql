@@ -105,7 +105,7 @@ grant execute on function public.civic_admin_review_work_post(uuid,text) to auth
 
 create or replace function public.civic_admin_work_reports()
 returns table(
-  report_id uuid, work_id uuid, owner_user_id text, owner_email text,
+  report_id uuid, work_id uuid, owner_user_id text, owner_email text, reporter_user_id text, reporter_email text,
   title text, reason text, details text, created_at timestamptz
 )
 language plpgsql stable security definer set search_path=public,pg_temp as $$
@@ -114,10 +114,11 @@ begin
     raise exception 'Moderator access required' using errcode='42501';
   end if;
   return query
-  select r.id,r.work_id,w.owner_user_id,u.email,w.title,r.reason,r.details,r.created_at
+  select r.id,r.work_id,w.owner_user_id,u.email,r.reporter_user_id,ru.email,w.title,r.reason,r.details,r.created_at
   from public.civic_work_reports r
   join public.directory_work_posts w on w.id=r.work_id
   left join neon_auth."user" u on u.id::text=w.owner_user_id
+  left join neon_auth."user" ru on ru.id::text=r.reporter_user_id
   where r.moderation_status='pending'
   order by r.created_at desc
   limit 500;
