@@ -62,29 +62,6 @@ async function sqlClient(databaseUrl) {
   return neon(databaseUrl);
 }
 
-async function ensureTables(sql) {
-  await sql`
-    create table if not exists public.directory_work_posts (
-      id uuid primary key default gen_random_uuid(),
-      owner_user_id text not null,
-      title text not null,
-      description text not null,
-      city text not null,
-      neighbourhood text,
-      map_latitude double precision,
-      map_longitude double precision,
-      moderation_status text not null default 'pending',
-      created_at timestamptz not null default now()
-    )`;
-  await sql`
-    create table if not exists public.directory_work_applications (
-      work_id uuid not null references public.directory_work_posts(id) on delete cascade,
-      applicant_user_id text not null,
-      created_at timestamptz not null default now(),
-      primary key (work_id, applicant_user_id)
-    )`;
-}
-
 async function handler(event) {
   const env = getCivicEnvironment(event);
   const headers = corsHeaders(event, {
@@ -100,7 +77,6 @@ async function handler(event) {
 
   try {
     const sql = await sqlClient(env.databaseUrl);
-    await ensureTables(sql);
 
     if (event.httpMethod === 'GET') {
       const rows = await sql`
