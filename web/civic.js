@@ -253,6 +253,21 @@
     if (workForm) workForm.hidden = feedName !== 'work' || !user;
   }
   function jumpCivic(kind) {
+    // Profile navigation must happen before any directory scrolling.
+    if (kind==='profile') {
+      if (!user) { signIn(); return; }
+      if (!location.pathname.endsWith('/civic-profile.html')) {
+        location.href='/civic-profile.html';
+        return;
+      }
+      const profileSection=$('#civic-register');
+      if (profileSection) {
+        profileSection.hidden=false;
+        profileSection.scrollIntoView({behavior:'smooth',block:'start'});
+      }
+      loadMap();
+      return;
+    }
     const dir=document.getElementById('directory');
     if (dir) dir.scrollIntoView({behavior:'smooth',block:'start'});
     if (kind==='nearby') { setFeed('nearby'); locate(false); }
@@ -270,13 +285,6 @@
       const form=$('#civic-work-form');
       if (form) { form.hidden=false; form.scrollIntoView({behavior:'smooth',block:'start'}); }
       loadWorkPosts();
-    }
-    if (kind==='profile') {
-      if (!user) { signIn(); return; }
-      if (!location.pathname.endsWith('/civic-profile.html')) { location.href='/civic-profile.html'; return; }
-      const r=$('#civic-register');
-      if (r) { r.hidden=false; r.scrollIntoView({behavior:'smooth',block:'start'}); }
-      loadMap();
     }
   }
   function bindChrome() {
