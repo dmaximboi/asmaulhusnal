@@ -14,7 +14,7 @@ async function verifyUser(event, env) {
   let header,payload;
   try{header=JSON.parse(Buffer.from(parts[0],'base64url').toString('utf8'));payload=JSON.parse(Buffer.from(parts[1],'base64url').toString('utf8'));}catch(_){return null;}
   const issuer=new URL(env.authUrl).origin,now=Math.floor(Date.now()/1000);
-  if(header.alg!=='EdDSA'||typeof header.kid!=='string'||!payload.sub||payload.role!=='authenticated'||payload.iss!==issuer||payload.aud!==issuer||!Number.isFinite(payload.exp)||payload.exp<=now)return null;
+  if(header.alg!=='EdDSA'||typeof header.kid!=='string'||!header.kid||!payload.sub||payload.role!=='authenticated'||payload.iss!==issuer||payload.aud!==issuer||!Number.isFinite(payload.exp)||payload.exp<=now||(payload.nbf!=null&&(!Number.isFinite(payload.nbf)||payload.nbf>now)))return null;
   let jwks=jwksCache.get(env.jwksUrl);
   if(!jwks||Date.now()-jwks.at>300000){
     const response=await fetch(env.jwksUrl,{headers:{Accept:'application/json'}});
@@ -22,9 +22,9 @@ async function verifyUser(event, env) {
     const body=await response.json();if(!Array.isArray(body.keys))throw new Error('Invalid JWKS');
     jwks={body,at:Date.now()};jwksCache.set(env.jwksUrl,jwks);
   }
-  const key=jwks.body.keys.find(item=>item.kid===header.kid&&item.kty==='OKP'&&item.crv==='Ed25519');
+  const key=jwks.body.keys.find(item=>item.kid===header.kid&&item.kty==='OKP'&&item.crv==='Ed25519'&&(!item.use||item.use==='sig')&&(!item.alg||item.alg==='EdDSA')&&(!Array.isArray(item.key_ops)||item.key_ops.includes('verify')));
   if(!key)return null;
-  try{return verify(null,Buffer.from(parts[0]+'.'+parts[1]),createPublicKey({key,format:'jwk'}),Buffer.from(parts[2],'base64url'))?payload:null;}catch(_){return null;}
+  try{const publicKey=createPublicKey({key,format:'jwk'});if(publicKey.asymmetricKeyType!=='ed25519')return null;return verify(null,Buffer.from(parts[0]+'.'+parts[1]),publicKey,Buffer.from(parts[2],'base64url'))?payload:null;}catch(_){return null;}
 }
 function apiBase(){
   const configured=process.env.BACHS_API_URL||'';
@@ -55,7 +55,8 @@ async function handler(event){
     const rows=await sql`select provider_customer_id,status,current_period_end,cancel_at_period_end from public.civic_subscriptions where user_id=${String(user.sub)} limit 1`;
     const saved=rows[0]||null;
     if(event.httpMethod==='GET'){
-      const active=!!(saved&&['active','trialing','past_due'].includes(saved.status)&&(saved.current_period_end&&new Date(saved.current_period_end)>new Date()));
+      const now=Date.now();
+      const active=!!(saved&&((['active','trialing'].includes(saved.status)&&saved.current_period_end&&new Date(saved.current_period_end).getTime()>now)||(saved.status==='past_due'&&saved.past_due_since&&new Date(saved.past_due_since).getTime()>now-3*24*60*60*1000)));
       return{statusCode:200,headers,body:JSON.stringify({configured:true,active,status:saved?saved.status:'none',currentPeriodEnd:saved&&saved.current_period_end||null,cancelAtPeriodEnd:!!(saved&&saved.cancel_at_period_end),canManage:!!(saved&&saved.provider_customer_id)})};
     }
     if(input.action==='portal'){
@@ -69,7 +70,7 @@ async function handler(event){
       return{statusCode:200,headers,body:JSON.stringify({url:body.url})};
     }
     if(input.action!=='subscribe')return{statusCode:400,headers,body:JSON.stringify({error:'Unknown billing action.'})};
-    if(saved&&['active','trialing','past_due'].includes(saved.status)&&(saved.current_period_end&&new Date(saved.current_period_end)>new Date())){
+    if(saved&&((['active','trialing'].includes(saved.status)&&saved.current_period_end&&new Date(saved.current_period_end)>new Date())||(saved.status==='past_due'&&saved.past_due_since&&new Date(saved.past_due_since).getTime()>Date.now()-3*24*60*60*1000))){
       return{statusCode:409,headers,body:JSON.stringify({error:'Your Civic subscription is already active.',code:'SUBSCRIPTION_ACTIVE'})};
     }
     const email=typeof user.email==='string'?user.email:'';

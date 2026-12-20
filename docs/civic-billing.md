@@ -8,7 +8,7 @@ Create one recurring product in the Bachs Developer Portal:
 - Name: Civic monthly
 - Price: USD 2.00
 - Billing cycle: every 1 month
-- No free trial unless the product policy is deliberately changed.
+- Keep the existing one-month free trial configured on the Bachs product. Do not add a second trial in Civic code; Bachs controls trial timing and the first charge.
 
 Use the product ID from that product as `BACHS_CIVIC_MONTHLY_PRODUCT_ID`. Sandbox and live products have different IDs.
 
@@ -41,7 +41,7 @@ Subscribe to:
 - `invoice.paid`
 - `invoice.payment_failed`
 
-The handler verifies the V2 HMAC signature against the unparsed raw request body, rejects timestamps older than five minutes and deduplicates event IDs. Subscription events are checked against the exact Civic monthly product ID and metadata. `invoice.paid` extends the matching subscription period and restores `active`; `invoice.payment_failed` marks it `past_due`. Both invoice events match the already-linked subscription ID and cannot activate an unrelated product. Out-of-order events are ignored. Only `active`, `trialing` and `past_due` subscriptions within their current period grant paid listing access.
+The handler verifies the V2 HMAC signature against the unparsed raw request body, rejects timestamps older than five minutes and deduplicates event IDs. Subscription events are checked against the exact Civic monthly product ID and metadata. `invoice.paid` extends the matching subscription period and restores `active`; `invoice.payment_failed` marks it `past_due`. Both invoice events match the already-linked subscription ID and cannot activate an unrelated product. Out-of-order events are ignored. `active` and `trialing` grant access through the provider-reported current period end. `past_due` grants a three-day grace period measured from the first failed-payment event; a successful invoice clears the grace timer and restores active access. After grace expires or Bachs marks the subscription `unpaid`/`canceled`, the account returns to the two-free-listing allowance. Existing listings are retained and are not deleted or automatically hidden.
 
 ## Client endpoints
 
@@ -49,8 +49,13 @@ The handler verifies the V2 HMAC signature against the unparsed raw request body
 - `POST /api/civic-billing` with `{ "action": "portal" }` creates a customer billing portal session.
 - `GET /api/civic-billing` returns the signed-in user's entitlement state.
 
-The API validates the Neon Auth JWT against the configured issuer and JWKS before making billing changes.
+The API validates the Neon Auth JWT against the configured issuer and JWKS before making billing changes, including the not-before claim and signing-key usage. The browser never determines paid entitlement.
 
 ## Database
 
 Apply `db/migrations/010_civic_paid_listings_ratings_analytics.sql` after migrations 001–009. Do not manually grant subscription access from the browser or from the success URL. Webhook processing is the source of truth.
+
+
+## Civic age policy
+
+Civic profile and work-post creation ask the signed-in member to declare a date of birth. A database function rejects dates that do not establish an age of at least 16 and stores only the attestation timestamp, not the date of birth. This is a self-declaration gate, not identity or age verification; stronger assurance would require a separate compliant age-assurance provider and privacy review.

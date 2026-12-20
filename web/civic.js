@@ -349,6 +349,7 @@
       '<section class="civic-search card civic-feed-pane" data-pane="nearby"><h3>'+esc(t('results'))+'</h3><div class="civic-search-row"><input id="civic-query" type="search" placeholder="'+esc(t('search'))+'"><button class="btn pri" data-civic="search">'+esc(t('searchBtn'))+'</button></div><button class="btn civic-locate" data-civic="locate">'+esc(t('near'))+'</button><div id="civic-results-map" class="civic-map civic-results-map" aria-label="Approximate service locations"></div><div id="civic-results" class="civic-results"><p class="note">'+esc(t('locationRequired'))+'</p></div></section>' +
       '<section class="card civic-feed-pane" data-pane="work"><h3>'+esc(t('feedOffered'))+'</h3><p class="note">'+esc(t('workLead'))+'</p>' +
       '<form id="civic-work-form" hidden>' +
+      '<label>Date of birth (Civic accounts are 16+)<input name="date_of_birth" type="date" required></label>' +
       '<label>'+esc(t('workTitle'))+'<input name="work_title" required maxlength="120"></label>' +
       '<label>'+esc(t('workDesc'))+'<textarea name="work_description" required maxlength="800" rows="3"></textarea></label>' +
       '<label>'+esc(t('city'))+'<input name="work_city" required maxlength="100"></label>' +
@@ -359,6 +360,7 @@
       '<section class="card civic-register" id="civic-register" hidden><h3>'+esc(t('profile'))+'</h3><p class="note">'+esc(t('privacy'))+'</p><p class="note">'+esc(t('trust'))+'</p>' +
       '<form id="civic-form">' +
       '<label class="civic-check"><input name="store_here" type="checkbox"> '+esc(t('storeHere'))+'</label><p class="note">'+esc(t('storeHereHint'))+'</p>' +
+      '<label>Date of birth (Civic accounts are 16+)<input name="date_of_birth" type="date" required></label>' +
       '<label>'+esc(t('name'))+'<input name="display_name" required maxlength="80"></label>' +
       '<label>'+esc(t('phone'))+'<input name="contact_phone" type="tel" required maxlength="40"></label>' +
       '<label>'+esc(t('city'))+'<input name="city" required maxlength="100"></label>' +
@@ -1076,6 +1078,10 @@
     const description=String(fd.get('work_description')||'').trim();
     const city=String(fd.get('work_city')||'').trim();
     const neighbourhood=String(fd.get('work_area')||'').trim();
+    const dateOfBirth=String(fd.get('date_of_birth')||'').trim();
+    if(!dateOfBirth){status('Confirm your date of birth. Civic accounts must be at least 16.',true);return;}
+    const ageCheck=await client.rpc('civic_confirm_age',{date_of_birth:dateOfBirth});
+    if(ageCheck.error){status('Civic is for people aged 16 and over. Check your date of birth and try again.',true);return;}
     if (title.length<3 || description.length<8 || city.length<2) { status(t('needName'),true); return; }
     try {
       const bearer=await civicBearer();
@@ -1315,6 +1321,10 @@
     if (!client || !user) { status(t('auth'),true); return; }
     if (profile && profile.moderation_status==='suspended') { status(t('profileSuspendedSave'),true); return; }
     const fd=new FormData(form), get=k=>String(fd.get(k)||'').trim();
+    const dateOfBirth=get('date_of_birth');
+    if(!dateOfBirth){status('Confirm your date of birth. Civic accounts must be at least 16.',true);return;}
+    const ageCheck=await client.rpc('civic_confirm_age',{date_of_birth:dateOfBirth});
+    if(ageCheck.error){status('Civic is for people aged 16 and over. Check your date of birth and try again.',true);return;}
     const display_name=get('display_name'), contact_phone=get('contact_phone'), city=get('city'), title=get('title'), category=get('category');
     if (!display_name || !contact_phone || !city || !title || !category) { status(t('needName'),true); return; }
     if (selectedLat==null || selectedLon==null) { status(t('needLocation'),true); return; }

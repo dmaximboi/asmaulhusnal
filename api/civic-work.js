@@ -38,13 +38,15 @@ async function verifyUserToken(event, env) {
     payload.iss !== issuer ||
     payload.aud !== issuer ||
     !Number.isFinite(payload.exp) ||
-    payload.exp <= now
+    payload.exp <= now ||
+    (payload.nbf != null && (!Number.isFinite(payload.nbf) || payload.nbf > now))
   ) return null;
   const jwks = await getJwks(env.jwksUrl);
-  const jwk = jwks.keys.find(key => key.kid === tokenHeader.kid && key.kty === 'OKP' && key.crv === 'Ed25519');
+  const jwk = jwks.keys.find(key => key.kid === tokenHeader.kid && key.kty === 'OKP' && key.crv === 'Ed25519' && (!key.use || key.use === 'sig') && (!key.alg || key.alg === 'EdDSA') && (!Array.isArray(key.key_ops) || key.key_ops.includes('verify')));
   if (!jwk) return null;
   try {
     const publicKey = createPublicKey({ key: jwk, format: 'jwk' });
+    if (publicKey.asymmetricKeyType !== 'ed25519') return null;
     const input = Buffer.from(parts[0] + '.' + parts[1]);
     const signature = Buffer.from(parts[2], 'base64url');
     return verify(null, input, publicKey, signature) ? payload : null;
