@@ -119,7 +119,7 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
 .civic-page .civic-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
 .civic-page textarea{min-height:112px;resize:vertical;line-height:1.5}
 .civic-page .civic-register form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.civic-page .civic-register form>label,.civic-page .civic-register form>p,.civic-page .civic-register form>h4,.civic-page .civic-register form>.civic-price-row,.civic-page .civic-register form>#civic-map,.civic-page .civic-register form>#civic-coords,.civic-page .civic-register form>button{grid-column:1/-1}
+.civic-page .civic-register form>label.civic-wide,.civic-page .civic-register form>p,.civic-page .civic-register form>h4,.civic-page .civic-register form>.civic-price-row,.civic-page .civic-register form>#civic-map,.civic-page .civic-register form>#civic-coords,.civic-page .civic-register form>button{grid-column:1/-1}
 .civic-page .civic-register .civic-price-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .civic-page .civic-register label{min-width:0}
 .civic-page .civic-register input,.civic-page .civic-register select,.civic-page .civic-register textarea{width:100%;max-width:100%;box-sizing:border-box}
@@ -172,3 +172,18 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
 .civic-page .civic-dialog .civic-actions{justify-content:flex-end}
 .civic-page .civic-dialog button:focus-visible,.civic-page .civic-dialog textarea:focus-visible,.civic-page .civic-dialog select:focus-visible{outline:2px solid #e8c66c;outline-offset:2px}
 @media(max-width:560px){.civic-page .civic-dialog form{padding:16px}.civic-page .civic-star-picker{gap:5px}.civic-page .civic-star-picker label{min-width:42px}}
+
+
+/* Responsive form controls: balanced two-column desktop layout, one column on phones. */
+.civic-page .civic-register form>label{grid-column:auto;display:grid;align-content:start;gap:7px;min-width:0}
+.civic-page .civic-register form>label.civic-wide{grid-column:1/-1}
+.civic-page .civic-register input,.civic-page .civic-register select,.civic-page .civic-register textarea,.civic-page #civic-work-form input,.civic-page #civic-work-form textarea{min-height:44px;padding:10px 12px;border:1px solid rgba(212,177,90,.25);border-radius:10px;background:#17130f;color:#f3eee6;font:inherit;line-height:1.4}
+.civic-page .civic-register textarea,.civic-page #civic-work-form textarea{min-height:118px;resize:vertical;white-space:pre-wrap}
+.civic-page .civic-register input[type="checkbox"],.civic-page #civic-work-form input[type="checkbox"]{accent-color:#d4b15a;width:19px;height:19px;min-height:19px;padding:0;flex:none}
+.civic-page .civic-register input:focus-visible,.civic-page .civic-register select:focus-visible,.civic-page .civic-register textarea:focus-visible,.civic-page #civic-work-form input:focus-visible,.civic-page #civic-work-form textarea:focus-visible{outline:2px solid #e8c66c;outline-offset:2px;border-color:#e8c66c}
+.civic-page .civic-register label.civic-check{display:flex;align-items:center;gap:10px;line-height:1.45}
+.civic-page .civic-work-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.civic-page #civic-work-form label{display:grid;gap:7px;min-width:0}
+.civic-page #civic-work-form label:nth-child(2),.civic-page #civic-work-form button{grid-column:1/-1}
+.civic-page .civic-result .civic-actions a,.civic-page .civic-result .civic-actions button{pointer-events:auto;position:relative;z-index:2}
+@media(max-width:560px){.civic-page .civic-register form,.civic-page #civic-work-form{grid-template-columns:1fr}.civic-page .civic-register form>label.civic-wide,.civic-page #civic-work-form label:nth-child(2),.civic-page #civic-work-form button{grid-column:1}.civic-page .civic-register .civic-price-row{grid-template-columns:1fr}}
