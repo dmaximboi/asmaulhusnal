@@ -50,7 +50,7 @@ async function dispatchFcmQueued(sql){
     from public.civic_claim_fcm_push_queue(100)`;
   if(!batch.length)return {processed:0,sent:0,failed:0};
   const auth=await firebaseAccessToken();let sent=0,failed=0;
-  for(const row of batch){
+  const deliver=async row=>{
     try{
       const response=await fetch('https://fcm.googleapis.com/v1/projects/'+encodeURIComponent(auth.projectId)+'/messages:send',{
         method:'POST',headers:{Authorization:'Bearer '+auth.token,'Content-Type':'application/json'},
@@ -68,7 +68,8 @@ async function dispatchFcmQueued(sql){
       await sql`update public.civic_push_queue set fcm_attempts=fcm_attempts+1,fcm_locked_at=null,fcm_last_error=${String(err&&err.message||'FCM delivery failed').slice(0,300)} where id=${row.id}`;
       failed++;
     }
-  }
+  };
+  for(let offset=0;offset<batch.length;offset+=10)await Promise.all(batch.slice(offset,offset+10).map(deliver));
   return {processed:batch.length,sent,failed};
 }
 async function dispatchQueued(sql,headers){
