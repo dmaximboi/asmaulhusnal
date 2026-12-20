@@ -30,3 +30,28 @@ returns boolean language sql stable security definer set search_path=public,pg_t
 $$;
 revoke all on function public.civic_user_has_paid_listing_access(text) from public,anonymous,authenticated;
 notify pgrst, 'reload schema';
+
+-- Enforce age attestation in the shared quota guard so direct Data API calls
+-- cannot bypass the age step when creating a service or work listing.
+create or replace function public.civic_assert_listing_quota(target_user_id text)
+returns void language plpgsql security definer set search_path=public,pg_temp as $$
+declare used_count integer;
+begin
+  if target_user_id is null or length(target_user_id)=0 then
+    raise exception 'Authentication required' using errcode='42501';
+  end if;
+  if not exists(select 1 from public.civic_age_attestations a where a.user_id=target_user_id) then
+    raise exception 'CIVIC_AGE_CONFIRMATION_REQUIRED: Civic accounts must be at least 16 years old' using errcode='42501';
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended(target_user_id, 0));
+  if public.civic_user_has_paid_listing_access(target_user_id) then return; end if;
+  select
+    (select count(*) from public.directory_services s join public.directory_profiles p on p.id=s.profile_id where p.user_id=target_user_id)
+    + (select count(*) from public.directory_work_posts w where w.owner_user_id=target_user_id)
+  into used_count;
+  if used_count >= 2 then
+    raise exception 'FREE_LISTING_LIMIT: two free listings used. Subscribe for $2/month to add more.' using errcode='P0001';
+  end if;
+end;
+$$;
+revoke all on function public.civic_assert_listing_quota(text) from public,anonymous,authenticated;
