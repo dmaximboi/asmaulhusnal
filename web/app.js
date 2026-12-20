@@ -1930,7 +1930,7 @@ function afterSetting(path) {
   if (/^(method|asr|imsakMin|adj\.|hijriAdj|hijriMonthAdj|hijriCalendar|hijriMaghrib|loc)/.test(path)) invalidate();
   if (path === 'lang') { S.arAll = S.lang === 'ar' ? true : S.arAll; applyLang(); }
   if (path === 'islandTheme' || path === 'islandShift') pushIslandLook();
-  if (path === 'widgetClockScale') { const pl = capPlugin('AsmaAlarms'); if (pl && typeof pl.refreshWidget === 'function') pl.refreshWidget().catch(() => {}); }
+  if (path === 'widgetClockScale') { const pl = capPlugin('AsmaAlarms'); if (pl && typeof pl.pushStore === 'function' && typeof pl.refreshWidget === 'function') pl.pushStore({ json: JSON.stringify(S) }).then(() => pl.refreshWidget()).catch(() => {}); }
   renderAll(true);
   if (!$('#sheet').hidden && !$('#rtForm')) renderSettings();
   if (/^(method|asr|imsakMin|adj\.|loc|sound|lang|notif)/.test(path)) syncAndroidAlarms();
