@@ -621,8 +621,13 @@ function renderPrayer() {
   const sg = x => (x > 0 ? '+' : x < 0 ? '−' : '') + nA(Math.abs(x));
   s += '<p class="note">' + esc(t('dailyCheck')) + ': ' + (S.checkedAt ? esc(t('checkedAt')) + ' ' + fmtHM(new Date(S.checkedAt)) : '') + '<br>' + esc(t('fajr')) + ' ' + sg(dF) + ' · ' + esc(t('maghrib')) + ' ' + sg(dM) + ' ' + esc(t('vsYesterday')) + '</p>';
   const q = C.qibla(S.loc.lat, S.loc.lng);
-  s += '<div class="card"><div class="chead"><div><h3>' + esc(t('qibla')) + '</h3><div style="font-size:22px;font-weight:600">' + nA(Math.round(q)) + '° <span class="sm" style="display:inline">' + esc(t('fromNorth')) + '</span></div><p class="note" id="qibla-live">' + esc(t('qiblaStatic')) + '</p></div>' +
-    '<svg viewBox="-50 -50 100 100" width="92" height="92" style="direction:ltr"><circle r="44" fill="none" stroke="#3a3a36" stroke-width="1.5"/><g id="qibla-rose" transform="rotate(0)"><text y="-33" text-anchor="middle" font-size="9" fill="#8f8f8a" font-family="Arial">N</text><g transform="rotate(' + q.toFixed(1) + ')"><polygon points="0,-30 6,6 0,2 -6,6" fill="#d6df8c"/></g></g><circle r="3" fill="#141414" stroke="#d6df8c"/></svg></div></div>';
+  const qiblaTicks = Array.from({ length: 48 }, function (_, i) {
+    const a = (i * 7.5 - 90) * Math.PI / 180, major = i % 4 === 0;
+    const r1 = major ? 88 : 92, r2 = 98;
+    return '<line x1="' + (110 + Math.cos(a) * r1).toFixed(2) + '" y1="' + (110 + Math.sin(a) * r1).toFixed(2) + '" x2="' + (110 + Math.cos(a) * r2).toFixed(2) + '" y2="' + (110 + Math.sin(a) * r2).toFixed(2) + '" stroke="' + (major ? '#d6df8c' : '#66665f') + '" stroke-width="' + (major ? '2' : '1') + '" stroke-linecap="round"/>';
+  }).join('');
+  s += '<div class="card qibla-card" style="padding:18px 16px"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0 0 5px">' + esc(t('qibla')) + '</h3><div style="font-size:28px;font-weight:700;letter-spacing:-1px">' + nA(Math.round(q)) + '° <span class="sm" style="font-size:12px;letter-spacing:0;display:inline">' + esc(t('fromNorth')) + '</span></div></div><div style="text-align:right;min-width:70px"><div id="qibla-heading" style="font-size:24px;font-weight:650;font-variant-numeric:tabular-nums">—°</div><div class="sm" style="font-size:10px">PHONE HEADING</div></div></div>' +
+    '<div style="display:flex;justify-content:center;padding:12px 0 4px"><svg viewBox="0 0 220 220" width="min(100%,220px)" height="220" role="img" aria-label="Qibla compass" style="direction:ltr;overflow:visible"><defs><radialGradient id="qibla-face" cx="35%" cy="25%"><stop offset="0%" stop-color="#292a26"/><stop offset="100%" stop-color="#10110f"/></radialGradient><filter id="qibla-shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter></defs><circle cx="110" cy="110" r="105" fill="none" stroke="#44463e" stroke-width="1"/><circle cx="110" cy="110" r="101" fill="url(#qibla-face)" stroke="#85866e" stroke-width="1.4"/><circle cx="110" cy="110" r="84" fill="none" stroke="#42453c" stroke-width="1"/>' + qiblaTicks + '<g id="qibla-rose" transform="rotate(0 110 110)"><text x="110" y="31" text-anchor="middle" font-size="13" font-weight="700" fill="#e7edbd">N</text><text x="189" y="114" text-anchor="middle" font-size="11" fill="#aaa99e">E</text><text x="110" y="199" text-anchor="middle" font-size="11" fill="#aaa99e">S</text><text x="31" y="114" text-anchor="middle" font-size="11" fill="#aaa99e">W</text><path d="M110 45 L117 105 L110 99 L103 105 Z" fill="#f1f3e5" opacity=".95"/><g transform="rotate(' + q.toFixed(1) + ' 110 110)"><path d="M110 53 L120 111 L110 104 L100 111 Z" fill="#d6df8c" stroke="#f1f3e5" stroke-width="1"/><path d="M110 53 L110 104 L100 111 Z" fill="#a9b85c"/><circle cx="110" cy="110" r="5" fill="#e6edbd" stroke="#10110f" stroke-width="2"/></g></g><circle cx="110" cy="110" r="3" fill="#10110f" stroke="#e6edbd" stroke-width="1.5"/></svg></div><p class="note" id="qibla-live" style="text-align:center;margin:8px 0 0">' + esc(t('qiblaStatic')) + '</p></div>';
   $('#v-prayer').innerHTML = s;
   startQiblaCompass();
   maybeRamadanPop(now);
@@ -894,23 +899,44 @@ function stopQiblaCompass() {
 function startQiblaCompass() {
   stopQiblaCompass();
   const pl = capPlugin('AsmaAlarms');
-  if (!pl || typeof pl.startCompass !== 'function') return;
-  pl.startCompass({ lat: S.loc.lat, lng: S.loc.lng }).then(function (st) {
-    if (!st || st.available === false) return;
-    const note = $('#qibla-live');
+  const note = $('#qibla-live');
+  if (!pl || typeof pl.startCompass !== 'function' || typeof pl.addListener !== 'function') return;
+  let receivedHeading = false;
+  const onHeading = function (ev) {
+    const h = Number(ev && ev.heading);
+    if (!Number.isFinite(h)) return;
+    receivedHeading = true;
+    const rose = $('#qibla-rose');
+    if (rose) rose.setAttribute('transform', 'rotate(' + (-h).toFixed(1) + ' 110 110)');
+    const readout = $('#qibla-heading');
+    if (readout) readout.textContent = Math.round((h + 360) % 360) + '°';
     if (note) note.textContent = t('qiblaLive');
-    const attach = function (handle) { qiblaListen = handle; };
-    const onHeading = function (ev) {
-      const h = Number(ev && ev.heading);
-      if (!Number.isFinite(h)) return;
-      const rose = $('#qibla-rose');
-      if (rose) rose.setAttribute('transform', 'rotate(' + (-h).toFixed(1) + ')');
+  };
+  try {
+    const pending = pl.addListener('heading', onHeading);
+    const attachAndStart = function (handle) {
+      qiblaListen = handle;
+      return pl.startCompass({ lat: S.loc.lat, lng: S.loc.lng });
     };
-    if (typeof pl.addListener !== 'function') return;
-    const maybe = pl.addListener('heading', onHeading);
-    if (maybe && typeof maybe.then === 'function') maybe.then(attach).catch(function () {});
-    else attach(maybe);
-  }).catch(function () {});
+    const started = pending && typeof pending.then === 'function'
+      ? pending.then(attachAndStart)
+      : Promise.resolve(attachAndStart(pending));
+    started.then(function (st) {
+      if (!st || st.available === false) {
+        if (note) note.textContent = t('qiblaStatic');
+        if (qiblaListen && typeof qiblaListen.remove === 'function') qiblaListen.remove();
+        qiblaListen = null;
+        return;
+      }
+      if (!receivedHeading && note) note.textContent = t('qiblaStatic');
+    }).catch(function () {
+      if (note) note.textContent = t('qiblaStatic');
+      if (qiblaListen && typeof qiblaListen.remove === 'function') qiblaListen.remove();
+      qiblaListen = null;
+    });
+  } catch (_) {
+    if (note) note.textContent = t('qiblaStatic');
+  }
 }
 function duaCard(d) {
   return '<div class="card dua"><div class="tt">' + esc(L(d.title)) + '</div><div class="a">' + esc(d.ar) + '</div>' +
