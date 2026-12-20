@@ -108,6 +108,8 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f db/migrations/013_civic_android_fcm_tokens.sql
       - name: Apply Civic work moderation and reporting migration
         run: psql -v ON_ERROR_STOP=1 -f db/migrations/014_civic_work_moderation.sql
+      - name: Exercise Civic work moderation and report throttling
+        run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_work_moderation_smoke.sql
       - name: Apply shared health endpoint rate limit
         run: psql -v ON_ERROR_STOP=1 -f db/migrations/007_health_rate_limit.sql
       - name: Exercise shared health endpoint rate limit
