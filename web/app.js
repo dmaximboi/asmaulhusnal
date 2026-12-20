@@ -21,6 +21,9 @@ const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* extra strings */
+Object.assign(D.T.en, { hijriMonthCorrection: 'Correction for this Hijri month' });
+Object.assign(D.T.fr, { hijriMonthCorrection: 'Correction pour ce mois hégirien' });
+Object.assign(D.T.ar, { hijriMonthCorrection: 'تصحيح هذا الشهر الهجري' });
 Object.assign(D.T.en, { locSearchLabel: 'Search anywhere in the world', locSearchPlaceholder: 'City, town, address or landmark', locSearchButton: 'Find location' });
 Object.assign(D.T.fr, { locSearchLabel: 'Rechercher partout dans le monde', locSearchPlaceholder: 'Ville, adresse ou lieu connu', locSearchButton: 'Rechercher' });
 Object.assign(D.T.ar, { locSearchLabel: 'ابحث عن موقع في أي مكان بالعالم', locSearchPlaceholder: 'مدينة أو عنوان أو معلم', locSearchButton: 'بحث' });
