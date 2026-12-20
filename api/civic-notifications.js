@@ -27,7 +27,9 @@ async function verifyUser(event, env) {
 async function sqlClient(url){const {neon}=await import('@neondatabase/serverless');return neon(url);}
 function json(statusCode,headers,body){return{statusCode,headers,body:JSON.stringify(body)};}
 
+let firebaseTokenCache=null;
 async function firebaseAccessToken(){
+  if(firebaseTokenCache&&firebaseTokenCache.expiresAt>Date.now()+60000)return firebaseTokenCache;
   let account;
   try{account=JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON||'');}catch(_){throw new Error('Firebase service-account JSON is invalid.');}
   if(!account||!account.client_email||!account.private_key||!account.project_id)throw new Error('Firebase service-account credentials are incomplete.');
@@ -40,7 +42,8 @@ async function firebaseAccessToken(){
   const response=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:jwt-bearer',assertion})});
   const body=await response.json().catch(()=>({}));
   if(!response.ok||!body.access_token)throw new Error('Firebase OAuth token exchange failed.');
-  return {token:body.access_token,projectId:account.project_id};
+  firebaseTokenCache={token:body.access_token,projectId:account.project_id,expiresAt:Date.now()+Math.max(300,Number(body.expires_in)||3600)*1000};
+  return firebaseTokenCache;
 }
 async function dispatchFcmQueued(sql){
   const batch=await sql`select queue_id as id,recipient_user_id,payload,token
