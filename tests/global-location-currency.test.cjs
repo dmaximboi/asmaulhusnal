@@ -23,8 +23,13 @@ test('Asma Clock resolves selected coordinates to a validated IANA timezone', ()
 
 test('worldwide place search uses Photon in the clock and Civic', () => {
   assert.match(read('web/app.js'), /photon\.komoot\.io\/api/);
-  assert.match(read('web/civic.js'), /photon\.komoot\.io\/api/);
-  assert.doesNotMatch(read('web/civic.js'), /nominatim\.openstreetmap\.org/);
+  const civic = read('web/civic.js');
+  assert.match(civic, /photon\.komoot\.io\/api/);
+  assert.doesNotMatch(civic, /nominatim\.openstreetmap\.org/);
+  assert.match(civic, /&limit=5&lang=/, 'Civic should present multiple Photon address candidates');
+  assert.match(civic, /props\.housenumber/);
+  assert.match(civic, /data-civic="geo-select"/);
+  assert.match(civic, /geocodeCache\.size>50/);
 });
 
 test('Civic currency selector is populated from supported ISO currency codes', () => {
