@@ -38,13 +38,17 @@ async function handler(event) {
   }
 
   try {
-    const response = await fetch(OSM + '/' + z + '/' + x + '/' + y + '.png', {
-      headers: {
-        'User-Agent': UA,
-        Referer: 'https://asmaulhusnal.vercel.app/',
-        Accept: 'image/png,image/*;q=0.8'
-      }
-    });
+    const requestHeaders = event.headers || {};
+    const query = event.queryStringParameters || {};
+    const incomingReferer = String(requestHeaders.referer || requestHeaders.Referer || '');
+    const isAsmaWebReferer = /^https:\/\/(?:asmaulhusnal\.vercel\.app|asmaulhusnal\.app)(?:\/|$)/i.test(incomingReferer);
+    const upstreamHeaders = {
+      'User-Agent': UA,
+      Accept: 'image/png,image/*;q=0.8'
+    };
+    // OSM requires a Referer for websites, but native apps must not send one.
+    if (query.client !== 'native' && isAsmaWebReferer) upstreamHeaders.Referer = incomingReferer;
+    const response = await fetch(OSM + '/' + z + '/' + x + '/' + y + '.png', { headers: upstreamHeaders });
     if (!response.ok) {
       return { statusCode: 502, headers: { ...headers, 'Content-Type': 'text/plain' }, body: 'tile unavailable' };
     }
