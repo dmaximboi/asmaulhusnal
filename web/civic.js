@@ -23,7 +23,7 @@
   const $ = selector => root() && root().querySelector(selector);
   let config = null, client = null, sdk = null, user = null, profile = null;
   let map = null, marker = null, leaflet = null, resultsMap = null, resultsMarkers = [], existingServices = [], selectedLat = null, selectedLon = null, searchLat = null, searchLon = null;
-  let imageUrl = '', mapReady = false, booting = false, rendered = false, searchTimer = null, geoTimer = null, feedName = 'nearby';
+  let imageUrl = '', mapReady = false, booting = false, rendered = false, searchTimer = null, geoTimer = null, feedName = 'nearby', geocodeResults = [];
 
   const copy = {
     en: {
@@ -41,7 +41,7 @@
       mapTitle:'Choose your location', mapHint:'Tap the map to place your pin, type an address, or store your current location.',
       storeHere:'Store my current location as this listing location',
       storeHereHint:'If you allow it, Civic fills city, area and address from the map. You do not need to type an address.',
-      lookupAddress:'Find this address on the map', lookingUp:'Updating the map from this address…',
+      lookupAddress:'Find this address on the map', lookingUp:'Searching address matches…', geoChoose:'Choose the correct address result', geoSelect:'Select location', geoNoResults:'No matching address found.',
       geocodeError:'Could not place that address on the map. Adjust the pin or try a clearer address.',
       photoLimit:'JPG, PNG or WebP only, 1 MB maximum.', photoTooBig:'Choose an image of 1 MB or smaller.',
       photoType:'Use a JPG, PNG or WebP image.', addressFromGps:'Address filled from your current location.',
@@ -94,7 +94,7 @@
       mapTitle:'Choisissez votre position', mapHint:'Touchez la carte, saisissez une adresse, ou enregistrez votre position actuelle.',
       storeHere:'Enregistrer ma position actuelle comme lieu de cette fiche',
       storeHereHint:'Si vous acceptez, Civic remplit la ville, le quartier et l’adresse depuis la carte. Vous n’avez pas besoin de taper une adresse.',
-      lookupAddress:'Placer cette adresse sur la carte', lookingUp:'Mise à jour de la carte…',
+      lookupAddress:'Placer cette adresse sur la carte', lookingUp:'Recherche des adresses correspondantes…', geoChoose:'Choisissez la bonne adresse', geoSelect:'Choisir ce lieu', geoNoResults:'Aucune adresse correspondante trouvée.',
       geocodeError:'Impossible de placer cette adresse. Ajustez le repère ou précisez l’adresse.',
       photoLimit:'JPG, PNG ou WebP uniquement, 1 Mo maximum.', photoTooBig:'Choisissez une image de 1 Mo ou moins.',
       photoType:'Utilisez une image JPG, PNG ou WebP.', addressFromGps:'Adresse remplie depuis votre position actuelle.',
@@ -147,7 +147,7 @@
       mapTitle:'اختر موقعك', mapHint:'اضغط على الخريطة أو اكتب عنوانا أو خزّن موقعك الحالي.',
       storeHere:'تخزين موقعي الحالي كمكان هذا الإعلان',
       storeHereHint:'إذا وافقت، يملأ Civic المدينة والحي والعنوان من الخريطة. لا حاجة لكتابة العنوان.',
-      lookupAddress:'وضع هذا العنوان على الخريطة', lookingUp:'جارٍ تحديث الخريطة…',
+      lookupAddress:'وضع هذا العنوان على الخريطة', lookingUp:'جارٍ البحث عن العناوين المطابقة…', geoChoose:'اختر العنوان الصحيح', geoSelect:'اختيار هذا الموقع', geoNoResults:'لم يتم العثور على عنوان مطابق.',
       geocodeError:'تعذر وضع هذا العنوان. حرّك العلامة أو وضّح العنوان.',
       photoLimit:'JPG أو PNG أو WebP فقط، وبحد أقصى 1 ميغابايت.', photoTooBig:'اختر صورة بحجم 1 ميغابايت أو أقل.',
       photoType:'استخدم صورة JPG أو PNG أو WebP.', addressFromGps:'تم ملء العنوان من موقعك الحالي.',
@@ -364,6 +364,7 @@
       '<label>'+esc(t('city'))+'<input name="city" required maxlength="100"></label>' +
       '<label>'+esc(t('area'))+'<input name="neighbourhood" maxlength="100"></label>' +
       '<label>'+esc(t('address'))+'<input name="private_address" id="civic-address" maxlength="240"></label>' +
+      '<div id="civic-location-results" class="civic-location-results" aria-live="polite"></div>' +
       '<label>'+esc(t('service'))+'<input name="title" required maxlength="100"></label>' +
       '<label>'+esc(t('otherServices'))+'<input name="other_services" maxlength="500" placeholder="cook, errand runner, cleaner"></label><p class="note">'+esc(t('extraPriceNote'))+'</p>' +
       '<label>'+esc(t('category'))+'<input name="category" required maxlength="60" placeholder="e.g. mechanic, cook, cleaning"></label>' +
@@ -657,34 +658,44 @@
   function normalizePhotonFeature(feature) {
     if (!feature || !feature.geometry || !Array.isArray(feature.geometry.coordinates)) return null;
     const props=feature.properties||{}, coords=feature.geometry.coordinates;
+    const lat=Number(coords[1]),lon=Number(coords[0]);
+    if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat > 90||lon < -180||lon > 180)return null;
     const city=props.city||props.town||props.village||props.locality||props.county||'';
-    const area=props.district||props.suburb||props.neighbourhood||props.name||'';
-    const display=[props.name,props.street,props.housenumber,area,city,props.state,props.country].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ');
-    return {lat:Number(coords[1]),lon:Number(coords[0]),display_name:display,address:{city,suburb:area,neighbourhood:area,county:props.county||''}};
+    const area=props.district||props.suburb||props.neighbourhood||'';
+    const streetLine=[props.housenumber,props.street].filter(Boolean).join(' ').trim();
+    const unique=values=>values.map(v=>String(v||'').trim()).filter((v,i,a)=>v&&a.indexOf(v)===i);
+    const display=unique([props.name,streetLine,area,city,props.state,props.country]).join(', ');
+    const title=props.name||streetLine||city||props.state||props.country||'Location';
+    const subtitle=unique([streetLine,area,city,props.state,props.country]).filter(v=>v!==title).join(' · ');
+    return {lat,lon,title,subtitle,display_name:display,address:{city,suburb:area,neighbourhood:area,county:props.county||'',road:props.street||'',house_number:props.housenumber||''}};
   }
-  async function photonRequest(url, cacheKey) {
+  async function photonRequest(url, cacheKey, multiple) {
     if (geocodeCache.has(cacheKey)) return geocodeCache.get(cacheKey);
     const response=await fetch(url,{headers:{Accept:'application/json'}});
     if (!response.ok) throw new Error('geo');
     const body=await response.json();
-    const feature=body&&body.features&&body.features[0];
-    const normalized=normalizePhotonFeature(feature);
-    if (normalized) geocodeCache.set(cacheKey,normalized);
-    return normalized;
+    const features=body&&Array.isArray(body.features)?body.features:[];
+    const normalized=features.map(normalizePhotonFeature).filter(Boolean);
+    const result=multiple?normalized:(normalized[0]||null);
+    geocodeCache.set(cacheKey,result);
+    if(geocodeCache.size>50)geocodeCache.delete(geocodeCache.keys().next().value);
+    return result;
   }
   async function reverseGeocode(lat, lon) {
-    const key='reverse:'+Number(lat).toFixed(4)+','+Number(lon).toFixed(4);
-    const url='https://photon.komoot.io/reverse?lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon)+'&lang=en';
-    return photonRequest(url,key);
+    const lang='en';
+    const key='reverse:'+Number(lat).toFixed(4)+','+Number(lon).toFixed(4)+':'+lang;
+    const url='https://photon.komoot.io/reverse?lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon)+'&lang='+lang;
+    return photonRequest(url,key,false);
   }
   async function forwardGeocode(query) {
     const q=String(query||'').trim();
-    if(q.length<3) return null;
-    const key='search:'+q.toLowerCase();
-    const url='https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=1&lang=en';
-    return photonRequest(url,key);
+    if(q.length<4) return [];
+    const lang='en';
+    const key='search:'+q.toLowerCase()+':'+lang;
+    const url='https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=5&lang='+lang;
+    return photonRequest(url,key,true);
   }
-  function applyNominatim(data) {
+  function applyPhotonFeature(data) {
     const form=$('#civic-form'); if (!form || !data) return;
     const a=data.address||{};
     const city=a.city||a.town||a.village||a.municipality||a.county||'';
@@ -709,7 +720,7 @@
     selectedLat=lat; selectedLon=lon;
     await panTo(lat, lon, true);
     if (reverse) {
-      try { applyNominatim(await reverseGeocode(lat,lon)); status(t('addressFromGps')); }
+      try { applyPhotonFeature(await reverseGeocode(lat,lon)); status(t('addressFromGps')); }
       catch (_) { status(t('geocodeError'),true); }
     }
   }
@@ -725,6 +736,16 @@
       }, () => { status(t('locateError'),true); resolve(false); }, {enableHighAccuracy:true,timeout:12000,maximumAge:60000});
     });
   }
+  async function selectGeocodeResult(index) {
+    const hit=geocodeResults[Number(index)];
+    if(!hit)return;
+    try{
+      await setLocation(hit.lat,hit.lon,false);
+      applyPhotonFeature(hit);
+      const results=$('#civic-location-results');if(results)results.innerHTML='';
+      status('');
+    }catch(_){status(t('geocodeError'),true);}
+  }
   function scheduleAddressLookup() {
     clearTimeout(geoTimer);
     geoTimer=setTimeout(async () => {
@@ -732,16 +753,25 @@
       const query=[form.elements.namedItem('private_address')&&form.elements.namedItem('private_address').value,
         form.elements.namedItem('neighbourhood')&&form.elements.namedItem('neighbourhood').value,
         form.elements.namedItem('city')&&form.elements.namedItem('city').value].map(v=>String(v||'').trim()).filter(Boolean).join(', ');
-      if (query.length<4) return;
+      const results=$('#civic-location-results');
+      if(query.length<4){geocodeResults=[];if(results)results.innerHTML='';return;}
       status(t('lookingUp'));
       try {
-        const hit=await forwardGeocode(query);
-        if (!hit) { status(t('geocodeError'),true); return; }
-        await setLocation(Number(hit.lat), Number(hit.lon), false);
-        if (hit.display_name) applyNominatim(hit);
-        status('');
-      } catch (_) { status(t('geocodeError'),true); }
-    }, 800);
+        const hits=await forwardGeocode(query);
+        geocodeResults=Array.isArray(hits)?hits:[];
+        if(!geocodeResults.length){if(results)results.innerHTML='<p class="note">'+esc(t('geoNoResults'))+'</p>';status(t('geocodeError'),true);return;}
+        if(results)results.innerHTML=geocodeResults.map((hit,index)=>
+          '<button type="button" class="civic-location-result" data-civic="geo-select" data-index="'+index+'">'+
+          '<span><strong>'+esc(hit.title||hit.display_name)+'</strong><small>'+esc(hit.subtitle||hit.display_name)+'</small></span>'+
+          '<span class="civic-location-select">'+esc(t('geoSelect'))+'</span></button>'
+        ).join('');
+        status(t('geoChoose'));
+      } catch (_) {
+        geocodeResults=[];
+        if(results)results.innerHTML='<p class="note">'+esc(t('geocodeError'))+'</p>';
+        status(t('geocodeError'),true);
+      }
+    }, 1000);
   }
   function loadScript(src) {
     return new Promise((resolve, reject) => {
@@ -1470,6 +1500,7 @@
       if(action==='signout') signOut();
       if(action==='search') search();
       if(action==='locate') locate(false);
+      if(action==='geo-select') selectGeocodeResult(button.dataset.index);
       if(action==='feed') setFeed(button.getAttribute('data-feed'));
       if(action==='apply-work') applyWork(button.getAttribute('data-work'));
       if(action==='review') {
