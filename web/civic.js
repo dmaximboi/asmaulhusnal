@@ -1367,9 +1367,14 @@
       try{
         if(!result||typeof result.value!=='string'||!result.value)throw new Error('Firebase did not return a device token.');
         await pushRequest('fcm-register',{token:result.value});
+        await savePushPreferences();
         pushStatus('Android notifications enabled for nearby work and service listings within 10 km.');
         const disable=$('[data-civic="push-disable"]');if(disable)disable.hidden=false;
       }catch(err){hideFault(err);pushStatus(String(err&&err.message||'Could not register this Android device.'),true);}
+    });
+    await plugin.addListener('notificationActionPerformed',action=>{
+      const target=action&&action.notification&&action.notification.data&&action.notification.data.url;
+      if(typeof target==='string'&&target.startsWith('/civic'))location.assign(target);
     });
     await plugin.addListener('registrationError',error=>{
       hideFault(error);
