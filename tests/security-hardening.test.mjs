@@ -56,6 +56,7 @@ assert.ok(desktopPreload.includes("readBundledData: asset => ipcRenderer.invoke(
 assert.ok(appSource.includes("readBundledJson('content/dict.json')") && appSource.includes("readBundledJson('content/medicine.json')") && appSource.includes("readBundledJson('content/medicine-photos.json')"), 'Windows dictionary and prophetic medicine data must use the bundled asset bridge');
 assert.ok(gamesSource.includes("readBundledData('content/games.json')") && gamesSource.includes('isReady: function ()'), 'Windows Arabic games must load their bundled pack and expose a readiness check');
 assert.ok(islandWeb.includes('onHover') && desktop.includes('islandHover') && desktop.includes('function pillHit'), 'Windows island hover must fold from a main-process cursor check against the pill');
+assert.ok(islandWeb.includes('renderer-side cursor watchdog') && islandWeb.includes('setHover(pointInIsland(p))'), 'Windows island must recover from a missed hover IPC transition using a cursor watchdog');
 assert.ok(desktop.includes('setIgnoreMouseEvents(!inside)') && !desktop.includes('forward: true'), 'Windows click-through must not use mouse forwarding that traps hover');
 assert.ok(islandWeb.includes("if (mode === 'c') setIgnore(true)"), 'Leaving the expanded island must not click-through until it has folded');
 assert.ok(islandWeb.includes("if (kind !== 'adhan' || S.sound === 'chime')"), 'Routine reminders and chime mode must not play Adhan recordings');
