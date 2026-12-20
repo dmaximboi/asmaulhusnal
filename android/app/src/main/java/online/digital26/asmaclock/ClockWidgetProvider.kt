@@ -75,7 +75,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
             val now = java.util.Calendar.getInstance()
             var h24 = false
             var lang = "en"
-            var dialScale = 75
+            var dialScale = 100
             try {
                 val raw = AsmaStore.read(ctx)
                 if (raw.isNotEmpty()) {
@@ -83,7 +83,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
                     h24 = o.optBoolean("h24", false)
                     lang = o.optString("lang", "en")
                     if (lang.isEmpty()) lang = "en"
-                    dialScale = o.optInt("widgetClockScale", 75).coerceIn(65, 100)
+                    dialScale = o.optInt("widgetClockScale", 100).coerceIn(65, 100)
                 }
             } catch (error: Exception) {
                 Log.e(TAG, "Widget settings could not be read: " + error.javaClass.simpleName)
