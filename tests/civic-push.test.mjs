@@ -41,7 +41,7 @@ test('work and service notifications are queued only after publication', () => {
 
 test('notification API authenticates users and protects scheduled dispatch', () => {
   assert.match(endpoint, /verifyUser\(event,env\)/);
-  assert.match(endpoint, /authHeader!=='Bearer '\+cronSecret/);
+  assert.match(endpoint, /cronSecrets\.some\(secret=>authHeader==='Bearer '\+secret\)/);
   assert.match(endpoint, /attempts<5/);
   assert.match(endpoint, /civic_claim_push_queue\(100\)/);
   assert.match(migration, /for update of q skip locked/);
