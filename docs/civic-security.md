@@ -23,7 +23,7 @@ Civic delegates passwords, credential storage, OAuth state/PKCE, session issuanc
 
 ## Still required before production
 
-- Apply migrations 010 and 011 to the production Neon database and verify the schema cache has reloaded. Configure and test Civic VAPID keys and the push-delivery cron secret before enabling nearby notifications.
+- Confirm which migrations 010–013 are already applied to the production Neon database; apply only missing migrations in order, then apply migration 014 after its parent Civic schema is present. Verify the schema cache has reloaded. Configure and test Civic VAPID keys and the push-delivery cron secret before enabling nearby notifications.
 - Configure a Bachs sandbox recurring product priced at USD 2.00/month, set the Bachs server environment variables and register the webhook endpoint. Complete a real sandbox subscription, renewal, failed-payment and cancellation test before live mode.
 - Review Vercel environment separation for preview and production; keep sandbox/live Bachs credentials and Neon database URLs separate.
 - Perform a full browser and Android APK OAuth round-trip test, including session persistence, sign-out, expired-token handling and the open external browser tab. A tab remaining open after OAuth is not by itself proof of a compromised session.
