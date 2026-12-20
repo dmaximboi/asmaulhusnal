@@ -30,7 +30,7 @@
       title:'Civic', lead:'Find useful people and local services in your community.',
       intro:'Offer your skills, discover nearby help, and connect with people around you.',
       ageLabel:'Date of birth (Civic accounts are 16+)', ageNeed:'Enter your date of birth. Civic accounts must be at least 16.', ageError:'Civic is for people aged 16 and over. Check your date of birth and try again.',
-      billingTitle:'Civic membership', billingSubscribe:'Start membership · $2/month', billingManage:'Manage billing', billingNone:'Your existing one-month free trial is available at checkout. Bachs saves your card and charges $2 when the trial ends.', billingTrial:'Your one-month free trial is active through', billingActive:'Your $2/month membership is active through', billingCancel:'Your membership is set to end on', billingPastDue:'Your renewal payment failed. Your three-day grace period ends', billingExpired:'Your subscription is not active. Existing listings are kept; new listings are limited to the two free listings. Resubscribe to restore unlimited listings.',
+      billingTitle:'Civic membership', billingSubscribe:'Start membership · $2/month', billingManage:'Manage billing', billingNone:'Your existing one-month free trial is available at checkout. Bachs saves your card and charges $2 when the trial ends.', billingTrial:'Your one-month free trial is active through', billingActive:'Your $2/month membership is active through', billingCancel:'Your membership is set to end on', billingPastDue:'Your renewal payment failed. Your three-day grace period ends', billingExpired:'Your subscription is not active. Existing listings are kept; new listings are limited to the two free listings. Resubscribe to restore unlimited listings.', billingPastDueEnded:'Your three-day publishing grace period has ended. Existing listings remain visible; new listings are limited to the two free listings.', billingUnpaid:'Bachs has exhausted its automatic retries, but this subscription can still be recovered.',
       signIn:'Continue with Google', signOut:'Sign out', auth:'Sign in to create or manage your Civic profile.',
       search:'Search services, skills or keywords', searchBtn:'Search', near:'Use my location',
       register:'Offer a service', save:'Submit profile for review', name:'Full name', phone:'Phone number',
@@ -85,7 +85,7 @@
       title:'Civic', lead:'Trouvez des personnes utiles et des services près de vous.',
       intro:'Proposez vos compétences, trouvez de l’aide et échangez avec votre communauté.',
       ageLabel:'Date de naissance (Civic est réservé aux personnes de 16 ans et plus)', ageNeed:'Saisissez votre date de naissance. Civic est réservé aux personnes âgées de 16 ans et plus.', ageError:'Civic est réservé aux personnes âgées de 16 ans et plus. Vérifiez votre date de naissance.',
-      billingTitle:'Abonnement Civic', billingSubscribe:'S’abonner · 2 $/mois', billingManage:'Gérer le paiement', billingNone:'Votre essai gratuit d’un mois est disponible lors de l’inscription. Bachs enregistre votre carte et prélève 2 $ à la fin de l’essai.', billingTrial:'Votre essai gratuit d’un mois est actif jusqu’au', billingActive:'Votre abonnement à 2 $/mois est actif jusqu’au', billingCancel:'Votre abonnement prendra fin le', billingPastDue:'Le paiement du renouvellement a échoué. Votre délai de grâce de trois jours se termine le', billingExpired:'Votre abonnement n’est pas actif. Vos annonces existantes sont conservées ; les nouvelles sont limitées aux deux annonces gratuites. Réabonnez-vous pour retrouver un nombre illimité d’annonces.',
+      billingTitle:'Abonnement Civic', billingSubscribe:'S’abonner · 2 $/mois', billingManage:'Gérer le paiement', billingNone:'Votre essai gratuit d’un mois est disponible lors de l’inscription. Bachs enregistre votre carte et prélève 2 $ à la fin de l’essai.', billingTrial:'Votre essai gratuit d’un mois est actif jusqu’au', billingActive:'Votre abonnement à 2 $/mois est actif jusqu’au', billingCancel:'Votre abonnement prendra fin le', billingPastDue:'Le paiement du renouvellement a échoué. Votre délai de grâce de trois jours se termine le', billingExpired:'Votre abonnement n’est pas actif. Vos annonces existantes sont conservées ; les nouvelles sont limitées aux deux annonces gratuites. Réabonnez-vous pour retrouver un nombre illimité d’annonces.', billingPastDueEnded:'Votre délai de grâce de trois jours est terminé. Vos annonces existantes restent visibles ; les nouvelles sont limitées aux deux annonces gratuites.', billingUnpaid:'Bachs a épuisé ses tentatives automatiques, mais cet abonnement peut encore être récupéré.',
       signIn:'Continuer avec Google', signOut:'Se déconnecter', auth:'Connectez-vous pour créer ou gérer votre profil Civic.',
       search:'Rechercher un service ou une compétence', searchBtn:'Rechercher', near:'Utiliser ma position',
       register:'Proposer un service', save:'Envoyer le profil pour validation', name:'Nom complet', phone:'Téléphone',
@@ -140,7 +140,7 @@
       title:'Civic', lead:'اعثر على أصحاب المهارات والخدمات القريبة منك.',
       intro:'اعرض مهاراتك وابحث عن المساعدة وتواصل مع مجتمعك.',
       ageLabel:'تاريخ الميلاد (يجب ألا يقل عمر مستخدمي Civic عن 16 عامًا)', ageNeed:'أدخل تاريخ ميلادك. يجب ألا يقل عمرك عن 16 عامًا لاستخدام Civic.', ageError:'Civic مخصص لمن يبلغون 16 عامًا فأكثر. تحقق من تاريخ ميلادك.',
-      billingTitle:'اشتراك Civic', billingSubscribe:'ابدأ الاشتراك · 2 دولار شهريًا', billingManage:'إدارة الفوترة', billingNone:'تتوفر لك فترة تجريبية مجانية لمدة شهر عند التسجيل. يحفظ Bachs بطاقتك ويخصم 2 دولار عند انتهاء الفترة التجريبية.', billingTrial:'فترتك التجريبية المجانية لمدة شهر سارية حتى', billingActive:'اشتراكك بقيمة 2 دولار شهريًا ساري حتى', billingCancel:'من المقرر أن ينتهي اشتراكك في', billingPastDue:'فشل دفع التجديد. تنتهي مهلة السماح البالغة ثلاثة أيام في', billingExpired:'اشتراكك غير نشط. ستظل إعلاناتك الحالية محفوظة؛ ويقتصر نشر الإعلانات الجديدة على إعلانين مجانيين. أعد الاشتراك لاستعادة النشر غير المحدود.',
+      billingTitle:'اشتراك Civic', billingSubscribe:'ابدأ الاشتراك · 2 دولار شهريًا', billingManage:'إدارة الفوترة', billingNone:'تتوفر لك فترة تجريبية مجانية لمدة شهر عند التسجيل. يحفظ Bachs بطاقتك ويخصم 2 دولار عند انتهاء الفترة التجريبية.', billingTrial:'فترتك التجريبية المجانية لمدة شهر سارية حتى', billingActive:'اشتراكك بقيمة 2 دولار شهريًا ساري حتى', billingCancel:'من المقرر أن ينتهي اشتراكك في', billingPastDue:'فشل دفع التجديد. تنتهي مهلة السماح البالغة ثلاثة أيام في', billingExpired:'اشتراكك غير نشط. ستظل إعلاناتك الحالية محفوظة؛ ويقتصر نشر الإعلانات الجديدة على إعلانين مجانيين. أعد الاشتراك لاستعادة النشر غير المحدود.', billingPastDueEnded:'انتهت مهلة النشر البالغة ثلاثة أيام. ستظل إعلاناتك الحالية ظاهرة؛ ويقتصر نشر الإعلانات الجديدة على إعلانين مجانيين.', billingUnpaid:'استنفد Bachs محاولات الدفع التلقائية، لكن لا يزال من الممكن استعادة هذا الاشتراك.',
       signIn:'المتابعة باستخدام Google', signOut:'تسجيل الخروج', auth:'سجّل الدخول لإنشاء ملفك أو إدارته.',
       search:'ابحث عن خدمة أو مهارة', searchBtn:'بحث', near:'استخدم موقعي',
       register:'اعرض خدمة', save:'إرسال الملف للمراجعة', name:'الاسم الكامل', phone:'رقم الهاتف',
@@ -1027,13 +1027,15 @@
       if(!response.ok)throw new Error(body.error||'Billing status is unavailable.');
       if(card)card.hidden=false;
       if(manage)manage.hidden=!body.canManage;
-      if(subscribe)subscribe.hidden=!!body.active;
+      if(subscribe)subscribe.hidden=!!body.active||['past_due','unpaid'].includes(body.status);
       const date=value=>value?new Date(value).toLocaleDateString():'';
       let message=t('billingNone');
       if(body.status==='trialing')message=t('billingTrial')+' '+date(body.currentPeriodEnd)+'.';
       else if(body.status==='active'&&body.cancelAtPeriodEnd)message=t('billingCancel')+' '+date(body.currentPeriodEnd)+'.';
       else if(body.status==='active')message=t('billingActive')+' '+date(body.currentPeriodEnd)+'.';
       else if(body.status==='past_due'&&body.graceEndsAt&&new Date(body.graceEndsAt)>new Date())message=t('billingPastDue')+' '+date(body.graceEndsAt)+'. Update your card using Manage billing.';
+      else if(body.status==='past_due')message=t('billingPastDueEnded')+' Update your card using Manage billing. Bachs may still be retrying the payment.';
+      else if(body.status==='unpaid')message=t('billingUnpaid')+' Use Manage billing to recover the existing subscription.';
       else if(body.status!=='none')message=t('billingExpired');
       if(statusEl)statusEl.textContent=message;
     }catch(err){hideFault(err);if(statusEl)statusEl.textContent='Billing status could not be loaded. Your listings remain unchanged.';}

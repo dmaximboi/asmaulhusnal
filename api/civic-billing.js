@@ -70,8 +70,9 @@ async function handler(event){
       return{statusCode:200,headers,body:JSON.stringify({url:body.url})};
     }
     if(input.action!=='subscribe')return{statusCode:400,headers,body:JSON.stringify({error:'Unknown billing action.'})};
-    if(saved&&((['active','trialing'].includes(saved.status)&&saved.current_period_end&&new Date(saved.current_period_end)>new Date())||(saved.status==='past_due'&&saved.past_due_since&&new Date(saved.past_due_since).getTime()>Date.now()-3*24*60*60*1000))){
-      return{statusCode:409,headers,body:JSON.stringify({error:'Your Civic subscription is already active.',code:'SUBSCRIPTION_ACTIVE'})};
+    if(saved&&((['active','trialing'].includes(saved.status)&&saved.current_period_end&&new Date(saved.current_period_end)>new Date())||['past_due','unpaid'].includes(saved.status))){
+      const recovering=['past_due','unpaid'].includes(saved.status);
+      return{statusCode:409,headers,body:JSON.stringify({error:recovering?'Your existing Bachs subscription is still recoverable. Use Manage billing to update your card; do not start a second subscription.':'Your Civic subscription is already active.',code:recovering?'PAYMENT_RECOVERY_IN_PROGRESS':'SUBSCRIPTION_ACTIVE'})};
     }
     const email=typeof user.email==='string'?user.email:'';
     if(!email&&!saved?.provider_customer_id)return{statusCode:400,headers,body:JSON.stringify({error:'Your verified sign-in token did not include an email address. Please sign out and sign in again.'})};
