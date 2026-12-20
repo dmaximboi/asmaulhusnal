@@ -22,7 +22,8 @@
     "@capacitor/android": "6.2.2",
     "@capacitor/core": "6.2.2",
     "@neondatabase/serverless": "^1.2.2",
-    "web-push": "^3.6.7"
+    "web-push": "^3.6.7",
+    "@capacitor/push-notifications": "^6.0.3"
   },
   "devDependencies": {
     "@capacitor/cli": "6.2.2"
