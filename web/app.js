@@ -1921,7 +1921,7 @@ function setPath(path, val) {
 function getPath(path) { return path.split('.').reduce((o, k) => o[k], S); }
 function afterSetting(path) {
   save();
-  if (/^(method|asr|imsakMin|adj\.|hijriAdj|hijriMaghrib|loc)/.test(path)) invalidate();
+  if (/^(method|asr|imsakMin|adj\.|hijriAdj|hijriMonthAdj|hijriMaghrib|loc)/.test(path)) invalidate();
   if (path === 'lang') { S.arAll = S.lang === 'ar' ? true : S.arAll; applyLang(); }
   if (path === 'islandTheme' || path === 'islandShift') pushIslandLook();
   renderAll(true);
