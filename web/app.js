@@ -21,6 +21,9 @@ const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* extra strings */
+Object.assign(D.T.en, { hijriCalendarAuthority: 'Hijri calendar authority', hijriUmm: 'Umm al-Qura (calculated)', hijriArith: 'Tabular arithmetic (calculated)', hijriLocal: 'Local moon sighting (manual monthly correction)' });
+Object.assign(D.T.fr, { hijriCalendarAuthority: 'Autorité du calendrier hégirien', hijriUmm: 'Oumm al-Qura (calculé)', hijriArith: 'Calcul arithmétique', hijriLocal: 'Observation locale (correction mensuelle manuelle)' });
+Object.assign(D.T.ar, { hijriCalendarAuthority: 'مرجعية التقويم الهجري', hijriUmm: 'أم القرى (حسابي)', hijriArith: 'الحساب الفلكي', hijriLocal: 'رؤية الهلال المحلية (تصحيح شهري يدوي)' });
 Object.assign(D.T.en, { hijriMonthCorrection: 'Correction for this Hijri month' });
 Object.assign(D.T.fr, { hijriMonthCorrection: 'Correction pour ce mois hégirien' });
 Object.assign(D.T.ar, { hijriMonthCorrection: 'تصحيح هذا الشهر الهجري' });
@@ -52,7 +55,7 @@ const UPDATE_URLS = [
 const DEF = {
   lang: 'en', arClock: true, arAll: false, h24: false, method: 'MWL', asr: 1,
   adj: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
-  imsakMin: 10, hijriAdj: 0, hijriMonthAdj: {}, hijriMaghrib: true, weekStart: 1,
+  imsakMin: 10, hijriAdj: 0, hijriCalendar: 'ummalqura', hijriMonthAdj: {}, hijriMaghrib: true, weekStart: 1,
   loc: { auto: true, lat: 5.36, lng: -4.0083, name: 'Abidjan' },
   notif: false, sound: 'bundled', adhanFajr: '2', adhanDhuhr: '3', adhanMaghrib: '1', wake: false, panel: 'minute',
   routine: null, fasting: {}, salahLog: {}, ramadan: {}, ramadanPop: '', taskSetup: 'today', tab: 'clock', calMode: 'hijri', lastCheck: null, checkedAt: null, fresh: true,
@@ -303,15 +306,15 @@ function prayerOnScreen(now) {
   return Object.assign(nextPrayer(now), { current: false });
 }
 function hijriNow(now) {
-  let adj = S.hijriAdj;
-  if (S.hijriMaghrib && now >= timesFor(now).maghrib) adj += 1;
-  return C.hijri(now, adj);
+  const civil = locationCivilDate(now);
+  return hijriOf(S.hijriMaghrib && now >= timesFor(now).maghrib ? addDays(civil, 1) : civil);
 }
 const hijriOf = d => {
-  const base = C.hijri(d, S.hijriAdj);
+  const mode = S.hijriCalendar === 'arith' ? 'arith' : 'ummalqura';
+  const base = C.hijri(d, S.hijriAdj, mode);
   const key = base.y + '-' + pad(base.m);
   const extra = Math.max(-2, Math.min(2, Number(S.hijriMonthAdj[key] || 0)));
-  return extra ? C.hijri(d, S.hijriAdj + extra) : base;
+  return extra ? C.hijri(d, S.hijriAdj + extra, mode) : base;
 };
 
 /* ---------- fasting ---------- */
@@ -1609,10 +1612,11 @@ function renderSettings() {
     '<div class="r"><span>' + esc(t('setAsr')) + '</span>' + select('asr', S.asr, [[1, t('asrStd')], [2, t('asrHanafi')]]) + '</div>' +
     '<div class="r"><span>' + esc(t('setImsak')) + '</span>' + stepper('imsakMin', S.imsakMin, 0, 60) + '</div>';
   ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(k => { s += '<div class="r"><span>' + esc(t(k)) + ' <small>' + esc(t('setAdjust')) + '</small></span>' + stepper('adj.' + k, S.adj[k], -30, 30) + '</div>'; });
-  const activeHijri = C.hijri(new Date(), S.hijriAdj);
+  const activeHijri = hijriOf(new Date());
   const activeHijriKey = activeHijri.y + '-' + pad(activeHijri.m);
   const activeMonthOffset = Math.max(-2, Math.min(2, Number(S.hijriMonthAdj[activeHijriKey] || 0)));
-  s += '<div class="r"><span>' + esc(t('setHijriAdj')) + '</span>' + stepper('hijriAdj', S.hijriAdj, -2, 2) + '</div>' +
+  s += '<div class="r"><span>' + esc(t('hijriCalendarAuthority')) + '</span>' + select('hijriCalendar', S.hijriCalendar, [['ummalqura', t('hijriUmm')], ['arith', t('hijriArith')], ['local', t('hijriLocal')]]) + '</div>' +
+    '<div class="r"><span>' + esc(t('setHijriAdj')) + '</span>' + stepper('hijriAdj', S.hijriAdj, -2, 2) + '</div>' +
     '<div class="r"><span>' + esc(t('hijriMonthCorrection')) + '<small>' + esc(D.MONTHS_H[S.lang][activeHijri.m - 1]) + ' ' + nA(activeHijri.y) + '</small></span><span class="btns"><button class="btn sm" data-act="hijriMonthAdjust" data-delta="-1" ' + (activeMonthOffset <= -2 ? 'disabled' : '') + '>−</button><b>' + nA(activeMonthOffset) + '</b><button class="btn sm" data-act="hijriMonthAdjust" data-delta="1" ' + (activeMonthOffset >= 2 ? 'disabled' : '') + '>+</button></span></div>' +
     '<div class="r"><span>' + esc(t('setHijriMaghrib')) + '</span>' + toggle('hijriMaghrib', S.hijriMaghrib) + '</div></div>';
 
@@ -1921,7 +1925,7 @@ function setPath(path, val) {
 function getPath(path) { return path.split('.').reduce((o, k) => o[k], S); }
 function afterSetting(path) {
   save();
-  if (/^(method|asr|imsakMin|adj\.|hijriAdj|hijriMonthAdj|hijriMaghrib|loc)/.test(path)) invalidate();
+  if (/^(method|asr|imsakMin|adj\.|hijriAdj|hijriMonthAdj|hijriCalendar|hijriMaghrib|loc)/.test(path)) invalidate();
   if (path === 'lang') { S.arAll = S.lang === 'ar' ? true : S.arAll; applyLang(); }
   if (path === 'islandTheme' || path === 'islandShift') pushIslandLook();
   renderAll(true);
@@ -2708,7 +2712,7 @@ document.addEventListener('click', ev => {
     case 'locApply': applyCustomLocation(); break;
     case 'locSearch': searchGlobalLocation(); break;
     case 'hijriMonthAdjust': {
-      const h = C.hijri(new Date(), S.hijriAdj), key = h.y + '-' + pad(h.m);
+      const h = hijriOf(new Date()), key = h.y + '-' + pad(h.m);
       if (!S.hijriMonthAdj || typeof S.hijriMonthAdj !== 'object') S.hijriMonthAdj = {};
       S.hijriMonthAdj[key] = Math.max(-2, Math.min(2, Number(S.hijriMonthAdj[key] || 0) + Number(b.dataset.delta || 0)));
       if (!S.hijriMonthAdj[key]) delete S.hijriMonthAdj[key];
