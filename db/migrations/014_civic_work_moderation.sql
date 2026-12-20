@@ -150,3 +150,25 @@ revoke all on function public.civic_admin_delete_reported_work(uuid) from public
 grant execute on function public.civic_admin_delete_reported_work(uuid) to authenticated;
 
 notify pgrst, 'reload schema';
+
+
+create or replace function public.civic_admin_review_work_report(target_report_id uuid, decision text)
+returns void
+language plpgsql security definer set search_path=public,pg_temp as $$
+begin
+  if not public.is_directory_admin() then
+    raise exception 'Moderator access required' using errcode='42501';
+  end if;
+  if decision not in ('dismissed','actioned') then
+    raise exception 'Invalid report decision' using errcode='22023';
+  end if;
+  update public.civic_work_reports
+  set moderation_status=decision
+  where id=target_report_id and moderation_status='pending';
+  if not found then raise exception 'Open work report not found' using errcode='P0002'; end if;
+  insert into public.civic_admin_audit_log(admin_user_id,action,report_id,metadata)
+  values(auth.user_id(),'review_work_report',target_report_id,jsonb_build_object('decision',decision));
+end;
+$$;
+revoke all on function public.civic_admin_review_work_report(uuid,text) from public,anonymous;
+grant execute on function public.civic_admin_review_work_report(uuid,text) to authenticated;
