@@ -143,6 +143,12 @@ class AsmaAlarmsPlugin : Plugin(), SensorEventListener {
     }
 
     @PluginMethod
+    fun refreshWidget(call: PluginCall) {
+        ClockWidgetProvider.refreshAll(context)
+        call.resolve(JSObject().put("ok", true))
+    }
+
+    @PluginMethod
     fun requestNotifications(call: PluginCall) {
         if (notificationsOn()) {
             call.resolve(JSObject().put("granted", true))
