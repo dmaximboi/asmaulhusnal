@@ -16,6 +16,10 @@ test('nearby push uses the private saved Civic location, not nonexistent public 
   assert.doesNotMatch(migration.split('create or replace function public.civic_queue_approved_profile_services_push')[1], /new\.map_latitude|new\.map_longitude/);
 });
 
+test('queue-claim SQL function has a correctly closed dollar-quoted body', () => {
+  assert.match(migration, /create or replace function public\\.civic_claim_push_queue\\([\\s\\S]*?as \\\$\\\\?\\$[\\s\\S]*?\\n\\$\\$;/);
+});
+
 test('only subscribed, approved, active nearby users are queued and the radius is 10 km', () => {
   assert.match(migration, /join public\.civic_push_subscriptions sub on sub\.user_id=p\.user_id/);
   assert.match(migration, /p\.moderation_status='approved' and p\.is_active=true/);
