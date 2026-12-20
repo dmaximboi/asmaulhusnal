@@ -379,12 +379,23 @@
       '<label>'+esc(t('photo'))+'<input id="civic-photo" type="file" accept="image/jpeg,image/png,image/webp"></label><div id="civic-photo-note" class="note">'+esc(t('photoLimit'))+'</div>' +
       '<label>'+esc(t('price'))+'<select name="price_type" id="civic-price-type"><option value="negotiable">'+esc(t('negotiable'))+'</option><option value="fixed">'+esc(t('fixed'))+'</option><option value="range">'+esc(t('range'))+'</option></select></label>' +
       '<div class="civic-price-row"><label>'+esc(t('priceMin'))+'<input name="price_min" type="number" min="0" step="0.01"></label><label>'+esc(t('priceMax'))+'<input name="price_max" type="number" min="0" step="0.01"></label></div>' +
-      '<label>'+esc(t('currency'))+'<select name="currency_code"><option value="XOF">XOF</option><option value="NGN">NGN</option><option value="GHS">GHS</option><option value="USD">USD</option></select></label>' +
+      '<label>'+esc(t('currency'))+'<select name="currency_code" required><option value="">Choose currency</option>'+currencyOptions()+'</select></label>' +
       '<label class="civic-check"><input name="contact_visibility" type="checkbox" value="public"> '+esc(t('publicPhone'))+'</label>' +
       '<h4>'+esc(t('mapTitle'))+'</h4><p class="note">'+esc(t('mapHint'))+'</p><div id="civic-map" class="civic-map"></div><div class="civic-coords" id="civic-coords">No pin selected</div>' +
       '<button class="btn pri block" type="submit">'+esc(t('save'))+'</button></form></section>' +
       '<section class="card civic-admin" id="civic-admin" hidden><h3>'+esc(t('adminTitle'))+'</h3><div id="civic-admin-queue"><p class="note">'+esc(t('adminLoading'))+'</p></div><h3>'+esc(t('adminReports'))+'</h3><div id="civic-admin-reports"><p class="note">'+esc(t('adminLoading'))+'</p></div></section>' +
       '</div>';
+  }
+  function currencyOptions() {
+    let codes=[];
+    try { codes=Intl.supportedValuesOf('currency'); } catch (_) {
+      codes=['EUR','USD','GBP','XOF','XAF','NGN','GHS','KES','ZAR','EGP','MAD','CAD','AUD','INR','SAR','AED'];
+    }
+    if(!codes.includes('XOF')) codes.push('XOF');
+    if(!codes.includes('XAF')) codes.push('XAF');
+    if(!codes.includes('NGN')) codes.push('NGN');
+    if(!codes.includes('GHS')) codes.push('GHS');
+    return codes.sort().map(code=>'<option value="'+esc(code)+'">'+esc(code)+'</option>').join('');
   }
   async function getConfig() {
     if (config) return config;
@@ -642,18 +653,36 @@
     }
     catch (err) { hideFault(err); status(t('signInError'),true); }
   }
-  async function reverseGeocode(lat, lon) {
-    const url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon)+'&zoom=18&addressdetails=1';
+  const geocodeCache = new Map();
+  function normalizePhotonFeature(feature) {
+    if (!feature || !feature.geometry || !Array.isArray(feature.geometry.coordinates)) return null;
+    const props=feature.properties||{}, coords=feature.geometry.coordinates;
+    const city=props.city||props.town||props.village||props.locality||props.county||'';
+    const area=props.district||props.suburb||props.neighbourhood||props.name||'';
+    const display=[props.name,props.street,props.housenumber,area,city,props.state,props.country].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ');
+    return {lat:Number(coords[1]),lon:Number(coords[0]),display_name:display,address:{city,suburb:area,neighbourhood:area,county:props.county||''}};
+  }
+  async function photonRequest(url, cacheKey) {
+    if (geocodeCache.has(cacheKey)) return geocodeCache.get(cacheKey);
     const response=await fetch(url,{headers:{Accept:'application/json'}});
     if (!response.ok) throw new Error('geo');
-    return response.json();
+    const body=await response.json();
+    const feature=body&&body.features&&body.features[0];
+    const normalized=normalizePhotonFeature(feature);
+    if (normalized) geocodeCache.set(cacheKey,normalized);
+    return normalized;
+  }
+  async function reverseGeocode(lat, lon) {
+    const key='reverse:'+Number(lat).toFixed(4)+','+Number(lon).toFixed(4);
+    const url='https://photon.komoot.io/reverse?lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon)+'&lang=en';
+    return photonRequest(url,key);
   }
   async function forwardGeocode(query) {
-    const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&q='+encodeURIComponent(query);
-    const response=await fetch(url,{headers:{Accept:'application/json'}});
-    if (!response.ok) throw new Error('geo');
-    const rows=await response.json();
-    return rows && rows[0] ? rows[0] : null;
+    const q=String(query||'').trim();
+    if(q.length<3) return null;
+    const key='search:'+q.toLowerCase();
+    const url='https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=1&lang=en';
+    return photonRequest(url,key);
   }
   function applyNominatim(data) {
     const form=$('#civic-form'); if (!form || !data) return;
@@ -1286,7 +1315,7 @@
       const extrasPrev=existingServices.slice(1);
       const serviceRows=[{
         title,category,description:get('description'),search_terms:makeTerms(title,category),
-        price_type:priceType,price_min,price_max,currency_code:get('currency_code')||'XOF'
+        price_type:priceType,price_min,price_max,currency_code:get('currency_code')||null
       },...other.map(name=>{
         const prev=extrasPrev.find(service=>String(service.title||'').toLowerCase()===name.toLowerCase());
         const terms=prev && Array.isArray(prev.search_terms) && prev.search_terms.length ? prev.search_terms : makeTerms(name,name);
@@ -1298,7 +1327,7 @@
           price_type:(prev && prev.price_type) || priceType,
           price_min:prev ? (prev.price_min!=null ? Number(prev.price_min) : null) : price_min,
           price_max:prev ? (prev.price_max!=null ? Number(prev.price_max) : null) : price_max,
-          currency_code:(prev && prev.currency_code) || get('currency_code')||'XOF'
+          currency_code:(prev && prev.currency_code) || get('currency_code')||null
         };
       })];
       const {data:profileId,error:saveError}=await client.rpc('directory_save_profile',{
