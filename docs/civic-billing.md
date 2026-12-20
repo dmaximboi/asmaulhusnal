@@ -26,6 +26,8 @@ Set these in the Vercel project environment, never in Git or browser configurati
 
 Use separate sandbox credentials, product ID and webhook endpoint before going live.
 
+**Payment-method limitation:** Bachs recurring subscriptions require a card that can be charged in USD. NGN cards, bank transfer and mobile money are documented for one-time payments, not recurring subscriptions. Do not promise local mobile-money support for Civic's monthly subscription unless Bachs confirms that support for the account and currency.
+
 ## Webhook endpoint
 
 Register this public HTTPS URL in Bachs:
