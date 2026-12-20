@@ -2776,7 +2776,16 @@ document.addEventListener('change', ev => {
   if (path === 'city') {
     if (el.value === '__custom') return;
     if (el.value === '__auto') { S.loc.auto = true; refreshLocation(true); }
-    else { const c = D.CITIES.find(x => x[0] === el.value); if (c) { S.loc = { auto: false, lat: c[1], lng: c[2], name: c[0] }; S.fresh = false; } }
+    else {
+      const c = D.CITIES.find(x => x[0] === el.value);
+      if (c) {
+        resolveLocationTimeZone(c[1],c[2]).then(timeZone => {
+          S.loc = { auto: false, lat: c[1], lng: c[2], name: c[0], timeZone };
+          S.fresh = false; invalidate(); afterSetting('loc');
+        }).catch(() => toast(t('locFail') + ' — time zone could not be verified.'));
+        return;
+      }
+    }
     invalidate(); afterSetting('loc'); return;
   }
   if (path === 'notif') {
@@ -2835,6 +2844,11 @@ document.addEventListener('touchend', ev => {
 
 /* ---------- start ---------- */
 applyLang();
+if (!S.loc.auto && !S.loc.timeZone) {
+  resolveLocationTimeZone(S.loc.lat,S.loc.lng).then(timeZone => {
+    S.loc.timeZone=timeZone; invalidate(); save(); renderAll(true); syncAndroidAlarms();
+  }).catch(() => { /* Keep the saved location; ask the user to retry location lookup if needed. */ });
+}
 function applyAdhanChoice(action, salah) {
   if (!/^(fajr|dhuhr|asr|maghrib|isha)$/.test(salah || '')) return;
   if (action === 'stop-adhan') { stopSound(); return; }
