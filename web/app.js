@@ -842,11 +842,7 @@ function openRoutineEditor(id) {
 /* ---------- duas and names ---------- */
 let duaTab = 'duas', nameQ = '', duaCat = 'all', duaQ = '', rabbanaQ = '', adhkarQ = '';
 const duaY = {};
-const ISSUE_NEW = 'https://github.com/dmaximboi/asmaulhusnal/issues/new';
 let qiblaListen = null;
-function issueUrl(title, body) {
-  return ISSUE_NEW + '?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
-}
 function reportApi() {
   const host = location.hostname || '';
   if (host.endsWith('.vercel.app')) return '/api/app-report';
@@ -1657,8 +1653,9 @@ function renderSettings() {
   s += '<div class="set"><div class="st">' + esc(t('reportBug')) + '</div>' +
     '<p class="note">' + esc(t('reportBugHint')) + '</p>' +
     '<p class="note">' + esc(t('reportContentHint')) + '</p>' +
-    '<label class="field"><span>' + esc(t('reportBug')) + '</span><textarea id="bugBody" rows="4" maxlength="2000"></textarea></label>' +
-    '<div class="btns" style="margin-top:10px"><button class="btn sm" data-act="reportBug">' + esc(t('reportBugGo')) + '</button></div></div>';
+    '<label class="field"><span>' + esc(t('reportBug')) + '</span><textarea id="bugBody" rows="4" maxlength="2000" placeholder="Describe what happened…" aria-describedby="bugReportStatus"></textarea></label>' +
+    '<p class="note" id="bugReportStatus" role="status" aria-live="polite"></p>' +
+    '<div class="btns" style="margin-top:10px"><button class="btn sm" type="button" data-act="reportBug">' + esc(t('reportBugGo')) + '</button></div></div>';
 
   s += '<div class="set about-app"><div class="st">' + esc(t('aboutTitle')) + '</div><p class="note">' + esc(t('aboutBody')) + '</p></div>';
   s += '<div class="set source-credits"><div class="st">' + esc(t('sourceCredits')) + '</div>' +
@@ -2776,18 +2773,31 @@ document.addEventListener('click', ev => {
       if (updUrl) openHttp(updUrl);
       break;
     case 'reportBug': {
-      const body = ($('#bugBody') && $('#bugBody').value.trim()) || '';
-      if (body.length < 8) { toast(t('reportBugNeed')); break; }
+      const field = $('#bugBody');
+      const body = (field && field.value.trim()) || '';
+      const feedback = $('#bugReportStatus');
+      if (body.length < 8) {
+        if (feedback) feedback.textContent = 'Please describe the issue in at least 8 characters.';
+        if (field) field.focus();
+        break;
+      }
       const btn = b;
+      const original = btn.textContent;
       btn.disabled = true;
-      submitAppReport(body).then(function () {
+      btn.textContent = 'Sending…';
+      if (feedback) feedback.textContent = 'Sending your report securely…';
+      submitAppReport(body).then(function (result) {
+        if (feedback) feedback.textContent = 'Report sent. Reference: ' + result.id;
         toast(t('reportBugSent'));
-        closeSheet();
+        setTimeout(function () { closeSheet(); }, 450);
       }).catch(function (err) {
         try { console.error('[Bug report] send failed', err && err.message); } catch (_) {}
-        openHttp(issueUrl('Bug or content report', body));
-        toast(t('reportBugFallback'));
-      }).then(function () { btn.disabled = false; });
+        if (feedback) feedback.textContent = 'Could not send your report. It has not been submitted. Check your connection and try again.';
+        toast('Report not sent. Please try again.');
+      }).then(function () {
+        btn.disabled = false;
+        btn.textContent = original;
+      });
       break;
     }
     case 'locUpdate': refreshLocation(true).then(() => { if (!$('#sheet').hidden) renderSettings(); }); break;

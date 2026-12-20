@@ -60,7 +60,8 @@ class ClockWidgetProvider : AppWidgetProvider() {
 
         fun keepFresh(ctx: Context) {
             if (ids(ctx).isEmpty()) return
-            WidgetTickService.start(ctx)
+            // Home-screen widgets are not allowed to depend on a permanently running
+            // foreground service. Render immediately, then refresh on a minute alarm.
             scheduleAlarm(ctx)
         }
 

@@ -96,19 +96,22 @@
   async function loadAppReports(){
     if(!client||!isAdmin)return;
     const out=$('admin-app-reports'); if(!out)return;
-    out.textContent='Loading bug reports…';
+    out.innerHTML='<p class="note">Loading reports…</p>';
     try{
       const result=await client.rpc('asma_moderation_app_reports');
       if(result.error)throw result.error;
-      renderAppReports(result.data||[]);
-    }catch(error){try{console.error('[Bug report]', error);}catch(_){ }out.textContent='Could not load bug reports.';}
+      renderAppReports(Array.isArray(result.data)?result.data:[]);
+    }catch(error){
+      try{console.error('[Bug report]', error);}catch(_){}
+      out.innerHTML='<div class="admin-empty"><strong>Reports could not be loaded.</strong><p>Check the database migration and moderator permissions, then use Refresh to try again.</p></div>';
+    }
   }
   function renderAppReports(items){
     const out=$('admin-app-reports'); if(!out)return;
-    if(!items.length){out.innerHTML='<p class="note">No open bug reports.</p>';return;}
-    out.innerHTML=items.map(item=>{
+    if(!items.length){out.innerHTML='<div class="admin-empty"><strong>All clear.</strong><p>No pending bug reports have been submitted.</p></div>';return;}
+    out.innerHTML='<div class="admin-report-summary">'+items.length+' pending '+(items.length===1?'report':'reports')+'</div>'+items.map(item=>{
       const when=item.created_at?String(item.created_at).replace('T',' ').replace(/\.\d+Z$/,' UTC'):'';
-      return '<article class="admin-queue-item" data-report="'+esc(item.report_id)+'"><h4>Bug report</h4><p><strong>What they sent</strong></p><p>'+esc(item.details||'')+'</p><p>Kind: '+esc(item.kind||'bug')+'</p><p>Platform: '+esc(item.platform||'unknown')+'</p><p>App: '+esc(item.app_name||'unknown')+'</p><p>Build: '+esc(item.app_build==null?'unknown':item.app_build)+'</p><p>Received: '+esc(when||'unknown')+'</p><p class="note">Report id: '+esc(item.report_id)+'</p><div class="admin-actions"><button class="btn" type="button" data-action="app-report-review" data-report="'+esc(item.report_id)+'" data-decision="reviewed">Mark reviewed</button><button class="btn" type="button" data-action="app-report-review" data-report="'+esc(item.report_id)+'" data-decision="dismissed">Dismiss</button></div></article>';
+      return '<article class="admin-report-card" data-report="'+esc(item.report_id)+'"><div class="admin-report-top"><h4>'+esc(item.kind==='content'?'Content report':'Bug report')+'</h4><span class="admin-report-platform">'+esc(item.platform||'unknown')+'</span></div><p class="admin-report-details">'+esc(item.details||'')+'</p><dl class="admin-report-meta"><div><dt>App</dt><dd>'+esc(item.app_name||'unknown')+'</dd></div><div><dt>Build</dt><dd>'+esc(item.app_build==null?'unknown':item.app_build)+'</dd></div><div><dt>Received</dt><dd>'+esc(when||'unknown')+'</dd></div></dl><div class="admin-actions"><button class="btn pri" type="button" data-action="app-report-review" data-report="'+esc(item.report_id)+'" data-decision="reviewed">Mark reviewed</button><button class="btn" type="button" data-action="app-report-review" data-report="'+esc(item.report_id)+'" data-decision="dismissed">Dismiss</button></div></article>';
     }).join('');
   }
   async function loadAnalytics(){
