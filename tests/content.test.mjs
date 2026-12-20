@@ -268,9 +268,9 @@ const installerGuard = readFileSync(new URL('../desktop/build/installer.nsh', im
 assert.ok(installerGuard.includes('CurrentBuildNumber') && installerGuard.includes('17763'), 'The installer must reject Windows builds older than Windows 10 1809');
 const appVersion = JSON.parse(readFileSync(new URL('../web/version.json', import.meta.url), 'utf8'));
 const androidBuild = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
-const buildCode = Number((androidBuild.match(/versionCode\\s+(\\d+)/) || [])[1]);
-const buildName = (androidBuild.match(/versionName\\s+"([^"]+)"/) || [])[1];
-const runtimeBuild = Number((appSource.match(/const APP_BUILD = (\\d+);/) || [])[1]);
+const buildCode = Number((androidBuild.match(/versionCode\s+(\d+)/) || [])[1]);
+const buildName = (androidBuild.match(/versionName\s+"([^"]+)"/) || [])[1];
+const runtimeBuild = Number((appSource.match(/const APP_BUILD = (\d+);/) || [])[1]);
 const runtimeName = (appSource.match(/const APP_NAME = '([^']+)';/) || [])[1];
 assert.ok(Number.isInteger(buildCode) && buildName, 'Android build metadata must be present');
 assert.equal(appVersion.apkCode, buildCode, 'Web update manifest and Android build code must match');
