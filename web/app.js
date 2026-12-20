@@ -21,9 +21,9 @@ const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* extra strings */
-Object.assign(D.T.en, { hijriCalendarAuthority: 'Hijri calendar authority', hijriUmm: 'Umm al-Qura (calculated)', hijriArith: 'Tabular arithmetic (calculated)', hijriLocal: 'Local moon sighting (manual monthly correction)' });
-Object.assign(D.T.fr, { hijriCalendarAuthority: 'Autorité du calendrier hégirien', hijriUmm: 'Oumm al-Qura (calculé)', hijriArith: 'Calcul arithmétique', hijriLocal: 'Observation locale (correction mensuelle manuelle)' });
-Object.assign(D.T.ar, { hijriCalendarAuthority: 'مرجعية التقويم الهجري', hijriUmm: 'أم القرى (حسابي)', hijriArith: 'الحساب الفلكي', hijriLocal: 'رؤية الهلال المحلية (تصحيح شهري يدوي)' });
+Object.assign(D.T.en, { hijriCalendarAuthority: 'Hijri calendar authority', hijriUmm: 'Umm al-Qura (calculated)', hijriArith: 'Tabular arithmetic (calculated)', hijriLocal: 'Local moon sighting (manual monthly correction)', hijriNigeria: 'Nigeria — Sultanate Council (manual)', hijriAuthorityNote: 'Official month-start announcements are not fetched automatically yet. Apply a monthly correction after checking your trusted local authority.' });
+Object.assign(D.T.fr, { hijriCalendarAuthority: 'Autorité du calendrier hégirien', hijriUmm: 'Oumm al-Qura (calculé)', hijriArith: 'Calcul arithmétique', hijriLocal: 'Observation locale (correction mensuelle manuelle)', hijriNigeria: 'Nigeria — Conseil du Sultanat (manuel)', hijriAuthorityNote: 'Les annonces officielles ne sont pas encore récupérées automatiquement. Appliquez une correction mensuelle après vérification auprès de votre autorité locale.' });
+Object.assign(D.T.ar, { hijriCalendarAuthority: 'مرجعية التقويم الهجري', hijriUmm: 'أم القرى (حسابي)', hijriArith: 'الحساب الفلكي', hijriLocal: 'رؤية الهلال المحلية (تصحيح شهري يدوي)', hijriNigeria: 'نيجيريا — مجلس السلطنة (يدوي)', hijriAuthorityNote: 'لا يتم جلب إعلانات بداية الشهر الرسمية تلقائياً بعد. طبّق التصحيح الشهري بعد التحقق من الجهة المحلية الموثوقة.' });
 Object.assign(D.T.en, { hijriMonthCorrection: 'Correction for this Hijri month' });
 Object.assign(D.T.fr, { hijriMonthCorrection: 'Correction pour ce mois hégirien' });
 Object.assign(D.T.ar, { hijriMonthCorrection: 'تصحيح هذا الشهر الهجري' });
@@ -1615,8 +1615,9 @@ function renderSettings() {
   const activeHijri = hijriOf(new Date());
   const activeHijriKey = activeHijri.y + '-' + pad(activeHijri.m);
   const activeMonthOffset = Math.max(-2, Math.min(2, Number(S.hijriMonthAdj[activeHijriKey] || 0)));
-  s += '<div class="r"><span>' + esc(t('hijriCalendarAuthority')) + '</span>' + select('hijriCalendar', S.hijriCalendar, [['ummalqura', t('hijriUmm')], ['arith', t('hijriArith')], ['local', t('hijriLocal')]]) + '</div>' +
+  s += '<div class="r"><span>' + esc(t('hijriCalendarAuthority')) + '</span>' + select('hijriCalendar', S.hijriCalendar, [['ummalqura', t('hijriUmm')], ['arith', t('hijriArith')], ['local', t('hijriLocal')], ['nigeria_sultanate', t('hijriNigeria')]]) + '</div>' +
     '<div class="r"><span>' + esc(t('setHijriAdj')) + '</span>' + stepper('hijriAdj', S.hijriAdj, -2, 2) + '</div>' +
+    '<p class="note">' + esc(t('hijriAuthorityNote')) + '</p>' +
     '<div class="r"><span>' + esc(t('hijriMonthCorrection')) + '<small>' + esc(D.MONTHS_H[S.lang][activeHijri.m - 1]) + ' ' + nA(activeHijri.y) + '</small></span><span class="btns"><button class="btn sm" data-act="hijriMonthAdjust" data-delta="-1" ' + (activeMonthOffset <= -2 ? 'disabled' : '') + '>−</button><b>' + nA(activeMonthOffset) + '</b><button class="btn sm" data-act="hijriMonthAdjust" data-delta="1" ' + (activeMonthOffset >= 2 ? 'disabled' : '') + '>+</button></span></div>' +
     '<div class="r"><span>' + esc(t('setHijriMaghrib')) + '</span>' + toggle('hijriMaghrib', S.hijriMaghrib) + '</div></div>';
 
