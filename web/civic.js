@@ -1357,7 +1357,36 @@
       pushStatus('Preferences saved. Both alert types use a 10 km radius.');
     }catch(err){pushStatus(String(err&&err.message||'Could not save preferences.'),true);}
   }
+  async function enableAndroidPushNotifications(){
+    const plugin=nativePlugin('PushNotifications');
+    if(!plugin)throw new Error('Android push plugin is not installed in this APK yet. Rebuild the Android app after syncing dependencies.');
+    if(!user)throw new Error('Sign in to enable nearby notifications.');
+    const permission=await plugin.requestPermissions();
+    if(!permission||permission.receive!=='granted')throw new Error('Android notification permission was not granted.');
+    await plugin.addListener('registration',async result=>{
+      try{
+        if(!result||typeof result.value!=='string'||!result.value)throw new Error('Firebase did not return a device token.');
+        await pushRequest('fcm-register',{token:result.value});
+        pushStatus('Android notifications enabled for nearby work and service listings within 10 km.');
+        const disable=$('[data-civic="push-disable"]');if(disable)disable.hidden=false;
+      }catch(err){hideFault(err);pushStatus(String(err&&err.message||'Could not register this Android device.'),true);}
+    });
+    await plugin.addListener('registrationError',error=>{
+      hideFault(error);
+      pushStatus('Firebase could not register this device. Check Google Play services and try again.',true);
+    });
+    await plugin.register();
+    pushStatus('Registering this Android device for nearby notifications…');
+  }
+  async function disableAndroidPushNotifications(){
+    const plugin=nativePlugin('PushNotifications');
+    if(plugin&&typeof plugin.removeAllListeners==='function')await plugin.removeAllListeners();
+    await pushRequest('fcm-unregister');
+    const disable=$('[data-civic="push-disable"]');if(disable)disable.hidden=true;
+    pushStatus('Android nearby notifications are turned off.');
+  }
   async function enablePushNotifications(){
+    if(androidShell()){try{await enableAndroidPushNotifications();}catch(err){hideFault(err);pushStatus(String(err&&err.message||'Could not enable Android notifications.'),true);}return;}
     if(!user){pushStatus('Sign in to enable nearby notifications.',true);signIn();return;}
     if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){
       pushStatus('Web Push is not supported in this browser or app container.',true);return;
@@ -1382,6 +1411,7 @@
   }
   async function disablePushNotifications(){
     if(!user){pushStatus('Sign in to manage notifications.',true);return;}
+    if(androidShell()){try{await disableAndroidPushNotifications();}catch(err){hideFault(err);pushStatus(String(err&&err.message||'Could not turn off Android notifications.'),true);}return;}
     try{
       const registration=await navigator.serviceWorker.getRegistration('/');
       const subscription=registration&&await registration.pushManager.getSubscription();
