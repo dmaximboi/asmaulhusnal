@@ -124,8 +124,18 @@
       const result=await client.rpc('civic_admin_work_reports');
       if(result.error)throw result.error;
       const items=result.data||[];
-      out.innerHTML=items.length?items.map(item=>'<article class="admin-queue-item"><h4>'+esc(item.title)+'</h4><p>Listing owner: '+esc(item.owner_email||item.owner_user_id||'Email unavailable')+'</p><p>Reported by: '+esc(item.reporter_email||item.reporter_user_id||'Email unavailable')+'</p><p>Reason: '+esc(item.reason)+'</p><p>'+esc(item.details||'No extra details supplied.')+'</p><p>Received: '+esc(item.created_at?new Date(item.created_at).toLocaleString():'—')+'</p><div class="admin-actions"><button class="btn" type="button" data-action="delete-reported-work" data-work="'+esc(item.work_id)+'">Delete reported work</button></div></article>').join(''):'<p class="note">No open work-post reports.</p>';
+      out.innerHTML=items.length?items.map(item=>'<article class="admin-queue-item"><h4>'+esc(item.title)+'</h4><p>Listing owner: '+esc(item.owner_email||item.owner_user_id||'Email unavailable')+'</p><p>Reported by: '+esc(item.reporter_email||item.reporter_user_id||'Email unavailable')+'</p><p>Reason: '+esc(item.reason)+'</p><p>'+esc(item.details||'No extra details supplied.')+'</p><p>Received: '+esc(item.created_at?new Date(item.created_at).toLocaleString():'—')+'</p><div class="admin-actions"><button class="btn" type="button" data-action="dismiss-work-report" data-report="'+esc(item.report_id)+'">Dismiss report</button><button class="btn" type="button" data-action="delete-reported-work" data-work="'+esc(item.work_id)+'">Delete reported work</button></div></article>').join(''):'<p class="note">No open work-post reports.</p>';
     }catch(error){try{console.error(error);}catch(_){}out.textContent='Could not load work-post reports.';}
+  }
+  async function dismissWorkReport(button){
+    if(!client||!isAdmin)return;
+    button.disabled=true;
+    try{
+      const result=await client.rpc('civic_admin_review_work_report',{target_report_id:button.dataset.report,decision:'dismissed'});
+      if(result.error)throw result.error;
+      status('Work-post report dismissed.');
+      await loadWorkReports();
+    }catch(error){button.disabled=false;try{console.error(error);}catch(_){}status('Could not dismiss this work-post report.',true);}
   }
   async function deleteReportedWork(button){
     if(!client||!isAdmin||!window.confirm('Permanently delete this reported work post and its associated data?'))return;
@@ -216,6 +226,7 @@
     if(button.dataset.action==='signout'&&client){client.auth.signOut().finally(()=>location.replace(civicHome()));}
     if(button.dataset.action==='review')review(button);
     if(button.dataset.action==='review-work')reviewWorkPost(button);
+    if(button.dataset.action==='dismiss-work-report')dismissWorkReport(button);
     if(button.dataset.action==='delete-reported-work')deleteReportedWork(button);
     if(button.dataset.action==='delete-reported')deleteReported(button);
     if(button.dataset.action==='report-review')reviewReport(button);
