@@ -41,7 +41,7 @@ alter table public.civic_push_queue add column if not exists locked_at timestamp
 
 create or replace function public.civic_claim_push_queue(batch_size integer default 100)
 returns table(queue_id bigint,recipient_user_id text,payload jsonb,subscription_id uuid,subscription jsonb)
-language sql security definer set search_path=public,pg_temp as $
+language sql security definer set search_path=public,pg_temp as $$
   with candidates as (
     select q.id
     from public.civic_push_queue q
@@ -58,8 +58,7 @@ language sql security definer set search_path=public,pg_temp as $
   )
   select c.id,c.recipient_user_id,c.payload,s.id,s.subscription
   from claimed c join public.civic_push_subscriptions s on s.user_id=c.recipient_user_id;
-$;
-revoke all on function public.civic_claim_push_queue(integer) from public,anonymous,authenticated;
+$$;revoke all on function public.civic_claim_push_queue(integer) from public,anonymous,authenticated;
 
 alter table public.civic_push_preferences enable row level security;
 alter table public.civic_push_subscriptions enable row level security;
