@@ -114,7 +114,8 @@ async function handler(event){
     if(!user)return json(401,headers,{error:'Sign in to manage nearby notifications.'});
     const rows=await sql`select work_posts_enabled,service_listings_enabled,radius_km from public.civic_push_preferences where user_id=${String(user.sub)} limit 1`;
     const subs=await sql`select id from public.civic_push_subscriptions where user_id=${String(user.sub)} limit 1`;
-    return json(200,headers,{publicKey:process.env.CIVIC_VAPID_PUBLIC_KEY||'',enabled:!!subs.length,preferences:rows[0]||{work_posts_enabled:true,service_listings_enabled:true,radius_km:10}});
+    const fcm=await sql`select id from public.civic_fcm_tokens where user_id=${String(user.sub)} limit 1`;
+    return json(200,headers,{publicKey:process.env.CIVIC_VAPID_PUBLIC_KEY||'',enabled:!!(subs.length||fcm.length),webEnabled:!!subs.length,androidEnabled:!!fcm.length,preferences:rows[0]||{work_posts_enabled:true,service_listings_enabled:true,radius_km:10}});
   }
   let input;try{input=JSON.parse(event.body||'{}');}catch(_){return json(400,headers,{error:'Invalid request.'});}
   // Scheduled delivery is authenticated separately and never accepts a browser user token.
