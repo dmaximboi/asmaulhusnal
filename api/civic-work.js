@@ -167,6 +167,7 @@ async function handler(event) {
     return { statusCode: 200, headers, body: JSON.stringify({ id: rows[0] && rows[0].id }) };
   } catch (_) {
     const message = String(_ && _.message || '');
+    if (message.includes('REPORT_RATE_LIMIT')) return { statusCode: 429, headers, body: JSON.stringify({ error: 'You have submitted several reports. Please wait ten minutes before reporting again.', code: 'REPORT_RATE_LIMIT' }) };
     if (message.includes('FREE_LISTING_LIMIT')) return { statusCode: 402, headers, body: JSON.stringify({ error: 'You have used your two free Civic listings. Subscribe for $2/month to add more.', code: 'FREE_LISTING_LIMIT' }) };
     if (message.includes('WORK_RATE_LIMIT')) return { statusCode: 429, headers, body: JSON.stringify({ error: 'Too many work-post attempts. Please wait ten minutes and try again.', code: 'WORK_RATE_LIMIT' }) };
     return { statusCode: 503, headers, body: JSON.stringify({ error: 'Work posts are temporarily unavailable.' }) };
