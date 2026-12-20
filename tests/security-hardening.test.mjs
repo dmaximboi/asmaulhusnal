@@ -9,6 +9,7 @@ const healthMigration = readFileSync(new URL('../db/migrations/007_health_rate_l
 const serviceWorker = readFileSync(new URL('../web/sw.js', import.meta.url), 'utf8');
 const desktop = readFileSync(new URL('../desktop/main.js', import.meta.url), 'utf8');
 const desktopPreload = readFileSync(new URL('../desktop/preload.js', import.meta.url), 'utf8');
+const desktopInstaller = readFileSync(new URL('../desktop/build/installer.nsh', import.meta.url), 'utf8');
 const islandWeb = readFileSync(new URL('../web/island.js', import.meta.url), 'utf8');
 const civicPage = readFileSync(new URL('../web/civic.html', import.meta.url), 'utf8');
 const civicScript = readFileSync(new URL('../web/civic.js', import.meta.url), 'utf8');
@@ -36,6 +37,7 @@ assert.ok(uploadSource.includes('return { statusCode: 503'), 'Quota failures mus
 assert.ok(migration.includes('revoke insert on public.directory_reports from authenticated'), 'Direct report inserts must be revoked');
 assert.ok(migration.includes("s.moderation_status = 'approved'"), 'Reported services must be approved');
 assert.ok(migration.includes('user_hits <= 8 and ip_hits <= 20'), 'Database quota must enforce both user and IP limits');
+assert.ok(desktopInstaller.includes('!macro customUnInstall') && desktopInstaller.includes('taskkill.exe') && desktopInstaller.includes('DeleteRegValue HKCU'), 'Windows uninstall must stop the resident tray process and remove its startup entry');
 assert.ok(desktop.includes('function isTrustedIpc(event)'), 'Electron IPC must validate its sender');
 assert.ok(desktop.includes("parsed.protocol !== 'file:'"), 'Electron IPC must reject remote senders');
 assert.ok(desktop.includes('event.senderFrame !== event.sender.mainFrame'), 'Electron IPC must reject child frames');
