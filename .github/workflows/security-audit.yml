@@ -36,13 +36,13 @@ jobs:
           node-version: "22"
       - name: Audit root Capacitor dependencies
         run: |
-          npm ci --ignore-scripts
+          npm install --ignore-scripts
           npm audit --json > root-audit.json || true
           npm audit --audit-level=high
       - name: Audit Electron and Windows packaging dependencies
         working-directory: desktop
         run: |
-          npm ci --ignore-scripts --no-audit --no-fund
+          npm install --ignore-scripts --no-audit --no-fund
           npm audit --json > ../desktop-audit.json || true
           npm audit --audit-level=high
       - uses: actions/upload-artifact@v4
