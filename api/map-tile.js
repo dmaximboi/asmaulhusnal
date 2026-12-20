@@ -4,7 +4,7 @@ const { attach } = require('./_http.cjs');
 const { corsHeaders } = require('./_cors.js');
 
 const OSM = 'https://tile.openstreetmap.org';
-const UA = 'AsmaClock/1.25 (https://asmaulhusnal.vercel.app; civic-map)';
+const UA = 'AsmaClock/1.29 (https://asmaulhusnal.vercel.app; civic-map)';
 
 function tileParts(event) {
   const q = event.queryStringParameters || {};
