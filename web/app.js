@@ -49,7 +49,7 @@ const UPDATE_URLS = [
 const DEF = {
   lang: 'en', arClock: true, arAll: false, h24: false, method: 'MWL', asr: 1,
   adj: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
-  imsakMin: 10, hijriAdj: 0, hijriMaghrib: true, weekStart: 1,
+  imsakMin: 10, hijriAdj: 0, hijriMonthAdj: {}, hijriMaghrib: true, weekStart: 1,
   loc: { auto: true, lat: 5.36, lng: -4.0083, name: 'Abidjan' },
   notif: false, sound: 'bundled', adhanFajr: '2', adhanDhuhr: '3', adhanMaghrib: '1', wake: false, panel: 'minute',
   routine: null, fasting: {}, salahLog: {}, ramadan: {}, ramadanPop: '', taskSetup: 'today', tab: 'clock', calMode: 'hijri', lastCheck: null, checkedAt: null, fresh: true,
@@ -63,6 +63,7 @@ function load() {
   const o = Object.assign(clone(DEF), s);
   o.adj = Object.assign(clone(DEF.adj), s.adj || {});
   o.loc = Object.assign(clone(DEF.loc), s.loc || {});
+  if (!o.hijriMonthAdj || typeof o.hijriMonthAdj !== 'object' || Array.isArray(o.hijriMonthAdj)) o.hijriMonthAdj = {};
   if (!Array.isArray(o.routine)) o.routine = clone(D.ROUTINE);
   if (!o.fasting || typeof o.fasting !== 'object') o.fasting = {};
   if (!o.salahLog || typeof o.salahLog !== 'object') o.salahLog = {};
@@ -303,7 +304,12 @@ function hijriNow(now) {
   if (S.hijriMaghrib && now >= timesFor(now).maghrib) adj += 1;
   return C.hijri(now, adj);
 }
-const hijriOf = d => C.hijri(d, S.hijriAdj);
+const hijriOf = d => {
+  const base = C.hijri(d, S.hijriAdj);
+  const key = base.y + '-' + pad(base.m);
+  const extra = Math.max(-2, Math.min(2, Number(S.hijriMonthAdj[key] || 0)));
+  return extra ? C.hijri(d, S.hijriAdj + extra) : base;
+};
 
 /* ---------- fasting ---------- */
 function fastInfo(d) {
@@ -1600,7 +1606,11 @@ function renderSettings() {
     '<div class="r"><span>' + esc(t('setAsr')) + '</span>' + select('asr', S.asr, [[1, t('asrStd')], [2, t('asrHanafi')]]) + '</div>' +
     '<div class="r"><span>' + esc(t('setImsak')) + '</span>' + stepper('imsakMin', S.imsakMin, 0, 60) + '</div>';
   ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(k => { s += '<div class="r"><span>' + esc(t(k)) + ' <small>' + esc(t('setAdjust')) + '</small></span>' + stepper('adj.' + k, S.adj[k], -30, 30) + '</div>'; });
+  const activeHijri = C.hijri(new Date(), S.hijriAdj);
+  const activeHijriKey = activeHijri.y + '-' + pad(activeHijri.m);
+  const activeMonthOffset = Math.max(-2, Math.min(2, Number(S.hijriMonthAdj[activeHijriKey] || 0)));
   s += '<div class="r"><span>' + esc(t('setHijriAdj')) + '</span>' + stepper('hijriAdj', S.hijriAdj, -2, 2) + '</div>' +
+    '<div class="r"><span>' + esc(t('hijriMonthCorrection')) + '<small>' + esc(D.MONTHS_H[S.lang][activeHijri.m - 1]) + ' ' + nA(activeHijri.y) + '</small></span><span class="btns"><button class="btn sm" data-act="hijriMonthAdjust" data-delta="-1" ' + (activeMonthOffset <= -2 ? 'disabled' : '') + '>−</button><b>' + nA(activeMonthOffset) + '</b><button class="btn sm" data-act="hijriMonthAdjust" data-delta="1" ' + (activeMonthOffset >= 2 ? 'disabled' : '') + '>+</button></span></div>' +
     '<div class="r"><span>' + esc(t('setHijriMaghrib')) + '</span>' + toggle('hijriMaghrib', S.hijriMaghrib) + '</div></div>';
 
   s += '<div class="set"><div class="st">' + esc(t('setNotif')) + '</div>' +
@@ -2694,6 +2704,14 @@ document.addEventListener('click', ev => {
     case 'locUpdate': refreshLocation(true).then(() => { if (!$('#sheet').hidden) renderSettings(); }); break;
     case 'locApply': applyCustomLocation(); break;
     case 'locSearch': searchGlobalLocation(); break;
+    case 'hijriMonthAdjust': {
+      const h = C.hijri(new Date(), S.hijriAdj), key = h.y + '-' + pad(h.m);
+      if (!S.hijriMonthAdj || typeof S.hijriMonthAdj !== 'object') S.hijriMonthAdj = {};
+      S.hijriMonthAdj[key] = Math.max(-2, Math.min(2, Number(S.hijriMonthAdj[key] || 0) + Number(b.dataset.delta || 0)));
+      if (!S.hijriMonthAdj[key]) delete S.hijriMonthAdj[key];
+      afterSetting('hijriMonthAdj');
+      break;
+    }
     case 'soundTest': {
       unlockAudio();
       if (S.sound === 'off') { toast(t('soundOff')); break; }
