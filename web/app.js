@@ -1580,7 +1580,6 @@ function renderSettings() {
 
   s += '<div class="set"><div class="st">' + esc(t('setNotif')) + '</div>' +
     '<div class="r"><span>' + esc(notifOn ? t('notifOn') : t('notifEnable')) + (!nativeAlarms && perm === 'denied' ? '<small>' + esc(t('notifBlocked')) + '</small>' : '') + '</span>' + toggle('notif', notifOn, notifDis) + '</div>' +
-    '<div class="r update-check-row"><span>App updates<small>Check for a newer Android version</small></span><button class="btn sm" data-act="checkUpdate">Check now</button></div>' +
     '<div class="r"><span>' + esc(t('setSound')) + '</span>' + select('sound', S.sound, [['bundled', t('soundBundled')], ['chime', t('soundChime')], ['file', t('soundFile')], ['off', t('soundOff')]]) + '</div>' +
     (S.sound === 'bundled' ? (function () {
       const opts = [['1', t('soundAdhan1')], ['2', t('soundAdhan2')], ['3', t('soundAdhan3')]];
