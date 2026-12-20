@@ -1,6 +1,6 @@
 # Civic billing (Bachs)
 
-Civic's monthly paid entitlement is driven by signed Bachs subscription and invoice webhooks. The browser never receives a Bachs secret key, and the browser return URL never activates a subscription. The browser never receives a Bachs secret key, and the browser return URL never activates a subscription.
+Civic's monthly paid entitlement is driven by signed Bachs subscription and invoice webhooks. The browser never receives a Bachs secret key, and the browser return URL never activates a subscription.
 
 ## Bachs product setup
 
