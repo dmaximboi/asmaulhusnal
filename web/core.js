@@ -60,14 +60,31 @@ function rawHours(y, m, d, lat, lng, tz, methodKey, asrFactor) {
   return { fajr, sunrise, dhuhr, asr: asrT, maghrib, isha };
 }
 
-function tzOf(y, m, d) { return -new Date(y, m - 1, d, 12).getTimezoneOffset() / 60; }
+function tzOf(y, m, d, timeZone) {
+  if (!timeZone) return -new Date(y, m - 1, d, 12).getTimezoneOffset() / 60;
+  try {
+    const instant = Date.UTC(y, m - 1, d, 12);
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+    }).formatToParts(new Date(instant));
+    const values = {};
+    parts.forEach(part => { if (part.type !== 'literal') values[part.type] = Number(part.value); });
+    const represented = Date.UTC(values.year, values.month - 1, values.day,
+      values.hour, values.minute, values.second);
+    return (represented - instant) / 3600000;
+  } catch (error) {
+    if (error && error.name === 'RangeError') throw new RangeError('Invalid IANA time zone: ' + timeZone);
+    throw error;
+  }
+}
 function atHour(y, m, d, h, tz) { return Date.UTC(y, m - 1, d) + (h - tz) * 3600000; }
 
 /* cfg: {lat,lng,method,asr,adj:{fajr,sunrise,dhuhr,asr,maghrib,isha},imsakMin}. Returns Date objects. */
 function dayTimes(y, m, d, cfg) {
   const adj = cfg.adj || {};
   const build = (yy, mm, dd) => {
-    const tz = tzOf(yy, mm, dd);
+    const tz = tzOf(yy, mm, dd, cfg.timeZone);
     const h = rawHours(yy, mm, dd, cfg.lat, cfg.lng, tz, cfg.method, cfg.asr);
     const o = {};
     ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(k => {
