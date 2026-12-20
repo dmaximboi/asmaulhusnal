@@ -27,11 +27,12 @@ revoke all on public.civic_work_reports from public, anonymous, authenticated;
 
 create or replace function public.civic_report_work_post(
   target_work_id uuid,
+  reporter_user_id text,
   report_reason text,
   report_details text default ''
 ) returns void
-language plpgsql security definer set search_path=public,pg_temp as $$
-declare reporter text := auth.user_id();
+language plpgsql security definer set search_path=public,pg_temp as $
+declare reporter text := nullif(trim(reporter_user_id),'');
 begin
   if reporter is null then
     raise exception 'Authentication required' using errcode='42501';
@@ -57,8 +58,7 @@ begin
     set reason=excluded.reason,details=excluded.details,moderation_status='pending',created_at=now();
 end;
 $$;
-revoke all on function public.civic_report_work_post(uuid,text,text) from public,anonymous;
-grant execute on function public.civic_report_work_post(uuid,text,text) to authenticated;
+revoke all on function public.civic_report_work_post(uuid,text,text,text) from public,anonymous,authenticated;
 
 create or replace function public.civic_admin_work_queue()
 returns table(
