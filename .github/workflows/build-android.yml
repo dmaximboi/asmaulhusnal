@@ -48,6 +48,15 @@ jobs:
       - name: Validate Qur'anic content and offline assets
         run: npm test
       - run: npx cap sync android
+      - name: Write Firebase Android client configuration
+        env:
+          FIREBASE_ANDROID_GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.FIREBASE_ANDROID_GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ -z "$FIREBASE_ANDROID_GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo "Add the FIREBASE_ANDROID_GOOGLE_SERVICES_JSON_BASE64 GitHub Actions secret. The APK must not silently build without Firebase configuration."
+            exit 1
+          fi
+          echo "$FIREBASE_ANDROID_GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > "$GITHUB_WORKSPACE/android/app/google-services.json"
       - name: Write upload keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
