@@ -13,6 +13,12 @@ test('Asma Clock resolves selected coordinates to a validated IANA timezone', ()
   assert.match(app, /timeZone: S\.loc\.timeZone/);
   assert.match(app, /new Intl\.DateTimeFormat\('en-CA',\{timeZone:zone/);
   assert.match(core, /Invalid IANA time zone/);
+  assert.match(app, /&limit=5&lang=/, 'Location search should present several candidates, not silently choose the first result');
+  assert.match(app, /photon\.komoot\.io\/reverse\?lat=/, 'Manual GPS and coordinate selection should support reverse geocoding');
+  assert.match(app, /p\.housenumber/);
+  assert.match(app, /locSelectResult/);
+  assert.match(app, /locationSearchCache/);
+  assert.match(app, /if \(manual\) \{\s*try \{ name = await reverseGeocodeLocation/, 'Precise reverse lookup should only run after a manual location update');
 });
 
 test('worldwide place search uses Photon in the clock and Civic', () => {
