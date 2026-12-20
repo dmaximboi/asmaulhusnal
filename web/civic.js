@@ -74,7 +74,7 @@
       feedNearby:'Work nearby', feedOffered:'Offered work',
       workLead:'Posts from people who need help. Apply by submitting your Civic profile.',
       workTitle:'What do you need help with?', workDesc:'Describe the work', workPost:'Post this work',
-      workEmpty:'No offered work in this area yet.', workSaved:'Your work post is live.',
+      workEmpty:'No offered work in this area yet.', workSaved:'Your work post was submitted for review. It will appear after moderator approval.',
       workNeedSignIn:'Sign in to post work or apply.',
       applyProfile:'Submit my profile', applied:'Your profile was submitted for this work.',
       applyNeedProfile:'Submit your Civic profile first, then apply.'
@@ -384,6 +384,7 @@
       '<h4>'+esc(t('mapTitle'))+'</h4><p class="note">'+esc(t('mapHint'))+'</p><div id="civic-map" class="civic-map"></div><div class="civic-coords" id="civic-coords">No pin selected</div>' +
       '<button class="btn pri block" type="submit">'+esc(t('save'))+'</button></form></section>' +
       '<section class="card civic-admin" id="civic-admin" hidden><h3>'+esc(t('adminTitle'))+'</h3><div id="civic-admin-queue"><p class="note">'+esc(t('adminLoading'))+'</p></div><h3>'+esc(t('adminReports'))+'</h3><div id="civic-admin-reports"><p class="note">'+esc(t('adminLoading'))+'</p></div></section>' +
+      '<dialog class="civic-dialog" id="civic-feedback-dialog" aria-labelledby="civic-feedback-title"><form id="civic-feedback-form"><div class="civic-dialog-head"><h3 id="civic-feedback-title">Feedback</h3><button class="civic-dialog-close" type="button" data-civic="close-feedback" aria-label="Close">×</button></div><div id="civic-feedback-fields"></div><div class="civic-actions"><button class="btn" type="button" data-civic="close-feedback">Cancel</button><button class="btn pri" type="submit">Submit</button></div></form></dialog>' +
       '</div>';
   }
   async function getConfig() {
@@ -986,11 +987,21 @@
     out.innerHTML=posts.map(item=>{
       const id=item.id||'';
       const where=[item.city,item.neighbourhood].filter(Boolean).join(' · ');
-      return '<article class="civic-result"><div class="civic-result-main"><div class="civic-result-person">'+esc(item.title||'')+'</div>'+
+      const name=item.display_name||'Civic member';
+      const avatar=safeLink(item.avatar_url);
+      const phone=String(item.contact_phone||'').replace(/[^+0-9]/g,'');
+      const whatsapp=String(item.whatsapp_phone||'').replace(/[^0-9]/g,'');
+      const trust=item.is_verified?'<span class="civic-trust civic-trust--gold" role="img" aria-label="Gold verified badge" title="Gold verified">✓</span>':'<span class="civic-trust civic-trust--blue" role="img" aria-label="Approved work post" title="Approved">✓</span>';
+      return '<article class="civic-result civic-work-card">'+(avatar?'<img class="civic-avatar" src="'+esc(avatar)+'" alt="">':'<div class="civic-avatar civic-avatar-empty">C</div>')+
+        '<div class="civic-result-main"><div class="civic-result-person">'+esc(name)+' '+trust+'</div>'+
+        '<h4 class="civic-work-title">'+esc(item.title||'')+'</h4>'+
         '<div class="civic-result-meta">'+esc(where)+'</div>'+
         '<div class="civic-result-meta">'+esc(item.views||0)+' views · '+esc(item.applications||0)+' applications</div>'+
         '<p>'+esc(item.description||'')+'</p>'+
-        '<div class="civic-actions"><button class="btn pri" type="button" data-civic="apply-work" data-work="'+esc(id)+'">'+esc(t('applyProfile'))+'</button></div></div></article>';
+        '<div class="civic-actions">'+(phone?'<a class="btn" aria-label="Call '+esc(name)+'" title="Call" href="tel:'+esc(phone)+'">☎</a>':'')+
+        (whatsapp?'<a class="btn civic-social-icon" aria-label="WhatsApp '+esc(name)+'" title="WhatsApp" href="https://wa.me/'+esc(whatsapp)+'" target="_blank" rel="noopener noreferrer">◉</a>':'')+
+        '<button class="btn" type="button" data-civic="report-work" data-work="'+esc(id)+'">Report</button>'+
+        '<button class="btn pri" type="button" data-civic="apply-work" data-work="'+esc(id)+'">'+esc(t('applyProfile'))+'</button></div></div></article>';
     }).join('');
   }
   async function loadWorkPosts() {
@@ -1155,34 +1166,58 @@
       await loadModerationReports();
     } catch (err) { hideFault(err); status(t('adminError'),true); }
   }
-  async function rateListing(profileId) {
+  function openFeedback(kind, targetId) {
     if (!client || !user) { status(t('reportNeedSignIn'),true); signIn(); return; }
-    const scoreRaw=window.prompt('Rate this listing from 1 to 5 stars','5');
-    if (scoreRaw===null) return;
-    const score=Number(scoreRaw);
-    if (!Number.isInteger(score)||score<1||score>5) { status('Choose a rating from 1 to 5.',true); return; }
-    const comment=window.prompt('Add a short comment (optional).','')||'';
-    try {
-      const {error}=await client.rpc('civic_rate_listing',{target_profile_id:profileId,score,note:comment.slice(0,500)});
-      if(error) throw error;
-      status('Thank you for rating this listing.');
-    } catch(err) { hideFault(err); status('Your rating could not be saved.',true); }
+    const dialog=document.getElementById('civic-feedback-dialog');
+    const fields=document.getElementById('civic-feedback-fields');
+    const title=document.getElementById('civic-feedback-title');
+    if(!dialog||!fields||!title)return;
+    dialog.dataset.kind=kind;
+    dialog.dataset.target=targetId;
+    if(kind==='rate'){
+      title.textContent='Rate this listing';
+      fields.innerHTML='<p class="note">Choose a rating from 1 to 5 stars and leave a short review.</p><fieldset class="civic-star-picker"><legend>Your rating</legend>'+[1,2,3,4,5].map(n=>'<label><input type="radio" name="score" value="'+n+'" '+(n===5?'checked':'')+' required><span aria-label="'+n+' stars">'+('★'.repeat(n))+'</span><small>'+n+'</small></label>').join('')+'</fieldset><label class="civic-feedback-label">Comment <textarea name="comment" rows="4" maxlength="500" placeholder="Share a brief, helpful experience…"></textarea></label>';
+    }else{
+      title.textContent=kind==='work-report'?'Report this work post':'Report this listing';
+      fields.innerHTML='<p class="note">Select the closest reason. Add details only if they help the moderators investigate.</p><label class="civic-feedback-label">Reason <select name="reason" required><option value="spam">Spam</option><option value="fraud">Fraud or misleading information</option><option value="incorrect">Incorrect information</option><option value="abuse">Abusive or unsafe behaviour</option><option value="other">Other</option></select></label><label class="civic-feedback-label">Additional details <textarea name="details" rows="4" maxlength="1000" placeholder="Optional details…"></textarea></label>';
+    }
+    if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
   }
-  async function reportListing(profileId) {
-    if (!client || !user) { status(t('reportNeedSignIn'),true); return; }
-    const reasonRaw=window.prompt(t('reportPrompt'),'other');
-    if (reasonRaw==null) return;
-    const allowed=['spam','fraud','incorrect','abuse','other'];
-    const reason=allowed.includes(String(reasonRaw).trim().toLowerCase())?String(reasonRaw).trim().toLowerCase():'other';
-    const details=window.prompt(t('reportHint'),'')||'';
-    try {
-      const {error}=await client.rpc('directory_report_listing',{
-        target_profile_id:profileId, reason, details, target_service_id:null
-      });
-      if (error) throw error;
-      status(t('reportSent'));
-    } catch (err) { hideFault(err); status(t('adminError'),true); }
+  function closeFeedback() {
+    const dialog=document.getElementById('civic-feedback-dialog');
+    if(dialog&&typeof dialog.close==='function')dialog.close();else if(dialog)dialog.removeAttribute('open');
   }
+  async function submitFeedback(form) {
+    const dialog=document.getElementById('civic-feedback-dialog');
+    if(!dialog||!client||!user)return;
+    const kind=dialog.dataset.kind,targetId=dialog.dataset.target,fd=new FormData(form);
+    const submit=form.querySelector('[type="submit"]');
+    if(submit)submit.disabled=true;
+    try{
+      if(kind==='rate'){
+        const score=Number(fd.get('score')),comment=String(fd.get('comment')||'').trim().slice(0,500);
+        if(!Number.isInteger(score)||score<1||score>5)throw new Error('Choose a rating from 1 to 5.');
+        const result=await client.rpc('civic_rate_listing',{target_profile_id:targetId,score,note:comment});
+        if(result.error)throw result.error;
+        status('Thank you for your review.');
+      }else if(kind==='work-report'){
+        const bearer=await civicBearer();if(!bearer)throw new Error('Sign in again to submit this report.');
+        const response=await fetch(API+'/civic-work',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+bearer},body:JSON.stringify({action:'report',workId:targetId,reason:String(fd.get('reason')||'other'),details:String(fd.get('details')||'').slice(0,1000)})});
+        const body=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(body.error||'The report could not be submitted.');
+        status('Thank you. Moderators will review this work-post report.');
+      }else{
+        const result=await client.rpc('directory_report_listing',{target_profile_id:targetId,reason:String(fd.get('reason')||'other'),details:String(fd.get('details')||'').slice(0,1000),target_service_id:null});
+        if(result.error)throw result.error;
+        status(t('reportSent'));
+      }
+      closeFeedback();
+    }catch(err){hideFault(err);status(String(err&&err.message||'Your feedback could not be saved.'),true);}
+    finally{if(submit)submit.disabled=false;}
+  }
+  function rateListing(profileId) { openFeedback('rate',profileId); }
+  function reportListing(profileId) { openFeedback('listing-report',profileId); }
+  function reportWorkPost(workId) { openFeedback('work-report',workId); }
   async function reviewProfile(profileId, decision, verified, note) {
     try {
       const {error}=await client.rpc('directory_review_profile',{
@@ -1443,6 +1478,8 @@
       if(action==='locate') locate(false);
       if(action==='feed') setFeed(button.getAttribute('data-feed'));
       if(action==='apply-work') applyWork(button.getAttribute('data-work'));
+      if(action==='report-work') reportWorkPost(button.getAttribute('data-work'));
+      if(action==='close-feedback') closeFeedback();
       if(action==='review') {
         const card=button.closest('.civic-admin-item');
         const note=card && card.querySelector('[data-civic-note]') ? card.querySelector('[data-civic-note]').value : '';
@@ -1457,6 +1494,7 @@
       if(action==='report-review') reviewReport(button.dataset.report,button.dataset.decision);
     });
     el.addEventListener('submit',event=>{
+      if(event.target && event.target.id==='civic-feedback-form'){event.preventDefault();submitFeedback(event.target);}
       if(event.target && event.target.id==='civic-form'){event.preventDefault();saveProfile(event.target);}
       if(event.target && event.target.id==='civic-work-form'){event.preventDefault();saveWork(event.target);}
     });
