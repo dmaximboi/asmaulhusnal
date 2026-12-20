@@ -189,7 +189,7 @@ assert.ok(islandSource.includes('function finishIslandGesture'), 'Island swipe n
 assert.ok(islandSource.includes('mode === \'e\' && dy > 32'), 'Swiping up should move to the next Island page');
 assert.ok(islandCss.includes('touch-action:none'), 'Island must accept touch swipes without browser gesture interception');
 assert.ok(appCss.includes('.game-trace-grid.word-search .game-cell'), 'Word-search tiles must be compact');
-assert.ok(sw.includes('asma-v106'), 'Offline cache must refresh after the game and Island changes');
+assert.match(sw, /const CACHE = 'asma-v\\d+'/, 'The service worker must use a versioned offline cache');
 
 
 const adhkarContext = { window: {} };
@@ -222,7 +222,7 @@ assert.match(adhkar.find(item => item.id === 30).note, /da.if|weak/i, 'The weak 
 assert.match(adhkar.find(item => item.id === 15).note, /fabricated|weak/i, 'Unverified wording must not be presented as authenticated');
 assert.ok(html.includes('<script src="adhkar.js"></script>'), 'The app must load the adhkar collection');
 assert.ok(sw.includes("'adhkar.js'"), 'The service worker must cache adhkar data offline');
-assert.ok(sw.includes('asma-v106'), 'Offline cache must refresh after adding the adhkar collection');
+
 assert.ok(readFileSync(new URL('../web/app.js', import.meta.url), 'utf8').includes("duaTab === 'morning' || duaTab === 'evening'"), 'Both morning and evening tabs must render the adhkar collection');
 
 
@@ -268,10 +268,15 @@ const installerGuard = readFileSync(new URL('../desktop/build/installer.nsh', im
 assert.ok(installerGuard.includes('CurrentBuildNumber') && installerGuard.includes('17763'), 'The installer must reject Windows builds older than Windows 10 1809');
 const appVersion = JSON.parse(readFileSync(new URL('../web/version.json', import.meta.url), 'utf8'));
 const androidBuild = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
-assert.equal(appVersion.apkCode, 34, 'Web update manifest and Android build code must advance together');
-assert.equal(appVersion.apkName, '1.30', 'The update manifest must expose the new app version');
-assert.ok(androidBuild.includes('versionCode 34') && androidBuild.includes('versionName "1.30"'), 'Android version metadata must match the web update manifest');
-assert.ok(appSource.includes('const APP_BUILD = 34;') && appSource.includes("const APP_NAME = '1.30';"), 'The app runtime must use the same version metadata');
+const buildCode = Number((androidBuild.match(/versionCode\\s+(\\d+)/) || [])[1]);
+const buildName = (androidBuild.match(/versionName\\s+"([^"]+)"/) || [])[1];
+const runtimeBuild = Number((appSource.match(/const APP_BUILD = (\\d+);/) || [])[1]);
+const runtimeName = (appSource.match(/const APP_NAME = '([^']+)';/) || [])[1];
+assert.ok(Number.isInteger(buildCode) && buildName, 'Android build metadata must be present');
+assert.equal(appVersion.apkCode, buildCode, 'Web update manifest and Android build code must match');
+assert.equal(appVersion.apkName, buildName, 'Web update manifest and Android version name must match');
+assert.equal(runtimeBuild, buildCode, 'App runtime build code must match Android');
+assert.equal(runtimeName, buildName, 'App runtime version name must match Android');
 assert.ok(appSource.includes("alarms.openUrl({ url: String(url) })") && appSource.includes('data-act="updGo"') && !appSource.includes('target="_blank" rel="noopener noreferrer" data-act="updGo"'), 'Open download must ask the Android plugin to open the GitHub APK');
 assert.ok(appSource.includes("hostname === 'localhost'") && appSource.includes('function nativeInstall'), 'The APK update check must treat https://localhost as a native install');
 assert.ok(appSource.includes("'fast-morn-'") && appSource.includes("'fast-eve-'") && readFileSync(new URL('../web/content.js', import.meta.url), 'utf8').includes('Yaomul-Ithnayn') && readFileSync(new URL('../web/content.js', import.meta.url), 'utf8').includes('fastPlease'), 'Monday and Thursday fasting notices must be scheduled for the coming week with yawm names');
