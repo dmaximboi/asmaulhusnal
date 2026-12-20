@@ -117,7 +117,7 @@ async function handler(event) {
       if (!['spam','fraud','incorrect','abuse','other'].includes(reason)) {
         return { statusCode: 400, headers, body: JSON.stringify({ error: 'Choose a valid report reason.' }) };
       }
-      await sql`select public.civic_report_work_post(${workId}::uuid,${reason},${details})`;
+      await sql`select public.civic_report_work_post(${workId}::uuid,${String(user.sub)},${reason},${details})`;
       return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
     }
 
