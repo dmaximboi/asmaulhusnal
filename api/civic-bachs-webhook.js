@@ -61,8 +61,8 @@ async function handler(event,dependencies={}){
         )
         update public.civic_subscriptions s
         set status=${status},
-            current_period_start=${invoice.period_start||null},
-            current_period_end=${invoice.period_end},
+            current_period_start=case when ${status}='active' then ${invoice.period_start||null} else s.current_period_start end,
+            current_period_end=case when ${status}='active' then ${invoice.period_end} else s.current_period_end end,
             event_created_at=${createdAt.toISOString()},
             updated_at=now()
         from accepted_event
