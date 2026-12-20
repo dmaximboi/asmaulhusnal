@@ -1612,7 +1612,7 @@ function renderSettings() {
     '<div class="r"><span>' + esc(t('setAsr')) + '</span>' + select('asr', S.asr, [[1, t('asrStd')], [2, t('asrHanafi')]]) + '</div>' +
     '<div class="r"><span>' + esc(t('setImsak')) + '</span>' + stepper('imsakMin', S.imsakMin, 0, 60) + '</div>';
   ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(k => { s += '<div class="r"><span>' + esc(t(k)) + ' <small>' + esc(t('setAdjust')) + '</small></span>' + stepper('adj.' + k, S.adj[k], -30, 30) + '</div>'; });
-  const activeHijri = hijriOf(new Date());
+  const activeHijri = C.hijri(new Date(), S.hijriAdj, S.hijriCalendar === 'arith' ? 'arith' : 'ummalqura');
   const activeHijriKey = activeHijri.y + '-' + pad(activeHijri.m);
   const activeMonthOffset = Math.max(-2, Math.min(2, Number(S.hijriMonthAdj[activeHijriKey] || 0)));
   s += '<div class="r"><span>' + esc(t('hijriCalendarAuthority')) + '</span>' + select('hijriCalendar', S.hijriCalendar, [['ummalqura', t('hijriUmm')], ['arith', t('hijriArith')], ['local', t('hijriLocal')], ['nigeria_sultanate', t('hijriNigeria')]]) + '</div>' +
@@ -2713,7 +2713,7 @@ document.addEventListener('click', ev => {
     case 'locApply': applyCustomLocation(); break;
     case 'locSearch': searchGlobalLocation(); break;
     case 'hijriMonthAdjust': {
-      const h = hijriOf(new Date()), key = h.y + '-' + pad(h.m);
+      const h = C.hijri(new Date(), S.hijriAdj, S.hijriCalendar === 'arith' ? 'arith' : 'ummalqura'), key = h.y + '-' + pad(h.m);
       if (!S.hijriMonthAdj || typeof S.hijriMonthAdj !== 'object') S.hijriMonthAdj = {};
       S.hijriMonthAdj[key] = Math.max(-2, Math.min(2, Number(S.hijriMonthAdj[key] || 0) + Number(b.dataset.delta || 0)));
       if (!S.hijriMonthAdj[key]) delete S.hijriMonthAdj[key];
