@@ -24,7 +24,7 @@ function verifySignature(headers,rawBody,secret){
   return safeEqualHex(expected,String(signature));
 }
 async function sqlClient(url){const {neon}=await import('@neondatabase/serverless');return neon(url);}
-async function handler(event){
+async function handler(event,dependencies={}){
   const headers={'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8'};
   if(event.httpMethod!=='POST')return{statusCode:405,headers,body:JSON.stringify({error:'Method not allowed'})};
   const env=getCivicEnvironment(event);
@@ -33,8 +33,50 @@ async function handler(event){
   if(!verifySignature(event.headers||{},rawBody,process.env.BACHS_WEBHOOK_SECRET))return{statusCode:400,headers,body:JSON.stringify({error:'Invalid webhook signature'})};
   let eventBody;try{eventBody=JSON.parse(rawBody);}catch(_){return{statusCode:400,headers,body:JSON.stringify({error:'Invalid webhook JSON'})};}
   if(!eventBody.id||!eventBody.type||!eventBody.created_at)return{statusCode:400,headers,body:JSON.stringify({error:'Invalid webhook envelope'})};
-  if(!['customer.subscription.created','customer.subscription.updated','customer.subscription.deleted'].includes(eventBody.type)){
+  const subscriptionEvent=['customer.subscription.created','customer.subscription.updated','customer.subscription.deleted'].includes(eventBody.type);
+  const invoiceEvent=['invoice.paid','invoice.payment_failed'].includes(eventBody.type);
+  if(!subscriptionEvent&&!invoiceEvent){
     return{statusCode:200,headers,body:JSON.stringify({received:true,ignored:true})};
+  }
+  if(invoiceEvent){
+    const invoice=eventBody.data||{};
+    const subscriptionId=String(invoice.subscription&&invoice.subscription.subscription_id||'');
+    const createdAt=new Date(eventBody.created_at);
+    if(!subscriptionId)return{statusCode:200,headers,body:JSON.stringify({received:true,ignored:true})};
+    if(!invoice.period_end||!Number.isFinite(new Date(invoice.period_end).getTime())||!Number.isFinite(createdAt.getTime())){
+      return{statusCode:422,headers,body:JSON.stringify({error:'Invoice event is missing its subscription period or event timestamp'})};
+    }
+    if(eventBody.type==='invoice.paid'&&invoice.status!=='paid')return{statusCode:422,headers,body:JSON.stringify({error:'Paid invoice event has an unexpected status'})};
+    if(eventBody.type==='invoice.payment_failed'&&invoice.status!=='open')return{statusCode:422,headers,body:JSON.stringify({error:'Failed invoice event has an unexpected status'})};
+    if(!process.env.BACHS_CIVIC_MONTHLY_PRODUCT_ID)return{statusCode:503,headers,body:JSON.stringify({error:'Civic billing product is not configured'})};
+    try{
+      const sql=dependencies.sql||await sqlClient(env.databaseUrl);
+      const status=eventBody.type==='invoice.paid'?'active':'past_due';
+      const updated=await sql`
+        with accepted_event as (
+          insert into public.civic_bachs_webhook_events(event_id,event_type,event_created_at)
+          values(${String(eventBody.id)},${String(eventBody.type)},${createdAt.toISOString()})
+          on conflict(event_id) do nothing
+          returning event_id
+        )
+        update public.civic_subscriptions s
+        set status=${status},
+            current_period_start=${invoice.period_start||null},
+            current_period_end=${invoice.period_end},
+            event_created_at=${createdAt.toISOString()},
+            updated_at=now()
+        from accepted_event
+        where s.provider='bachs'
+          and s.provider_subscription_id=${subscriptionId}
+          and s.product_id=${process.env.BACHS_CIVIC_MONTHLY_PRODUCT_ID}
+          and s.status<>'canceled'
+          and (s.event_created_at is null or ${createdAt.toISOString()}>=s.event_created_at)
+        returning s.user_id
+      `;
+      return{statusCode:200,headers,body:JSON.stringify({received:true,updated:updated.length>0})};
+    }catch(_){
+      return{statusCode:503,headers,body:JSON.stringify({error:'Could not persist the invoice event; Bachs should retry.'})};
+    }
   }
   const sub=eventBody.data||{};
   const userId=String(sub.metadata&&sub.metadata.user_id||'');
@@ -52,7 +94,7 @@ async function handler(event){
     return{statusCode:422,headers,body:JSON.stringify({error:'Subscription event is missing required trusted fields'})};
   }
   try{
-    const sql=await sqlClient(env.databaseUrl);
+    const sql=dependencies.sql||await sqlClient(env.databaseUrl);
     await sql`
       with accepted_event as (
         insert into public.civic_bachs_webhook_events(event_id,event_type,event_created_at)
