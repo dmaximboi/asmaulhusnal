@@ -27,9 +27,9 @@ Object.assign(D.T.ar, { hijriCalendarAuthority: 'مرجعية التقويم ا�
 Object.assign(D.T.en, { hijriMonthCorrection: 'Correction for this Hijri month' });
 Object.assign(D.T.fr, { hijriMonthCorrection: 'Correction pour ce mois hégirien' });
 Object.assign(D.T.ar, { hijriMonthCorrection: 'تصحيح هذا الشهر الهجري' });
-Object.assign(D.T.en, { locSearchLabel: 'Search anywhere in the world', locSearchPlaceholder: 'City, town, address or landmark', locSearchButton: 'Find location' });
-Object.assign(D.T.fr, { locSearchLabel: 'Rechercher partout dans le monde', locSearchPlaceholder: 'Ville, adresse ou lieu connu', locSearchButton: 'Rechercher' });
-Object.assign(D.T.ar, { locSearchLabel: 'ابحث عن موقع في أي مكان بالعالم', locSearchPlaceholder: 'مدينة أو عنوان أو معلم', locSearchButton: 'بحث' });
+Object.assign(D.T.en, { locSearchLabel: 'Search anywhere in the world', locSearchPlaceholder: 'City, town, address or landmark', locSearchButton: 'Find location', locSearchSearching: 'Searching locations…', locSearchSelect: 'Select', locSearchNoResults: 'No matching locations found.', locSearchPrivacy: 'Street and house-number details appear only when mapped in OpenStreetMap. A manual GPS update may send coordinates to Photon to obtain a readable address; automatic background location refresh does not request a street address.' });
+Object.assign(D.T.fr, { locSearchLabel: 'Rechercher partout dans le monde', locSearchPlaceholder: 'Ville, adresse ou lieu connu', locSearchButton: 'Rechercher', locSearchSearching: 'Recherche des lieux…', locSearchSelect: 'Choisir', locSearchNoResults: 'Aucun lieu correspondant trouvé.', locSearchPrivacy: 'Les rues et numéros apparaissent uniquement s’ils sont cartographiés dans OpenStreetMap. Une mise à jour GPS manuelle peut envoyer les coordonnées à Photon pour obtenir une adresse lisible ; la localisation automatique en arrière-plan ne demande pas d’adresse.' });
+Object.assign(D.T.ar, { locSearchLabel: 'ابحث عن موقع في أي مكان بالعالم', locSearchPlaceholder: 'مدينة أو عنوان أو معلم', locSearchButton: 'بحث', locSearchSearching: 'جارٍ البحث عن المواقع…', locSearchSelect: 'اختيار', locSearchNoResults: 'لم يتم العثور على مواقع مطابقة.', locSearchPrivacy: 'تظهر أسماء الشوارع وأرقام المنازل عند توفرها في OpenStreetMap فقط. قد يرسل تحديث GPS اليدوي الإحداثيات إلى Photon للحصول على عنوان مقروء؛ أما التحديث التلقائي في الخلفية فلا يطلب عنوانًا.' });
 Object.assign(D.T.en, { tabCivic: 'Civic', sourceCredits: 'Content sources and references', sourceQuran: 'Qur’anic supplications are identified by surah and verse on each card.', sourceHadith: 'Hadith-based adhkar display their collection and reference on each card. Please report any wording or reference error for review.', sourceQuranLink: 'Qur’an text and verse lookup', sourceHadithLink: 'Hadith references', sourceHisnLink: 'Hisn al-Muslim (Fortress of the Muslim)', sourceDorarLink: 'Hadith grading and authenticity references', sourceDuaApp: 'Additional reference: Dua & Adhkar App (Dua & Azkar by Ahsanul Haque)', sourceDuaAppNote: 'A reference app for daily adhkar and the 40 Rabbana collection. Primary Qur’an and Hadith references remain shown on individual entries.', aboutTitle: 'About Asma Clock', aboutBody: 'Asma Clock brings prayer times, Adhan reminders, daily morning and evening adhkar, Qur’anic supplications, the 40 Rabbana collection, the 99 Names of Allah, Arabic learning games and a community services directory into one app. Selected features and saved content are available offline; location, prayer-time calculation method and device settings can affect results. Always verify prayer times with a trusted local mosque when needed.' });
 Object.assign(D.T.fr, { tabCivic: 'Civic', sourceCredits: 'Sources et références', sourceQuran: 'Les invocations coraniques indiquent la sourate et le verset sur chaque fiche.', sourceHadith: 'Les adhkar fondés sur les hadiths affichent leur recueil et leur référence. Signalez toute erreur de texte ou de référence pour vérification.', sourceQuranLink: 'Texte du Coran et recherche de versets', sourceHadithLink: 'Références des hadiths', sourceHisnLink: 'Hisn al-Muslim (La citadelle du musulman)', sourceDorarLink: 'Références de classement et d’authenticité des hadiths', sourceDuaApp: 'Référence complémentaire : application Dua & Adhkar (Dua & Azkar de Ahsanul Haque)', sourceDuaAppNote: 'Application de référence pour les adhkar quotidiens et les 40 Rabbana. Les références primaires du Coran et des hadiths restent indiquées sur chaque fiche.', aboutTitle: 'À propos d’Asma Clock', aboutBody: 'Asma Clock réunit les horaires de prière, les rappels de l’adhan, les adhkar du matin et du soir, les invocations coraniques, les 40 Rabbana, les 99 Noms d’Allah, des jeux pour apprendre l’arabe et un annuaire communautaire de services. Certaines fonctions et données enregistrées sont disponibles hors ligne. La localisation, la méthode de calcul et les réglages de l’appareil peuvent influencer les horaires. En cas de doute, vérifiez auprès d’une mosquée locale fiable.' });
 Object.assign(D.T.ar, { tabCivic: 'مجتمع', sourceCredits: 'مصادر المحتوى والمراجع', sourceQuran: 'تظهر السورة ورقم الآية في كل دعاء قرآني.', sourceHadith: 'تظهر مجموعة الحديث ورقمه في الأذكار النبوية. يرجى الإبلاغ عن أي خطأ في النص أو المرجع لمراجعته.', sourceQuranLink: 'نص القرآن والبحث عن الآيات', sourceHadithLink: 'مراجع الأحاديث', sourceHisnLink: 'حصن المسلم', sourceDorarLink: 'مراجع تخريج الأحاديث ودرجتها', sourceDuaApp: 'مرجع إضافي: تطبيق الأذكار والأدعية Dua & Azkar لأحسن الحق', sourceDuaAppNote: 'تطبيق مرجعي للأذكار اليومية وأدعية ربنا الأربعين، مع إبقاء مراجع القرآن والحديث الأصلية ظاهرة في كل بطاقة.', aboutTitle: 'حول تطبيق أذكار الساعة', aboutBody: 'يجمع تطبيق أذكار الساعة مواقيت الصلاة وتنبيهات الأذان وأذكار الصباح والمساء والأدعية القرآنية وأدعية ربنا الأربعين وأسماء الله الحسنى التسعة والتسعين وألعاب تعلم العربية ودليلًا مجتمعيًا للخدمات. تتوفر بعض الميزات والمحتويات المحفوظة دون اتصال. وقد يؤثر الموقع وطريقة حساب المواقيت وإعدادات الجهاز في النتائج. عند الحاجة، يُرجى التحقق من المواقيت لدى مسجد محلي موثوق.' });
@@ -1603,7 +1603,7 @@ function renderSettings() {
     '<div class="r"><span>' + esc(t('locSearchLabel')) + '</span></div>' +
     '<div class="field"><input type="search" id="locSearch" maxlength="120" placeholder="' + esc(t('locSearchPlaceholder')) + '"><button class="btn sm" type="button" data-act="locSearch">' + esc(t('locSearchButton')) + '</button></div>' +
     '<div id="locSearchResults" class="loc-search-results" aria-live="polite"></div>' +
-    '<p class="note">Street and house-number details appear only when mapped in OpenStreetMap. A manual GPS update may send coordinates to Photon to obtain a readable address; automatic background location refresh does not request a street address.</p>' +
+    '<p class="note">' + esc(t('locSearchPrivacy')) + '</p>' +
     '<label class="field"><span>' + esc(t('latLbl')) + '</span><input type="number" id="locLat" step="0.0001" min="-90" max="90" value="' + S.loc.lat + '"></label>' +
     '<label class="field"><span>' + esc(t('lngLbl')) + '</span><input type="number" id="locLng" step="0.0001" min="-180" max="180" value="' + S.loc.lng + '"></label>' +
     '<label class="field"><span>' + esc(t('locName')) + '</span><input type="text" id="locName" maxlength="60" value="' + esc(S.loc.auto ? '' : S.loc.name) + '"></label>' +
@@ -2377,7 +2377,7 @@ async function searchGlobalLocation() {
   const results = $('#locSearchResults');
   const query = String(input && input.value || '').trim();
   if (query.length < 2) { toast(t('locSearchPlaceholder')); return; }
-  if (results) results.innerHTML = '<p class="note">Searching locations…</p>';
+  if (results) results.innerHTML = '<p class="note">' + esc(t('locSearchSearching')) + '</p>';
   try {
     const cacheKey = query.toLocaleLowerCase();
     let features = locationSearchCache.get(cacheKey);
@@ -2399,7 +2399,7 @@ async function searchGlobalLocation() {
     }
     locationSearchResults = features;
     if (!features.length) {
-      if (results) results.innerHTML = '<p class="note">' + esc(t('locFail')) + '</p>';
+      if (results) results.innerHTML = '<p class="note">' + esc(t('locSearchNoResults')) + '</p>';
       return;
     }
     if (results) {
@@ -2407,7 +2407,7 @@ async function searchGlobalLocation() {
         const label = photonLocationLabel(feature);
         return '<button type="button" class="loc-result" data-act="locSelectResult" data-index="' + index + '">' +
           '<span><strong>' + esc(label.title) + '</strong><small>' + esc(label.subtitle || label.name) + '</small></span>' +
-          '<span class="loc-result-use">Select</span></button>';
+          '<span class="loc-result-use">' + esc(t('locSearchSelect')) + '</span></button>';
       }).join('');
     }
   } catch (error) {
@@ -2444,6 +2444,8 @@ async function applyCustomLocation() {
     return;
   }
   let typed = ($('#locName') && $('#locName').value.trim()) || '';
+  const coordinatesChanged = Math.abs(lat - S.loc.lat) > 0.001 || Math.abs(lng - S.loc.lng) > 0.001;
+  if (coordinatesChanged && typed === S.loc.name) typed = '';
   let timeZone;
   try { timeZone = await resolveLocationTimeZone(lat, lng); }
   catch (_) { toast(t('locFail') + ' — time zone could not be verified.'); return; }
