@@ -146,3 +146,29 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
 .civic-signout{width:42px;height:42px;flex:none;display:grid;place-items:center;padding:0;border:1px solid var(--civic-line);border-radius:50%;background:#2a241c;color:#e8e0d4;cursor:pointer}
 .civic-signout svg{width:20px;height:20px}
 .civic-signout[hidden]{display:none}
+
+
+/* Accessible Civic review/report dialog and work-post cards. */
+.civic-page .civic-work-card{align-items:flex-start;position:relative}
+.civic-page .civic-work-card .civic-result-main{pointer-events:auto;position:relative;z-index:1}
+.civic-page .civic-work-title{margin:9px 0 4px;font-size:16px;line-height:1.35;color:#f3eee6}
+.civic-page .civic-work-card .civic-actions a,
+.civic-page .civic-work-card .civic-actions button{position:relative;z-index:2;pointer-events:auto}
+.civic-page .civic-dialog{width:min(480px,calc(100vw - 30px));max-width:480px;max-height:min(82vh,680px);padding:0;border:1px solid rgba(212,177,90,.38);border-radius:18px;background:#211c17;color:#f3eee6;box-shadow:0 24px 70px rgba(0,0,0,.58)}
+.civic-page .civic-dialog::backdrop{background:rgba(8,7,6,.72);backdrop-filter:blur(4px)}
+.civic-page .civic-dialog form{padding:20px;display:grid;gap:14px}
+.civic-page .civic-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.civic-page .civic-dialog-head h3{margin:0;font-size:19px}
+.civic-page .civic-dialog-close{width:36px;height:36px;border:1px solid var(--civic-line);border-radius:50%;background:transparent;color:inherit;font-size:23px;cursor:pointer}
+.civic-page .civic-feedback-label{display:grid;gap:7px;font-size:13px;color:#d9d1c5}
+.civic-page .civic-feedback-label textarea,.civic-page .civic-feedback-label select{width:100%;box-sizing:border-box;min-height:44px;padding:11px 12px;border:1px solid rgba(212,177,90,.25);border-radius:10px;background:#17130f;color:#f3eee6;font:inherit}
+.civic-page .civic-feedback-label textarea{min-height:112px;resize:vertical;line-height:1.55}
+.civic-page .civic-star-picker{border:0;padding:0;margin:0;display:flex;gap:8px;flex-wrap:wrap}
+.civic-page .civic-star-picker legend{font-size:13px;color:#d9d1c5;margin-bottom:8px}
+.civic-page .civic-star-picker label{display:grid;justify-items:center;gap:3px;min-width:48px;padding:8px 5px;border:1px solid var(--civic-line);border-radius:10px;cursor:pointer}
+.civic-page .civic-star-picker input{accent-color:#d4b15a}
+.civic-page .civic-star-picker span{color:#e7bd55;font-size:15px;letter-spacing:-2px}
+.civic-page .civic-star-picker small{font-size:10px;color:var(--civic-muted)}
+.civic-page .civic-dialog .civic-actions{justify-content:flex-end}
+.civic-page .civic-dialog button:focus-visible,.civic-page .civic-dialog textarea:focus-visible,.civic-page .civic-dialog select:focus-visible{outline:2px solid #e8c66c;outline-offset:2px}
+@media(max-width:560px){.civic-page .civic-dialog form{padding:16px}.civic-page .civic-star-picker{gap:5px}.civic-page .civic-star-picker label{min-width:42px}}
