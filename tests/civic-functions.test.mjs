@@ -38,7 +38,7 @@ try {
   const invoiceSqlCalls = [];
   const invoiceSql = async (strings, ...values) => {
     invoiceSqlCalls.push({ query: strings.join('?'), values });
-    return [{ user_id: 'civic-user-123' }];
+    return [{ subscription_found: true, event_accepted: true, updated: true }];
   };
   function signedBachsEvent(type, data, id) {
     const body = JSON.stringify({ id, type, created_at: new Date().toISOString(), data });
@@ -147,6 +147,10 @@ try {
   assert.equal(JSON.parse(accepted.body).url, 'https://ik.imagekit.io/test/civic-profiles/civic-profile.png');
   assert.equal(imageUploads, 1);
 
+  const quotaUnavailable = await upload(token(), { consumeQuota: async () => { throw new Error('database unavailable'); } });
+  assert.equal(quotaUnavailable.statusCode, 503, 'Upload quota failures must fail closed');
+  assert.equal(imageUploads, 1, 'A quota failure must not reach ImageKit');
+
   const wrongIssuer = await upload(token({ iss: 'https://attacker.example' }));
   assert.equal(wrongIssuer.statusCode, 401, 'A valid signature from the wrong issuer must be rejected');
   assert.equal(imageUploads, 1, 'Rejected tokens must never reach ImageKit');
@@ -157,6 +161,9 @@ try {
 
   const expired = await upload(token({ exp: Math.floor(Date.now() / 1000) - 1 }));
   assert.equal(expired.statusCode, 401, 'Expired tokens must be rejected');
+
+  const notYetValid = await upload(token({ nbf: Math.floor(Date.now() / 1000) + 60 }));
+  assert.equal(notYetValid.statusCode, 401, 'Tokens that are not yet valid must be rejected');
 
   const wrongAlgorithm = await upload(token({}, { alg: 'HS256' }));
   assert.equal(wrongAlgorithm.statusCode, 401, 'Unexpected JWT algorithms must be rejected');

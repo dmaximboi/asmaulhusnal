@@ -52,7 +52,7 @@ async function handler(event){
   if(event.httpMethod==='POST'){try{input=JSON.parse(event.body||'{}');}catch(_){return{statusCode:400,headers,body:JSON.stringify({error:'Invalid request.'})};}}
   try{
     const sql=await sqlClient(env.databaseUrl);
-    const rows=await sql`select provider_customer_id,status,current_period_end,cancel_at_period_end from public.civic_subscriptions where user_id=${String(user.sub)} limit 1`;
+    const rows=await sql`select provider_customer_id,status,current_period_end,cancel_at_period_end,past_due_since from public.civic_subscriptions where user_id=${String(user.sub)} limit 1`;
     const saved=rows[0]||null;
     if(event.httpMethod==='GET'){
       const now=Date.now();
