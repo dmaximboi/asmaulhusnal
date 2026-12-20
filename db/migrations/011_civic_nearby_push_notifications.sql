@@ -2,6 +2,21 @@
 -- Defaults: 10 km; work posts and service listings enabled.
 -- Apply manually to the Civic Neon database after reviewing the migration.
 
+-- Civic work posts are provisioned lazily by the API; create the table before
+-- installing the notification trigger so a fresh production database migrates cleanly.
+create table if not exists public.directory_work_posts (
+  id uuid primary key default gen_random_uuid(),
+  owner_user_id text not null,
+  title text not null,
+  description text not null,
+  city text not null,
+  neighbourhood text,
+  map_latitude double precision,
+  map_longitude double precision,
+  moderation_status text not null default 'approved',
+  created_at timestamptz not null default now()
+);
+
 create table if not exists public.civic_push_preferences (
   user_id text primary key,
   radius_km numeric(4,1) not null default 10.0 check (radius_km = 10.0),
