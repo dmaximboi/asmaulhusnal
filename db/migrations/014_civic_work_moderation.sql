@@ -1,0 +1,151 @@
+-- Civic work-post moderation and reporting.
+-- New work posts remain private until a moderator approves them.
+-- All moderation actions are checked in SECURITY DEFINER functions and audited.
+
+alter table public.directory_work_posts
+  add column if not exists moderation_status text not null default 'pending';
+
+alter table public.directory_work_posts
+  alter column moderation_status set default 'pending';
+
+create index if not exists directory_work_posts_moderation_created_idx
+  on public.directory_work_posts(moderation_status, created_at desc);
+
+create table if not exists public.civic_work_reports (
+  id uuid primary key default gen_random_uuid(),
+  work_id uuid not null references public.directory_work_posts(id) on delete cascade,
+  reporter_user_id text not null,
+  reason text not null check (reason in ('spam','fraud','incorrect','abuse','other')),
+  details text not null default '' check (char_length(details) <= 1000),
+  moderation_status text not null default 'pending' check (moderation_status in ('pending','dismissed','actioned')),
+  created_at timestamptz not null default now(),
+  unique(work_id, reporter_user_id)
+);
+
+alter table public.civic_work_reports enable row level security;
+revoke all on public.civic_work_reports from public, anonymous, authenticated;
+
+create or replace function public.civic_report_work_post(
+  target_work_id uuid,
+  report_reason text,
+  report_details text default ''
+) returns void
+language plpgsql security definer set search_path=public,pg_temp as $$
+declare reporter text := auth.user_id();
+begin
+  if reporter is null then
+    raise exception 'Authentication required' using errcode='42501';
+  end if;
+  if report_reason not in ('spam','fraud','incorrect','abuse','other') then
+    raise exception 'Choose a valid report reason' using errcode='22023';
+  end if;
+  if not exists (
+    select 1 from public.directory_work_posts
+    where id=target_work_id and moderation_status='approved'
+  ) then
+    raise exception 'Work post is not available' using errcode='P0002';
+  end if;
+  if exists (
+    select 1 from public.directory_work_posts
+    where id=target_work_id and owner_user_id=reporter
+  ) then
+    raise exception 'You cannot report your own work post' using errcode='42501';
+  end if;
+  insert into public.civic_work_reports(work_id,reporter_user_id,reason,details)
+  values(target_work_id,reporter,report_reason,left(coalesce(report_details,''),1000))
+  on conflict(work_id,reporter_user_id) do update
+    set reason=excluded.reason,details=excluded.details,moderation_status='pending',created_at=now();
+end;
+$$;
+revoke all on function public.civic_report_work_post(uuid,text,text) from public,anonymous;
+grant execute on function public.civic_report_work_post(uuid,text,text) to authenticated;
+
+create or replace function public.civic_admin_work_queue()
+returns table(
+  work_id uuid, owner_user_id text, owner_email text, title text,
+  description text, city text, neighbourhood text, created_at timestamptz
+)
+language plpgsql stable security definer set search_path=public,pg_temp as $$
+begin
+  if not public.is_directory_admin() then
+    raise exception 'Moderator access required' using errcode='42501';
+  end if;
+  return query
+  select w.id,w.owner_user_id,u.email,w.title,w.description,w.city,w.neighbourhood,w.created_at
+  from public.directory_work_posts w
+  left join neon_auth."user" u on u.id::text=w.owner_user_id
+  where w.moderation_status='pending'
+  order by w.created_at asc
+  limit 500;
+end;
+$$;
+revoke all on function public.civic_admin_work_queue() from public,anonymous;
+grant execute on function public.civic_admin_work_queue() to authenticated;
+
+create or replace function public.civic_admin_review_work_post(target_work_id uuid, decision text)
+returns void
+language plpgsql security definer set search_path=public,pg_temp as $$
+begin
+  if not public.is_directory_admin() then
+    raise exception 'Moderator access required' using errcode='42501';
+  end if;
+  if decision not in ('approved','rejected','suspended') then
+    raise exception 'Invalid moderation decision' using errcode='22023';
+  end if;
+  update public.directory_work_posts
+  set moderation_status=decision
+  where id=target_work_id and moderation_status in ('pending','approved','suspended');
+  if not found then raise exception 'Work post not found' using errcode='P0002'; end if;
+  insert into public.civic_admin_audit_log(admin_user_id,action,metadata)
+  values(auth.user_id(),'review_work_post',jsonb_build_object('work_id',target_work_id,'decision',decision));
+end;
+$$;
+revoke all on function public.civic_admin_review_work_post(uuid,text) from public,anonymous;
+grant execute on function public.civic_admin_review_work_post(uuid,text) to authenticated;
+
+create or replace function public.civic_admin_work_reports()
+returns table(
+  report_id uuid, work_id uuid, owner_user_id text, owner_email text,
+  title text, reason text, details text, created_at timestamptz
+)
+language plpgsql stable security definer set search_path=public,pg_temp as $$
+begin
+  if not public.is_directory_admin() then
+    raise exception 'Moderator access required' using errcode='42501';
+  end if;
+  return query
+  select r.id,r.work_id,w.owner_user_id,u.email,w.title,r.reason,r.details,r.created_at
+  from public.civic_work_reports r
+  join public.directory_work_posts w on w.id=r.work_id
+  left join neon_auth."user" u on u.id::text=w.owner_user_id
+  where r.moderation_status='pending'
+  order by r.created_at desc
+  limit 500;
+end;
+$$;
+revoke all on function public.civic_admin_work_reports() from public,anonymous;
+grant execute on function public.civic_admin_work_reports() to authenticated;
+
+create or replace function public.civic_admin_delete_reported_work(target_work_id uuid)
+returns void
+language plpgsql security definer set search_path=public,pg_temp as $$
+begin
+  if not public.is_directory_admin() then
+    raise exception 'Moderator access required' using errcode='42501';
+  end if;
+  if not exists(
+    select 1 from public.civic_work_reports
+    where work_id=target_work_id and moderation_status='pending'
+  ) then
+    raise exception 'Work post has no open report' using errcode='P0002';
+  end if;
+  insert into public.civic_admin_audit_log(admin_user_id,action,metadata)
+  values(auth.user_id(),'delete_reported_work_post',jsonb_build_object('work_id',target_work_id));
+  delete from public.directory_work_posts where id=target_work_id;
+  if not found then raise exception 'Work post not found' using errcode='P0002'; end if;
+end;
+$$;
+revoke all on function public.civic_admin_delete_reported_work(uuid) from public,anonymous;
+grant execute on function public.civic_admin_delete_reported_work(uuid) to authenticated;
+
+notify pgrst, 'reload schema';
