@@ -1602,6 +1602,8 @@ function renderSettings() {
     '<div class="r"><span>' + esc(t('locManual')) + '</span>' + select('city', curCity, cityOpts) + '</div>' +
     '<div class="r"><span>' + esc(t('locSearchLabel')) + '</span></div>' +
     '<div class="field"><input type="search" id="locSearch" maxlength="120" placeholder="' + esc(t('locSearchPlaceholder')) + '"><button class="btn sm" type="button" data-act="locSearch">' + esc(t('locSearchButton')) + '</button></div>' +
+    '<div id="locSearchResults" class="loc-search-results" aria-live="polite"></div>' +
+    '<p class="note">Street and house-number details appear only when mapped in OpenStreetMap. A manual GPS update may send coordinates to Photon to obtain a readable address; automatic background location refresh does not request a street address.</p>' +
     '<label class="field"><span>' + esc(t('latLbl')) + '</span><input type="number" id="locLat" step="0.0001" min="-90" max="90" value="' + S.loc.lat + '"></label>' +
     '<label class="field"><span>' + esc(t('lngLbl')) + '</span><input type="number" id="locLng" step="0.0001" min="-180" max="180" value="' + S.loc.lng + '"></label>' +
     '<label class="field"><span>' + esc(t('locName')) + '</span><input type="text" id="locName" maxlength="60" value="' + esc(S.loc.auto ? '' : S.loc.name) + '"></label>' +
@@ -2327,6 +2329,35 @@ async function enableNotif() {
 
 /* ---------- location and daily check ---------- */
 const timezoneCache = new Map();
+const locationSearchCache = new Map();
+const reverseGeocodeCache = new Map();
+let locationSearchResults = [];
+
+function photonLocationLabel(feature) {
+  const p = feature && feature.properties || {};
+  const unique = values => values.map(v => String(v || '').trim()).filter((v,i,a) => v && a.indexOf(v) === i);
+  const streetLine = [p.housenumber, p.street].filter(Boolean).join(' ').trim();
+  const primary = p.name || streetLine || p.city || p.town || p.village || p.county || p.state || p.country || '';
+  const context = unique([streetLine, p.district, p.suburb, p.city || p.town || p.village, p.state, p.country])
+    .filter(value => value !== primary);
+  const name = unique([primary, ...context]).join(', ');
+  return { name: name || 'Selected location', title: primary || name || 'Selected location', subtitle: context.join(' · ') };
+}
+
+async function reverseGeocodeLocation(lat, lng) {
+  const key = lat.toFixed(4) + ',' + lng.toFixed(4) + ',' + (S.lang || 'en');
+  if (reverseGeocodeCache.has(key)) return reverseGeocodeCache.get(key);
+  const url = 'https://photon.komoot.io/reverse?lat=' + encodeURIComponent(lat) +
+    '&lon=' + encodeURIComponent(lng) + '&lang=' + encodeURIComponent(S.lang || 'en');
+  const response = await fetch(url, { headers: { Accept: 'application/json' } });
+  if (!response.ok) throw new Error('Address lookup failed (' + response.status + ')');
+  const body = await response.json();
+  const feature = body && body.features && body.features[0];
+  const label = feature ? photonLocationLabel(feature).name : '';
+  const result = label || '';
+  reverseGeocodeCache.set(key, result);
+  return result;
+}
 async function resolveLocationTimeZone(lat, lng) {
   const key = lat.toFixed(3) + ',' + lng.toFixed(3);
   if (timezoneCache.has(key)) return timezoneCache.get(key);
@@ -2342,27 +2373,68 @@ async function resolveLocationTimeZone(lat, lng) {
   return zone;
 }
 async function searchGlobalLocation() {
-  const input=$('#locSearch');
-  const query=String(input&&input.value||'').trim();
-  if(query.length<2){toast(t('locSearchPlaceholder'));return;}
+  const input = $('#locSearch');
+  const results = $('#locSearchResults');
+  const query = String(input && input.value || '').trim();
+  if (query.length < 2) { toast(t('locSearchPlaceholder')); return; }
+  if (results) results.innerHTML = '<p class="note">Searching locations…</p>';
   try {
-    const url='https://photon.komoot.io/api/?q='+encodeURIComponent(query)+'&limit=1&lang=en';
-    const response=await fetch(url,{headers:{Accept:'application/json'}});
-    if(!response.ok) throw new Error('Location search failed');
-    const body=await response.json();
-    const feature=body&&body.features&&body.features[0];
-    const coords=feature&&feature.geometry&&feature.geometry.coordinates;
-    if(!coords||coords.length<2) throw new Error('No matching place');
-    const props=feature.properties||{};
-    const lat=Number(coords[1]),lng=Number(coords[0]);
-    if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat > 90||lng < -180||lng > 180) throw new Error('Invalid coordinates');
-    const timeZone=await resolveLocationTimeZone(lat,lng);
-    const name=[props.name,props.city||props.town||props.village,props.state,props.country].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ')||query;
-    S.loc={auto:false,lat,lng,name,timeZone}; S.fresh=false;
-    invalidate();save();renderAll(true);syncAndroidAlarms();
-    toast(t('locOk')+': '+name);
-    if(!$('#sheet').hidden)renderSettings();
-  } catch(error) { toast(t('locFail')+' — '+String(error&&error.message||'')); }
+    const cacheKey = query.toLocaleLowerCase();
+    let features = locationSearchCache.get(cacheKey);
+    if (!features) {
+      const url = 'https://photon.komoot.io/api/?q=' + encodeURIComponent(query) +
+        '&limit=5&lang=' + encodeURIComponent(S.lang || 'en');
+      const response = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error('Location search failed (' + response.status + ')');
+      const body = await response.json();
+      features = (body && Array.isArray(body.features) ? body.features : []).filter(feature => {
+        const coords = feature && feature.geometry && feature.geometry.coordinates;
+        return Array.isArray(coords) && coords.length >= 2 &&
+          Number.isFinite(Number(coords[0])) && Number.isFinite(Number(coords[1])) &&
+          Number(coords[0]) >= -180 && Number(coords[0]) <= 180 &&
+          Number(coords[1]) >= -90 && Number(coords[1]) <= 90;
+      }).slice(0, 5);
+      locationSearchCache.set(cacheKey, features);
+      if (locationSearchCache.size > 50) locationSearchCache.delete(locationSearchCache.keys().next().value);
+    }
+    locationSearchResults = features;
+    if (!features.length) {
+      if (results) results.innerHTML = '<p class="note">' + esc(t('locFail')) + '</p>';
+      return;
+    }
+    if (results) {
+      results.innerHTML = features.map((feature, index) => {
+        const label = photonLocationLabel(feature);
+        return '<button type="button" class="loc-result" data-act="locSelectResult" data-index="' + index + '">' +
+          '<span><strong>' + esc(label.title) + '</strong><small>' + esc(label.subtitle || label.name) + '</small></span>' +
+          '<span class="loc-result-use">Select</span></button>';
+      }).join('');
+    }
+  } catch (error) {
+    locationSearchResults = [];
+    if (results) results.innerHTML = '<p class="note">' + esc(t('locFail')) + '</p>';
+    toast(t('locFail') + ' — ' + String(error && error.message || ''));
+  }
+}
+async function selectGlobalLocation(index) {
+  const feature = locationSearchResults[Number(index)];
+  const coords = feature && feature.geometry && feature.geometry.coordinates;
+  if (!coords || coords.length < 2) return;
+  const lng = Number(coords[0]), lat = Number(coords[1]);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+    toast(t('locFail')); return;
+  }
+  const name = photonLocationLabel(feature).name;
+  try {
+    const timeZone = await resolveLocationTimeZone(lat, lng);
+    S.loc = { auto: false, lat, lng, name, timeZone };
+    S.fresh = false;
+    invalidate(); save(); renderAll(true); syncAndroidAlarms();
+    toast(t('locOk') + ': ' + name);
+    if (!$('#sheet').hidden) renderSettings();
+  } catch (error) {
+    toast(t('locFail') + ' — ' + String(error && error.message || ''));
+  }
 }
 async function applyCustomLocation() {
   const lat = parseFloat($('#locLat') && $('#locLat').value);
@@ -2371,10 +2443,13 @@ async function applyCustomLocation() {
     toast(t('locBad'));
     return;
   }
-  const typed = ($('#locName') && $('#locName').value.trim()) || '';
+  let typed = ($('#locName') && $('#locName').value.trim()) || '';
   let timeZone;
   try { timeZone = await resolveLocationTimeZone(lat, lng); }
   catch (_) { toast(t('locFail') + ' — time zone could not be verified.'); return; }
+  if (!typed) {
+    try { typed = await reverseGeocodeLocation(lat, lng); } catch (_) { /* address labels are optional */ }
+  }
   S.loc = { auto: false, lat, lng, name: typed || nearestCity(lat, lng), timeZone };
   S.fresh = false;
   invalidate(); save(); renderAll(true);
@@ -2395,7 +2470,11 @@ function refreshLocation(manual) {
         let timeZone;
         try { timeZone = await resolveLocationTimeZone(lat, lng); }
         catch (_) { if (manual) toast(t('locFail') + ' — time zone could not be verified.'); resolve(false); return; }
-        S.loc = { auto: true, lat, lng, name: nearestCity(lat, lng), timeZone }; S.fresh = false;
+        let name = nearestCity(lat, lng);
+        if (manual) {
+          try { name = await reverseGeocodeLocation(lat, lng) || name; } catch (_) { /* precise coordinates still work without a readable address */ }
+        }
+        S.loc = { auto: true, lat, lng, name, timeZone }; S.fresh = false;
         invalidate(); save(); renderAll(true);
         if (manual) toast(t('locOk') + ': ' + S.loc.name);
       }
@@ -2712,6 +2791,7 @@ document.addEventListener('click', ev => {
     case 'locUpdate': refreshLocation(true).then(() => { if (!$('#sheet').hidden) renderSettings(); }); break;
     case 'locApply': applyCustomLocation(); break;
     case 'locSearch': searchGlobalLocation(); break;
+    case 'locSelectResult': selectGlobalLocation(b.dataset.index); break;
     case 'hijriMonthAdjust': {
       const h = C.hijri(new Date(), S.hijriAdj, S.hijriCalendar === 'arith' ? 'arith' : 'ummalqura'), key = h.y + '-' + pad(h.m);
       if (!S.hijriMonthAdj || typeof S.hijriMonthAdj !== 'object') S.hijriMonthAdj = {};
