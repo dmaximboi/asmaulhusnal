@@ -1315,7 +1315,7 @@
       const extrasPrev=existingServices.slice(1);
       const serviceRows=[{
         title,category,description:get('description'),search_terms:makeTerms(title,category),
-        price_type:priceType,price_min,price_max,currency_code:get('currency_code')||null
+        price_type:priceType,price_min,price_max,currency_code:get('currency_code')||'XOF'
       },...other.map(name=>{
         const prev=extrasPrev.find(service=>String(service.title||'').toLowerCase()===name.toLowerCase());
         const terms=prev && Array.isArray(prev.search_terms) && prev.search_terms.length ? prev.search_terms : makeTerms(name,name);
@@ -1327,7 +1327,7 @@
           price_type:(prev && prev.price_type) || priceType,
           price_min:prev ? (prev.price_min!=null ? Number(prev.price_min) : null) : price_min,
           price_max:prev ? (prev.price_max!=null ? Number(prev.price_max) : null) : price_max,
-          currency_code:(prev && prev.currency_code) || get('currency_code')||null
+          currency_code:(prev && prev.currency_code) || get('currency_code')||'XOF'
         };
       })];
       const {data:profileId,error:saveError}=await client.rpc('directory_save_profile',{
