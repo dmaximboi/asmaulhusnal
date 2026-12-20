@@ -29,7 +29,7 @@
     en: {
       title:'Civic', lead:'Find useful people and local services in your community.',
       intro:'Offer your skills, discover nearby help, and connect with people around you.',
-      ageLabel:''+esc(t('ageLabel'))+'', ageNeed:'Enter your date of birth. Civic accounts must be at least 16.', ageError:''+t('ageError')+'',
+      ageLabel:'Date of birth (Civic accounts are 16+)', ageNeed:'Enter your date of birth. Civic accounts must be at least 16.', ageError:'Civic is for people aged 16 and over. Check your date of birth and try again.',
       signIn:'Continue with Google', signOut:'Sign out', auth:'Sign in to create or manage your Civic profile.',
       search:'Search services, skills or keywords', searchBtn:'Search', near:'Use my location',
       register:'Offer a service', save:'Submit profile for review', name:'Full name', phone:'Phone number',
