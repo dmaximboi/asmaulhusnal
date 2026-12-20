@@ -51,7 +51,6 @@ async function getFirebaseAccessToken() {
 }
 
 async function dispatchWebPush() {
-  const { default: unused } = {};
   const webpush = require('web-push');
   const publicKey = process.env.CIVIC_VAPID_PUBLIC_KEY;
   const privateKey = process.env.CIVIC_VAPID_PRIVATE_KEY;
