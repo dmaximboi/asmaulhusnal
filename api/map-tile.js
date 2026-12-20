@@ -41,6 +41,7 @@ async function handler(event) {
     const response = await fetch(OSM + '/' + z + '/' + x + '/' + y + '.png', {
       headers: {
         'User-Agent': UA,
+        Referer: 'https://asmaulhusnal.vercel.app/',
         Accept: 'image/png,image/*;q=0.8'
       }
     });
@@ -51,12 +52,21 @@ async function handler(event) {
     if (bytes.length < 8 || bytes[0] !== 0x89 || bytes[1] !== 0x50) {
       return { statusCode: 502, headers: { ...headers, 'Content-Type': 'text/plain' }, body: 'tile unavailable' };
     }
+    // Honour the upstream tile cache policy. If the upstream omits one, retain
+    // tiles for at least seven days as required by the OSM tile usage policy.
+    const cacheControl = response.headers.get('cache-control') || 'public, max-age=604800, s-maxage=604800';
+    const forwarded = {};
+    ['etag', 'last-modified', 'expires'].forEach(name => {
+      const value = response.headers.get(name);
+      if (value) forwarded[name.replace(/(^|-)([a-z])/g, (_, dash, letter) => dash + letter.toUpperCase())] = value;
+    });
     return {
       statusCode: 200,
       headers: {
         ...headers,
+        ...forwarded,
         'Content-Type': 'image/png',
-        'Cache-Control': 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800'
+        'Cache-Control': cacheControl
       },
       body: bytes.toString('base64'),
       isBase64Encoded: true
