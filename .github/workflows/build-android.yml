@@ -44,7 +44,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - run: npm install
+      - run: npm ci
       - name: Validate Qur'anic content and offline assets
         run: npm test
       - run: npx cap sync android
