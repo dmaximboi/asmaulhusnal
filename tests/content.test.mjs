@@ -268,10 +268,10 @@ const installerGuard = readFileSync(new URL('../desktop/build/installer.nsh', im
 assert.ok(installerGuard.includes('CurrentBuildNumber') && installerGuard.includes('17763'), 'The installer must reject Windows builds older than Windows 10 1809');
 const appVersion = JSON.parse(readFileSync(new URL('../web/version.json', import.meta.url), 'utf8'));
 const androidBuild = readFileSync(new URL('../android/app/build.gradle', import.meta.url), 'utf8');
-assert.equal(appVersion.apkCode, 33, 'Web update manifest and Android build code must advance together');
-assert.equal(appVersion.apkName, '1.29', 'The update manifest must expose the new app version');
-assert.ok(androidBuild.includes('versionCode 33') && androidBuild.includes('versionName "1.29"'), 'Android version metadata must match the web update manifest');
-assert.ok(appSource.includes('const APP_BUILD = 33;') && appSource.includes("const APP_NAME = '1.29';"), 'The app runtime must use the same version metadata');
+assert.equal(appVersion.apkCode, 34, 'Web update manifest and Android build code must advance together');
+assert.equal(appVersion.apkName, '1.30', 'The update manifest must expose the new app version');
+assert.ok(androidBuild.includes('versionCode 34') && androidBuild.includes('versionName "1.30"'), 'Android version metadata must match the web update manifest');
+assert.ok(appSource.includes('const APP_BUILD = 34;') && appSource.includes("const APP_NAME = '1.30';"), 'The app runtime must use the same version metadata');
 assert.ok(appSource.includes("alarms.openUrl({ url: String(url) })") && appSource.includes('data-act="updGo"') && !appSource.includes('target="_blank" rel="noopener noreferrer" data-act="updGo"'), 'Open download must ask the Android plugin to open the GitHub APK');
 assert.ok(appSource.includes("hostname === 'localhost'") && appSource.includes('function nativeInstall'), 'The APK update check must treat https://localhost as a native install');
 assert.ok(appSource.includes("'fast-morn-'") && appSource.includes("'fast-eve-'") && readFileSync(new URL('../web/content.js', import.meta.url), 'utf8').includes('Yaomul-Ithnayn') && readFileSync(new URL('../web/content.js', import.meta.url), 'utf8').includes('fastPlease'), 'Monday and Thursday fasting notices must be scheduled for the coming week with yawm names');
