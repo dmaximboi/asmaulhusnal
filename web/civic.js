@@ -30,6 +30,7 @@
       title:'Civic', lead:'Find useful people and local services in your community.',
       intro:'Offer your skills, discover nearby help, and connect with people around you.',
       ageLabel:'Date of birth (Civic accounts are 16+)', ageNeed:'Enter your date of birth. Civic accounts must be at least 16.', ageError:'Civic is for people aged 16 and over. Check your date of birth and try again.',
+      billingTitle:'Civic membership', billingSubscribe:'Start membership · $2/month', billingManage:'Manage billing', billingNone:'Your existing one-month free trial is available at checkout. Bachs saves your card and charges $2 when the trial ends.', billingTrial:'Your one-month free trial is active through', billingActive:'Your $2/month membership is active through', billingCancel:'Your membership is set to end on', billingPastDue:'Your renewal payment failed. Your three-day grace period ends', billingExpired:'Your subscription is not active. Existing listings are kept; new listings are limited to the two free listings. Resubscribe to restore unlimited listings.',
       signIn:'Continue with Google', signOut:'Sign out', auth:'Sign in to create or manage your Civic profile.',
       search:'Search services, skills or keywords', searchBtn:'Search', near:'Use my location',
       register:'Offer a service', save:'Submit profile for review', name:'Full name', phone:'Phone number',
@@ -84,6 +85,7 @@
       title:'Civic', lead:'Trouvez des personnes utiles et des services près de vous.',
       intro:'Proposez vos compétences, trouvez de l’aide et échangez avec votre communauté.',
       ageLabel:'Date de naissance (Civic est réservé aux personnes de 16 ans et plus)', ageNeed:'Saisissez votre date de naissance. Civic est réservé aux personnes âgées de 16 ans et plus.', ageError:'Civic est réservé aux personnes âgées de 16 ans et plus. Vérifiez votre date de naissance.',
+      billingTitle:'Abonnement Civic', billingSubscribe:'S’abonner · 2 $/mois', billingManage:'Gérer le paiement', billingNone:'Votre essai gratuit d’un mois est disponible lors de l’inscription. Bachs enregistre votre carte et prélève 2 $ à la fin de l’essai.', billingTrial:'Votre essai gratuit d’un mois est actif jusqu’au', billingActive:'Votre abonnement à 2 $/mois est actif jusqu’au', billingCancel:'Votre abonnement prendra fin le', billingPastDue:'Le paiement du renouvellement a échoué. Votre délai de grâce de trois jours se termine le', billingExpired:'Votre abonnement n’est pas actif. Vos annonces existantes sont conservées ; les nouvelles sont limitées aux deux annonces gratuites. Réabonnez-vous pour retrouver un nombre illimité d’annonces.',
       signIn:'Continuer avec Google', signOut:'Se déconnecter', auth:'Connectez-vous pour créer ou gérer votre profil Civic.',
       search:'Rechercher un service ou une compétence', searchBtn:'Rechercher', near:'Utiliser ma position',
       register:'Proposer un service', save:'Envoyer le profil pour validation', name:'Nom complet', phone:'Téléphone',
@@ -138,6 +140,7 @@
       title:'Civic', lead:'اعثر على أصحاب المهارات والخدمات القريبة منك.',
       intro:'اعرض مهاراتك وابحث عن المساعدة وتواصل مع مجتمعك.',
       ageLabel:'تاريخ الميلاد (يجب ألا يقل عمر مستخدمي Civic عن 16 عامًا)', ageNeed:'أدخل تاريخ ميلادك. يجب ألا يقل عمرك عن 16 عامًا لاستخدام Civic.', ageError:'Civic مخصص لمن يبلغون 16 عامًا فأكثر. تحقق من تاريخ ميلادك.',
+      billingTitle:'اشتراك Civic', billingSubscribe:'ابدأ الاشتراك · 2 دولار شهريًا', billingManage:'إدارة الفوترة', billingNone:'تتوفر لك فترة تجريبية مجانية لمدة شهر عند التسجيل. يحفظ Bachs بطاقتك ويخصم 2 دولار عند انتهاء الفترة التجريبية.', billingTrial:'فترتك التجريبية المجانية لمدة شهر سارية حتى', billingActive:'اشتراكك بقيمة 2 دولار شهريًا ساري حتى', billingCancel:'من المقرر أن ينتهي اشتراكك في', billingPastDue:'فشل دفع التجديد. تنتهي مهلة السماح البالغة ثلاثة أيام في', billingExpired:'اشتراكك غير نشط. ستظل إعلاناتك الحالية محفوظة؛ ويقتصر نشر الإعلانات الجديدة على إعلانين مجانيين. أعد الاشتراك لاستعادة النشر غير المحدود.',
       signIn:'المتابعة باستخدام Google', signOut:'تسجيل الخروج', auth:'سجّل الدخول لإنشاء ملفك أو إدارته.',
       search:'ابحث عن خدمة أو مهارة', searchBtn:'بحث', near:'استخدم موقعي',
       register:'اعرض خدمة', save:'إرسال الملف للمراجعة', name:'الاسم الكامل', phone:'رقم الهاتف',
@@ -389,6 +392,7 @@
       '<label class="civic-check"><input name="contact_visibility" type="checkbox" value="public"> '+esc(t('publicPhone'))+'</label>' +
       '<h4>'+esc(t('mapTitle'))+'</h4><p class="note">'+esc(t('mapHint'))+'</p><div id="civic-map" class="civic-map"></div><div class="civic-coords" id="civic-coords">No pin selected</div>' +
       '<button class="btn pri block" type="submit">'+esc(t('save'))+'</button></form></section>' +
+      '<section class="card civic-billing" id="civic-billing-card" hidden><h3>'+esc(t('billingTitle'))+'</h3><p class="note" id="civic-billing-status" role="status"></p><div class="civic-actions"><button type="button" class="btn pri" id="civic-billing-subscribe" data-civic="subscribe" hidden>'+esc(t('billingSubscribe'))+'</button><button type="button" class="btn" id="civic-billing-manage" data-civic="billing-portal" hidden>'+esc(t('billingManage'))+'</button></div></section>' +
       '<section class="card civic-admin" id="civic-admin" hidden><h3>'+esc(t('adminTitle'))+'</h3><div id="civic-admin-queue"><p class="note">'+esc(t('adminLoading'))+'</p></div><h3>'+esc(t('adminReports'))+'</h3><div id="civic-admin-reports"><p class="note">'+esc(t('adminLoading'))+'</p></div></section>' +
       '</div>';
   }
@@ -1011,14 +1015,28 @@
     return (tokenResult && tokenResult.data && tokenResult.data.token) || (tokenResult && tokenResult.token) || '';
   }
   async function refreshBillingStatus(){
-    if(!user)return;
-    const button=document.getElementById('civic-billing-manage');
+    const card=document.getElementById('civic-billing-card');
+    const statusEl=document.getElementById('civic-billing-status');
+    const manage=document.getElementById('civic-billing-manage');
+    const subscribe=document.getElementById('civic-billing-subscribe');
+    if(!user){if(card)card.hidden=true;return;}
     try{
       const bearer=await civicBearer();if(!bearer)return;
       const response=await fetch(API+'/civic-billing',{headers:{Accept:'application/json',Authorization:'Bearer '+bearer},cache:'no-store'});
       const body=await response.json().catch(()=>({}));
-      if(response.ok&&button)button.hidden=!body.canManage;
-    }catch(err){hideFault(err);}
+      if(!response.ok)throw new Error(body.error||'Billing status is unavailable.');
+      if(card)card.hidden=false;
+      if(manage)manage.hidden=!body.canManage;
+      if(subscribe)subscribe.hidden=!!body.active;
+      const date=value=>value?new Date(value).toLocaleDateString():'';
+      let message=t('billingNone');
+      if(body.status==='trialing')message=t('billingTrial')+' '+date(body.currentPeriodEnd)+'.';
+      else if(body.status==='active'&&body.cancelAtPeriodEnd)message=t('billingCancel')+' '+date(body.currentPeriodEnd)+'.';
+      else if(body.status==='active')message=t('billingActive')+' '+date(body.currentPeriodEnd)+'.';
+      else if(body.status==='past_due'&&body.graceEndsAt&&new Date(body.graceEndsAt)>new Date())message=t('billingPastDue')+' '+date(body.graceEndsAt)+'. Update your card using Manage billing.';
+      else if(body.status!=='none')message=t('billingExpired');
+      if(statusEl)statusEl.textContent=message;
+    }catch(err){hideFault(err);if(statusEl)statusEl.textContent='Billing status could not be loaded. Your listings remain unchanged.';}
   }
   async function runBillingAction(action){
     if(!user){status(t('reportNeedSignIn'),true);signIn();return;}
@@ -1515,6 +1533,8 @@
       const button=event.target.closest('[data-civic]'); if(!button) return;
       const action=button.dataset.civic;
       if(action==='google') signIn();
+      if(action==='subscribe') runBillingAction('subscribe');
+      if(action==='billing-portal') runBillingAction('portal');
       if(action==='signout') signOut();
       if(action==='search') search();
       if(action==='locate') locate(false);

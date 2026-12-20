@@ -57,7 +57,7 @@ async function handler(event){
     if(event.httpMethod==='GET'){
       const now=Date.now();
       const active=!!(saved&&((['active','trialing'].includes(saved.status)&&saved.current_period_end&&new Date(saved.current_period_end).getTime()>now)||(saved.status==='past_due'&&saved.past_due_since&&new Date(saved.past_due_since).getTime()>now-3*24*60*60*1000)));
-      return{statusCode:200,headers,body:JSON.stringify({configured:true,active,status:saved?saved.status:'none',currentPeriodEnd:saved&&saved.current_period_end||null,cancelAtPeriodEnd:!!(saved&&saved.cancel_at_period_end),canManage:!!(saved&&saved.provider_customer_id)})};
+      return{statusCode:200,headers,body:JSON.stringify({configured:true,active,status:saved?saved.status:'none',currentPeriodEnd:saved&&saved.current_period_end||null,pastDueSince:saved&&saved.past_due_since||null,graceEndsAt:saved&&saved.past_due_since?new Date(new Date(saved.past_due_since).getTime()+3*24*60*60*1000).toISOString():null,cancelAtPeriodEnd:!!(saved&&saved.cancel_at_period_end),canManage:!!(saved&&saved.provider_customer_id)})};
     }
     if(input.action==='portal'){
       if(!saved||!saved.provider_customer_id)return{statusCode:409,headers,body:JSON.stringify({error:'No Bachs billing customer is linked to this account yet.'})};
