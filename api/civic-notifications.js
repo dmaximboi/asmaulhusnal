@@ -27,26 +27,72 @@ async function verifyUser(event, env) {
 async function sqlClient(url){const {neon}=await import('@neondatabase/serverless');return neon(url);}
 function json(statusCode,headers,body){return{statusCode,headers,body:JSON.stringify(body)};}
 
-async function dispatchQueued(sql,headers){
-  if(!process.env.CIVIC_VAPID_PUBLIC_KEY||!process.env.CIVIC_VAPID_PRIVATE_KEY||!process.env.CIVIC_VAPID_SUBJECT)return json(503,headers,{error:'Web Push VAPID credentials are not configured.'});
-  let webpush;try{webpush=require('web-push');}catch(_){return json(503,headers,{error:'The web-push package is not installed.'});}
-  webpush.setVapidDetails(process.env.CIVIC_VAPID_SUBJECT,process.env.CIVIC_VAPID_PUBLIC_KEY,process.env.CIVIC_VAPID_PRIVATE_KEY);
-  const batch=await sql`select queue_id as id,recipient_user_id,payload,subscription_id,subscription
-    from public.civic_claim_push_queue(100)`;
-  let sent=0,failed=0;
+async function firebaseAccessToken(){
+  let account;
+  try{account=JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON||'');}catch(_){throw new Error('Firebase service-account JSON is invalid.');}
+  if(!account||!account.client_email||!account.private_key||!account.project_id)throw new Error('Firebase service-account credentials are incomplete.');
+  const now=Math.floor(Date.now()/1000);
+  const enc=value=>Buffer.from(JSON.stringify(value)).toString('base64url');
+  const unsigned=enc({alg:'RS256',typ:'JWT'})+'.'+enc({iss:account.client_email,scope:'https://www.googleapis.com/auth/firebase.messaging',aud:'https://oauth2.googleapis.com/token',iat:now,exp:now+3600});
+  const {sign}=require('node:crypto');
+  const signature=sign('RSA-SHA256',Buffer.from(unsigned),account.private_key).toString('base64url');
+  const assertion=unsigned+'.'+signature;
+  const response=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:jwt-bearer',assertion})});
+  const body=await response.json().catch(()=>({}));
+  if(!response.ok||!body.access_token)throw new Error('Firebase OAuth token exchange failed.');
+  return {token:body.access_token,projectId:account.project_id};
+}
+async function dispatchFcmQueued(sql){
+  const batch=await sql`select queue_id as id,recipient_user_id,payload,token
+    from public.civic_claim_fcm_push_queue(100)`;
+  if(!batch.length)return {processed:0,sent:0,failed:0};
+  const auth=await firebaseAccessToken();let sent=0,failed=0;
   for(const row of batch){
     try{
-      await webpush.sendNotification(row.subscription,JSON.stringify(row.payload),{TTL:86400});
-      await sql`update public.civic_push_queue set delivered_at=now(),locked_at=null,attempts=attempts+1,last_error=null where id=${row.id}`;
+      const response=await fetch('https://fcm.googleapis.com/v1/projects/'+encodeURIComponent(auth.projectId)+'/messages:send',{
+        method:'POST',headers:{Authorization:'Bearer '+auth.token,'Content-Type':'application/json'},
+        body:JSON.stringify({message:{token:row.token,notification:{title:String(row.payload.title||'Civic nearby update').slice(0,80),body:String(row.payload.body||'A new listing is available near you.').slice(0,180)},data:{url:'/civic',tag:String(row.payload.tag||'civic-nearby')}}})
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok){
+        const detail=JSON.stringify(result).slice(0,300);
+        if(response.status===404||/UNREGISTERED|INVALID_ARGUMENT/.test(detail))await sql`delete from public.civic_fcm_tokens where token=${row.token}`;
+        throw new Error('FCM send failed ('+response.status+'): '+detail);
+      }
+      await sql`update public.civic_push_queue set fcm_delivered_at=now(),fcm_locked_at=null,fcm_attempts=fcm_attempts+1 where id=${row.id}`;
       sent++;
     }catch(err){
-      const code=Number(err&&err.statusCode||0);
-      if(code===404||code===410)await sql`delete from public.civic_push_subscriptions where id=${row.subscription_id}`;
-      await sql`update public.civic_push_queue set attempts=attempts+1,locked_at=null,last_error=${String(err&&err.message||'Push delivery failed').slice(0,300)} where id=${row.id}`;
+      await sql`update public.civic_push_queue set fcm_attempts=fcm_attempts+1,fcm_locked_at=null,fcm_last_error=${String(err&&err.message||'FCM delivery failed').slice(0,300)} where id=${row.id}`;
       failed++;
     }
   }
-  return json(200,headers,{processed:batch.length,sent,failed});
+  return {processed:batch.length,sent,failed};
+}
+async function dispatchQueued(sql,headers){
+  let web={processed:0,sent:0,failed:0};
+  if(process.env.CIVIC_VAPID_PUBLIC_KEY&&process.env.CIVIC_VAPID_PRIVATE_KEY&&process.env.CIVIC_VAPID_SUBJECT){
+    let webpush;try{webpush=require('web-push');}catch(_){return json(503,headers,{error:'The web-push package is not installed.'});}
+    webpush.setVapidDetails(process.env.CIVIC_VAPID_SUBJECT,process.env.CIVIC_VAPID_PUBLIC_KEY,process.env.CIVIC_VAPID_PRIVATE_KEY);
+    const batch=await sql`select queue_id as id,recipient_user_id,payload,subscription_id,subscription from public.civic_claim_push_queue(100)`;
+    web={processed:batch.length,sent:0,failed:0};
+    for(const row of batch){
+      try{
+        await webpush.sendNotification(row.subscription,JSON.stringify(row.payload),{TTL:86400});
+        await sql`update public.civic_push_queue set delivered_at=now(),locked_at=null,attempts=attempts+1,last_error=null where id=${row.id}`;
+        web.sent++;
+      }catch(err){
+        const code=Number(err&&err.statusCode||0);
+        if(code===404||code===410)await sql`delete from public.civic_push_subscriptions where id=${row.subscription_id}`;
+        await sql`update public.civic_push_queue set attempts=attempts+1,locked_at=null,last_error=${String(err&&err.message||'Push delivery failed').slice(0,300)} where id=${row.id}`;
+        web.failed++;
+      }
+    }
+  }
+  let fcm={processed:0,sent:0,failed:0};
+  if(process.env.FIREBASE_SERVICE_ACCOUNT_JSON){
+    try{fcm=await dispatchFcmQueued(sql);}catch(err){return json(503,headers,{web,fcmError:String(err&&err.message||'FCM unavailable').slice(0,240)});}
+  }
+  return json(200,headers,{web,fcm});
 }
 
 async function handler(event){
