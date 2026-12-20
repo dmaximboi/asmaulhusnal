@@ -2379,7 +2379,7 @@ async function searchGlobalLocation() {
   if (query.length < 2) { toast(t('locSearchPlaceholder')); return; }
   if (results) results.innerHTML = '<p class="note">' + esc(t('locSearchSearching')) + '</p>';
   try {
-    const cacheKey = query.toLocaleLowerCase();
+    const cacheKey = query.toLocaleLowerCase() + '|' + (S.lang || 'en');
     let features = locationSearchCache.get(cacheKey);
     if (!features) {
       const url = 'https://photon.komoot.io/api/?q=' + encodeURIComponent(query) +
