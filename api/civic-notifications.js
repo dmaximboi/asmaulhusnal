@@ -56,7 +56,7 @@ async function dispatchFcmQueued(sql){
       const result=await response.json().catch(()=>({}));
       if(!response.ok){
         const detail=JSON.stringify(result).slice(0,300);
-        if(response.status===404||/UNREGISTERED|INVALID_ARGUMENT/.test(detail))await sql`delete from public.civic_fcm_tokens where token=${row.token}`;
+        if(response.status===404||/UNREGISTERED|NOT_FOUND/.test(detail))await sql`delete from public.civic_fcm_tokens where token=${row.token}`;
         throw new Error('FCM send failed ('+response.status+'): '+detail);
       }
       await sql`update public.civic_push_queue set fcm_delivered_at=now(),fcm_locked_at=null,fcm_attempts=fcm_attempts+1 where id=${row.id}`;
