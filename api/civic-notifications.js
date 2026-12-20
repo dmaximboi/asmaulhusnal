@@ -133,7 +133,7 @@ async function handler(event){
   }
   if(input.action==='fcm-register'){
     const token=typeof input.token==='string'?input.token.trim():'';
-    if(token.length<40||token.length>4096||/\\s/.test(token))return json(400,headers,{error:'Invalid Android push token.'});
+    if(token.length<40||token.length>4096||/\s/.test(token))return json(400,headers,{error:'Invalid Android push token.'});
     await sql`insert into public.civic_fcm_tokens(user_id,token,platform)
       values(${userId},${token},'android')
       on conflict(token) do update set user_id=excluded.user_id,updated_at=now()`;
