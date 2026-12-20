@@ -232,11 +232,20 @@ const period = h => S.lang === 'ar' ? (h < 12 ? 'صباح' : 'مساء') : (h < 
 function fmtHM(d, num) {
   if (!(d instanceof Date) || isNaN(d)) return t('noTime');
   const n = num || nA;
-  let h = d.getHours();
-  const m = pad(d.getMinutes());
+  const zone = S.loc && S.loc.timeZone;
+  let h, m, dayPeriod;
+  if (zone) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: zone, hour: 'numeric', minute: '2-digit', hour12: !S.h24
+      }).formatToParts(d);
+      const values = {};
+      parts.forEach(part => { if (part.type !== 'literal') values[part.type] = part.value; });
+      h = Number(values.hour); m = values.minute; dayPeriod = values.dayPeriod;
+    } catch (_) { h = d.getHours(); m = pad(d.getMinutes()); }
+  } else { h = d.getHours(); m = pad(d.getMinutes()); }
   if (S.h24) return n(pad(h) + ':' + m);
-  const p = period(h);
-  h = h % 12 || 12;
+  const p = S.lang === 'ar' ? (dayPeriod === 'AM' ? 'صباح' : 'مساء') : (dayPeriod || period(h));
   return n(h + ':' + m) + ' ' + p;
 }
 function fmtGreg(d, withDow) {
@@ -249,7 +258,7 @@ function dur(ms) { return nC(C.fmtDur(ms)); }
 
 /* ---------- prayer times ---------- */
 let tmCache = new Map();
-function cfg() { return { lat: S.loc.lat, lng: S.loc.lng, method: S.method, asr: S.asr, adj: S.adj, imsakMin: S.imsakMin }; }
+function cfg() { return { lat: S.loc.lat, lng: S.loc.lng, timeZone: S.loc.timeZone || null, method: S.method, asr: S.asr, adj: S.adj, imsakMin: S.imsakMin }; }
 function timesFor(date) {
   const k = dkey(date);
   let v = tmCache.get(k);
@@ -2283,7 +2292,22 @@ async function enableNotif() {
 }
 
 /* ---------- location and daily check ---------- */
-function applyCustomLocation() {
+const timezoneCache = new Map();
+async function resolveLocationTimeZone(lat, lng) {
+  const key = lat.toFixed(3) + ',' + lng.toFixed(3);
+  if (timezoneCache.has(key)) return timezoneCache.get(key);
+  const url = 'https://timeapi.io/api/TimeZone/coordinate?latitude=' +
+    encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lng);
+  const response = await fetch(url, { headers: { Accept: 'application/json' } });
+  if (!response.ok) throw new Error('Timezone lookup failed (' + response.status + ')');
+  const data = await response.json();
+  const zone = data.timeZone || data.timeZoneId || data.ianaTimeId || data.id;
+  if (typeof zone !== 'string' || !zone) throw new Error('Timezone provider returned no IANA zone');
+  new Intl.DateTimeFormat('en', { timeZone: zone }).format(new Date());
+  timezoneCache.set(key, zone);
+  return zone;
+}
+async function applyCustomLocation() {
   const lat = parseFloat($('#locLat') && $('#locLat').value);
   const lng = parseFloat($('#locLng') && $('#locLng').value);
   if (!isFinite(lat) || !isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
@@ -2291,7 +2315,10 @@ function applyCustomLocation() {
     return;
   }
   const typed = ($('#locName') && $('#locName').value.trim()) || '';
-  S.loc = { auto: false, lat, lng, name: typed || nearestCity(lat, lng) };
+  let timeZone;
+  try { timeZone = await resolveLocationTimeZone(lat, lng); }
+  catch (_) { toast(t('locFail') + ' — time zone could not be verified.'); return; }
+  S.loc = { auto: false, lat, lng, name: typed || nearestCity(lat, lng), timeZone };
   S.fresh = false;
   invalidate(); save(); renderAll(true);
   syncAndroidAlarms();
@@ -2305,10 +2332,13 @@ function nearestCity(lat, lng) {
 }
 function refreshLocation(manual) {
   return new Promise(resolve => {
-    const done = (lat, lng) => {
+    const done = async (lat, lng) => {
       const moved = C.distKm(lat, lng, S.loc.lat, S.loc.lng);
-      if (manual || moved > 25 || S.fresh) {
-        S.loc = { auto: true, lat, lng, name: nearestCity(lat, lng) }; S.fresh = false;
+      if (manual || moved > 25 || S.fresh || !S.loc.timeZone) {
+        let timeZone;
+        try { timeZone = await resolveLocationTimeZone(lat, lng); }
+        catch (_) { if (manual) toast(t('locFail') + ' — time zone could not be verified.'); resolve(false); return; }
+        S.loc = { auto: true, lat, lng, name: nearestCity(lat, lng), timeZone }; S.fresh = false;
         invalidate(); save(); renderAll(true);
         if (manual) toast(t('locOk') + ': ' + S.loc.name);
       }
