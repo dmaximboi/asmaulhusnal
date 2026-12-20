@@ -15,9 +15,18 @@ not committed to this repository.
 The file is ignored by Git. Do not force-add it or paste its contents into issues,
 pull requests, logs, documentation, or chat.
 
-If building in CI, store the complete JSON as a protected CI secret and write it
-to `android/app/google-services.json` immediately before the Gradle build. Do not
-print the secret in build logs.
+For GitHub Actions release builds, create a repository Actions secret named
+`FIREBASE_ANDROID_GOOGLE_SERVICES_JSON_BASE64`. On a machine with the downloaded
+file, create the one-line value with:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("android/app/google-services.json"))
+```
+
+Paste that output into the GitHub Actions secret. The Android release workflow
+decodes it into `android/app/google-services.json` immediately before the Gradle
+build and fails clearly if the secret is missing. Do not print the decoded JSON
+in build logs.
 
 ## Important security note
 
