@@ -38,8 +38,8 @@ create or replace function public.civic_report_work_post(
   report_reason text,
   report_details text default ''
 ) returns void
-language plpgsql security definer set search_path=public,pg_temp as $
-declare reporter text := nullif(trim(reporter_user_id),'');
+language plpgsql security definer set search_path=public,pg_temp as $$
+declare reporter text := nullif(trim(reporter_user_id),''); attempts integer;
 begin
   if reporter is null then
     raise exception 'Authentication required' using errcode='42501';
