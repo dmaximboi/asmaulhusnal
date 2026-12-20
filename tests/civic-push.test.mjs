@@ -17,7 +17,9 @@ test('nearby push uses the private saved Civic location, not nonexistent public 
 });
 
 test('queue-claim SQL function has a correctly closed dollar-quoted body', () => {
-  assert.match(migration, /create or replace function public\\.civic_claim_push_queue\\([\\s\\S]*?as \\\$\\\\?\\$[\\s\\S]*?\\n\\$\\$;/);
+  const claimFunction = migration.split('create or replace function public.civic_claim_push_queue')[1].split('revoke all on function')[0];
+  assert.match(claimFunction, /as \\$\\$/);
+  assert.match(claimFunction, /\\n\\$\\$;/);
 });
 
 test('only subscribed, approved, active nearby users are queued and the radius is 10 km', () => {
