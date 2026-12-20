@@ -52,6 +52,8 @@ en: {
   androidOverlayNeed:"Allow display over other apps, then return to Asma Clock. The island starts by itself.",
   androidWidgetHint:"The home-screen widget is the same 99 Names dial as the clock tab, with digital time and the date under it, then a Daily prayer strip that shows one sourced dua for the day.",
   androidWidgetAdd:"Add widget to home screen",
+  widgetClockSize:"Clock face size",
+  widgetClockSizeHint:"Change the dial inside the widget; the widget space on your home screen stays the same.",
   islandLook:"Island look",
   islandThemeHint:"Ten deep colours for the island on Windows and Android.",
   islandPlace:"Island place",
