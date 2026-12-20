@@ -250,7 +250,7 @@ function fmtHM(d, num) {
   if (zone) {
     try {
       const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone: zone, hour: 'numeric', minute: '2-digit', hour12: !S.h24
+        timeZone: zone, hour: 'numeric', minute: '2-digit', hourCycle: S.h24 ? 'h23' : 'h12'
       }).formatToParts(d);
       const values = {};
       parts.forEach(part => { if (part.type !== 'literal') values[part.type] = part.value; });
