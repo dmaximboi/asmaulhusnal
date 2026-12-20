@@ -236,9 +236,10 @@ const civicEnv = readFileSync(new URL('../api/_civic-env.js', import.meta.url), 
 const civicImageUpload = readFileSync(new URL('../api/civic-image-upload.js', import.meta.url), 'utf8');
 const headersSource = readFileSync(new URL('../vercel.json', import.meta.url), 'utf8');
 const desktopMain = readFileSync(new URL('../desktop/main.js', import.meta.url), 'utf8');
+const mapTileProxy = readFileSync(new URL('../api/map-tile.js', import.meta.url), 'utf8');
 assert.ok(html.includes('href="civic.html"') && html.includes('home-shortcut') && !html.includes('data-tab="civic"') && !html.includes('id="v-civic"'), 'Civic must open from the header shortcut, not the bottom nav');
 assert.ok(html.includes('<script src="civic.js"></script>'), 'Civic client must load in the shared web app');
-assert.ok(!headersSource.includes('https://esm.sh') && !headersSource.includes('https://unpkg.com') && headersSource.includes('https://*.neon.tech') && headersSource.includes('https://tile.openstreetmap.org'), 'The deployed HTTP Content Security Policy must use local Civic scripts and permit Neon and map tiles');
+assert.ok(!headersSource.includes('https://esm.sh') && !headersSource.includes('https://unpkg.com') && headersSource.includes('https://*.neon.tech') && !headersSource.includes('https://tile.openstreetmap.org') && !headersSource.includes('nominatim.openstreetmap.org') && civicSource.includes("API + '/map-tile?z=") && mapTileProxy.includes("https://tile.openstreetmap.org"), 'Civic map tiles must be proxied same-origin; direct tile and unused Nominatim hosts must not be allowed by the page CSP');
 assert.ok(desktopMain.includes('contextIsolation: true') && desktopMain.includes('nodeIntegration: false') && desktopMain.includes('sandbox: true'), 'Electron windows must use context isolation, disabled Node integration and renderer sandboxing');
 assert.ok(appSource.includes("tab === 'civic'") && appSource.includes('civic.html') && appSource.includes('window.AsmaBack'), 'The header Civic page must return to Asma Clock on hardware back');
 assert.ok(appSource.includes('sourceHisnLink') && appSource.includes('sourceDorarLink') && appSource.includes('Dua & Adhkar App'), 'Settings must credit the Qur’an, hadith, Hisn al-Muslim, grading and Dua & Adhkar app sources');
