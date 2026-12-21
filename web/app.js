@@ -45,8 +45,8 @@ Object.assign(D.T.ar, { secLbl: '(الثواني)', secUp: 'الثواني', min
 
 /* ---------- state ---------- */
 const SKEY = 'asma.v1';
-const APP_BUILD = 34;
-const APP_NAME = '1.30';
+const APP_BUILD = 35;
+const APP_NAME = '1.31';
 const SITE_URL = 'https://asmaulhusnal.vercel.app/';
 const UPDATE_URLS = [
   'https://raw.githubusercontent.com/dmaximboi/asmaulhusnal/main/web/version.json',
@@ -1648,10 +1648,10 @@ function renderSettings() {
     '<div class="r"><span>' + esc(t('setSound')) + '</span>' + select('sound', S.sound, [['bundled', t('soundBundled')], ['chime', t('soundChime')], ['file', t('soundFile')], ['off', t('soundOff')]]) + '</div>' +
     (S.sound === 'bundled' ? (function () {
       const opts = [['1', t('soundAdhan1')], ['2', t('soundAdhan2')], ['3', t('soundAdhan3')]];
-      return '<div class="r"><span>' + esc(t('setAdhanFajr')) + '</span>' + select('adhanFajr', S.adhanFajr || '2', opts) + '</div>' +
-        '<div class="r"><span>' + esc(t('setAdhanDhuhr')) + '</span>' + select('adhanDhuhr', S.adhanDhuhr || '3', opts) + '</div>' +
-        '<div class="r"><span>' + esc(t('setAdhanMaghrib')) + '</span>' + select('adhanMaghrib', S.adhanMaghrib || '1', opts) + '</div>' +
-        '<p class="note">' + esc(t('soundCredits')) + '</p>';
+      return '<div class="r adhan-choice"><span>' + esc(t('setAdhanFajr')) + '</span><span class="btns">' + select('adhanFajr', S.adhanFajr || '2', opts) + '<button class="btn sm" type="button" data-act="adhanPreview" data-prayer="fajr">Preview</button></span></div>' +
+        '<div class="r adhan-choice"><span>' + esc(t('setAdhanDhuhr')) + '</span><span class="btns">' + select('adhanDhuhr', S.adhanDhuhr || '3', opts) + '<button class="btn sm" type="button" data-act="adhanPreview" data-prayer="dhuhr">Preview</button></span></div>' +
+        '<div class="r adhan-choice"><span>' + esc(t('setAdhanMaghrib')) + '</span><span class="btns">' + select('adhanMaghrib', S.adhanMaghrib || '1', opts) + '<button class="btn sm" type="button" data-act="adhanPreview" data-prayer="maghrib">Preview</button></span></div>' +
+        '<p class="note">' + esc(t('soundCredits')) + '</p><p class="note">This build includes three bundled Adhan recordings. The separate premium recording library is not available in this APK yet.</p>';
     })() : '') +
     '<div class="r"><span>' + esc(t('soundFile')) + '</span><span class="btns" style="margin:0"><label class="btn sm" style="cursor:pointer">' + esc(t('soundChoose')) + '<input type="file" accept="audio/*" id="adhanFile" hidden></label><button class="btn sm" data-act="soundTest">' + esc(t('soundTest')) + '</button></span></div></div>' +
     '<div class="set"><div class="st">' + esc(t('islandLook')) + '</div>' +
@@ -2060,6 +2060,22 @@ async function playUrl(src) {
   await aud.play();
   armKeep();
   return aud;
+}
+async function previewSelectedAdhan(prayer) {
+  unlockAudio();
+  if (S.sound === 'off') { toast(t('soundOff')); return; }
+  if (S.sound === 'chime') { chime(); return; }
+  let source = '';
+  try {
+    if (S.sound === 'file') {
+      if (!adhanUrl) { const blob = await idbGet('adhan'); if (blob) adhanUrl = URL.createObjectURL(blob); }
+      source = adhanUrl || '';
+    } else source = bundledSrc({ key: prayer });
+    if (!source) { toast('Choose an audio file before previewing.'); return; }
+    await playUrl(source);
+    const bar = toast('Previewing ' + prayer + ' Adhan', { action: t('stop'), onAction: stopSound, ms: 12000 });
+    if (aud) aud.onended = () => { if (bar && bar.parentNode) bar.remove(); };
+  } catch (_) { toast('This Adhan recording could not be played on this device.'); }
 }
 async function playSound(kind, it) {
   stopSound(false);
@@ -2838,6 +2854,7 @@ document.addEventListener('click', ev => {
       afterSetting('hijriMonthAdj');
       break;
     }
+    case 'adhanPreview': previewSelectedAdhan(b.dataset.prayer || 'fajr'); break;
     case 'soundTest': {
       unlockAudio();
       if (S.sound === 'off') { toast(t('soundOff')); break; }
