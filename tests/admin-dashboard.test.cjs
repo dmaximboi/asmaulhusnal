@@ -35,7 +35,7 @@ assert.ok(civic.includes('// Approved job posts are public directory content.') 
 assert.ok(workApi.indexOf("if (event.httpMethod === 'GET')") < workApi.indexOf("if (event.httpMethod !== 'POST')"), 'public job listing GET must not require an authenticated session');
 assert.ok(civic.includes('civic-brand-whatsapp') && civic.includes('fab fa-whatsapp') && civic.includes('fab fa-youtube') && civic.includes('fas fa-phone'), 'social and phone buttons must use Font Awesome brand and solid icons');
 assert.ok(civic.includes('civic-profile-card') && civic.includes("Job '+(index+1)+'") && civic.includes('distance_km') && civic.includes('data-civic="save-profile"'), 'Civic profile cards must follow the avatar, distance, two-job, save and report layout');
-assert.ok(civic.includes('fas fa-refresh') && civic.includes('fas fa-cog'), 'Civic navigation must use Font Awesome refresh and settings icons');
+assert.ok(landing.includes('fas fa-refresh') && landing.includes('fas fa-cog'), 'Civic navigation must use Font Awesome refresh and settings icons');
 
 assert.ok(civic.includes('// Approved job posts are public directory content.') && civic.indexOf('void loadWorkPosts();', civic.indexOf('async function boot()')) < civic.indexOf('const cfg=await getConfig();'), 'guest job browsing must start before authentication configuration checks');
 
