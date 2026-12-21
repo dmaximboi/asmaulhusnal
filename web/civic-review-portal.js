@@ -117,17 +117,32 @@
   async function loadAnalytics(){
     if(!client||!isAdmin)return;
     const summary=$('admin-analytics-summary'),listing=$('admin-listing-analytics');
-    try{
-      const [totals,rows,clients,workRows]=await Promise.all([client.rpc('civic_admin_analytics'),client.rpc('civic_admin_listing_analytics'),client.rpc('civic_admin_clients'),client.rpc('civic_admin_work_analytics')]);
-      if(totals.error)throw totals.error;if(rows.error)throw rows.error;if(clients.error)throw clients.error;if(workRows.error)throw workRows.error;
-      const item=Array.isArray(totals.data)?totals.data[0]:totals.data;
-      if(summary)summary.innerHTML=Object.entries({'Total users':item.total_users,'Active contributors · 30 days':item.active_users_30d,'Pending profiles':item.pending_profiles,'Approved profiles':item.approved_profiles,'Open reports':item.open_reports,'Work posts':item.total_work_posts,'Listing events':item.total_listing_events}).map(([label,value])=>'<div class="admin-metric"><span>'+esc(label)+'</span><strong>'+esc(value==null?0:value)+'</strong></div>').join('');
-      if(listing){const data=rows.data||[];listing.innerHTML=data.length?'<div class="admin-table-wrap"><table class="admin-analytics-table"><thead><tr><th>Listing</th><th>Clicks</th><th>Views</th><th>Contacts</th><th>Rating</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+esc(x.display_name)+'</td><td>'+esc(x.clicks)+'</td><td>'+esc(x.views)+'</td><td>'+esc(x.contacts)+'</td><td>'+esc(x.average_rating==null?'—':x.average_rating)+' ('+esc(x.rating_count||0)+')</td></tr>').join('')+'</tbody></table></div>':'<p class="note">No listing activity has been recorded yet.</p>';}
-      const clientTable=$('admin-clients');
-      if(clientTable){const data=clients.data||[];clientTable.innerHTML=data.length?'<div class="admin-table-wrap"><table class="admin-analytics-table"><thead><tr><th>Email</th><th>Client</th><th>Service listings</th><th>Work posts</th><th>Reports</th><th>Last activity</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+esc(x.email||'Email unavailable')+'</td><td>'+esc(x.display_name||x.user_id)+'</td><td>'+esc(x.service_listings)+'</td><td>'+esc(x.work_posts)+'</td><td>'+esc(x.member_reports)+'</td><td>'+esc(x.last_activity?new Date(x.last_activity).toLocaleString():'—')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="note">No client accounts found.</p>';}
-      const workTable=$('admin-work-analytics');
-      if(workTable){const data=workRows.data||[];workTable.innerHTML=data.length?'<div class="admin-table-wrap"><table class="admin-analytics-table"><thead><tr><th>Work post</th><th>City</th><th>Owner email</th><th>Views</th><th>Applications</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.city)+'</td><td>'+esc(x.owner_email||'Email unavailable')+'</td><td>'+esc(x.views)+'</td><td>'+esc(x.applications)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="note">No work posts have been published.</p>';}
-    }catch(error){try{console.error(error);}catch(_){}if(summary)summary.textContent='Analytics unavailable. Apply Civic migration 010.';if(listing)listing.textContent='Listing analytics unavailable.';}
+    const clientTable=$('admin-clients'),workTable=$('admin-work-analytics');
+    const tasks=[
+      ['totals',client.rpc('civic_admin_analytics')],
+      ['listing',client.rpc('civic_admin_listing_analytics')],
+      ['clients',client.rpc('civic_admin_clients')],
+      ['work',client.rpc('civic_admin_work_analytics')]
+    ];
+    const entries=await Promise.all(tasks.map(async ([key,promise])=>{try{return[key,await promise];}catch(error){return[key,{error}];}}));
+    const result=Object.fromEntries(entries);
+    const errorText=value=>String(value&&value.error&&(value.error.message||value.error.details)||'Request failed');
+    if(summary){
+      if(result.totals.error)summary.innerHTML='<p class="note">Summary unavailable: '+esc(errorText(result.totals))+'</p>';
+      else{const item=Array.isArray(result.totals.data)?result.totals.data[0]:(result.totals.data||{});summary.innerHTML=Object.entries({'Total users':item.total_users,'Active contributors · 30 days':item.active_users_30d,'Pending profiles':item.pending_profiles,'Approved profiles':item.approved_profiles,'Open reports':item.open_reports,'Work posts':item.total_work_posts,'Listing events':item.total_listing_events}).map(([label,value])=>'<div class="admin-metric"><span>'+esc(label)+'</span><strong>'+esc(value==null?0:value)+'</strong></div>').join('');}
+    }
+    if(listing){
+      if(result.listing.error)listing.innerHTML='<p class="note">Listing analytics unavailable: '+esc(errorText(result.listing))+'</p>';
+      else{const data=result.listing.data||[];listing.innerHTML=data.length?'<div class="admin-table-wrap"><table class="admin-analytics-table"><thead><tr><th>Listing</th><th>Clicks</th><th>Views</th><th>Contacts</th><th>Rating</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+esc(x.display_name)+'</td><td>'+esc(x.clicks)+'</td><td>'+esc(x.views)+'</td><td>'+esc(x.contacts)+'</td><td>'+esc(x.average_rating==null?'—':x.average_rating)+' ('+esc(x.rating_count||0)+')</td></tr>').join('')+'</tbody></table></div>':'<p class="note">No listing activity has been recorded yet.</p>';}
+    }
+    if(clientTable){
+      if(result.clients.error)clientTable.innerHTML='<p class="note">Account analytics unavailable: '+esc(errorText(result.clients))+'</p>';
+      else{const data=result.clients.data||[];clientTable.innerHTML=data.length?'<div class="admin-table-wrap"><table class="admin-analytics-table"><thead><tr><th>Email</th><th>Client</th><th>Service listings</th><th>Work posts</th><th>Reports</th><th>Last activity</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+esc(x.email||'Email unavailable')+'</td><td>'+esc(x.display_name||x.user_id)+'</td><td>'+esc(x.service_listings)+'</td><td>'+esc(x.work_posts)+'</td><td>'+esc(x.member_reports)+'</td><td>'+esc(x.last_activity?new Date(x.last_activity).toLocaleString():'—')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="note">No client accounts found.</p>';}
+    }
+    if(workTable){
+      if(result.work.error)workTable.innerHTML='<p class="note">Work analytics unavailable: '+esc(errorText(result.work))+'</p>';
+      else{const data=result.work.data||[];workTable.innerHTML=data.length?'<div class="admin-table-wrap"><table class="admin-analytics-table"><thead><tr><th>Work post</th><th>City</th><th>Owner email</th><th>Views</th><th>Applications</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.city)+'</td><td>'+esc(x.owner_email||'Email unavailable')+'</td><td>'+esc(x.views)+'</td><td>'+esc(x.applications)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="note">No work posts have been published.</p>';}
+    }
   }
   async function deleteReported(button){
     if(!client||!isAdmin||!window.confirm('Permanently delete this reported listing and its associated data?'))return;
