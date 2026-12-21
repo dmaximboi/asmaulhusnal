@@ -216,8 +216,13 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
 .civic-settings-page .civic-notification-settings{margin-top:14px}
 @media(max-width:700px){.civic-site-nav{gap:8px}.civic-reload,.civic-settings-button,.civic-account,.civic-signout{width:40px;height:40px}}
 
-/* Place the overflow menu at the leading top edge of each listing's content. */
-.civic-page .civic-result-topline{justify-content:flex-start}
+/* Keep the member name beside the avatar and the overflow menu at the far right. */
+.civic-page .civic-result-topline{justify-content:space-between;align-items:flex-start}
+.civic-page .civic-work-head{display:flex;align-items:center;gap:12px;width:100%;min-width:0}
+.civic-page .civic-work-identity{flex:1 1 auto;min-width:0}
+.civic-page .civic-work-card .civic-card-menu{flex:0 0 36px;margin:0 0 0 auto;order:0}
+.civic-page .civic-work-card .civic-card-menu-trigger{margin:0 0 0 auto}
+.civic-page .civic-work-card .civic-work-identity strong{display:block;min-width:0;overflow-wrap:anywhere}
 .civic-page .civic-card-menu{order:-1;margin:-5px 7px 0 -5px}
 .civic-page .civic-card-menu-trigger svg{width:19px;height:19px;display:block}
 .civic-page .civic-card-menu-trigger span{display:none}
