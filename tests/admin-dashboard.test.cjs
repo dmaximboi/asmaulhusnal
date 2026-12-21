@@ -8,6 +8,8 @@ const home=fs.readFileSync('web/index.html','utf8');
 const app=fs.readFileSync('web/app.html','utf8');
 const appJs=fs.readFileSync('web/app.js','utf8');
 const appCss=fs.readFileSync('web/style.css','utf8');
+const workApi=fs.readFileSync('api/civic-work.js','utf8');
+
 assert.ok(html.includes('Content-Security-Policy'));
 assert.ok(html.includes('<script src="civic-review-portal.js" defer></script>'));
 assert.ok(html.includes('noindex,nofollow,noarchive'));
@@ -29,6 +31,10 @@ assert.ok(civic.includes('data-tab="analytics"') && civic.includes('function loa
 assert.ok(civic.includes('data-civic="report-work"') && civic.includes('REPORT LISTING'), 'every offered-work card must support reporting');
 assert.ok(civic.includes('civic-trust--blue') && civic.includes('Verified member'), 'Civic member badge must use the blue verification mark');
 assert.ok(fs.readFileSync('db/migrations/017_civic_admin_directory_moderation.sql','utf8').includes('civic_admin_moderate_user'), 'admin moderation RPC migration must be present');
+assert.ok(fs.readFileSync('db/migrations/017_civic_admin_directory_moderation.sql','utf8').includes('civic_user_moderation'), 'suspended and removed Civic users must be blocked from re-registering');
+assert.ok(workApi.includes('CIVIC_ACCOUNT_MODERATED'), 'moderated users must be blocked from creating new job posts');
+assert.ok(js.includes('data-decision="restore"') && js.includes('Restore Civic access'), 'admin portal must be able to restore Civic access');
+
 assert.ok(appJs.includes('AsmaInstallDownloadedAdhan') && appJs.includes('saveNativeCustomAdhan'), 'premium downloads must be able to install into the existing Android My Adhan slot');
 assert.ok(fs.readFileSync('web/sw.js','utf8').includes("const CACHE = 'asma-v110'"), 'offline cache version must match current web assets');
 
