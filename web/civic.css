@@ -336,3 +336,26 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
 .civic-settings-page .civic-status{order:-1}
 .civic-settings-page .civic-profile-form{grid-template-columns:1fr}
 @media(min-width:720px){.civic-profile-form .civic-form-section:nth-child(3){grid-template-columns:1fr 1fr}.civic-profile-form .civic-form-section:nth-child(3)>header{grid-column:1/-1}}
+
+/* Public Civic profile cards: avatar, identity, two service blocks and contact strip. */
+.civic-page .civic-profile-card{display:flex;align-items:flex-start;gap:12px;padding:15px}
+.civic-profile-card>.civic-avatar{flex:none;width:62px;height:62px;border-radius:15px}
+.civic-profile-card .civic-result-main{flex:1;min-width:0;display:grid;gap:10px}
+.civic-profile-card .civic-result-topline{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.civic-profile-card .civic-result-person{font-size:15px;font-weight:750;line-height:1.3;color:#f5eee2;overflow-wrap:anywhere}
+.civic-profile-card .civic-result-person .civic-trust{width:14px;height:14px;vertical-align:-2px}
+.civic-profile-card .civic-card-menu{margin:0;flex:none}
+.civic-profile-card .civic-result-meta{margin:0;color:#aaa194;font-size:11px;line-height:1.4}
+.civic-profile-card .civic-service-list{display:grid;gap:9px}
+.civic-profile-card .civic-service-item{display:grid;gap:6px;margin:0;padding:12px 13px;border:1px solid rgba(212,177,90,.17);border-radius:13px;background:rgba(10,9,8,.28)}
+.civic-profile-card .civic-service-item>strong{font-size:14px;line-height:1.35;color:#f4ecdf}
+.civic-profile-card .civic-service-item .civic-service-price{font-size:11px;color:#e7c778}
+.civic-profile-card .civic-service-item p{margin:0;color:#bdb3a5;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.civic-profile-contact{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:2px}
+.civic-profile-contact .civic-social-icon{width:40px;height:40px;min-width:40px;display:grid;place-items:center;text-decoration:none}
+.civic-profile-contact .civic-social-icon i{font-size:19px}
+.civic-profile-contact .civic-contact-phone{display:inline-flex;align-items:center;gap:8px;width:auto;padding:0 12px;color:#f0e8dc;font-size:12px;font-weight:650}
+.civic-profile-contact .civic-contact-phone i{color:#d4b15a;font-size:16px}
+.civic-profile-card .civic-card-menu-panel button{display:flex;align-items:center;gap:8px}
+.civic-profile-card .civic-card-menu-panel button i{width:16px;color:#d4b15a}
+@media(max-width:420px){.civic-page .civic-profile-card{padding:12px;gap:9px}.civic-profile-card>.civic-avatar{width:52px;height:52px}}
