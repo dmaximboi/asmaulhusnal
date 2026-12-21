@@ -685,7 +685,7 @@
     const display=unique([placeName,streetLine,area,city,props.state,props.country]).join(', ');
     const title=placeName||streetLine||city||props.state||props.country||'Location';
     const subtitle=unique([streetLine,area,city,props.state,props.country]).filter(v=>v!==title).join(' · ');
-    return {lat,lon,title,subtitle,display_name:display,address:{city,suburb:area,neighbourhood:area,county:props.county||'',road:props.street||'',house_number:props.housenumber||''}};
+    return {lat,lon,title,subtitle,display_name:display,address:{city,suburb:area,neighbourhood:area,county:props.county||'',state:props.state||'',country:props.country||'',postcode:props.postcode||'',road:props.street||'',house_number:props.housenumber||''}};
   }
   async function photonRequest(url, cacheKey, multiple, fallbackUrl) {
     if (geocodeCache.has(cacheKey)) return geocodeCache.get(cacheKey);
@@ -720,7 +720,7 @@
     const form=$('#civic-form'); if (!form || !data) return;
     const a=data.address||{};
     const city=a.city||a.town||a.village||a.municipality||a.county||'';
-    const area=a.suburb||a.neighbourhood||a.quarter||a.hamlet||a.city_district||'';
+    const area=a.suburb||a.neighbourhood||a.quarter||a.hamlet||a.city_district||a.state_district||a.state||a.county||'';
     const cityEl=form.elements.namedItem('city');
     const areaEl=form.elements.namedItem('neighbourhood');
     const addrEl=form.elements.namedItem('private_address');
