@@ -5,6 +5,31 @@ alter table public.civic_admin_audit_log
   add column if not exists target_user_id text,
   add column if not exists work_id uuid;
 
+create table if not exists public.civic_user_moderation (
+  user_id text primary key,
+  status text not null check(status in ('suspended','removed')),
+  reason text not null default '',
+  moderated_by text not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.civic_user_moderation enable row level security;
+revoke all on public.civic_user_moderation from public,anonymous,authenticated;
+
+create or replace function public.civic_block_moderated_profile()
+returns trigger language plpgsql security definer set search_path=public,pg_temp as $
+begin
+  if auth.user_id()=new.user_id and exists(select 1 from public.civic_user_moderation m where m.user_id=new.user_id) then
+    raise exception 'Civic access has been suspended or removed by a moderator' using errcode='42501';
+  end if;
+  return new;
+end;
+$;
+drop trigger if exists civic_block_moderated_profile on public.directory_profiles;
+create trigger civic_block_moderated_profile before insert or update of user_id
+on public.directory_profiles for each row execute function public.civic_block_moderated_profile();
+revoke all on function public.civic_block_moderated_profile() from public,anonymous,authenticated;
+
 create table if not exists public.directory_work_reports (
   id uuid primary key default gen_random_uuid(),
   work_id uuid not null references public.directory_work_posts(id) on delete cascade,
@@ -46,7 +71,7 @@ revoke all on function public.directory_report_work_post(uuid,text,text) from pu
 grant execute on function public.directory_report_work_post(uuid,text,text) to authenticated;
 
 create or replace function public.civic_admin_directory_users()
-returns table(user_id text,email text,display_name text,profile_status text,service_listings bigint,work_posts bigint,member_reports bigint,last_activity timestamptz)
+returns table(user_id text,email text,display_name text,profile_status text,civic_status text,service_listings bigint,work_posts bigint,member_reports bigint,last_activity timestamptz)
 language plpgsql stable security definer set search_path=public,pg_temp as $$
 begin
   if not public.is_directory_admin() then raise exception 'Moderator access required' using errcode='42501'; end if;
@@ -56,7 +81,7 @@ begin
     union select p.user_id from public.directory_profiles p
     union select w.owner_user_id from public.directory_work_posts w
   )
-  select a.uid,u.email,p.display_name,p.moderation_status,
+  select a.uid,u.email,p.display_name,p.moderation_status,m.status,
     (select count(*) from public.directory_services s join public.directory_profiles sp on sp.id=s.profile_id where sp.user_id=a.uid),
     (select count(*) from public.directory_work_posts w where w.owner_user_id=a.uid),
     (select count(*) from public.directory_reports r join public.directory_profiles rp on rp.id=r.profile_id where rp.user_id=a.uid)
@@ -65,6 +90,7 @@ begin
   from account_ids a
   left join neon_auth."user" u on u.id::text=a.uid
   left join public.directory_profiles p on p.user_id=a.uid
+  left join public.civic_user_moderation m on m.user_id=a.uid
   order by greatest(p.updated_at,(select max(w.created_at) from public.directory_work_posts w where w.owner_user_id=a.uid)) desc nulls last
   limit 1000;
 end;
@@ -154,13 +180,23 @@ begin
     raise exception 'Administrator accounts cannot be removed through Civic moderation' using errcode='42501';
   end if;
   select id into target_profile from public.directory_profiles where user_id=target_user_id;
-  if action='suspend' then
-    update public.directory_profiles set moderation_status='suspended',is_active=false,reviewed_by=auth.user_id(),reviewed_at=now()
+  if action in ('suspend','remove') then
+    insert into public.civic_user_moderation(user_id,status,reason,moderated_by,updated_at)
+    values(target_user_id,action,'Moderator action',auth.user_id(),now())
+    on conflict(user_id) do update set status=excluded.status,moderated_by=excluded.moderated_by,updated_at=now();
+    if action='suspend' then
+      update public.directory_profiles set moderation_status='suspended',is_active=false,reviewed_by=auth.user_id(),reviewed_at=now()
+      where user_id=target_user_id;
+      update public.directory_work_posts set moderation_status='suspended' where owner_user_id=target_user_id;
+    else
+      delete from public.directory_work_posts where owner_user_id=target_user_id;
+      delete from public.directory_profiles where user_id=target_user_id;
+    end if;
+  elsif action='restore' then
+    delete from public.civic_user_moderation where user_id=target_user_id;
+    update public.directory_profiles set moderation_status='pending',is_active=false,is_verified=false,reviewed_by=null,reviewed_at=null
     where user_id=target_user_id;
-    update public.directory_work_posts set moderation_status='suspended' where owner_user_id=target_user_id;
-  elsif action='remove' then
-    delete from public.directory_work_posts where owner_user_id=target_user_id;
-    delete from public.directory_profiles where user_id=target_user_id;
+    update public.directory_work_posts set moderation_status='rejected' where owner_user_id=target_user_id;
   else
     raise exception 'Invalid user action' using errcode='22023';
   end if;
@@ -177,3 +213,5 @@ comment on function public.civic_admin_moderate_user(text,text) is
   'Moderator action on Civic directory data only; the Neon Auth identity is retained.';
 comment on function public.civic_admin_moderate_work_post(uuid,text) is
   'Moderator can cancel a job post from public search or permanently delete its Civic record.';
+
+comment on table public.civic_user_moderation is 'Blocks suspended or removed identities from creating new Civic profiles or job posts; Neon Auth login remains intact.';
