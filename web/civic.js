@@ -920,6 +920,10 @@
     const tokenResult=await client.auth.token();
     return (tokenResult && tokenResult.data && tokenResult.data.token) || (tokenResult && tokenResult.token) || '';
   }
+  window.AsmaCivicAuth = {
+    getBearer: civicBearer,
+    getEmail: () => user && user.email ? String(user.email) : ''
+  };
   async function refreshBillingStatus(){
     const card=document.getElementById('civic-billing-card');
     const statusEl=document.getElementById('civic-billing-status');
