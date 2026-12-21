@@ -169,6 +169,30 @@ class AsmaAlarmsPlugin : Plugin(), SensorEventListener {
     }
 
     @PluginMethod
+    fun deletePremiumAdhan(call: PluginCall) {
+        val id = call.getInt("id") ?: run { call.reject("Missing Adhan id"); return }
+        if (id !in 1..8) { call.reject("Invalid Adhan id"); return }
+        try {
+            val folder = File(context.filesDir, "adhan")
+            val target = File(folder, "premium-adhan-$id.audio")
+            val temp = File(folder, "premium-adhan-$id.audio.tmp")
+            if (target.exists() && !target.delete()) throw IllegalStateException("Could not remove saved Adhan")
+            if (temp.exists()) temp.delete()
+            val prefs = AsmaStore.prefs(context)
+            val editor = prefs.edit()
+            listOf("fajr", "dhuhr", "asr", "maghrib", "isha").forEach { prayer ->
+                if (prefs.getString("adhan_prayer_$prayer", null) == "premium:$id") {
+                    editor.putString("adhan_prayer_$prayer", "bundled:1")
+                }
+            }
+            editor.apply()
+            call.resolve(JSObject().put("ok", true).put("id", id))
+        } catch (error: Exception) {
+            call.reject(error.message ?: "Could not remove premium Adhan")
+        }
+    }
+
+    @PluginMethod
     fun setPrayerAdhan(call: PluginCall) {
         val prayer = (call.getString("prayer") ?: "").lowercase()
         val selection = call.getString("selection") ?: ""
