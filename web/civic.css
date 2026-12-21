@@ -328,7 +328,7 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
 .civic-form-section .civic-location-summary{margin-top:3px}
 .civic-form-section .civic-photo-upload{margin:0}
 .civic-settings-page .civic-wrap{max-width:860px}
-.civic-settings-page .civic-register{display:block!important;order:1}
+.civic-settings-page .civic-register{order:1}
 .civic-settings-page .civic-notification-settings{order:2}
 .civic-settings-page .civic-admin{order:3}
 .civic-settings-page .civic-wrap{display:flex;flex-direction:column;gap:14px}
