@@ -33,4 +33,19 @@ Civic delegates passwords, credential storage, OAuth state/PKCE, session issuanc
 - Confirm moderator allowlist entries and verify that every moderator action is audited.
 
 Do not treat this checklist as a penetration test or a production security certification.
-\n## Premium Adhan access controls\n\n- The master recordings remain in the private `asma-premium-adhan` Neon Object Storage bucket.\n- Full downloads require a valid Neon Auth bearer token, a verified email matching the submitted email, an existing Civic profile and an eligible Civic subscription state (`active`, unexpired `trialing`, or `past_due` within the three-day grace period).\n- Ineligible, unknown and mismatched emails all return the same `email rejected` response.\n- Free previews are byte-limited and the player stops after 40 seconds. Full recordings are streamed through the server; permanent storage URLs are not returned to the client.\n- The Vercel runtime uses branch-scoped, read-only Neon Storage credentials. They must remain server-only.\n- Android copies are stored under the app-private files directory; Windows and web copies are stored in IndexedDB.\n\n## Civic profile and device-report privacy\n\n- New or resubmitted profiles require a phone number and set it public by policy. Existing profiles retain their previous phone visibility until the owner resubmits.\n- Gender, display name, profile image, public social links and approximate service area are public after profile approval. Email, exact GPS coordinates and private address remain private.\n- Bug reports are stored in the admin report queue, not GitHub Issues. Device diagnostics are allowlisted and bounded; never collect tokens, passwords or exact location.\n- Admin removal from Civic does not delete the underlying Neon Auth identity. Full identity deletion must use Neon Auth's supported administrative deletion flow.\n
+
+## Premium Adhan access controls
+
+- The master recordings remain in the private `asma-premium-adhan` Neon Object Storage bucket.
+- Full downloads require a valid Neon Auth bearer token, a verified email matching the submitted email, an existing Civic profile and an eligible Civic subscription state (`active`, unexpired `trialing`, or `past_due` within the three-day grace period).
+- Ineligible, unknown and mismatched emails all return the same `email rejected` response.
+- Free previews are byte-limited and the player stops after 40 seconds. Full recordings are streamed through the server; permanent storage URLs are not returned to the client.
+- The Vercel runtime uses branch-scoped, read-only Neon Storage credentials. They must remain server-only.
+- Android copies are stored under the app-private files directory; Windows and web copies are stored in IndexedDB.
+
+## Civic profile and device-report privacy
+
+- New or resubmitted profiles require a phone number and set it public by policy. Existing profiles retain their previous phone visibility until the owner resubmits.
+- Gender, display name, profile image, public social links and approximate service area are public after profile approval. Email, exact GPS coordinates and private address remain private.
+- Bug reports are stored in the admin report queue, not GitHub Issues. Device diagnostics are allowlisted and bounded; never collect tokens, passwords or exact location.
+- Admin removal from Civic does not delete the underlying Neon Auth identity. Full identity deletion must use Neon Auth's supported administrative deletion flow.
