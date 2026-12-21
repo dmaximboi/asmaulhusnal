@@ -26,7 +26,7 @@ begin
 end;
 $;
 drop trigger if exists civic_block_moderated_profile on public.directory_profiles;
-create trigger civic_block_moderated_profile before insert or update of user_id
+create trigger civic_block_moderated_profile before insert or update
 on public.directory_profiles for each row execute function public.civic_block_moderated_profile();
 revoke all on function public.civic_block_moderated_profile() from public,anonymous,authenticated;
 
