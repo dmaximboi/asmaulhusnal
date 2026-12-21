@@ -1760,6 +1760,7 @@ async function saveNativeCustomAdhan(file){
 window.AsmaInstallDownloadedAdhan = async function(blob, name){
   if(!(blob instanceof Blob))throw new Error('The downloaded Adhan file is not valid.');
   const file=blob instanceof File?blob:new File([blob],String(name||'premium-adhan.m4a'),{type:blob.type||'audio/mp4'});
+  if(file.type&&!/^audio\\//i.test(file.type))throw new Error('The downloaded file is not an audio recording.');
   if(file.size<1||file.size>20*1024*1024)throw new Error('Adhan recordings must be smaller than 20 MB.');
   await idbSet('adhan',file);
   const native=capPlugin('AsmaAlarms');
