@@ -7,4 +7,5 @@
     <string name="mark_salah">صلّيت</string>
     <string name="mark_fast">سأصوم</string>
     <string name="alarm_notif_body">حان وقت الصلاة</string>
+    <string name="share_fast">مشاركة التذكير</string>
 </resources>
