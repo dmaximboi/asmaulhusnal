@@ -58,8 +58,13 @@ class FastNoticeService : Service(), TextToSpeech.OnInitListener {
                 /* notice is already posted */
             }
         }
-        tts = TextToSpeech(this, this)
         handler.removeCallbacks(stopLater)
+        if (speakText.isBlank()) {
+            // Fasting reminders are intentionally text-only; do not initialise TTS.
+            handler.postDelayed(stopLater, 4_000L)
+            return START_NOT_STICKY
+        }
+        tts = TextToSpeech(this, this)
         handler.postDelayed(stopLater, 45_000L)
         return START_NOT_STICKY
     }
@@ -127,8 +132,8 @@ class FastNoticeService : Service(), TextToSpeech.OnInitListener {
             .setOngoing(stay)
             .setAutoCancel(!stay)
             .setContentIntent(tap)
-            .addAction(0, getString(R.string.share_fast), shareTap)
             .addAction(0, getString(R.string.mark_fast), fastTap)
+            .addAction(0, getString(R.string.share_fast), shareTap)
             .build()
     }
 
