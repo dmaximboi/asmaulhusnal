@@ -510,3 +510,9 @@ input, textarea, select {
 #sheet .saved-places .r small{color:var(--mut);font-size:11px;overflow-wrap:anywhere}
 #sheet .saved-places .btns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
 #sheet .saved-places button:disabled{opacity:.38;cursor:not-allowed}
+
+#sheet .adhan-choice{align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+#sheet .adhan-choice>span:first-child{min-width:70px;font-size:12px;color:var(--txt)}
+#sheet .adhan-choice .btns{display:flex;align-items:center;gap:7px;min-width:0}
+#sheet .adhan-choice select{min-width:0;max-width:150px;flex:1;background:#24231f;color:#f5f1e9;border:1px solid #69645a;border-radius:10px;padding:9px}
+#sheet .adhan-choice button{min-height:38px;padding:8px 11px;white-space:nowrap}
