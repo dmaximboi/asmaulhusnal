@@ -305,3 +305,8 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
 .civic-device-details summary{cursor:pointer;color:#e8c879;font-size:12px;font-weight:650}
 .civic-device-details dl{display:grid;grid-template-columns:minmax(95px,.7fr) minmax(0,1.3fr);gap:7px 12px;margin:12px 0 0;font-size:11px}
 .civic-device-details dt{color:#a69d90}.civic-device-details dd{margin:0;color:#eee6d9;overflow-wrap:anywhere}
+
+.civic-work-contact .civic-contact-phone{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--civic-line);border-radius:11px;color:#f0e8dc;text-decoration:none;font-size:12px;font-weight:650}
+.civic-work-contact .civic-contact-phone i{color:#d4b15a;font-size:16px}
+.civic-reload i,.civic-settings-button i{font-size:17px}
+.civic-site-nav button i,.civic-site-nav a i{display:inline-block}
