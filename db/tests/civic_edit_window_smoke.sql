@@ -9,7 +9,7 @@ insert into public.directory_work_posts(id,owner_user_id,title,description,city,
 values('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','Original title','Original work description','Ilorin','Tanke','approved',now())
 on conflict(id) do nothing;
 
-select set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',true);
+select set_config('request.jwt.claim.sub','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',false);
 
 select public.civic_update_work_post(
   'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid,'Updated title','Updated work description','Ilorin','GRA',8.49,4.54
