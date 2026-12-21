@@ -1802,7 +1802,7 @@ function usePremiumAdhanForPrayer(id, prayer) {
   if(!SALAH_KEYS.includes(prayer)){toast('Choose a prayer time first.');return;}
   S.adhanByPrayer=S.adhanByPrayer||{};
   S.adhanByPrayer[prayer]='premium:'+Number(id);
-  if(S.sound==='off'||S.sound==='chime')S.sound='bundled';
+  S.sound='bundled';
   save();syncAndroidAlarms();
   toast('Adhan '+id+' is now assigned to '+prayer+'.');
   renderSettings();
