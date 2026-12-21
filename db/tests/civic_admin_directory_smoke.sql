@@ -49,6 +49,13 @@ begin
   if not exists(select 1 from neon_auth."user" where id='00000000-0000-0000-0000-000000000002') then
     raise exception 'Remove from Civic must retain the Neon Auth account';
   end if;
+  if not exists(select 1 from public.civic_user_moderation where user_id='00000000-0000-0000-0000-000000000002' and status='removed') then
+    raise exception 'Remove from Civic must block future Civic registration';
+  end if;
+  perform public.civic_admin_moderate_user('00000000-0000-0000-0000-000000000002','restore');
+  if exists(select 1 from public.civic_user_moderation where user_id='00000000-0000-0000-0000-000000000002') then
+    raise exception 'Restore must remove the Civic moderation block';
+  end if;
 end $$;
 
 select 'Civic admin directory moderation smoke test passed.' as result;
