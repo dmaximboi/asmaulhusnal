@@ -75,7 +75,7 @@ assert.ok(civicScript.includes("credentials:'include'") && civicScript.includes(
 assert.ok(civicScript.includes('const nativePlugins=Object.create(null);') && civicScript.includes('nativePlugins[name]=cap.registerPlugin(name)'), 'Native Capacitor plugins must be registered and cached without mutating the Capacitor Plugins object');
 
 assert.ok(vercelConfig.includes('"/civic"') && vercelConfig.includes('/civic.html'), 'The public web directory must have a clean /civic route');
-assert.ok(civicScript.includes("location.pathname === '/civic'"), 'Civic moderator routing must recognise the clean route');
+assert.ok(civicScript.includes("location.pathname==='/civic'"), 'Civic moderator routing must recognise the clean route');
 assert.ok(civicScript.includes("return SITE + '/civic'"), 'Civic must use the clean web route while retaining file-compatible links in Windows');
 assert.ok(appSource.includes("return 'https://asmaulhusnal.vercel.app/civic'"), 'The app header must use the clean web route without breaking the Windows local Civic page');
 assert.ok(appSource.includes("return 'civic.html'") && appSource.includes("hostname === 'localhost'"), 'The APK origin https://localhost must open bundled civic.html');
