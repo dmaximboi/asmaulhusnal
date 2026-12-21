@@ -1850,7 +1850,11 @@ async function downloadPremiumAdhan(id) {
     const file=new File([blob],'adhan-'+Number(id)+'.'+extension,{type:meta.type||blob.type||'audio/mpeg'});
     await idbSet('premium-adhan-'+Number(id),file);
     const native=capPlugin('AsmaAlarms');
-    if(native&&typeof native.savePremiumAdhan==='function')await saveNativePremiumAdhan(Number(id),file);
+    const isNative=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
+    if(isNative){
+      if(!native||typeof native.savePremiumAdhan!=='function')throw new Error('This APK needs the latest update before premium Adhan can be saved for prayer alerts.');
+      await saveNativePremiumAdhan(Number(id),file);
+    }
     S.premiumAdhanDownloaded=S.premiumAdhanDownloaded||{};
     S.premiumAdhanDownloaded[id]=true;
     save();
