@@ -242,3 +242,20 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
 .civic-admin .admin-table-wrap{overflow:auto}
 .civic-admin .admin-analytics-table{min-width:540px;width:100%;font-size:11px;border-collapse:collapse}
 .civic-admin .admin-analytics-table th,.civic-admin .admin-analytics-table td{padding:9px 7px;border-bottom:1px solid var(--civic-line);text-align:left}
+
+
+/* Official social-brand marks sit on their recognisable app colours. */
+.civic-page .civic-social-icon.civic-brand-whatsapp{background:#25D366!important;border-color:#25D366!important;color:#fff!important}
+.civic-page .civic-social-icon.civic-brand-instagram{background:linear-gradient(135deg,#833AB4 0%,#C13584 48%,#FCAF45 100%)!important;border-color:#C13584!important}
+.civic-page .civic-social-icon.civic-brand-facebook{background:#0866FF!important;border-color:#0866FF!important}
+.civic-page .civic-social-icon.civic-brand-tiktok{background:#111!important;border-color:#333!important}
+.civic-page .civic-social-icon.civic-brand-youtube{background:#FF0033!important;border-color:#FF0033!important}
+.civic-page .civic-social-icon.civic-brand-linkedin{background:#0A66C2!important;border-color:#0A66C2!important}
+.civic-page .civic-social-icon.civic-brand-x{background:#000!important;border-color:#444!important}
+.civic-page .civic-social-icon.civic-brand-whatsapp .civic-brand-icon,
+.civic-page .civic-social-icon.civic-brand-instagram .civic-brand-icon,
+.civic-page .civic-social-icon.civic-brand-facebook .civic-brand-icon,
+.civic-page .civic-social-icon.civic-brand-tiktok .civic-brand-icon,
+.civic-page .civic-social-icon.civic-brand-youtube .civic-brand-icon,
+.civic-page .civic-social-icon.civic-brand-linkedin .civic-brand-icon,
+.civic-page .civic-social-icon.civic-brand-x .civic-brand-icon{filter:none}
