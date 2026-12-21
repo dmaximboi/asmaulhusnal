@@ -65,10 +65,16 @@ class AdhanPlayerService : Service() {
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build()
             )
-            val res = rawFor(key)
-            val fd = resources.openRawResourceFd(res)
-            mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
-            fd.close()
+            val customPath = AsmaStore.prefs(this).getString("adhan_custom_path", null)
+            val customFile = customPath?.let { File(it) }
+            if (customFile != null && customFile.isFile && customFile.canRead() &&
+                customFile.canonicalPath.startsWith(filesDir.canonicalPath + File.separator)) {
+                mp.setDataSource(customFile.absolutePath)
+            } else {
+                val fd = resources.openRawResourceFd(rawFor(key))
+                mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
+                fd.close()
+            }
             mp.isLooping = false
             mp.setOnCompletionListener {
                 IslandOverlayService.notifyAdhan(this, false)
