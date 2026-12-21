@@ -518,6 +518,10 @@
   }
   async function boot() {
     if (booting) return; booting=true;
+    // Approved job posts are public directory content. Load them before any
+    // authentication/configuration checks so a guest can browse and decide
+    // whether to sign in only when applying or posting.
+    void loadWorkPosts();
     try {
       const cfg=await getConfig();
       if (!cfg.authUrl) { status(t('noAuth'),true); return; }
@@ -545,7 +549,6 @@
       let savedNearby=null;try{savedNearby=JSON.parse(localStorage.getItem('civic.nearby.location')||'null');}catch(_){}
       if(savedNearby&&Number.isFinite(Number(savedNearby.lat))&&Number.isFinite(Number(savedNearby.lon))){searchLat=Number(savedNearby.lat);searchLon=Number(savedNearby.lon);const label=$('#civic-nearby-location-status');if(label)label.textContent='Using saved location: '+String(savedNearby.name||'Selected location');}
       await search();
-      await loadWorkPosts();
       if (location.pathname.endsWith('/civic-profile.html') && user) jumpCivic('profile');
       if(new URLSearchParams(location.search).get('billing')==='success')status('Checking your Bachs subscription confirmation. Listing access begins only after the verified webhook arrives.');
       const accessState=new URLSearchParams(location.search).get('access');
