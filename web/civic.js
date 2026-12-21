@@ -75,7 +75,7 @@
       all:'All services', trust:'Profiles are user-submitted and reviewed before publication; Civic does not verify a person’s religion, identity or background, and cannot guarantee service quality.', adminAccess:'Moderator sign-in', adminTitle:'Moderation queue', adminNone:'No profiles are waiting for review.', adminApprove:'Approve', adminReject:'Reject', adminVerified:'Mark verified only after manual checks', adminNote:'Private moderator note', adminLoading:'Loading review queue…', adminSuccess:'The listing has been reviewed.', adminError:'Could not review this listing.', nativeAuth:'Google sign-in is opening in your secure browser.', profilePending:'Your profile is awaiting review.', profileApproved:'Your profile is approved.', profileRejected:'Your profile was not approved. Please update your details and resubmit.', profileSuspended:'Your profile is currently suspended.', servicesPending:'Your profile is approved; newly submitted services are awaiting review.', resubmittedPending:'Your updated submission is awaiting moderator review.', profileVerified:'Your profile is approved and moderator-verified.',
       guest:'Guest', welcome:'Welcome', welcomeHint:'See people nearby and across your region: the work they offer, what they do, and how to reach them.', signInGoogle:'Sign in with Google', chipNearby:'Nearby', chipSearch:'Search', chipOffer:'Offer work', chipProfile:'Profile',
       dirTitle:'People and the work they offer',
-      feedNearby:'Work nearby', feedOffered:'Job posts',
+      feedNearby:'Work nearby', feedOffered:'Offered work',
       workLead:'Posts from people who need help. Apply by submitting your Civic profile.',
       workTitle:'What do you need help with?', workDesc:'Describe the work', workPost:'Post this work',
       workEmpty:'No offered work in this area yet.', workSaved:'Your work post is live.',
@@ -251,7 +251,7 @@
     const p=account && account.querySelector('.civic-person');
     const out=document.getElementById('civic-signout');
     const settings=document.getElementById('civic-settings-button');
-    if(settings)settings.hidden=!user;
+    if(settings)settings.hidden=false;
     if (account) {
       account.hidden=!!user;
       account.classList.toggle('on', !!user);
@@ -858,7 +858,7 @@
       const socialAccounts=socialByProfile[item.profile_id]||[];
       const externalTarget=androidShell()?'':' target="_blank"';
       const iconSvg=name=>{const paths={instagram:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',facebook:'<path d="M15 21v-8h3l.5-4H15V7c0-1.2.4-2 2-2h2V1.5C18.3 1.4 17.2 1.3 16 1.3c-3.2 0-5 1.9-5 5.3V9H8v4h3v8Z"/>',tiktok:'<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5c.5 0 1 .1 1.5.3"/><path d="M14 3c.5 3 2.5 5 5 5.5"/>',x:'<path d="m4 4 16 16M20 4 4 20"/>',youtube:'<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/>',linkedin:'<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6ZM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/>',external:'<path d="M15 3h6v6M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'};return '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(paths[name]||paths.external)+'</svg>';};
-      const socialIcons=socialAccounts.map(link=>{const key=String(link.platform||'').toLowerCase();const icon=key==='instagram'?'instagram':key==='facebook'?'facebook':key==='tiktok'?'tiktok':key==='youtube'?'youtube':key==='linkedin'?'linkedin':key==='x'?'x':'external';const href=safeLink(link.profile_url);return href?'<a class="btn civic-social-icon" data-civic-track="social" data-profile="'+esc(item.profile_id)+'" aria-label="'+esc(link.platform)+'" title="'+esc(link.platform)+'" href="'+esc(href)+'"'+externalTarget+' rel="noopener noreferrer">'+iconSvg(icon)+'</a>':'';}).join('');
+      const socialIcons=socialAccounts.map(link=>{const key=String(link.platform||'').toLowerCase();const brand={instagram:['instagram','E4405F'],facebook:['facebook','0866FF'],tiktok:['tiktok','FFFFFF'],youtube:['youtube','FF0033'],linkedin:['linkedin','0A66C2'],x:['x','FFFFFF']}[key];const href=safeLink(link.profile_url);return href&&brand?'<a class="btn civic-social-icon" data-civic-track="social" data-profile="'+esc(item.profile_id)+'" aria-label="'+esc(link.platform)+'" title="'+esc(link.platform)+'" href="'+esc(href)+'"'+externalTarget+' rel="noopener noreferrer"><img class="civic-brand-icon" src="https://cdn.simpleicons.org/'+brand[0]+'/'+brand[1]+'" alt=""></a>':'';}).join('');
       const phone=String(item.contact_phone||'').replace(/[^+0-9]/g,'');
       const whatsapp=String(item.whatsapp_phone||'').replace(/[^0-9]/g,'');
       const avatar=safeLink(item.avatar_url);
@@ -870,10 +870,10 @@
           (service.service_description?'<p>'+esc(service.service_description)+'</p>':'')+'</div>';
       }).join('');
       return '<article class="civic-result">'+(avatar?'<img class="civic-avatar" src="'+esc(avatar)+'" alt="">':'<div class="civic-avatar civic-avatar-empty">C</div>')+
-        '<div class="civic-result-main"><div class="civic-result-person">'+esc(item.display_name)+(item.is_verified?' <span class="civic-trust civic-trust--gold" role="img" aria-label="Gold verified badge" title="Gold verified">✓</span>':' <span class="civic-trust civic-trust--blue" role="img" aria-label="Approved listing" title="Approved">✓</span>')+'</div>'+
+        '<div class="civic-result-main"><div class="civic-result-topline"><div class="civic-result-person">'+esc(item.display_name)+(item.is_admin===true?' <span class="civic-trust civic-trust--gold" role="img" aria-label="Administrator badge" title="Administrator">✓</span>':' <span class="civic-trust civic-trust--blue" role="img" aria-label="Approved listing" title="Approved">✓</span>')+'</div>'+(item.profile_id?'<div class="civic-card-menu"><button class="civic-card-menu-trigger" type="button" data-civic="card-menu" aria-label="More listing options" aria-expanded="false"><span></span><span></span><span></span></button><div class="civic-card-menu-panel" hidden><button type="button" data-civic="rate" data-profile="'+esc(item.profile_id)+'">Rate and review</button><button type="button" class="civic-card-report" data-civic="report" data-profile="'+esc(item.profile_id)+'">REPORT LISTING</button></div></div>':'')+'</div>'+
         '<div class="civic-result-meta">'+esc(item.neighbourhood||item.service_area||item.city||'')+(item.distance_band?' · '+esc(item.distance_band):'')+'</div>'+
         '<div class="civic-service-list">'+services+'</div>'+
-        '<div class="civic-actions">'+(phone?'<a class="btn civic-social-icon" data-civic-track="contact" data-profile="'+esc(item.profile_id)+'" aria-label="Call" title="Call" href="tel:'+esc(phone)+'"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.2-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.8 2.1Z"/></svg></a>':'')+(whatsapp?'<a class="btn civic-social-icon" data-civic-track="whatsapp" data-profile="'+esc(item.profile_id)+'" aria-label="WhatsApp" title="WhatsApp" href="https://wa.me/'+esc(whatsapp)+'"'+externalTarget+' rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 11.7a8.3 8.3 0 0 1-12.2 7.4L3 20.5l1.5-5.1a8.3 8.3 0 1 1 15.9-3.7Z"/><path d="M8.5 8.1c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.8 1.9c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4-.1.6.6 1 1.5 1.8 2.5 2.3.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.7-.1l1.8.9c.3.1.4.3.4.5 0 .4-.2 1.1-.7 1.5-.5.5-1.2.7-2 .6-1.1-.2-2.5-.8-4-2.1-1.2-1.1-2.1-2.4-2.4-3.5-.3-1 .1-2.1.6-2.9Z"/></svg></a>':'')+(socialIcons|| (social?'<a class="btn civic-social-icon" data-civic-track="social" data-profile="'+esc(item.profile_id)+'" aria-label="Social profile" title="Social profile" href="'+esc(social)+'"'+externalTarget+' rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>':''))+(item.profile_id?'<button class="btn" type="button" data-civic="rate" data-profile="'+esc(item.profile_id)+'">★ Rate</button><button class="btn" type="button" data-civic="report" data-profile="'+esc(item.profile_id)+'">'+esc(t('report'))+'</button>':'')+'</div></div></article>';
+        '<div class="civic-actions">'+(phone?'<a class="btn civic-social-icon" data-civic-track="contact" data-profile="'+esc(item.profile_id)+'" aria-label="Call" title="Call" href="tel:'+esc(phone)+'"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.2-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.8 2.1Z"/></svg></a>':'')+(whatsapp?'<a class="btn civic-social-icon" data-civic-track="whatsapp" data-profile="'+esc(item.profile_id)+'" aria-label="WhatsApp" title="WhatsApp" href="https://wa.me/'+esc(whatsapp)+'"'+externalTarget+' rel="noopener noreferrer"><img class="civic-brand-icon" src="https://cdn.simpleicons.org/whatsapp/25D366" alt=""></a>':'')+(socialIcons|| (social?'<a class="btn civic-social-icon" data-civic-track="social" data-profile="'+esc(item.profile_id)+'" aria-label="Social profile" title="Social profile" href="'+esc(social)+'"'+externalTarget+' rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>':''))+'</div></div></article>';
     }).join('');
   }
   async function uploadPhoto(file) {
@@ -1005,9 +1005,12 @@
     const mode=meta&&meta.mode||workFeedMode;
     if (!posts || !posts.length) {
       const message=meta&&meta.needsLocation?t('workNoLocation'):(mode==='nearby'?t('workNoNearby'):t('workNoOutside'));
-      const action=mode==='nearby'?'work-outside':'work-nearby';
-      const label=mode==='nearby'?t('workBrowseOutside'):t('workBackNearby');
-      out.innerHTML='<p class="note">'+esc(message)+'</p><div class="civic-actions"><button class="btn pri" type="button" data-civic="'+action+'">'+esc(label)+'</button></div>';
+      const showOutside=mode==='nearby'&&!(meta&&meta.needsLocation);
+      const showBack=mode==='outside';
+      const action=showOutside?'work-outside':'work-nearby';
+      const label=showOutside?t('workBrowseOutside'):t('workBackNearby');
+      out.innerHTML='<p class="note">'+esc(message)+'</p>'+
+        ((showOutside||showBack)?'<div class="civic-actions"><button class="btn pri" type="button" data-civic="'+action+'">'+esc(label)+'</button></div>':'');
       return;
     }
     out.innerHTML=posts.map(item=>{
@@ -1537,8 +1540,17 @@
         const verified=!!(card && card.querySelector('[data-civic-verified]') && card.querySelector('[data-civic-verified]').checked);
         reviewProfile(button.dataset.profile,button.dataset.decision,verified,note);
       }
-      if(action==='report') reportListing(button.dataset.profile);
-      if(action==='rate') rateListing(button.dataset.profile);
+      if(action==='card-menu'){
+        const menu=button.closest('.civic-card-menu'),panel=menu&&menu.querySelector('.civic-card-menu-panel');
+        if(panel){panel.hidden=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden));}
+      }
+      if(action==='report'||action==='rate'){
+        const menu=button.closest('.civic-card-menu'),panel=menu&&menu.querySelector('.civic-card-menu-panel');
+        if(panel)panel.hidden=true;
+        const trigger=menu&&menu.querySelector('.civic-card-menu-trigger');if(trigger)trigger.setAttribute('aria-expanded','false');
+        if(action==='report')reportListing(button.dataset.profile);
+        if(action==='rate')rateListing(button.dataset.profile);
+      }
       if(action==='push-enable') enablePushNotifications();
       if(action==='push-save') savePushPreferences();
       if(action==='push-disable') disablePushNotifications();
