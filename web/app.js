@@ -1783,6 +1783,7 @@ function syncAndroidAlarms() {
   const today = timesFor(now);
   const tom = timesFor(addDays(now, 1));
   const items = [];
+  if(typeof pl.setCustomAdhanEnabled==='function')pl.setCustomAdhanEnabled({enabled:S.sound==='file'}).catch(()=>{});
   if (S.sound !== 'off') {
     SALAH_KEYS.forEach(k => {
       if (!prayerSlotOn(k)) return;
