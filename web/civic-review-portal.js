@@ -38,6 +38,7 @@
     await loadReports();
     await loadAppReports();
     await loadAnalytics();
+    await loadDirectoryAdmin();
   }
   function safeHttps(value){
     try{const u=new URL(value);return u.protocol==='https:'?u.href:'';}catch(_){return '';}
@@ -144,6 +145,61 @@
       else{const data=result.work.data||[];workTable.innerHTML=data.length?'<div class="admin-table-wrap"><table class="admin-analytics-table"><thead><tr><th>Work post</th><th>City</th><th>Owner email</th><th>Views</th><th>Applications</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.city)+'</td><td>'+esc(x.owner_email||'Email unavailable')+'</td><td>'+esc(x.views)+'</td><td>'+esc(x.applications)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="note">No work posts have been published.</p>';}
     }
   }
+  async function loadDirectoryAdmin(){
+    if(!client||!isAdmin)return;
+    const users=$('admin-directory-users'),jobs=$('admin-directory-jobs'),reports=$('admin-work-reports');
+    if(users)users.innerHTML='<p class="note">Loading users…</p>';
+    if(jobs)jobs.innerHTML='<p class="note">Loading jobs…</p>';
+    if(reports)reports.innerHTML='<p class="note">Loading job reports…</p>';
+    const [userResult,jobResult,reportResult]=await Promise.all([
+      client.rpc('civic_admin_directory_users'),
+      client.rpc('civic_admin_directory_work_posts'),
+      client.rpc('civic_admin_work_reports')
+    ]);
+    if(users){if(userResult.error)users.textContent='Could not load user accounts: '+String(userResult.error.message||'Database error');else renderDirectoryUsers(userResult.data||[]);}
+    if(jobs){if(jobResult.error)jobs.textContent='Could not load job posts: '+String(jobResult.error.message||'Database error');else renderDirectoryJobs(jobResult.data||[]);}
+    if(reports){if(reportResult.error)reports.textContent='Could not load job reports: '+String(reportResult.error.message||'Database error');else renderWorkReports(reportResult.data||[]);}
+  }
+  function renderDirectoryUsers(items){
+    const out=$('admin-directory-users');if(!out)return;
+    if(!items.length){out.innerHTML='<p class="note">No user accounts found.</p>';return;}
+    out.innerHTML='<div class="admin-table-wrap"><table class="admin-analytics-table"><thead><tr><th>User</th><th>Email</th><th>Profile</th><th>Services</th><th>Jobs</th><th>Reports</th><th>Last activity</th><th>Moderation</th></tr></thead><tbody>'+items.map(x=>{
+      const last=x.last_activity?new Date(x.last_activity).toLocaleString():'—';
+      return '<tr><td>'+esc(x.display_name||'Member')+'</td><td>'+esc(x.email||'Email unavailable')+'</td><td>'+esc(x.profile_status||'No Civic profile')+'</td><td>'+esc(x.service_listings||0)+'</td><td>'+esc(x.work_posts||0)+'</td><td>'+esc(x.member_reports||0)+'</td><td>'+esc(last)+'</td><td><div class="admin-actions"><button class="btn" type="button" data-action="user-moderate" data-user="'+esc(x.user_id)+'" data-decision="suspend">Suspend Civic</button><button class="btn" type="button" data-action="user-moderate" data-user="'+esc(x.user_id)+'" data-decision="remove">Remove from Civic</button></div></td></tr>';
+    }).join('')+'</tbody></table></div>';
+  }
+  function renderDirectoryJobs(items){
+    const out=$('admin-directory-jobs');if(!out)return;
+    if(!items.length){out.innerHTML='<p class="note">No job posts have been published.</p>';return;}
+    out.innerHTML=items.map(x=>'<article class="admin-queue-item"><h4>'+esc(x.title)+'</h4><p>'+esc(x.city||'')+(x.neighbourhood?' · '+esc(x.neighbourhood):'')+' · '+esc(x.moderation_status)+'</p><p>'+esc(x.description||'')+'</p><p class="note">Owner: '+esc(x.owner_email||x.owner_user_id)+' · Views: '+esc(x.views||0)+' · Applications: '+esc(x.applications||0)+' · Open reports: '+esc(x.open_reports||0)+'</p><div class="admin-actions"><button class="btn" type="button" data-action="job-moderate" data-work="'+esc(x.work_id)+'" data-decision="cancel">Cancel job</button><button class="btn" type="button" data-action="job-moderate" data-work="'+esc(x.work_id)+'" data-decision="delete">Delete job</button></div></article>').join('');
+  }
+  function renderWorkReports(items){
+    const out=$('admin-work-reports');if(!out)return;
+    if(!items.length){out.innerHTML='<p class="note">No open reports on job posts.</p>';return;}
+    out.innerHTML=items.map(x=>'<article class="admin-queue-item"><h4>'+esc(x.title)+'</h4><p>'+esc(x.reason)+'</p><p>'+esc(x.details||'')+'</p><p class="note">Owner: '+esc(x.owner_email||x.owner_user_id)+' · Reported: '+esc(x.created_at?new Date(x.created_at).toLocaleString():'—')+'</p><div class="admin-actions"><button class="btn pri" type="button" data-action="work-report-review" data-report="'+esc(x.report_id)+'" data-decision="actioned">Action report · Suspend job</button><button class="btn" type="button" data-action="work-report-review" data-report="'+esc(x.report_id)+'" data-decision="dismissed">Dismiss report</button><button class="btn" type="button" data-action="job-moderate" data-work="'+esc(x.work_id)+'" data-decision="delete">Delete job</button></div></article>').join('');
+  }
+  async function moderateUser(button){
+    if(!isAdmin||!client)return;
+    const remove=button.dataset.decision==='remove';
+    if(!window.confirm(remove?'Remove this user's Civic profile, services and job posts? Their Neon sign-in account will remain.':'Suspend this user's Civic profile and all their job posts?'))return;
+    button.disabled=true;
+    try{const result=await client.rpc('civic_admin_moderate_user',{target_user_id:button.dataset.user,action:button.dataset.decision});if(result.error)throw result.error;status(remove?'User removed from Civic.':'User suspended in Civic.');await loadDirectoryAdmin();await loadAnalytics();}
+    catch(error){button.disabled=false;try{console.error(error);}catch(_){}status('Could not moderate this user: '+String(error.message||''),true);}
+  }
+  async function moderateJob(button){
+    if(!isAdmin||!client)return;
+    const remove=button.dataset.decision==='delete';
+    if(!window.confirm(remove?'Permanently delete this job post and its applications?':'Cancel this job post and remove it from public results?'))return;
+    button.disabled=true;
+    try{const result=await client.rpc('civic_admin_moderate_work_post',{target_work_id:button.dataset.work,action:button.dataset.decision});if(result.error)throw result.error;status(remove?'Job post deleted.':'Job post cancelled.');await loadDirectoryAdmin();await loadAnalytics();}
+    catch(error){button.disabled=false;try{console.error(error);}catch(_){}status('Could not moderate this job: '+String(error.message||''),true);}
+  }
+  async function reviewWorkReport(button){
+    if(!isAdmin||!client)return;
+    button.disabled=true;
+    try{const result=await client.rpc('civic_admin_review_work_report',{target_report_id:button.dataset.report,decision:button.dataset.decision});if(result.error)throw result.error;status('Job report updated.');await loadDirectoryAdmin();}
+    catch(error){button.disabled=false;try{console.error(error);}catch(_){}status('Could not update this job report.',true);}
+  }
   async function deleteReported(button){
     if(!client||!isAdmin||!window.confirm('Permanently delete this reported listing and its associated data?'))return;
     button.disabled=true;
@@ -151,7 +207,7 @@
     catch(error){button.disabled=false;try{console.error(error);}catch(_){}status('Could not delete this listing.',true);}
   }
   function showAdminTab(name){
-    const panes={queue:'admin-pane-queue',reports:'admin-pane-reports',bugs:'admin-pane-bugs',analytics:'admin-pane-analytics'};
+    const panes={queue:'admin-pane-queue',reports:'admin-pane-reports',bugs:'admin-pane-bugs',analytics:'admin-pane-analytics',directory:'admin-pane-directory'};
     Object.keys(panes).forEach(key=>{
       const pane=$(panes[key]);
       if(pane) pane.hidden=key!==name;
@@ -186,12 +242,15 @@
   document.addEventListener('click',event=>{
     const button=event.target.closest('[data-action]');if(!button)return;
     if(button.dataset.action==='tab'){showAdminTab(button.dataset.tab||'queue');}
-    if(button.dataset.action==='refresh'){loadQueue();loadReports();loadAppReports();loadAnalytics();}
+    if(button.dataset.action==='refresh'){loadQueue();loadReports();loadAppReports();loadAnalytics();loadDirectoryAdmin();}
     if(button.dataset.action==='signout'&&client){client.auth.signOut().finally(()=>location.replace(civicHome()));}
     if(button.dataset.action==='review')review(button);
     if(button.dataset.action==='delete-reported')deleteReported(button);
     if(button.dataset.action==='report-review')reviewReport(button);
     if(button.dataset.action==='app-report-review')reviewAppReport(button);
+    if(button.dataset.action==='user-moderate')moderateUser(button);
+    if(button.dataset.action==='job-moderate')moderateJob(button);
+    if(button.dataset.action==='work-report-review')reviewWorkReport(button);
   });
   window.addEventListener('error',event=>{status('This workspace could not be opened. Please try again shortly.',true);try{console.error(event.error||event.message);}catch(_){}});
   window.addEventListener('unhandledrejection',event=>{status('This workspace could not be opened. Please try again shortly.',true);try{console.error(event.reason);}catch(_){}});
