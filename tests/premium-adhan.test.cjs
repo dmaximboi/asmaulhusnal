@@ -11,6 +11,7 @@ assert.ok(app.includes('saveNativePremiumAdhan(Number(id), file)'), 'Android pre
 assert.ok(app.includes('S.adhanByPrayer[prayer]=String(el.value'), 'users must be able to assign different recordings to each prayer');
 assert.ok(app.includes('selectedAdhanChoice(prayer)'), 'prayer selection must be persisted and synchronised');
 assert.ok(app.includes('data-act="premiumAdhanDownload"'), 'the settings page must expose download-to-app controls');
+assert.ok(app.includes('Use for prayer alerts') && app.includes('usePremiumAdhanForPrayer'), 'downloaded recordings must be assignable directly to a selected prayer time');
 assert.ok(api.includes('asma-premium-adhan') && api.includes('X-Amz-Signature') && api.includes('hasDownloadEntitlement'), 'private Neon audio must be streamed only after a signed-in Civic subscription check');\nassert.ok(api.includes('email rejected') && api.includes('PREVIEW_BYTES') && api.includes('X-Preview-Duration'), 'unknown and ineligible accounts must receive the same rejection and previews must be byte-limited');\nassert.ok(app.includes('AsmaCivicAuth') && app.includes('preview=1') && app.includes('Preview 40s'), 'the app must use Civic authentication for downloads and offer free previews');
 assert.ok(plugin.includes('fun saveCustomAdhan(call: PluginCall)'), 'the existing My Adhan native storage must remain');
 assert.ok(plugin.includes('fun savePremiumAdhan(call: PluginCall)') && plugin.includes('premium-adhan-$id.audio'), 'Android must store eight premium recordings in app-private storage');
