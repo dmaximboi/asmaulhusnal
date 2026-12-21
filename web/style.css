@@ -521,3 +521,16 @@ input, textarea, select {
 
 #sheet .location-timezone-warning{padding:10px 12px;border:1px solid rgba(212,177,90,.25);border-left:3px solid #d4b15a;border-radius:10px;background:rgba(212,177,90,.06);color:#e4d9c5;line-height:1.5}
 #sheet .location-timezone-warning button{margin-left:6px}
+
+/* Premium Adhan library: compact, offline-first selection controls. */
+.adhan-prayer-grid{display:grid;gap:7px;margin:10px 0}
+.adhan-prayer-grid .adhan-choice{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.adhan-prayer-grid .adhan-choice>span:first-child{font-size:13px;font-weight:600}
+.adhan-prayer-grid .btns{display:flex;align-items:center;gap:6px}
+.adhan-prayer-grid select{max-width:145px;min-width:118px;padding:8px 9px;border:1px solid var(--line);border-radius:9px;background:var(--card2);font-size:11px}
+.premium-adhan-library{margin-top:12px}
+.premium-adhan-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.premium-adhan-row>span{display:grid;gap:3px;min-width:0}
+.premium-adhan-row strong{font-size:13px}
+.premium-adhan-row small{font-size:10px;color:var(--mut)}
+.premium-adhan-row button{flex:none}
