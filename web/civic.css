@@ -231,3 +231,14 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
 .civic-page .civic-card-menu{order:-1;margin:-5px 7px 0 -5px}
 .civic-page .civic-card-menu-trigger svg{width:19px;height:19px;display:block}
 .civic-page .civic-card-menu-panel{left:0;right:auto}
+
+.civic-admin-tabs{display:flex;gap:18px;overflow:auto;border-bottom:1px solid var(--civic-line);margin:12px 0 18px}
+.civic-admin-tabs button{flex:none;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--civic-muted);padding:12px 3px;font:600 12px var(--sans)}
+.civic-admin-tabs button.on{color:var(--civic-text);border-color:var(--civic-gold)}
+.civic-admin [hidden]{display:none!important}
+.civic-admin .admin-analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.civic-admin .admin-metric{padding:12px;border:1px solid var(--civic-line);border-radius:10px}
+.civic-admin .admin-metric strong{font-size:20px}
+.civic-admin .admin-table-wrap{overflow:auto}
+.civic-admin .admin-analytics-table{min-width:540px;width:100%;font-size:11px;border-collapse:collapse}
+.civic-admin .admin-analytics-table th,.civic-admin .admin-analytics-table td{padding:9px 7px;border-bottom:1px solid var(--civic-line);text-align:left}
