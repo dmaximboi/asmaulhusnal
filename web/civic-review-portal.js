@@ -181,7 +181,7 @@
   async function moderateUser(button){
     if(!isAdmin||!client)return;
     const remove=button.dataset.decision==='remove';
-    if(!window.confirm(remove?'Remove this user's Civic profile, services and job posts? Their Neon sign-in account will remain.':'Suspend this user's Civic profile and all their job posts?'))return;
+    if(!window.confirm(remove?"Remove this user's Civic profile, services and job posts? Their Neon sign-in account will remain.":"Suspend this user's Civic profile and all their job posts?"))return;
     button.disabled=true;
     try{const result=await client.rpc('civic_admin_moderate_user',{target_user_id:button.dataset.user,action:button.dataset.decision});if(result.error)throw result.error;status(remove?'User removed from Civic.':'User suspended in Civic.');await loadDirectoryAdmin();await loadAnalytics();}
     catch(error){button.disabled=false;try{console.error(error);}catch(_){}status('Could not moderate this user: '+String(error.message||''),true);}
