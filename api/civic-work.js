@@ -108,11 +108,12 @@ async function handler(event) {
       const rows = await sql`
         select w.id, w.title, w.description, w.city, w.neighbourhood,
           w.map_latitude, w.map_longitude, w.created_at, w.updated_at, w.owner_user_id,
-          p.id as profile_id, p.display_name, p.avatar_url,
+          p.id as profile_id, p.display_name, p.avatar_url, p.gender,
           case when p.contact_visibility='public' then p.contact_phone else null end as contact_phone,
           case when p.contact_visibility='public' then p.whatsapp_phone else null end as whatsapp_phone,
           coalesce((select json_agg(json_build_object('platform',s.platform,'profile_url',s.profile_url) order by s.created_at)
-            from public.civic_profile_social_links s where s.profile_id=p.id),'[]'::json) as social_links,
+            from public.civic_profile_social_links s where s.profile_id=p.id),
+            case when p.social_url is not null then json_build_array(json_build_object('platform',coalesce(p.social_platform,'website'),'profile_url',p.social_url)) else '[]'::json end) as social_links,
           (select json_build_object('title',s.title,'description',s.description)
             from public.directory_services s
             where s.profile_id=p.id and s.is_active=true and s.moderation_status='approved'
