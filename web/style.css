@@ -495,3 +495,11 @@ input, textarea, select {
 #sheet #bugBody::placeholder { color:#aaa398; opacity:1; }
 #sheet #bugBody:focus { outline:2px solid rgba(212,177,90,.55); outline-offset:2px; }
 #sheet #bugReportStatus { min-height:1.3em; margin:8px 0 0; overflow-wrap:anywhere; }
+
+/* Search-first location settings: high-contrast controls on the dark settings sheet. */
+#sheet .loc-search-field{display:flex;align-items:stretch;gap:8px;width:100%;margin:10px 0}
+#sheet .loc-search-field input{flex:1;min-width:0;width:100%;box-sizing:border-box;color:#f5f1e9!important;-webkit-text-fill-color:#f5f1e9;background:#24231f!important;border:1px solid #69645a!important;border-radius:12px;padding:12px 13px}
+#sheet .loc-search-field input::placeholder{color:#aaa398;opacity:1}
+#sheet .loc-search-field button{flex:0 0 auto;min-height:44px}
+#sheet .loc-result{color:#f5f1e9;background:#24231f;border-color:#69645a}
+#sheet .loc-result small{color:#aaa398}
