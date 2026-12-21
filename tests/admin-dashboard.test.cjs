@@ -29,6 +29,9 @@ assert.ok(civic.includes('data-tab="analytics"') && civic.includes('function loa
 assert.ok(civic.includes('data-civic="report-work"') && civic.includes('REPORT LISTING'), 'every offered-work card must support reporting');
 assert.ok(civic.includes('civic-trust--blue') && civic.includes('Verified member'), 'Civic member badge must use the blue verification mark');
 assert.ok(fs.readFileSync('db/migrations/017_civic_admin_directory_moderation.sql','utf8').includes('civic_admin_moderate_user'), 'admin moderation RPC migration must be present');
+assert.ok(appJs.includes('AsmaInstallDownloadedAdhan') && appJs.includes('saveNativeCustomAdhan'), 'premium downloads must be able to install into the existing Android My Adhan slot');
+assert.ok(fs.readFileSync('web/sw.js','utf8').includes("const CACHE = 'asma-v110'"), 'offline cache version must match current web assets');
+
 
 assert.ok(home.includes('href="/civic"'));
 assert.ok(js.includes('./vendor/neon-js.js') && !js.includes('esm.sh'));
