@@ -1791,11 +1791,21 @@ async function loadPremiumAdhanLibrary() {
     out.innerHTML = body.recordings.map(item => {
       const downloaded = !!(S.premiumAdhanDownloaded && S.premiumAdhanDownloaded[item.id]);
       const size = (Number(item.size || 0) / (1024 * 1024)).toFixed(1);
-      return '<div class="premium-adhan-row"><span><strong>'+esc(item.label)+'</strong><small>'+size+' MB · '+(downloaded?'Saved in this app':'Free 40-second preview · subscription required to download')+'</small></span><span class="btns"><button class="btn sm" type="button" data-act="premiumAdhanPreview" data-adhan-id="'+Number(item.id)+'">Preview 40s</button><button class="btn sm" type="button" data-act="premiumAdhanDownload" data-adhan-id="'+Number(item.id)+'" '+(downloaded?'disabled':'')+'>'+ (downloaded?'Downloaded':'Download') +'</button></span></div>';
+      return '<div class="premium-adhan-row"><span><strong>'+esc(item.label)+'</strong><small>'+size+' MB · '+(downloaded?'Saved in this app':'Free 40-second preview · subscription required to download')+'</small></span><span class="btns"><button class="btn sm" type="button" data-act="premiumAdhanPreview" data-adhan-id="'+Number(item.id)+'">Preview 40s</button><button class="btn sm" type="button" data-act="premiumAdhanDownload" data-adhan-id="'+Number(item.id)+'" '+(downloaded?'disabled':'')+'>'+ (downloaded?'Downloaded':'Download') +'</button></span><span class="btns"><select data-premium-prayer="'+Number(item.id)+'"><option value="fajr">Fajr</option><option value="dhuhr">Dhuhr</option><option value="asr">Asr</option><option value="maghrib">Maghrib</option><option value="isha">Isha</option></select><button class="btn sm" type="button" data-act="usePremiumForPrayer" data-adhan-id="'+Number(item.id)+'" '+(downloaded?'':'disabled')+'>Use for prayer alerts</button></span></div>';
     }).join('');
   } catch (error) {
     out.innerHTML = '<p class="note">Premium recordings could not be loaded. Check your connection and try again.</p>';
   }
+}
+function usePremiumAdhanForPrayer(id, prayer) {
+  if(!(S.premiumAdhanDownloaded&&S.premiumAdhanDownloaded[id])){toast('Download this Adhan first.');return;}
+  if(!SALAH_KEYS.includes(prayer)){toast('Choose a prayer time first.');return;}
+  S.adhanByPrayer=S.adhanByPrayer||{};
+  S.adhanByPrayer[prayer]='premium:'+Number(id);
+  if(S.sound==='off'||S.sound==='chime')S.sound='bundled';
+  save();syncAndroidAlarms();
+  toast('Adhan '+id+' is now assigned to '+prayer+'.');
+  renderSettings();
 }
 async function previewPremiumAdhan(id) {
   try {
@@ -3074,6 +3084,7 @@ document.addEventListener('click', ev => {
     case 'adhanPreview': previewSelectedAdhan(b.dataset.prayer || 'fajr'); break;
     case 'premiumAdhanDownload': downloadPremiumAdhan(Number(b.dataset.adhanId)); break;
     case 'premiumAdhanPreview': previewPremiumAdhan(Number(b.dataset.adhanId)); break;
+    case 'usePremiumForPrayer': { const select=b.parentElement&&b.parentElement.querySelector('[data-premium-prayer]'); usePremiumAdhanForPrayer(Number(b.dataset.adhanId),select&&select.value); break; }
     case 'soundTest': {
       unlockAudio();
       if (S.sound === 'off') { toast(t('soundOff')); break; }
