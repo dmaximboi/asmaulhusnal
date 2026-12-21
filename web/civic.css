@@ -316,3 +316,23 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
 }
 #civic-form textarea::placeholder,#civic-work-form textarea::placeholder{color:#918879!important;-webkit-text-fill-color:#918879!important;opacity:1}
 #civic-form textarea:focus,#civic-work-form textarea:focus{outline:2px solid rgba(212,177,90,.32);outline-offset:1px;border-color:#d4b15a!important}
+
+.civic-profile-form{display:grid;gap:12px}
+.civic-form-section{display:grid;gap:12px;padding:15px;border:1px solid var(--civic-line);border-radius:15px;background:rgba(255,255,255,.018)}
+.civic-form-section>header{display:flex;align-items:flex-start;gap:11px;margin-bottom:2px}
+.civic-form-section>header>span{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:rgba(212,177,90,.13);color:#e7c778;font:700 11px var(--mono)}
+.civic-form-section>header>div{display:grid;gap:4px}
+.civic-form-section>header h4{margin:0;color:#f4ecdf;font-size:14px}
+.civic-form-section>header p{margin:0;color:#9f9689;font-size:11px;line-height:1.45}
+.civic-form-section>label{margin:0}
+.civic-form-section .civic-location-summary{margin-top:3px}
+.civic-form-section .civic-photo-upload{margin:0}
+.civic-settings-page .civic-wrap{max-width:860px}
+.civic-settings-page .civic-register{display:block!important;order:1}
+.civic-settings-page .civic-notification-settings{order:2}
+.civic-settings-page .civic-admin{order:3}
+.civic-settings-page .civic-wrap{display:flex;flex-direction:column;gap:14px}
+.civic-settings-page .civic-auth{order:0}
+.civic-settings-page .civic-status{order:-1}
+.civic-settings-page .civic-profile-form{grid-template-columns:1fr}
+@media(min-width:720px){.civic-profile-form .civic-form-section:nth-child(3){grid-template-columns:1fr 1fr}.civic-profile-form .civic-form-section:nth-child(3)>header{grid-column:1/-1}}
