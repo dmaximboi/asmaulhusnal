@@ -968,7 +968,7 @@
     out.innerHTML=posts.map(item=>{
       const id=item.id||'';
       const where=[item.city,item.neighbourhood].filter(Boolean).join(' · ');
-      return '<article class="civic-result"><div class="civic-result-main"><div class="civic-result-topline"><div class="civic-result-person">'+esc(item.title||'')+(item.is_admin===true?' <span class="civic-trust civic-trust--gold" role="img" aria-label="Administrator badge" title="Administrator">✓</span>':' <span class="civic-trust civic-trust--blue" role="img" aria-label="Approved listing" title="Approved">✓</span>')+'</div>'+(item.profile_id?'<div class="civic-card-menu"><button class="civic-card-menu-trigger" type="button" data-civic="card-menu" aria-label="More work options" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg></button><div class="civic-card-menu-panel" hidden><button type="button" data-civic="rate" data-profile="'+esc(item.profile_id)+'">Rate and review</button><button type="button" class="civic-card-report" data-civic="report" data-profile="'+esc(item.profile_id)+'">REPORT LISTING</button></div></div>':'')+'</div>'+
+      return '<article class="civic-result"><div class="civic-result-main"><div class="civic-result-topline"><div class="civic-result-person">'+esc(item.title||'')+(item.is_admin===true?' <svg class="civic-trust civic-trust--gold" viewBox="0 0 24 24" role="img" aria-label="Administrator badge" title="Administrator"><path d="M12 1.8 14.6 3l3-.2 1.2 2.7 2.5 1.7-.7 2.9.7 2.9-2.5 1.7-1.2 2.7-3-.2-2.6 1.2-2.6-1.2-3 .2-1.2-2.7-2.5-1.7.7-2.9-.7-2.9 2.5-1.7 1.2-2.7 3 .2Z" fill="currentColor"/><path d="m8.1 12.2 2.5 2.5 5.3-5.4" fill="none" stroke="#211706" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>':' <svg class="civic-trust civic-trust--blue" viewBox="0 0 24 24" role="img" aria-label="Verified member" title="Verified member"><path d="M12 1.8 14.6 3l3-.2 1.2 2.7 2.5 1.7-.7 2.9.7 2.9-2.5 1.7-1.2 2.7-3-.2-2.6 1.2-2.6-1.2-3 .2-1.2-2.7-2.5-1.7.7-2.9-.7-2.9 2.5-1.7 1.2-2.7 3 .2Z" fill="#1d9bf0"/><path d="m8.1 12.2 2.5 2.5 5.3-5.4" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>')+'</div>'+'<div class="civic-card-menu"><button class="civic-card-menu-trigger" type="button" data-civic="card-menu" aria-label="More work options" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg></button><div class="civic-card-menu-panel" hidden>'+(item.profile_id?'<button type="button" data-civic="rate" data-profile="'+esc(item.profile_id)+'">Rate and review</button>':'')+'<button type="button" class="civic-card-report" data-civic="report-work" data-work="'+esc(id)+'">REPORT LISTING</button></div></div>'+'</div>'+
         '<div class="civic-result-meta">'+esc(where)+'</div>'+
         '<div class="civic-result-meta">'+esc(item.views||0)+' views · '+esc(item.applications||0)+' applications</div>'+
         '<p>'+esc(item.description||'')+'</p>'+
@@ -1194,6 +1194,19 @@
       if (error) throw error;
       status(t('reportSent'));
     } catch (err) { hideFault(err); status(t('adminError'),true); }
+  }
+  async function reportWorkPost(workId) {
+    if(!client||!user){status(t('reportNeedSignIn'),true);return;}
+    const reasonRaw=window.prompt(t('reportPrompt'),'other');
+    if(reasonRaw==null)return;
+    const allowed=['spam','fraud','incorrect','abuse','other'];
+    const reason=allowed.includes(String(reasonRaw).trim().toLowerCase())?String(reasonRaw).trim().toLowerCase():'other';
+    const details=window.prompt(t('reportHint'),'')||'';
+    try{
+      const {error}=await client.rpc('directory_report_work_post',{target_work_id:workId,reason,details});
+      if(error)throw error;
+      status(t('reportSent'));
+    }catch(err){hideFault(err);status(t('adminError'),true);}
   }
   async function reviewProfile(profileId, decision, verified, note) {
     try {
@@ -1475,6 +1488,12 @@
         const note=card && card.querySelector('[data-civic-note]') ? card.querySelector('[data-civic-note]').value : '';
         const verified=!!(card && card.querySelector('[data-civic-verified]') && card.querySelector('[data-civic-verified]').checked);
         reviewProfile(button.dataset.profile,button.dataset.decision,verified,note);
+      }
+      if(action==='report-work'){
+        const menu=button.closest('.civic-card-menu'),panel=menu&&menu.querySelector('.civic-card-menu-panel');
+        if(panel)panel.hidden=true;
+        const trigger=menu&&menu.querySelector('.civic-card-menu-trigger');if(trigger)trigger.setAttribute('aria-expanded','false');
+        reportWorkPost(button.dataset.work);
       }
       if(action==='report'||action==='rate'){
         const menu=button.closest('.civic-card-menu'),panel=menu&&menu.querySelector('.civic-card-menu-panel');
