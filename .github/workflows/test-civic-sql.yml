@@ -114,6 +114,10 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f db/migrations/016_civic_age_and_bachs_grace.sql
       - name: Exercise Civic age and Bachs payment grace rules
         run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_age_and_grace_smoke.sql
+      - name: Apply Civic admin directory moderation
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/017_civic_admin_directory_moderation.sql
+      - name: Exercise Civic admin user and job moderation
+        run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_admin_directory_smoke.sql
       - name: Apply shared health endpoint rate limit
         run: psql -v ON_ERROR_STOP=1 -f db/migrations/007_health_rate_limit.sql
       - name: Exercise shared health endpoint rate limit
