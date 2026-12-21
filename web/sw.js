@@ -1,5 +1,5 @@
 /* Service worker: versioned offline shell + notification display */
-const CACHE = 'asma-v112';
+const CACHE = 'asma-v113';
 const CORE_ASSETS = [
   'index.html', 'land.css', 'land.js', 'boot.js', 'docs.html', 'docs.js',
   'app.html', 'style.css', 'app.js', 'dial.js', 'core.js', 'content.js',
@@ -9,6 +9,9 @@ const CORE_ASSETS = [
 ];
 
 const OPTIONAL_ASSETS = [
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css',
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/webfonts/fa-solid-900.woff2',
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/webfonts/fa-brands-400.woff2',
   'civic.html', 'civic-settings.html', 'civic.css', 'civic.js',
   'civic-review-portal-7m4q9x.html', 'civic-review-portal.css', 'civic-review-portal.js',
   'sw.js', 'version.json',
