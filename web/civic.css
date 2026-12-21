@@ -259,3 +259,29 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
 .civic-page .civic-social-icon.civic-brand-youtube .civic-brand-icon,
 .civic-page .civic-social-icon.civic-brand-linkedin .civic-brand-icon,
 .civic-page .civic-social-icon.civic-brand-x .civic-brand-icon{filter:none}
+
+/* Civic work-card layout follows the supplied profile / Job 1 / Job 2 sketch. */
+.civic-page .civic-work-card{display:block;padding:15px;overflow:visible}
+.civic-work-head{display:flex;align-items:center;gap:12px;min-width:0}
+.civic-work-head .civic-avatar{width:58px;height:58px;border-radius:15px}
+.civic-work-identity{display:grid;gap:5px;flex:1;min-width:0}
+.civic-work-identity strong{font-size:15px;line-height:1.3;color:#f5eee2;overflow-wrap:anywhere}
+.civic-work-identity strong .fas{font-size:12px;color:#d4b15a}
+.civic-work-identity>span{font-size:11px;line-height:1.4;color:#aaa194}
+.civic-work-card .civic-card-menu{margin:0;order:0}
+.civic-work-card .civic-card-menu-trigger{width:36px;height:36px}
+.civic-work-card .civic-card-menu-panel{left:auto;right:0;top:38px}
+.civic-work-job{display:grid;gap:6px;margin-top:14px;padding:13px 14px;border:1px solid rgba(212,177,90,.17);border-radius:13px;background:rgba(10,9,8,.28)}
+.civic-work-job-label{font:700 10px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#d4b15a}
+.civic-work-job>strong{font-size:14px;line-height:1.35;color:#f4ecdf}
+.civic-work-job p{margin:0;color:#bdb3a5;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.civic-work-stats{margin-top:11px;color:#948b7f;font-size:10px}
+.civic-work-contact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--civic-line)}
+.civic-work-contact .civic-social-icon{width:40px;height:40px;min-width:40px;display:grid;place-items:center;text-decoration:none}
+.civic-work-contact .civic-social-icon i{font-size:19px}
+.civic-work-edit-form{display:grid;gap:10px;margin-top:14px;padding:14px;border:1px solid rgba(212,177,90,.28);border-radius:13px;background:#1b1814}
+.civic-work-edit-form[hidden]{display:none}
+.civic-work-edit-form label{display:grid;gap:6px;color:#e8dfd2;font-size:12px;font-weight:600}
+.civic-work-edit-form input,.civic-work-edit-form textarea{width:100%;box-sizing:border-box;color:#f5eee6!important;-webkit-text-fill-color:#f5eee6!important;background:#11100e!important;border:1px solid rgba(212,177,90,.28)!important}
+.civic-work-edit-form textarea{min-height:105px;resize:vertical}
+@media(max-width:420px){.civic-page .civic-work-card{padding:12px}.civic-work-head .civic-avatar{width:50px;height:50px}}
