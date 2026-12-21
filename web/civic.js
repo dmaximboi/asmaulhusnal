@@ -369,13 +369,13 @@
       '</div></div>' +
       '<section class="card civic-register" id="civic-register" hidden><h3>'+esc(t('profile'))+'</h3><p class="note">'+esc(t('privacy'))+'</p><p class="note">'+esc(t('trust'))+'</p>' +
       '<form id="civic-form">' +
-      '<label class="civic-check"><input name="store_here" type="checkbox"> '+esc(t('storeHere'))+'</label><p class="note">'+esc(t('storeHereHint'))+'</p>' +
+      '<label class="civic-check"><input name="store_here" type="checkbox"> Yes, this is where I currently work</label><p class="note">Tick Yes to use your device location. We will identify the area and ask you to confirm the neighbourhood. Leave it unticked to search for another work address.</p>' +
       '<label>'+esc(t('ageLabel'))+'<input name="date_of_birth" type="date" required></label>' +
-      '<label>'+esc(t('name'))+'<input name="display_name" required maxlength="80"></label>' +
+      '<label>'+esc(t('name'))+'<input name="display_name" required maxlength="80" autocomplete="name"></label>' +\n      '<label>Gender<select name="gender" required><option value="">Choose gender</option><option value="female">Female</option><option value="male">Male</option><option value="prefer_not_to_say">Prefer not to say</option></select></label>' +
       '<label>'+esc(t('phone'))+'<input name="contact_phone" type="tel" required maxlength="40"></label>' +
-      '<label>'+esc(t('city'))+'<input name="city" required maxlength="100"></label>' +
-      '<label>'+esc(t('area'))+'<input name="neighbourhood" maxlength="100"></label>' +
-      '<label>'+esc(t('address'))+'<input name="private_address" id="civic-address" maxlength="240"></label>' +
+      '<input type="hidden" name="city" value="">' +
+      '<label>Environment / neighbourhood<input name="neighbourhood" maxlength="100" placeholder="Enter your area or neighbourhood"></label>' +
+      '<label>Address or landmark<input name="private_address" id="civic-address" maxlength="240" placeholder="Search another work location"></label>' +
       '<div id="civic-location-results" class="civic-location-results" aria-live="polite"></div>' +
       '<label>'+esc(t('service'))+'<input name="title" required maxlength="100"></label>' +
       '<label>'+esc(t('otherServices'))+'<input name="other_services" maxlength="500" placeholder="cook, errand runner, cleaner"></label><p class="note">'+esc(t('extraPriceNote'))+'</p>' +
@@ -389,11 +389,11 @@
       '<label>YouTube<input name="social_youtube" type="url" maxlength="400" placeholder="https://youtube.com/@yourname"></label>' +
       '<label>LinkedIn<input name="social_linkedin" type="url" maxlength="400" placeholder="https://linkedin.com/in/yourname"></label>' +
       '<label>X<input name="social_x" type="url" maxlength="400" placeholder="https://x.com/yourname"></label>' +
-      '<label>'+esc(t('photo'))+'<input id="civic-photo" type="file" accept="image/jpeg,image/png,image/webp"></label><div id="civic-photo-note" class="note">'+esc(t('photoLimit'))+'</div>' +
+      '<div class="civic-photo-upload"><label for="civic-photo"><span class="civic-photo-upload-icon"><i class="fas fa-cloud-arrow-up" aria-hidden="true"></i></span><strong>'+esc(t('photo'))+'</strong><small>Choose a clear profile picture · JPG, PNG or WebP · Max 1 MB</small></label><input id="civic-photo" type="file" accept="image/jpeg,image/png,image/webp"><div id="civic-photo-note" class="note">'+esc(t('photoLimit'))+'</div></div>' +
       '<label>'+esc(t('price'))+'<select name="price_type" id="civic-price-type"><option value="negotiable">'+esc(t('negotiable'))+'</option><option value="fixed">'+esc(t('fixed'))+'</option><option value="range">'+esc(t('range'))+'</option></select></label>' +
       '<div class="civic-price-row"><label>'+esc(t('priceMin'))+'<input name="price_min" type="number" min="0" step="0.01"></label><label>'+esc(t('priceMax'))+'<input name="price_max" type="number" min="0" step="0.01"></label></div>' +
       '<label>'+esc(t('currency'))+'<select name="currency_code" required><option value="">Choose currency</option>'+currencyOptions()+'</select></label>' +
-      '<label class="civic-check"><input name="contact_visibility" type="checkbox" value="public"> '+esc(t('publicPhone'))+'</label>' +
+      
       '<h4>Choose your listing location</h4><p class="note">Search for your city, neighbourhood, street or landmark, then select the correct result. You can also use your current GPS location. No map is needed.</p><div class="civic-location-summary" id="civic-selected-location">No location selected yet.</div>' +
       '<button class="btn pri block" type="submit">'+esc(t('save'))+'</button></form></section>' +
       '<section class="card civic-billing" id="civic-billing-card" hidden><h3>'+esc(t('billingTitle'))+'</h3><p class="note" id="civic-billing-status" role="status"></p><div class="civic-actions"><button type="button" class="btn pri" id="civic-billing-subscribe" data-civic="subscribe" hidden>'+esc(t('billingSubscribe'))+'</button><button type="button" class="btn" id="civic-billing-manage" data-civic="billing-portal" hidden>'+esc(t('billingManage'))+'</button></div></section>' +
@@ -1367,7 +1367,7 @@
     const ageCheck=await client.rpc('civic_confirm_age',{date_of_birth:dateOfBirth});
     if(ageCheck.error){status(''+t('ageError')+'',true);return;}
     const display_name=get('display_name'), contact_phone=get('contact_phone'), city=get('city'), title=get('title'), category=get('category');
-    if (!display_name || !contact_phone || !city || !title || !category) { status(t('needName'),true); return; }
+    if (!display_name || !contact_phone || !city || !get('gender') || !title || !category) { status(t('needName'),true); return; }
     if (selectedLat==null || selectedLon==null) { status(t('needLocation'),true); return; }
     const priceType=get('price_type'), pmin=get('price_min'), pmax=get('price_max');
     let price_min=null, price_max=null;
@@ -1389,7 +1389,7 @@
       city, neighbourhood:get('neighbourhood')||null, service_area:get('neighbourhood')||null,
       website_url:null, social_url:null, social_platform:null,
       social_handle:null, contact_phone, whatsapp_phone:contact_phone,
-      contact_visibility:fd.get('contact_visibility')==='public'?'public':'private'
+      contact_visibility:'public', gender:get('gender')
     };
     status(t('loading'));
     try {
