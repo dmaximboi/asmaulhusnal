@@ -52,6 +52,18 @@ begin
   if not exists(select 1 from public.civic_user_moderation where user_id='00000000-0000-0000-0000-000000000002' and status='removed') then
     raise exception 'Remove from Civic must block future Civic registration';
   end if;
+  perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',false);
+  begin
+    perform public.directory_save_profile(
+      '{"display_name":"Blocked member","category":"Services","city":"Test City"}'::jsonb,
+      '{"latitude":5.3,"longitude":-4.0}'::jsonb,
+      '[{"title":"Blocked service","category":"Services"}]'::jsonb
+    );
+    raise exception 'Removed user unexpectedly recreated a Civic profile';
+  exception when insufficient_privilege then
+    null;
+  end;
+  perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
   perform public.civic_admin_moderate_user('00000000-0000-0000-0000-000000000002','restore');
   if exists(select 1 from public.civic_user_moderation where user_id='00000000-0000-0000-0000-000000000002') then
     raise exception 'Restore must remove the Civic moderation block';
