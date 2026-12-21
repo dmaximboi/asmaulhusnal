@@ -1,8 +1,8 @@
 -- Disposable smoke test for the one-hour owner edit rule and single active work post.
 begin;
 
-insert into neon_auth."user"(id,email,"emailVerified",banned)
-values('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','civic-edit-window-smoke@example.invalid',true,false)
+insert into neon_auth."user"(id,name,email,"emailVerified",banned)
+values('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','Civic Edit Smoke','civic-edit-window-smoke@example.invalid',true,false)
 on conflict(id) do nothing;
 
 insert into public.directory_work_posts(id,owner_user_id,title,description,city,neighbourhood,moderation_status,created_at)
