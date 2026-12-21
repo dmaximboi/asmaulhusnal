@@ -225,3 +225,81 @@ from public.directory_profiles
 where moderation_status='approved' and is_active=true;
 
 notify pgrst,'reload schema';
+
+-- Return the newly public gender field to the public directory card RPC.
+drop function if exists public.directory_search_services(text,double precision,double precision,integer);
+create function public.directory_search_services(
+  search_text text default null,
+  viewer_lat double precision default null,
+  viewer_lon double precision default null,
+  limit_count integer default 50
+) returns table(
+  service_id uuid, profile_id uuid, service_title text, service_category text,
+  service_description text, price_type text, price_min numeric, price_max numeric,
+  currency_code character, display_name text, city text, neighbourhood text,
+  service_area text, avatar_url text, social_url text, social_platform text,
+  social_handle text, contact_phone text, whatsapp_phone text, is_verified boolean,
+  distance_band text, map_latitude double precision, map_longitude double precision,
+  gender text
+)
+language plpgsql stable security definer set search_path=public,pg_temp as $function$
+begin
+  if (viewer_lat is null) <> (viewer_lon is null) then
+    raise exception 'Provide both latitude and longitude, or neither' using errcode='22023';
+  end if;
+  if viewer_lat is not null and (viewer_lat < -90 or viewer_lat > 90) then
+    raise exception 'Invalid latitude' using errcode='22023';
+  end if;
+  if viewer_lon is not null and (viewer_lon < -180 or viewer_lon > 180) then
+    raise exception 'Invalid longitude' using errcode='22023';
+  end if;
+  return query
+  with candidates as (
+    select s.id as service_id,s.profile_id,s.title as service_title,s.category as service_category,
+      s.description as service_description,s.price_type,s.price_min,s.price_max,s.currency_code,
+      p.display_name,p.city,p.neighbourhood,p.service_area,p.avatar_url,p.social_url,p.social_platform,
+      p.social_handle,case when p.contact_visibility='public' then p.contact_phone else null end as contact_phone,
+      case when p.contact_visibility='public' then p.whatsapp_phone else null end as whatsapp_phone,
+      p.is_verified,p.gender,
+      case when loc.latitude is null then null else round(loc.latitude::numeric,2)::double precision end as pin_lat,
+      case when loc.longitude is null then null else round(loc.longitude::numeric,2)::double precision end as pin_lon
+    from public.directory_services s
+    join public.directory_profiles p on p.id=s.profile_id
+    left join public.directory_private_locations loc on loc.profile_id=p.id
+    where s.moderation_status='approved' and s.is_active=true
+      and p.moderation_status='approved' and p.is_active=true
+      and (
+        nullif(trim(search_text),'') is null
+        or s.title ilike '%'||trim(search_text)||'%'
+        or s.category ilike '%'||trim(search_text)||'%'
+        or s.description ilike '%'||trim(search_text)||'%'
+        or p.category ilike '%'||trim(search_text)||'%'
+        or p.description ilike '%'||trim(search_text)||'%'
+        or array_to_string(s.search_terms,' ') ilike '%'||trim(search_text)||'%'
+      )
+  )
+  select c.service_id,c.profile_id,c.service_title,c.service_category,c.service_description,
+    c.price_type,c.price_min,c.price_max,c.currency_code,c.display_name,c.city,c.neighbourhood,
+    c.service_area,c.avatar_url,c.social_url,c.social_platform,c.social_handle,c.contact_phone,
+    c.whatsapp_phone,c.is_verified,
+    case when c.distance_km is null then null when c.distance_km<2 then '0–2 km'
+      when c.distance_km<5 then '2–5 km' when c.distance_km<10 then '5–10 km'
+      when c.distance_km<25 then '10–25 km' else '25+ km' end,
+    c.pin_lat,c.pin_lon,c.gender
+  from (
+    select cand.*,
+      case when viewer_lat is null or viewer_lon is null or cand.pin_lat is null then null
+      else 6371.0*2.0*asin(sqrt(least(1.0,
+        power(sin(radians(cand.pin_lat-viewer_lat)/2.0),2)
+        +cos(radians(viewer_lat))*cos(radians(cand.pin_lat))
+        *power(sin(radians(cand.pin_lon-viewer_lon)/2.0),2)
+      ))) end as distance_km
+    from candidates cand
+  ) c
+  order by c.distance_km nulls last,c.service_title
+  limit least(greatest(coalesce(limit_count,50),1),100);
+end;
+$function$;
+revoke all on function public.directory_search_services(text,double precision,double precision,integer) from public;
+grant execute on function public.directory_search_services(text,double precision,double precision,integer) to anonymous,authenticated;
+notify pgrst,'reload schema';
