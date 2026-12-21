@@ -1,0 +1,39 @@
+name: Civic application tests
+on:
+  push:
+    branches:
+      - civic-production-upgrade
+    paths:
+      - "web/civic*"
+      - "api/civic*"
+      - "db/migrations/**"
+      - "db/tests/**"
+      - "tests/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/test-civic.yml"
+  pull_request:
+    paths:
+      - "web/civic*"
+      - "api/civic*"
+      - "db/migrations/**"
+      - "db/tests/**"
+      - "tests/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/test-civic.yml"
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install
+      - run: npm test

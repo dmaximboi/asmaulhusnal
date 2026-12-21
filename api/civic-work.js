@@ -38,13 +38,15 @@ async function verifyUserToken(event, env) {
     payload.iss !== issuer ||
     payload.aud !== issuer ||
     !Number.isFinite(payload.exp) ||
-    payload.exp <= now
+    payload.exp <= now ||
+    (payload.nbf != null && (!Number.isFinite(payload.nbf) || payload.nbf > now))
   ) return null;
   const jwks = await getJwks(env.jwksUrl);
-  const jwk = jwks.keys.find(key => key.kid === tokenHeader.kid && key.kty === 'OKP' && key.crv === 'Ed25519');
+  const jwk = jwks.keys.find(key => key.kid === tokenHeader.kid && key.kty === 'OKP' && key.crv === 'Ed25519' && (!key.use || key.use === 'sig') && (!key.alg || key.alg === 'EdDSA') && (!Array.isArray(key.key_ops) || key.key_ops.includes('verify')));
   if (!jwk) return null;
   try {
     const publicKey = createPublicKey({ key: jwk, format: 'jwk' });
+    if (publicKey.asymmetricKeyType !== 'ed25519') return null;
     const input = Buffer.from(parts[0] + '.' + parts[1]);
     const signature = Buffer.from(parts[2], 'base64url');
     return verify(null, input, publicKey, signature) ? payload : null;
@@ -104,7 +106,9 @@ async function handler(event) {
 
     if (event.httpMethod === 'GET') {
       const rows = await sql`
-        select id, title, description, city, neighbourhood, map_latitude, map_longitude, created_at
+        select id, title, description, city, neighbourhood, map_latitude, map_longitude, created_at,
+          (select count(*) from public.civic_work_post_events e where e.work_id=directory_work_posts.id and e.event_type='view') as views,
+          (select count(*) from public.directory_work_applications a where a.work_id=directory_work_posts.id) as applications
         from public.directory_work_posts
         where moderation_status = 'approved'
         order by created_at desc
@@ -125,15 +129,35 @@ async function handler(event) {
     try { input = JSON.parse(event.body || '{}'); }
     catch (_) { return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid request.' }) }; }
 
-    if (input.action === 'apply') {
+    const ageAttestation = await sql`select user_id from public.civic_age_attestations where user_id=${String(user.sub)} limit 1`;
+    if (!ageAttestation.length) return { statusCode: 403, headers, body: JSON.stringify({ error: 'Confirm that you are at least 16 years old before using Civic work features.', code: 'CIVIC_AGE_CONFIRMATION_REQUIRED' }) };
+
+    if (input.action === 'views') {
+      const workIds=Array.isArray(input.workIds)?input.workIds.slice(0,80):[];
+      if(workIds.some(id=>!/^[0-9a-f-]{36}$/i.test(String(id))))return{statusCode:400,headers,body:JSON.stringify({error:'Invalid work post selection.'})};
+      await sql`select public.civic_track_work_post_views(${user.sub},${workIds}::uuid[])`;
+      return{statusCode:200,headers,body:JSON.stringify({ok:true})};
+    }
+
+    if (input.action === 'view' || input.action === 'apply') {
       const workId = String(input.workId || '');
       if (!/^[0-9a-f-]{36}$/i.test(workId)) {
         return { statusCode: 400, headers, body: JSON.stringify({ error: 'Choose a work post.' }) };
       }
-      await sql`
-        insert into public.directory_work_applications (work_id, applicant_user_id)
-        values (${workId}, ${user.sub})
-        on conflict do nothing`;
+      const visible = await sql`select id from public.directory_work_posts where id=${workId} and moderation_status='approved' limit 1`;
+      if (!visible.length) return { statusCode: 404, headers, body: JSON.stringify({ error: 'That work post is no longer available.' }) };
+      if (input.action === 'view') {
+        await sql`
+          insert into public.civic_work_post_events(work_id,actor_user_id,event_type)
+          values (${workId},${user.sub},'view') on conflict do nothing`;
+      } else {
+        await sql`
+          insert into public.directory_work_applications (work_id, applicant_user_id)
+          values (${workId}, ${user.sub}) on conflict do nothing`;
+        await sql`
+          insert into public.civic_work_post_events(work_id,actor_user_id,event_type)
+          values (${workId},${user.sub},'apply') on conflict do nothing`;
+      }
       return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
     }
 
@@ -147,13 +171,15 @@ async function handler(event) {
     const lat = roundPin(input.lat);
     const lon = roundPin(input.lon);
     const rows = await sql`
-      insert into public.directory_work_posts
-        (owner_user_id, title, description, city, neighbourhood, map_latitude, map_longitude)
-      values
-        (${user.sub}, ${title}, ${description}, ${city}, ${neighbourhood}, ${lat}, ${lon})
-      returning id`;
+      select public.civic_create_work_post(
+        ${user.sub}, ${title}, ${description}, ${city},
+        ${neighbourhood}, ${lat}, ${lon}
+      ) as id`;
     return { statusCode: 200, headers, body: JSON.stringify({ id: rows[0] && rows[0].id }) };
   } catch (_) {
+    const message = String(_ && _.message || '');
+    if (message.includes('FREE_LISTING_LIMIT')) return { statusCode: 402, headers, body: JSON.stringify({ error: 'You have used your two free Civic listings. Subscribe for $2/month to add more.', code: 'FREE_LISTING_LIMIT' }) };
+    if (message.includes('WORK_RATE_LIMIT')) return { statusCode: 429, headers, body: JSON.stringify({ error: 'Too many work-post attempts. Please wait ten minutes and try again.', code: 'WORK_RATE_LIMIT' }) };
     return { statusCode: 503, headers, body: JSON.stringify({ error: 'Work posts are temporarily unavailable.' }) };
   }
 }

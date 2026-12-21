@@ -5,11 +5,23 @@ import { generateKeyPairSync, sign } from 'node:crypto';
 const require = createRequire(import.meta.url);
 const civicConfig = require('../api/civic-config.js');
 const civicUpload = require('../api/civic-image-upload.js');
+const bachsWebhook = require('../api/civic-bachs-webhook.js');
+const civicBilling = require('../api/civic-billing.js');
+assert.equal(typeof civicBilling.handler,'function','Civic billing API must expose a testable handler');
+const { createHmac } = require('node:crypto');
+const webhookBody = '{"id":"evt_test","type":"customer.subscription.created"}';
+const webhookSecret = 'test-webhook-secret';
+const webhookTimestamp = Math.floor(Date.now()/1000);
+const webhookSignature = createHmac('sha256',webhookSecret).update(String(webhookTimestamp)+'.'+webhookBody,'utf8').digest('hex');
+assert.equal(bachsWebhook.verifySignature({'x-bachs-signature-v2':`t=${webhookTimestamp},v1=${webhookSignature}`},webhookBody,webhookSecret),true,'Bachs V2 webhook signatures must verify');
+assert.equal(bachsWebhook.verifySignature({'x-bachs-signature-v2':`t=${webhookTimestamp-600},v1=${webhookSignature}`},webhookBody,webhookSecret),false,'Stale Bachs webhook deliveries must be rejected');
+assert.equal(bachsWebhook.verifySignature({'x-bachs-signature-v2':`t=${webhookTimestamp},v1=${'0'.repeat(64)}`},webhookBody,webhookSecret),false,'Invalid Bachs signatures must be rejected');
+
 
 const envKeys = [
   'NEON_AUTH_BASE_URL', 'NEON_AUTH_JWKS_URL', 'NEON_DATA_API_URL', 'DATABASE_URL',
   'NEON_PREVIEW_AUTH_BASE_URL', 'NEON_PREVIEW_AUTH_JWKS_URL', 'NEON_PREVIEW_DATA_API_URL', 'NEON_PREVIEW_DATABASE_URL',
-  'IMAGEKIT_PRIVATE_KEY', 'IMAGEKIT_URL_ENDPOINT'
+  'IMAGEKIT_PRIVATE_KEY', 'IMAGEKIT_URL_ENDPOINT', 'BACHS_WEBHOOK_SECRET', 'BACHS_CIVIC_MONTHLY_PRODUCT_ID'
 ];
 const savedEnv = Object.fromEntries(envKeys.map(key => [key, process.env[key]]));
 const originalFetch = globalThis.fetch;
@@ -20,6 +32,41 @@ try {
   process.env.DATABASE_URL = 'postgres://test:test@localhost/test';
   process.env.IMAGEKIT_PRIVATE_KEY = 'test-private-key';
   process.env.IMAGEKIT_URL_ENDPOINT = 'https://ik.imagekit.io/test';
+  process.env.BACHS_WEBHOOK_SECRET = webhookSecret;
+  process.env.BACHS_CIVIC_MONTHLY_PRODUCT_ID = 'prod_civic_monthly_test';
+
+  const invoiceSqlCalls = [];
+  const invoiceSql = async (strings, ...values) => {
+    invoiceSqlCalls.push({ query: strings.join('?'), values });
+    return [{ subscription_found: true, event_accepted: true, updated: true }];
+  };
+  function signedBachsEvent(type, data, id) {
+    const body = JSON.stringify({ id, type, created_at: new Date().toISOString(), data });
+    const timestamp = Math.floor(Date.now() / 1000);
+    const signature = createHmac('sha256', webhookSecret).update(String(timestamp) + '.' + body, 'utf8').digest('hex');
+    return { httpMethod: 'POST', headers: { 'x-bachs-signature-v2': `t=${timestamp},v1=${signature}` }, body };
+  }
+  const paidInvoice = await bachsWebhook.handler(signedBachsEvent('invoice.paid', {
+    invoice_id: 'inv_paid_test',
+    subscription: { subscription_id: 'sub_civic_test' },
+    status: 'paid',
+    period_start: '2026-12-20T00:00:00Z',
+    period_end: '2027-01-20T00:00:00Z'
+  }, 'evt_invoice_paid_test'), { sql: invoiceSql });
+  assert.equal(paidInvoice.statusCode, 200, 'A signed invoice.paid event should be accepted');
+  assert.equal(JSON.parse(paidInvoice.body).updated, true);
+  assert.ok(invoiceSqlCalls[0].query.includes('update public.civic_subscriptions'));
+  assert.ok(invoiceSqlCalls[0].values.includes('active'), 'A paid invoice should restore active entitlement');
+
+  const failedInvoice = await bachsWebhook.handler(signedBachsEvent('invoice.payment_failed', {
+    invoice_id: 'inv_failed_test',
+    subscription: { subscription_id: 'sub_civic_test' },
+    status: 'open',
+    period_start: '2026-12-20T00:00:00Z',
+    period_end: '2027-01-20T00:00:00Z'
+  }, 'evt_invoice_failed_test'), { sql: invoiceSql });
+  assert.equal(failedInvoice.statusCode, 200, 'A signed invoice.payment_failed event should be accepted');
+  assert.ok(invoiceSqlCalls[1].values.includes('past_due'), 'A failed invoice should mark the subscription past_due');
 
   delete process.env.NEON_AUTH_JWKS_URL;
   let configResponse = await civicConfig.handler({ httpMethod: 'GET', headers: {} });
@@ -100,6 +147,10 @@ try {
   assert.equal(JSON.parse(accepted.body).url, 'https://ik.imagekit.io/test/civic-profiles/civic-profile.png');
   assert.equal(imageUploads, 1);
 
+  const quotaUnavailable = await upload(token(), { consumeQuota: async () => { throw new Error('database unavailable'); } });
+  assert.equal(quotaUnavailable.statusCode, 503, 'Upload quota failures must fail closed');
+  assert.equal(imageUploads, 1, 'A quota failure must not reach ImageKit');
+
   const wrongIssuer = await upload(token({ iss: 'https://attacker.example' }));
   assert.equal(wrongIssuer.statusCode, 401, 'A valid signature from the wrong issuer must be rejected');
   assert.equal(imageUploads, 1, 'Rejected tokens must never reach ImageKit');
@@ -110,6 +161,9 @@ try {
 
   const expired = await upload(token({ exp: Math.floor(Date.now() / 1000) - 1 }));
   assert.equal(expired.statusCode, 401, 'Expired tokens must be rejected');
+
+  const notYetValid = await upload(token({ nbf: Math.floor(Date.now() / 1000) + 60 }));
+  assert.equal(notYetValid.statusCode, 401, 'Tokens that are not yet valid must be rejected');
 
   const wrongAlgorithm = await upload(token({}, { alg: 'HS256' }));
   assert.equal(wrongAlgorithm.statusCode, 401, 'Unexpected JWT algorithms must be rejected');
@@ -165,24 +219,32 @@ try {
   const mapTile = require('../api/map-tile.js');
   let osmUrl = '';
   let osmUa = '';
+  let osmReferer = '';
   globalThis.fetch = async (url, options) => {
     osmUrl = String(url);
     osmUa = options && options.headers && options.headers['User-Agent'];
+    osmReferer = options && options.headers && options.headers.Referer;
     return {
       ok: true,
+      headers: { get: name => name.toLowerCase() === 'cache-control' ? 'public, max-age=604800' : null },
       arrayBuffer: async () => Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]).buffer
     };
   };
   const tile = await mapTile.handler({
     httpMethod: 'GET',
     path: '/api/map-tile',
-    queryStringParameters: { z: '2', x: '1', y: '1' },
-    headers: { origin: 'https://localhost' }
+    queryStringParameters: { z: '2', x: '1', y: '1', client: 'web' },
+    headers: { origin: 'https://localhost', referer: 'https://asmaulhusnal.vercel.app/civic' }
   });
   assert.equal(tile.statusCode, 200);
   assert.equal(tile.isBase64Encoded, true);
   assert.equal(osmUrl, 'https://tile.openstreetmap.org/2/1/1.png');
   assert.ok(/AsmaClock/.test(osmUa), 'OSM tiles must send a real User-Agent');
+  assert.equal(osmReferer, 'https://asmaulhusnal.vercel.app/civic');
+  const nativeTile = await mapTile.handler({ httpMethod: 'GET', path: '/api/map-tile', queryStringParameters: { z: '2', x: '1', y: '1', client: 'native' }, headers: {} });
+  assert.equal(nativeTile.statusCode, 200);
+  assert.equal(osmReferer, undefined, 'Native app tile requests must not send a Referer to OSM');
+  assert.equal(tile.headers['Cache-Control'], 'public, max-age=604800', 'The proxy must preserve the upstream cache policy');
   const badTile = await mapTile.handler({
     httpMethod: 'GET',
     queryStringParameters: { z: '99', x: '1', y: '1' },

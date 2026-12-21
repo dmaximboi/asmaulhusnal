@@ -9,6 +9,7 @@ const healthMigration = readFileSync(new URL('../db/migrations/007_health_rate_l
 const serviceWorker = readFileSync(new URL('../web/sw.js', import.meta.url), 'utf8');
 const desktop = readFileSync(new URL('../desktop/main.js', import.meta.url), 'utf8');
 const desktopPreload = readFileSync(new URL('../desktop/preload.js', import.meta.url), 'utf8');
+const desktopInstaller = readFileSync(new URL('../desktop/build/installer.nsh', import.meta.url), 'utf8');
 const islandWeb = readFileSync(new URL('../web/island.js', import.meta.url), 'utf8');
 const civicPage = readFileSync(new URL('../web/civic.html', import.meta.url), 'utf8');
 const civicScript = readFileSync(new URL('../web/civic.js', import.meta.url), 'utf8');
@@ -21,6 +22,8 @@ const androidGradle = readFileSync(new URL('../android/app/build.gradle', import
 const headers = readFileSync(new URL('../vercel.json', import.meta.url), 'utf8');
 const appHtml = readFileSync(new URL('../web/app.html', import.meta.url), 'utf8');
 const islandAndroid = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/IslandOverlayService.kt', import.meta.url), 'utf8');
+const widgetSource = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/ClockWidgetProvider.kt', import.meta.url), 'utf8');
+const alarmsPlugin = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/AsmaAlarmsPlugin.kt', import.meta.url), 'utf8');
 
 assert.ok(envSource.includes('NEON_PREVIEW_DATABASE_URL'), 'Preview must use a separate server-side database URL');
 assert.ok(envSource.includes('NEON_PREVIEW_') && envSource.includes('AUTH_BASE_URL'), 'Preview must use a separate auth endpoint');
@@ -36,6 +39,11 @@ assert.ok(uploadSource.includes('return { statusCode: 503'), 'Quota failures mus
 assert.ok(migration.includes('revoke insert on public.directory_reports from authenticated'), 'Direct report inserts must be revoked');
 assert.ok(migration.includes("s.moderation_status = 'approved'"), 'Reported services must be approved');
 assert.ok(migration.includes('user_hits <= 8 and ip_hits <= 20'), 'Database quota must enforce both user and IP limits');
+assert.ok(desktopInstaller.includes('!macro customUnInstall') && desktopInstaller.includes('taskkill.exe') && desktopInstaller.includes('DeleteRegValue HKCU'), 'Windows uninstall must stop the resident tray process and remove its startup entry');
+assert.ok(appSource.includes('widgetClockScale') && appSource.includes('data-set="widgetClockScale"'), 'Android settings must expose a separate clock-face size control');
+assert.ok(widgetSource.includes('o.optInt("widgetClockScale", 100).coerceIn(65, 100)') && widgetSource.includes('drawDial(dialScale)'), 'The widget must apply the saved dial scale without changing its outer layout');
+assert.ok(widgetSource.includes('Canvas(output).drawBitmap(base, null, RectF('), 'The dial must scale inside a fixed-size transparent bitmap');
+assert.ok(alarmsPlugin.includes('fun refreshWidget(call: PluginCall)') && alarmsPlugin.includes('ClockWidgetProvider.refreshAll(context)'), 'Changing dial size must refresh existing home-screen widgets');
 assert.ok(desktop.includes('function isTrustedIpc(event)'), 'Electron IPC must validate its sender');
 assert.ok(desktop.includes("parsed.protocol !== 'file:'"), 'Electron IPC must reject remote senders');
 assert.ok(desktop.includes('event.senderFrame !== event.sender.mainFrame'), 'Electron IPC must reject child frames');
@@ -48,6 +56,7 @@ assert.ok(desktopPreload.includes("readBundledData: asset => ipcRenderer.invoke(
 assert.ok(appSource.includes("readBundledJson('content/dict.json')") && appSource.includes("readBundledJson('content/medicine.json')") && appSource.includes("readBundledJson('content/medicine-photos.json')"), 'Windows dictionary and prophetic medicine data must use the bundled asset bridge');
 assert.ok(gamesSource.includes("readBundledData('content/games.json')") && gamesSource.includes('isReady: function ()'), 'Windows Arabic games must load their bundled pack and expose a readiness check');
 assert.ok(islandWeb.includes('onHover') && desktop.includes('islandHover') && desktop.includes('function pillHit'), 'Windows island hover must fold from a main-process cursor check against the pill');
+assert.ok(islandWeb.includes('renderer-side cursor watchdog') && islandWeb.includes('setHover(pointInIsland(p))'), 'Windows island must recover from a missed hover IPC transition using a cursor watchdog');
 assert.ok(desktop.includes('setIgnoreMouseEvents(!inside)') && !desktop.includes('forward: true'), 'Windows click-through must not use mouse forwarding that traps hover');
 assert.ok(islandWeb.includes("if (mode === 'c') setIgnore(true)"), 'Leaving the expanded island must not click-through until it has folded');
 assert.ok(islandWeb.includes("if (kind !== 'adhan' || S.sound === 'chime')"), 'Routine reminders and chime mode must not play Adhan recordings');
@@ -81,11 +90,11 @@ assert.ok(readFileSync(new URL('../android/app/src/main/java/online/digital26/as
 assert.ok(readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/GoogleCredentialPlugin.java', import.meta.url), 'utf8').includes('error.getClass().getSimpleName()'), 'Android must classify the Google Credential Manager failure without dumping the raw exception');
 assert.ok(readFileSync(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8').includes('android:launchMode="singleTask"'), 'Capacitor Android activity must preserve a single native auth activity');
 
-assert.ok(appSource.includes('const APP_BUILD = 32;'), 'Shared app update code must advance when shipping the Windows release');
+assert.ok(appSource.includes('const APP_BUILD = 34;'), 'Shared app update code must advance when shipping the Windows release');
 assert.ok(appSource.includes("const updateKind = isWindows ? 'win' : 'apk'") && appSource.includes("t('updWinBody')"), 'Windows users must receive a Windows installer update prompt, not APK instructions');
 assert.ok(contentSource.includes('updWinBody:"An updated Windows installer is available.'), 'Windows update instructions must be defined in the shared language content');
-assert.equal(releaseVersion.apkCode, 32, 'Published release metadata must match the shared app build');
-assert.ok(androidGradle.includes('versionCode 32') && androidGradle.includes('versionName "1.28"'), 'Android release metadata must match the shared app build');
+assert.equal(releaseVersion.apkCode, 34, 'Published release metadata must match the shared app build');
+assert.ok(androidGradle.includes('versionCode 34') && androidGradle.includes('versionName "1.30"'), 'Android release metadata must match the shared app build');
 assert.ok(readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/AsmaWebViewClient.java', import.meta.url), 'utf8').includes('openExternally') && readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/AsmaAlarmsPlugin.kt', import.meta.url), 'utf8').includes('fun openUrl'), 'Android must open the GitHub APK download in the phone browser');
 assert.ok(islandAndroid.includes('s.allowContentAccess = false'), 'Android Island WebView must not load content-provider URLs');
 assert.ok(islandAndroid.includes('assetPath.startsWith("/android_asset/public/")'), 'Android Island WebView must be restricted to its bundled public asset directory');
@@ -93,7 +102,7 @@ assert.ok(islandAndroid.includes('it == ".."'), 'Android Island WebView must rej
 assert.ok(headers.includes("style-src-attr 'unsafe-inline'"), 'CSP must explicitly permit the app’s existing style attributes');
 assert.ok(appHtml.includes("style-src-attr 'unsafe-inline'"), 'Meta CSP must match the deployed header policy');
 assert.ok(appHtml.includes('https://api.github.com'), 'Meta CSP must allow the app’s GitHub API update check');
-assert.ok(serviceWorker.includes("const CACHE = 'asma-v103'"), 'Offline cache must be versioned');
+assert.ok(serviceWorker.includes("const CACHE = 'asma-v106'"), 'Offline cache must be versioned');
 for (const asset of ['island.html', 'island.css', 'island.js', 'android-bridge.js', 'audio/adhan-1.m4a', 'civic.html', 'civic-review-portal.js']) {
   assert.ok(serviceWorker.includes(`'${asset}'`), `Offline cache must include ${asset}`);
 }

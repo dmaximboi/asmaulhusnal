@@ -1,0 +1,31 @@
+name: Civic push delivery
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: civic-push-delivery
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Dispatch queued browser and Android notifications
+        env:
+          CIVIC_PUSH_CRON_SECRET: ${{ secrets.CIVIC_PUSH_CRON_SECRET }}
+          CIVIC_PUSH_ENDPOINT: https://asmaulhusnal.vercel.app/api/civic-notifications
+        run: |
+          if [ -z "$CIVIC_PUSH_CRON_SECRET" ]; then
+            echo "::error::Add CIVIC_PUSH_CRON_SECRET to GitHub Actions and Vercel before enabling delivery."
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 50 --retry 2 --retry-delay 2 \
+            -H "Authorization: Bearer $CIVIC_PUSH_CRON_SECRET" \
+            "$CIVIC_PUSH_ENDPOINT"

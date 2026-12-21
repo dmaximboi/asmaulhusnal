@@ -7,6 +7,10 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
 import android.os.Build
 import android.util.Log
 import android.widget.RemoteViews
@@ -60,7 +64,10 @@ class ClockWidgetProvider : AppWidgetProvider() {
 
         fun keepFresh(ctx: Context) {
             if (ids(ctx).isEmpty()) return
-            WidgetTickService.start(ctx)
+            // Home-screen widgets are not allowed to depend on a permanently running
+            // foreground service. Stop one left by an older app build, then refresh
+            // immediately through onUpdate and on a minute alarm.
+            WidgetTickService.stop(ctx)
             scheduleAlarm(ctx)
         }
 
@@ -68,6 +75,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
             val now = java.util.Calendar.getInstance()
             var h24 = false
             var lang = "en"
+            var dialScale = 100
             try {
                 val raw = AsmaStore.read(ctx)
                 if (raw.isNotEmpty()) {
@@ -75,6 +83,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
                     h24 = o.optBoolean("h24", false)
                     lang = o.optString("lang", "en")
                     if (lang.isEmpty()) lang = "en"
+                    dialScale = o.optInt("widgetClockScale", 100).coerceIn(65, 100)
                 }
             } catch (error: Exception) {
                 Log.e(TAG, "Widget settings could not be read: " + error.javaClass.simpleName)
@@ -82,7 +91,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
             val date = WidgetCopy.dateLine(now)
             val time = WidgetCopy.timeLine(now, h24)
             val dua = WidgetDuas.pick(now)
-            val dial = drawDial()
+            val dial = drawDial(dialScale)
             ids.forEach { id ->
                 try {
                     val views = RemoteViews(ctx.packageName, R.layout.widget_clock)
@@ -109,17 +118,27 @@ class ClockWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        private fun drawDial(): android.graphics.Bitmap? {
+        private fun drawDial(scalePercent: Int): Bitmap? {
             return try {
-                NamesDialBitmap.draw(sizePx = 360)
-            } catch (error: Exception) {
-                Log.e(TAG, "Names dial could not be drawn: " + error.javaClass.simpleName)
-                try {
+                val base = try {
+                    NamesDialBitmap.draw(sizePx = 360)
+                } catch (error: Exception) {
+                    Log.e(TAG, "Names dial could not be drawn: " + error.javaClass.simpleName)
                     NamesDialBitmap.draw(sizePx = 240)
-                } catch (retry: Exception) {
-                    Log.e(TAG, "Smaller names dial could not be drawn: " + retry.javaClass.simpleName)
-                    null
                 }
+                val output = Bitmap.createBitmap(base.width, base.height, Bitmap.Config.ARGB_8888)
+                val scale = scalePercent.coerceIn(65, 100) / 100f
+                val width = base.width * scale
+                val height = base.height * scale
+                val left = (base.width - width) / 2f
+                val top = (base.height - height) / 2f
+                val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+                Canvas(output).drawBitmap(base, null, RectF(left, top, left + width, top + height), paint)
+                if (base !== output && !base.isRecycled) base.recycle()
+                output
+            } catch (error: Exception) {
+                Log.e(TAG, "Scaled names dial could not be drawn: " + error.javaClass.simpleName)
+                null
             }
         }
 

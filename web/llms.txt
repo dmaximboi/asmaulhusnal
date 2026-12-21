@@ -1,0 +1,24 @@
+# Asma Clock
+
+> Asma Clock is a free Islamic clock and community platform for Muslims, available on the web, Android and Windows.
+
+## Main pages
+- https://asmaulhusnal.vercel.app/ — Public overview, features and downloads.
+- https://asmaulhusnal.vercel.app/civic — Civic community services directory.
+- https://asmaulhusnal.vercel.app/docs — Product documentation.
+
+## Features
+- A clock displaying the 99 Names of Allah.
+- Prayer-time calculations with selectable calculation and Asr methods, location settings and Adhan reminders.
+- Gregorian and Hijri calendar views, daily adhkar, Qur'anic supplications and the 40 Rabbana collection.
+- Arabic learning resources and games.
+- Civic, a directory for discovering and publishing community services and work listings.
+
+## Important notes
+- Prayer times depend on the selected coordinates, calculation method and local time-zone rules. Users should verify important timings with a trusted local mosque.
+- Hijri dates may differ between calculated calendars and local moon-sighting authorities. Users should follow the authority they trust.
+- Public Civic listings are moderated. Private contact details and exact listing coordinates are not intended for public exposure.
+
+## Access
+The platform is maintained in the public GitHub repository:
+https://github.com/dmaximboi/asmaulhusnal

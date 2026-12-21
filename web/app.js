@@ -21,6 +21,15 @@ const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* extra strings */
+Object.assign(D.T.en, { hijriCalendarAuthority: 'Hijri calendar authority', hijriUmm: 'Umm al-Qura (calculated)', hijriArith: 'Tabular arithmetic (calculated)', hijriLocal: 'Local moon sighting (manual monthly correction)', hijriNigeria: 'Nigeria — Sultanate Council (manual)', hijriAuthorityNote: 'Official month-start announcements are not fetched automatically yet. Apply a monthly correction after checking your trusted local authority.' });
+Object.assign(D.T.fr, { hijriCalendarAuthority: 'Autorité du calendrier hégirien', hijriUmm: 'Oumm al-Qura (calculé)', hijriArith: 'Calcul arithmétique', hijriLocal: 'Observation locale (correction mensuelle manuelle)', hijriNigeria: 'Nigeria — Conseil du Sultanat (manuel)', hijriAuthorityNote: 'Les annonces officielles ne sont pas encore récupérées automatiquement. Appliquez une correction mensuelle après vérification auprès de votre autorité locale.' });
+Object.assign(D.T.ar, { hijriCalendarAuthority: 'مرجعية التقويم الهجري', hijriUmm: 'أم القرى (حسابي)', hijriArith: 'الحساب الفلكي', hijriLocal: 'رؤية الهلال المحلية (تصحيح شهري يدوي)', hijriNigeria: 'نيجيريا — مجلس السلطنة (يدوي)', hijriAuthorityNote: 'لا يتم جلب إعلانات بداية الشهر الرسمية تلقائياً بعد. طبّق التصحيح الشهري بعد التحقق من الجهة المحلية الموثوقة.' });
+Object.assign(D.T.en, { hijriMonthCorrection: 'Correction for this Hijri month' });
+Object.assign(D.T.fr, { hijriMonthCorrection: 'Correction pour ce mois hégirien' });
+Object.assign(D.T.ar, { hijriMonthCorrection: 'تصحيح هذا الشهر الهجري' });
+Object.assign(D.T.en, { locSearchLabel: 'Search anywhere in the world', locSearchPlaceholder: 'City, town, address or landmark', locSearchButton: 'Find location', locSearchSearching: 'Searching locations…', locSearchSelect: 'Select', locSearchNoResults: 'No matching locations found.', locSearchPrivacy: 'Street and house-number details appear only when mapped in OpenStreetMap. A manual GPS update may send coordinates to Photon to obtain a readable address; automatic background location refresh does not request a street address.' });
+Object.assign(D.T.fr, { locSearchLabel: 'Rechercher partout dans le monde', locSearchPlaceholder: 'Ville, adresse ou lieu connu', locSearchButton: 'Rechercher', locSearchSearching: 'Recherche des lieux…', locSearchSelect: 'Choisir', locSearchNoResults: 'Aucun lieu correspondant trouvé.', locSearchPrivacy: 'Les rues et numéros apparaissent uniquement s’ils sont cartographiés dans OpenStreetMap. Une mise à jour GPS manuelle peut envoyer les coordonnées à Photon pour obtenir une adresse lisible ; la localisation automatique en arrière-plan ne demande pas d’adresse.' });
+Object.assign(D.T.ar, { locSearchLabel: 'ابحث عن موقع في أي مكان بالعالم', locSearchPlaceholder: 'مدينة أو عنوان أو معلم', locSearchButton: 'بحث', locSearchSearching: 'جارٍ البحث عن المواقع…', locSearchSelect: 'اختيار', locSearchNoResults: 'لم يتم العثور على مواقع مطابقة.', locSearchPrivacy: 'تظهر أسماء الشوارع وأرقام المنازل عند توفرها في OpenStreetMap فقط. قد يرسل تحديث GPS اليدوي الإحداثيات إلى Photon للحصول على عنوان مقروء؛ أما التحديث التلقائي في الخلفية فلا يطلب عنوانًا.' });
 Object.assign(D.T.en, { tabCivic: 'Civic', sourceCredits: 'Content sources and references', sourceQuran: 'Qur’anic supplications are identified by surah and verse on each card.', sourceHadith: 'Hadith-based adhkar display their collection and reference on each card. Please report any wording or reference error for review.', sourceQuranLink: 'Qur’an text and verse lookup', sourceHadithLink: 'Hadith references', sourceHisnLink: 'Hisn al-Muslim (Fortress of the Muslim)', sourceDorarLink: 'Hadith grading and authenticity references', sourceDuaApp: 'Additional reference: Dua & Adhkar App (Dua & Azkar by Ahsanul Haque)', sourceDuaAppNote: 'A reference app for daily adhkar and the 40 Rabbana collection. Primary Qur’an and Hadith references remain shown on individual entries.', aboutTitle: 'About Asma Clock', aboutBody: 'Asma Clock brings prayer times, Adhan reminders, daily morning and evening adhkar, Qur’anic supplications, the 40 Rabbana collection, the 99 Names of Allah, Arabic learning games and a community services directory into one app. Selected features and saved content are available offline; location, prayer-time calculation method and device settings can affect results. Always verify prayer times with a trusted local mosque when needed.' });
 Object.assign(D.T.fr, { tabCivic: 'Civic', sourceCredits: 'Sources et références', sourceQuran: 'Les invocations coraniques indiquent la sourate et le verset sur chaque fiche.', sourceHadith: 'Les adhkar fondés sur les hadiths affichent leur recueil et leur référence. Signalez toute erreur de texte ou de référence pour vérification.', sourceQuranLink: 'Texte du Coran et recherche de versets', sourceHadithLink: 'Références des hadiths', sourceHisnLink: 'Hisn al-Muslim (La citadelle du musulman)', sourceDorarLink: 'Références de classement et d’authenticité des hadiths', sourceDuaApp: 'Référence complémentaire : application Dua & Adhkar (Dua & Azkar de Ahsanul Haque)', sourceDuaAppNote: 'Application de référence pour les adhkar quotidiens et les 40 Rabbana. Les références primaires du Coran et des hadiths restent indiquées sur chaque fiche.', aboutTitle: 'À propos d’Asma Clock', aboutBody: 'Asma Clock réunit les horaires de prière, les rappels de l’adhan, les adhkar du matin et du soir, les invocations coraniques, les 40 Rabbana, les 99 Noms d’Allah, des jeux pour apprendre l’arabe et un annuaire communautaire de services. Certaines fonctions et données enregistrées sont disponibles hors ligne. La localisation, la méthode de calcul et les réglages de l’appareil peuvent influencer les horaires. En cas de doute, vérifiez auprès d’une mosquée locale fiable.' });
 Object.assign(D.T.ar, { tabCivic: 'مجتمع', sourceCredits: 'مصادر المحتوى والمراجع', sourceQuran: 'تظهر السورة ورقم الآية في كل دعاء قرآني.', sourceHadith: 'تظهر مجموعة الحديث ورقمه في الأذكار النبوية. يرجى الإبلاغ عن أي خطأ في النص أو المرجع لمراجعته.', sourceQuranLink: 'نص القرآن والبحث عن الآيات', sourceHadithLink: 'مراجع الأحاديث', sourceHisnLink: 'حصن المسلم', sourceDorarLink: 'مراجع تخريج الأحاديث ودرجتها', sourceDuaApp: 'مرجع إضافي: تطبيق الأذكار والأدعية Dua & Azkar لأحسن الحق', sourceDuaAppNote: 'تطبيق مرجعي للأذكار اليومية وأدعية ربنا الأربعين، مع إبقاء مراجع القرآن والحديث الأصلية ظاهرة في كل بطاقة.', aboutTitle: 'حول تطبيق أذكار الساعة', aboutBody: 'يجمع تطبيق أذكار الساعة مواقيت الصلاة وتنبيهات الأذان وأذكار الصباح والمساء والأدعية القرآنية وأدعية ربنا الأربعين وأسماء الله الحسنى التسعة والتسعين وألعاب تعلم العربية ودليلًا مجتمعيًا للخدمات. تتوفر بعض الميزات والمحتويات المحفوظة دون اتصال. وقد يؤثر الموقع وطريقة حساب المواقيت وإعدادات الجهاز في النتائج. عند الحاجة، يُرجى التحقق من المواقيت لدى مسجد محلي موثوق.' });
@@ -36,17 +45,17 @@ Object.assign(D.T.ar, { secLbl: '(الثواني)', secUp: 'الثواني', min
 
 /* ---------- state ---------- */
 const SKEY = 'asma.v1';
-const APP_BUILD = 32;
-const APP_NAME = '1.28';
+const APP_BUILD = 34;
+const APP_NAME = '1.30';
 const SITE_URL = 'https://asmaulhusnal.vercel.app/';
 const UPDATE_URLS = [
   'https://raw.githubusercontent.com/dmaximboi/asmaulhusnal/main/web/version.json',
   'https://raw.githubusercontent.com/dmaximboi/asmaulhusnal/master/web/version.json'
 ];
 const DEF = {
-  lang: 'en', arClock: true, arAll: false, h24: false, method: 'MWL', asr: 1,
+  lang: 'en', arClock: true, arAll: false, h24: false, widgetClockScale: 100, method: 'MWL', asr: 1,
   adj: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
-  imsakMin: 10, hijriAdj: 0, hijriMaghrib: true, weekStart: 1,
+  imsakMin: 10, hijriAdj: 0, hijriCalendar: 'ummalqura', hijriMonthAdj: {}, hijriMaghrib: true, weekStart: 1,
   loc: { auto: true, lat: 5.36, lng: -4.0083, name: 'Abidjan' },
   notif: false, sound: 'bundled', adhanFajr: '2', adhanDhuhr: '3', adhanMaghrib: '1', wake: false, panel: 'minute',
   routine: null, fasting: {}, salahLog: {}, ramadan: {}, ramadanPop: '', taskSetup: 'today', tab: 'clock', calMode: 'hijri', lastCheck: null, checkedAt: null, fresh: true,
@@ -60,6 +69,8 @@ function load() {
   const o = Object.assign(clone(DEF), s);
   o.adj = Object.assign(clone(DEF.adj), s.adj || {});
   o.loc = Object.assign(clone(DEF.loc), s.loc || {});
+  if (!o.hijriMonthAdj || typeof o.hijriMonthAdj !== 'object' || Array.isArray(o.hijriMonthAdj)) o.hijriMonthAdj = {};
+  o.widgetClockScale = Math.max(65, Math.min(100, Number.isFinite(Number(o.widgetClockScale)) ? Math.round(Number(o.widgetClockScale) / 5) * 5 : 100));
   if (!Array.isArray(o.routine)) o.routine = clone(D.ROUTINE);
   if (!o.fasting || typeof o.fasting !== 'object') o.fasting = {};
   if (!o.salahLog || typeof o.salahLog !== 'object') o.salahLog = {};
@@ -85,7 +96,17 @@ const L = o => (o && (o[S.lang] || o.en)) || '';
 const nA = x => S.arAll ? C.toAr(x) : String(x);
 const nC = x => S.arClock ? C.toAr(x) : String(x);
 const pad = C.pad;
-const dkey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+function locationCivilDate(date) {
+  const zone=S.loc&&S.loc.timeZone;
+  if(!zone) return new Date(date.getFullYear(),date.getMonth(),date.getDate(),12);
+  try {
+    const parts=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'numeric',day:'numeric'}).formatToParts(date);
+    const values={};
+    parts.forEach(part=>{if(part.type!=='literal')values[part.type]=Number(part.value);});
+    return new Date(values.year,values.month-1,values.day,12);
+  } catch (_) { return new Date(date.getFullYear(),date.getMonth(),date.getDate(),12); }
+}
+const dkey = d => { const local=locationCivilDate(d); return local.getFullYear() + '-' + pad(local.getMonth() + 1) + '-' + pad(local.getDate()); };
 const SALAH_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 function salahDay(k) {
   if (!S.salahLog || typeof S.salahLog !== 'object') S.salahLog = {};
@@ -232,11 +253,20 @@ const period = h => S.lang === 'ar' ? (h < 12 ? 'صباح' : 'مساء') : (h < 
 function fmtHM(d, num) {
   if (!(d instanceof Date) || isNaN(d)) return t('noTime');
   const n = num || nA;
-  let h = d.getHours();
-  const m = pad(d.getMinutes());
+  const zone = S.loc && S.loc.timeZone;
+  let h, m, dayPeriod;
+  if (zone) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: zone, hour: 'numeric', minute: '2-digit', hourCycle: S.h24 ? 'h23' : 'h12'
+      }).formatToParts(d);
+      const values = {};
+      parts.forEach(part => { if (part.type !== 'literal') values[part.type] = part.value; });
+      h = Number(values.hour); m = values.minute; dayPeriod = values.dayPeriod;
+    } catch (_) { h = d.getHours(); m = pad(d.getMinutes()); }
+  } else { h = d.getHours(); m = pad(d.getMinutes()); }
   if (S.h24) return n(pad(h) + ':' + m);
-  const p = period(h);
-  h = h % 12 || 12;
+  const p = S.lang === 'ar' ? (dayPeriod === 'AM' ? 'صباح' : 'مساء') : (dayPeriod || period(h));
   return n(h + ':' + m) + ' ' + p;
 }
 function fmtGreg(d, withDow) {
@@ -249,11 +279,12 @@ function dur(ms) { return nC(C.fmtDur(ms)); }
 
 /* ---------- prayer times ---------- */
 let tmCache = new Map();
-function cfg() { return { lat: S.loc.lat, lng: S.loc.lng, method: S.method, asr: S.asr, adj: S.adj, imsakMin: S.imsakMin }; }
+function cfg() { return { lat: S.loc.lat, lng: S.loc.lng, timeZone: S.loc.timeZone || null, method: S.method, asr: S.asr, adj: S.adj, imsakMin: S.imsakMin }; }
 function timesFor(date) {
-  const k = dkey(date);
+  const local=locationCivilDate(date);
+  const k=local.getFullYear()+'-'+pad(local.getMonth()+1)+'-'+pad(local.getDate());
   let v = tmCache.get(k);
-  if (!v) { v = C.dayTimes(date.getFullYear(), date.getMonth() + 1, date.getDate(), cfg()); tmCache.set(k, v); }
+  if (!v) { v = C.dayTimes(local.getFullYear(), local.getMonth() + 1, local.getDate(), cfg()); tmCache.set(k, v); }
   return v;
 }
 function invalidate() { tmCache = new Map(); firedKeys.clear(); }
@@ -276,11 +307,16 @@ function prayerOnScreen(now) {
   return Object.assign(nextPrayer(now), { current: false });
 }
 function hijriNow(now) {
-  let adj = S.hijriAdj;
-  if (S.hijriMaghrib && now >= timesFor(now).maghrib) adj += 1;
-  return C.hijri(now, adj);
+  const civil = locationCivilDate(now);
+  return hijriOf(S.hijriMaghrib && now >= timesFor(now).maghrib ? addDays(civil, 1) : civil);
 }
-const hijriOf = d => C.hijri(d, S.hijriAdj);
+const hijriOf = d => {
+  const mode = S.hijriCalendar === 'arith' ? 'arith' : 'ummalqura';
+  const base = C.hijri(d, S.hijriAdj, mode);
+  const key = base.y + '-' + pad(base.m);
+  const extra = Math.max(-2, Math.min(2, Number(S.hijriMonthAdj[key] || 0)));
+  return extra ? C.hijri(d, S.hijriAdj + extra, mode) : base;
+};
 
 /* ---------- fasting ---------- */
 function fastInfo(d) {
@@ -585,8 +621,13 @@ function renderPrayer() {
   const sg = x => (x > 0 ? '+' : x < 0 ? '−' : '') + nA(Math.abs(x));
   s += '<p class="note">' + esc(t('dailyCheck')) + ': ' + (S.checkedAt ? esc(t('checkedAt')) + ' ' + fmtHM(new Date(S.checkedAt)) : '') + '<br>' + esc(t('fajr')) + ' ' + sg(dF) + ' · ' + esc(t('maghrib')) + ' ' + sg(dM) + ' ' + esc(t('vsYesterday')) + '</p>';
   const q = C.qibla(S.loc.lat, S.loc.lng);
-  s += '<div class="card"><div class="chead"><div><h3>' + esc(t('qibla')) + '</h3><div style="font-size:22px;font-weight:600">' + nA(Math.round(q)) + '° <span class="sm" style="display:inline">' + esc(t('fromNorth')) + '</span></div><p class="note" id="qibla-live">' + esc(t('qiblaStatic')) + '</p></div>' +
-    '<svg viewBox="-50 -50 100 100" width="92" height="92" style="direction:ltr"><circle r="44" fill="none" stroke="#3a3a36" stroke-width="1.5"/><g id="qibla-rose" transform="rotate(0)"><text y="-33" text-anchor="middle" font-size="9" fill="#8f8f8a" font-family="Arial">N</text><g transform="rotate(' + q.toFixed(1) + ')"><polygon points="0,-30 6,6 0,2 -6,6" fill="#d6df8c"/></g></g><circle r="3" fill="#141414" stroke="#d6df8c"/></svg></div></div>';
+  const qiblaTicks = Array.from({ length: 48 }, function (_, i) {
+    const a = (i * 7.5 - 90) * Math.PI / 180, major = i % 4 === 0;
+    const r1 = major ? 88 : 92, r2 = 98;
+    return '<line x1="' + (110 + Math.cos(a) * r1).toFixed(2) + '" y1="' + (110 + Math.sin(a) * r1).toFixed(2) + '" x2="' + (110 + Math.cos(a) * r2).toFixed(2) + '" y2="' + (110 + Math.sin(a) * r2).toFixed(2) + '" stroke="' + (major ? '#d6df8c' : '#66665f') + '" stroke-width="' + (major ? '2' : '1') + '" stroke-linecap="round"/>';
+  }).join('');
+  s += '<div class="card qibla-card" style="padding:18px 16px"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0 0 5px">' + esc(t('qibla')) + '</h3><div style="font-size:28px;font-weight:700;letter-spacing:-1px">' + nA(Math.round(q)) + '° <span class="sm" style="font-size:12px;letter-spacing:0;display:inline">' + esc(t('fromNorth')) + '</span></div></div><div style="text-align:right;min-width:70px"><div id="qibla-heading" style="font-size:24px;font-weight:650;font-variant-numeric:tabular-nums">—°</div><div class="sm" style="font-size:10px">PHONE HEADING</div></div></div>' +
+    '<div style="display:flex;justify-content:center;padding:12px 0 4px"><svg viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="Qibla compass" style="direction:ltr;overflow:visible;width:min(100%,220px);height:auto"><defs><radialGradient id="qibla-face" cx="35%" cy="25%"><stop offset="0%" stop-color="#292a26"/><stop offset="100%" stop-color="#10110f"/></radialGradient><filter id="qibla-shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter></defs><circle cx="110" cy="110" r="105" fill="none" stroke="#44463e" stroke-width="1"/><circle cx="110" cy="110" r="101" fill="url(#qibla-face)" stroke="#85866e" stroke-width="1.4"/><circle cx="110" cy="110" r="84" fill="none" stroke="#42453c" stroke-width="1"/>' + qiblaTicks + '<g id="qibla-rose" transform="rotate(0 110 110)"><text x="110" y="31" text-anchor="middle" font-size="13" font-weight="700" fill="#e7edbd">N</text><text x="189" y="114" text-anchor="middle" font-size="11" fill="#aaa99e">E</text><text x="110" y="199" text-anchor="middle" font-size="11" fill="#aaa99e">S</text><text x="31" y="114" text-anchor="middle" font-size="11" fill="#aaa99e">W</text><path d="M110 45 L117 105 L110 99 L103 105 Z" fill="#f1f3e5" opacity=".95"/><g transform="rotate(' + q.toFixed(1) + ' 110 110)"><path d="M110 53 L120 111 L110 104 L100 111 Z" fill="#d6df8c" stroke="#f1f3e5" stroke-width="1"/><path d="M110 53 L110 104 L100 111 Z" fill="#a9b85c"/><circle cx="110" cy="110" r="5" fill="#e6edbd" stroke="#10110f" stroke-width="2"/></g></g><circle cx="110" cy="110" r="3" fill="#10110f" stroke="#e6edbd" stroke-width="1.5"/></svg></div><p class="note" id="qibla-live" style="text-align:center;margin:8px 0 0">' + esc(t('qiblaStatic')) + '</p></div>';
   $('#v-prayer').innerHTML = s;
   startQiblaCompass();
   maybeRamadanPop(now);
@@ -807,11 +848,7 @@ function openRoutineEditor(id) {
 /* ---------- duas and names ---------- */
 let duaTab = 'duas', nameQ = '', duaCat = 'all', duaQ = '', rabbanaQ = '', adhkarQ = '';
 const duaY = {};
-const ISSUE_NEW = 'https://github.com/dmaximboi/asmaulhusnal/issues/new';
 let qiblaListen = null;
-function issueUrl(title, body) {
-  return ISSUE_NEW + '?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
-}
 function reportApi() {
   const host = location.hostname || '';
   if (host.endsWith('.vercel.app')) return '/api/app-report';
@@ -862,23 +899,44 @@ function stopQiblaCompass() {
 function startQiblaCompass() {
   stopQiblaCompass();
   const pl = capPlugin('AsmaAlarms');
-  if (!pl || typeof pl.startCompass !== 'function') return;
-  pl.startCompass({ lat: S.loc.lat, lng: S.loc.lng }).then(function (st) {
-    if (!st || st.available === false) return;
-    const note = $('#qibla-live');
+  const note = $('#qibla-live');
+  if (!pl || typeof pl.startCompass !== 'function' || typeof pl.addListener !== 'function') return;
+  let receivedHeading = false;
+  const onHeading = function (ev) {
+    const h = Number(ev && ev.heading);
+    if (!Number.isFinite(h)) return;
+    receivedHeading = true;
+    const rose = $('#qibla-rose');
+    if (rose) rose.setAttribute('transform', 'rotate(' + (-h).toFixed(1) + ' 110 110)');
+    const readout = $('#qibla-heading');
+    if (readout) readout.textContent = Math.round((h + 360) % 360) + '°';
     if (note) note.textContent = t('qiblaLive');
-    const attach = function (handle) { qiblaListen = handle; };
-    const onHeading = function (ev) {
-      const h = Number(ev && ev.heading);
-      if (!Number.isFinite(h)) return;
-      const rose = $('#qibla-rose');
-      if (rose) rose.setAttribute('transform', 'rotate(' + (-h).toFixed(1) + ')');
+  };
+  try {
+    const pending = pl.addListener('heading', onHeading);
+    const attachAndStart = function (handle) {
+      qiblaListen = handle;
+      return pl.startCompass({ lat: S.loc.lat, lng: S.loc.lng });
     };
-    if (typeof pl.addListener !== 'function') return;
-    const maybe = pl.addListener('heading', onHeading);
-    if (maybe && typeof maybe.then === 'function') maybe.then(attach).catch(function () {});
-    else attach(maybe);
-  }).catch(function () {});
+    const started = pending && typeof pending.then === 'function'
+      ? pending.then(attachAndStart)
+      : Promise.resolve(attachAndStart(pending));
+    started.then(function (st) {
+      if (!st || st.available === false) {
+        if (note) note.textContent = t('qiblaStatic');
+        if (qiblaListen && typeof qiblaListen.remove === 'function') qiblaListen.remove();
+        qiblaListen = null;
+        return;
+      }
+      if (!receivedHeading && note) note.textContent = t('qiblaStatic');
+    }).catch(function () {
+      if (note) note.textContent = t('qiblaStatic');
+      if (qiblaListen && typeof qiblaListen.remove === 'function') qiblaListen.remove();
+      qiblaListen = null;
+    });
+  } catch (_) {
+    if (note) note.textContent = t('qiblaStatic');
+  }
 }
 function duaCard(d) {
   return '<div class="card dua"><div class="tt">' + esc(L(d.title)) + '</div><div class="a">' + esc(d.ar) + '</div>' +
@@ -1565,6 +1623,10 @@ function renderSettings() {
   s += '<div class="set"><div class="st">' + esc(t('setLocation')) + '</div>' +
     '<div class="r"><span>' + esc(S.loc.name) + '<small>' + nA(S.loc.lat.toFixed(3)) + ', ' + nA(S.loc.lng.toFixed(3)) + '</small></span><button class="btn sm" data-act="locUpdate">' + esc(t('locUpdate')) + '</button></div>' +
     '<div class="r"><span>' + esc(t('locManual')) + '</span>' + select('city', curCity, cityOpts) + '</div>' +
+    '<div class="r"><span>' + esc(t('locSearchLabel')) + '</span></div>' +
+    '<div class="field"><input type="search" id="locSearch" maxlength="120" placeholder="' + esc(t('locSearchPlaceholder')) + '"><button class="btn sm" type="button" data-act="locSearch">' + esc(t('locSearchButton')) + '</button></div>' +
+    '<div id="locSearchResults" class="loc-search-results" aria-live="polite"></div>' +
+    '<p class="note">' + esc(t('locSearchPrivacy')) + '</p>' +
     '<label class="field"><span>' + esc(t('latLbl')) + '</span><input type="number" id="locLat" step="0.0001" min="-90" max="90" value="' + S.loc.lat + '"></label>' +
     '<label class="field"><span>' + esc(t('lngLbl')) + '</span><input type="number" id="locLng" step="0.0001" min="-180" max="180" value="' + S.loc.lng + '"></label>' +
     '<label class="field"><span>' + esc(t('locName')) + '</span><input type="text" id="locName" maxlength="60" value="' + esc(S.loc.auto ? '' : S.loc.name) + '"></label>' +
@@ -1575,7 +1637,13 @@ function renderSettings() {
     '<div class="r"><span>' + esc(t('setAsr')) + '</span>' + select('asr', S.asr, [[1, t('asrStd')], [2, t('asrHanafi')]]) + '</div>' +
     '<div class="r"><span>' + esc(t('setImsak')) + '</span>' + stepper('imsakMin', S.imsakMin, 0, 60) + '</div>';
   ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(k => { s += '<div class="r"><span>' + esc(t(k)) + ' <small>' + esc(t('setAdjust')) + '</small></span>' + stepper('adj.' + k, S.adj[k], -30, 30) + '</div>'; });
-  s += '<div class="r"><span>' + esc(t('setHijriAdj')) + '</span>' + stepper('hijriAdj', S.hijriAdj, -2, 2) + '</div>' +
+  const activeHijri = C.hijri(new Date(), S.hijriAdj, S.hijriCalendar === 'arith' ? 'arith' : 'ummalqura');
+  const activeHijriKey = activeHijri.y + '-' + pad(activeHijri.m);
+  const activeMonthOffset = Math.max(-2, Math.min(2, Number(S.hijriMonthAdj[activeHijriKey] || 0)));
+  s += '<div class="r"><span>' + esc(t('hijriCalendarAuthority')) + '</span>' + select('hijriCalendar', S.hijriCalendar, [['ummalqura', t('hijriUmm')], ['arith', t('hijriArith')], ['local', t('hijriLocal')], ['nigeria_sultanate', t('hijriNigeria')]]) + '</div>' +
+    '<div class="r"><span>' + esc(t('setHijriAdj')) + '</span>' + stepper('hijriAdj', S.hijriAdj, -2, 2) + '</div>' +
+    '<p class="note">' + esc(t('hijriAuthorityNote')) + '</p>' +
+    '<div class="r"><span>' + esc(t('hijriMonthCorrection')) + '<small>' + esc(D.MONTHS_H[S.lang][activeHijri.m - 1]) + ' ' + nA(activeHijri.y) + '</small></span><span class="btns"><button class="btn sm" data-act="hijriMonthAdjust" data-delta="-1" ' + (activeMonthOffset <= -2 ? 'disabled' : '') + '>−</button><b>' + nA(activeMonthOffset) + '</b><button class="btn sm" data-act="hijriMonthAdjust" data-delta="1" ' + (activeMonthOffset >= 2 ? 'disabled' : '') + '>+</button></span></div>' +
     '<div class="r"><span>' + esc(t('setHijriMaghrib')) + '</span>' + toggle('hijriMaghrib', S.hijriMaghrib) + '</div></div>';
 
   s += '<div class="set"><div class="st">' + esc(t('setNotif')) + '</div>' +
@@ -1601,6 +1669,7 @@ function renderSettings() {
       '<div class="set"><div class="st">' + esc(t('androidIsland')) + '</div>' +
       '<p class="note">' + esc(t('androidIslandHint')) + '</p>' +
       '<p class="note">' + esc(t('androidWidgetHint')) + '</p>' +
+      '<div class="r"><span>' + esc(t('widgetClockSize')) + '<small>' + esc(t('widgetClockSizeHint')) + '</small></span><input class="isl-range" type="range" min="65" max="100" step="5" data-set="widgetClockScale" value="' + (+S.widgetClockScale || 100) + '" aria-label="' + esc(t('widgetClockSize')) + '"></div>' +
       '<p class="note" id="androidIslandStatus"></p>' +
       '<div class="btns" style="margin-top:10px"><button class="btn sm" data-act="islandOn">' + esc(t('androidIslandOn')) + '</button><button class="btn sm" data-act="islandOff">' + esc(t('androidIslandOff')) + '</button><button class="btn sm" data-act="pinWidget">' + esc(t('androidWidgetAdd')) + '</button></div></div>') : '');
 
@@ -1612,8 +1681,9 @@ function renderSettings() {
   s += '<div class="set"><div class="st">' + esc(t('reportBug')) + '</div>' +
     '<p class="note">' + esc(t('reportBugHint')) + '</p>' +
     '<p class="note">' + esc(t('reportContentHint')) + '</p>' +
-    '<label class="field"><span>' + esc(t('reportBug')) + '</span><textarea id="bugBody" rows="4" maxlength="2000"></textarea></label>' +
-    '<div class="btns" style="margin-top:10px"><button class="btn sm" data-act="reportBug">' + esc(t('reportBugGo')) + '</button></div></div>';
+    '<label class="field"><span>' + esc(t('reportBug')) + '</span><textarea id="bugBody" rows="4" maxlength="2000" placeholder="Describe what happened…" aria-describedby="bugReportStatus"></textarea></label>' +
+    '<p class="note" id="bugReportStatus" role="status" aria-live="polite"></p>' +
+    '<div class="btns" style="margin-top:10px"><button class="btn sm" type="button" data-act="reportBug">' + esc(t('reportBugGo')) + '</button></div></div>';
 
   s += '<div class="set about-app"><div class="st">' + esc(t('aboutTitle')) + '</div><p class="note">' + esc(t('aboutBody')) + '</p></div>';
   s += '<div class="set source-credits"><div class="st">' + esc(t('sourceCredits')) + '</div>' +
@@ -1883,9 +1953,10 @@ function setPath(path, val) {
 function getPath(path) { return path.split('.').reduce((o, k) => o[k], S); }
 function afterSetting(path) {
   save();
-  if (/^(method|asr|imsakMin|adj\.|hijriAdj|hijriMaghrib|loc)/.test(path)) invalidate();
+  if (/^(method|asr|imsakMin|adj\.|hijriAdj|hijriMonthAdj|hijriCalendar|hijriMaghrib|loc)/.test(path)) invalidate();
   if (path === 'lang') { S.arAll = S.lang === 'ar' ? true : S.arAll; applyLang(); }
   if (path === 'islandTheme' || path === 'islandShift') pushIslandLook();
+  if (path === 'widgetClockScale') { const pl = capPlugin('AsmaAlarms'); if (pl && typeof pl.pushStore === 'function' && typeof pl.refreshWidget === 'function') pl.pushStore({ json: JSON.stringify(S) }).then(() => pl.refreshWidget()).catch(() => {}); }
   renderAll(true);
   if (!$('#sheet').hidden && !$('#rtForm')) renderSettings();
   if (/^(method|asr|imsakMin|adj\.|loc|sound|lang|notif)/.test(path)) syncAndroidAlarms();
@@ -2283,15 +2354,131 @@ async function enableNotif() {
 }
 
 /* ---------- location and daily check ---------- */
-function applyCustomLocation() {
+const timezoneCache = new Map();
+const locationSearchCache = new Map();
+const reverseGeocodeCache = new Map();
+let locationSearchResults = [];
+
+function photonLocationLabel(feature) {
+  const p = feature && feature.properties || {};
+  const unique = values => values.map(v => String(v || '').trim()).filter((v,i,a) => v && a.indexOf(v) === i);
+  const streetLine = [p.housenumber, p.street].filter(Boolean).join(' ').trim();
+  const primary = p.name || streetLine || p.city || p.town || p.village || p.county || p.state || p.country || '';
+  const context = unique([streetLine, p.district, p.suburb, p.city || p.town || p.village, p.state, p.country])
+    .filter(value => value !== primary);
+  const name = unique([primary, ...context]).join(', ');
+  return { name: name || 'Selected location', title: primary || name || 'Selected location', subtitle: context.join(' · ') };
+}
+
+async function reverseGeocodeLocation(lat, lng) {
+  const key = lat.toFixed(4) + ',' + lng.toFixed(4) + ',' + (S.lang || 'en');
+  if (reverseGeocodeCache.has(key)) return reverseGeocodeCache.get(key);
+  const url = 'https://photon.komoot.io/reverse?lat=' + encodeURIComponent(lat) +
+    '&lon=' + encodeURIComponent(lng) + '&lang=' + encodeURIComponent(S.lang || 'en');
+  const response = await fetch(url, { headers: { Accept: 'application/json' } });
+  if (!response.ok) throw new Error('Address lookup failed (' + response.status + ')');
+  const body = await response.json();
+  const feature = body && body.features && body.features[0];
+  const label = feature ? photonLocationLabel(feature).name : '';
+  const result = label || '';
+  reverseGeocodeCache.set(key, result);
+  return result;
+}
+async function resolveLocationTimeZone(lat, lng) {
+  const key = lat.toFixed(3) + ',' + lng.toFixed(3);
+  if (timezoneCache.has(key)) return timezoneCache.get(key);
+  const url = 'https://timeapi.io/api/TimeZone/coordinate?latitude=' +
+    encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lng);
+  const response = await fetch(url, { headers: { Accept: 'application/json' } });
+  if (!response.ok) throw new Error('Timezone lookup failed (' + response.status + ')');
+  const data = await response.json();
+  const zone = data.timeZone || data.timeZoneId || data.ianaTimeId || data.id;
+  if (typeof zone !== 'string' || !zone) throw new Error('Timezone provider returned no IANA zone');
+  new Intl.DateTimeFormat('en', { timeZone: zone }).format(new Date());
+  timezoneCache.set(key, zone);
+  return zone;
+}
+async function searchGlobalLocation() {
+  const input = $('#locSearch');
+  const results = $('#locSearchResults');
+  const query = String(input && input.value || '').trim();
+  if (query.length < 2) { toast(t('locSearchPlaceholder')); return; }
+  if (results) results.innerHTML = '<p class="note">' + esc(t('locSearchSearching')) + '</p>';
+  try {
+    const cacheKey = query.toLocaleLowerCase() + '|' + (S.lang || 'en');
+    let features = locationSearchCache.get(cacheKey);
+    if (!features) {
+      const url = 'https://photon.komoot.io/api/?q=' + encodeURIComponent(query) +
+        '&limit=5&lang=' + encodeURIComponent(S.lang || 'en');
+      const response = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error('Location search failed (' + response.status + ')');
+      const body = await response.json();
+      features = (body && Array.isArray(body.features) ? body.features : []).filter(feature => {
+        const coords = feature && feature.geometry && feature.geometry.coordinates;
+        return Array.isArray(coords) && coords.length >= 2 &&
+          Number.isFinite(Number(coords[0])) && Number.isFinite(Number(coords[1])) &&
+          Number(coords[0]) >= -180 && Number(coords[0]) <= 180 &&
+          Number(coords[1]) >= -90 && Number(coords[1]) <= 90;
+      }).slice(0, 5);
+      locationSearchCache.set(cacheKey, features);
+      if (locationSearchCache.size > 50) locationSearchCache.delete(locationSearchCache.keys().next().value);
+    }
+    locationSearchResults = features;
+    if (!features.length) {
+      if (results) results.innerHTML = '<p class="note">' + esc(t('locSearchNoResults')) + '</p>';
+      return;
+    }
+    if (results) {
+      results.innerHTML = features.map((feature, index) => {
+        const label = photonLocationLabel(feature);
+        return '<button type="button" class="loc-result" data-act="locSelectResult" data-index="' + index + '">' +
+          '<span><strong>' + esc(label.title) + '</strong><small>' + esc(label.subtitle || label.name) + '</small></span>' +
+          '<span class="loc-result-use">' + esc(t('locSearchSelect')) + '</span></button>';
+      }).join('');
+    }
+  } catch (error) {
+    locationSearchResults = [];
+    if (results) results.innerHTML = '<p class="note">' + esc(t('locFail')) + '</p>';
+    toast(t('locFail') + ' — ' + String(error && error.message || ''));
+  }
+}
+async function selectGlobalLocation(index) {
+  const feature = locationSearchResults[Number(index)];
+  const coords = feature && feature.geometry && feature.geometry.coordinates;
+  if (!coords || coords.length < 2) return;
+  const lng = Number(coords[0]), lat = Number(coords[1]);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+    toast(t('locFail')); return;
+  }
+  const name = photonLocationLabel(feature).name;
+  try {
+    const timeZone = await resolveLocationTimeZone(lat, lng);
+    S.loc = { auto: false, lat, lng, name, timeZone };
+    S.fresh = false;
+    invalidate(); save(); renderAll(true); syncAndroidAlarms();
+    toast(t('locOk') + ': ' + name);
+    if (!$('#sheet').hidden) renderSettings();
+  } catch (error) {
+    toast(t('locFail') + ' — ' + String(error && error.message || ''));
+  }
+}
+async function applyCustomLocation() {
   const lat = parseFloat($('#locLat') && $('#locLat').value);
   const lng = parseFloat($('#locLng') && $('#locLng').value);
   if (!isFinite(lat) || !isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
     toast(t('locBad'));
     return;
   }
-  const typed = ($('#locName') && $('#locName').value.trim()) || '';
-  S.loc = { auto: false, lat, lng, name: typed || nearestCity(lat, lng) };
+  let typed = ($('#locName') && $('#locName').value.trim()) || '';
+  const coordinatesChanged = Math.abs(lat - S.loc.lat) > 0.001 || Math.abs(lng - S.loc.lng) > 0.001;
+  if (coordinatesChanged && typed === S.loc.name) typed = '';
+  let timeZone;
+  try { timeZone = await resolveLocationTimeZone(lat, lng); }
+  catch (_) { toast(t('locFail') + ' — time zone could not be verified.'); return; }
+  if (!typed) {
+    try { typed = await reverseGeocodeLocation(lat, lng); } catch (_) { /* address labels are optional */ }
+  }
+  S.loc = { auto: false, lat, lng, name: typed || nearestCity(lat, lng), timeZone };
   S.fresh = false;
   invalidate(); save(); renderAll(true);
   syncAndroidAlarms();
@@ -2305,10 +2492,17 @@ function nearestCity(lat, lng) {
 }
 function refreshLocation(manual) {
   return new Promise(resolve => {
-    const done = (lat, lng) => {
+    const done = async (lat, lng) => {
       const moved = C.distKm(lat, lng, S.loc.lat, S.loc.lng);
-      if (manual || moved > 25 || S.fresh) {
-        S.loc = { auto: true, lat, lng, name: nearestCity(lat, lng) }; S.fresh = false;
+      if (manual || moved > 25 || S.fresh || !S.loc.timeZone) {
+        let timeZone;
+        try { timeZone = await resolveLocationTimeZone(lat, lng); }
+        catch (_) { if (manual) toast(t('locFail') + ' — time zone could not be verified.'); resolve(false); return; }
+        let name = nearestCity(lat, lng);
+        if (manual) {
+          try { name = await reverseGeocodeLocation(lat, lng) || name; } catch (_) { /* precise coordinates still work without a readable address */ }
+        }
+        S.loc = { auto: true, lat, lng, name, timeZone }; S.fresh = false;
         invalidate(); save(); renderAll(true);
         if (manual) toast(t('locOk') + ': ' + S.loc.name);
       }
@@ -2608,22 +2802,45 @@ document.addEventListener('click', ev => {
       if (updUrl) openHttp(updUrl);
       break;
     case 'reportBug': {
-      const body = ($('#bugBody') && $('#bugBody').value.trim()) || '';
-      if (body.length < 8) { toast(t('reportBugNeed')); break; }
+      const field = $('#bugBody');
+      const body = (field && field.value.trim()) || '';
+      const feedback = $('#bugReportStatus');
+      if (body.length < 8) {
+        if (feedback) feedback.textContent = 'Please describe the issue in at least 8 characters.';
+        if (field) field.focus();
+        break;
+      }
       const btn = b;
+      const original = btn.textContent;
       btn.disabled = true;
-      submitAppReport(body).then(function () {
+      btn.textContent = 'Sending…';
+      if (feedback) feedback.textContent = 'Sending your report securely…';
+      submitAppReport(body).then(function (result) {
+        if (feedback) feedback.textContent = 'Report sent. Reference: ' + result.id;
         toast(t('reportBugSent'));
-        closeSheet();
+        setTimeout(function () { closeSheet(); }, 450);
       }).catch(function (err) {
         try { console.error('[Bug report] send failed', err && err.message); } catch (_) {}
-        openHttp(issueUrl('Bug or content report', body));
-        toast(t('reportBugFallback'));
-      }).then(function () { btn.disabled = false; });
+        if (feedback) feedback.textContent = 'Could not send your report. It has not been submitted. Check your connection and try again.';
+        toast('Report not sent. Please try again.');
+      }).then(function () {
+        btn.disabled = false;
+        btn.textContent = original;
+      });
       break;
     }
     case 'locUpdate': refreshLocation(true).then(() => { if (!$('#sheet').hidden) renderSettings(); }); break;
     case 'locApply': applyCustomLocation(); break;
+    case 'locSearch': searchGlobalLocation(); break;
+    case 'locSelectResult': selectGlobalLocation(b.dataset.index); break;
+    case 'hijriMonthAdjust': {
+      const h = C.hijri(new Date(), S.hijriAdj, S.hijriCalendar === 'arith' ? 'arith' : 'ummalqura'), key = h.y + '-' + pad(h.m);
+      if (!S.hijriMonthAdj || typeof S.hijriMonthAdj !== 'object') S.hijriMonthAdj = {};
+      S.hijriMonthAdj[key] = Math.max(-2, Math.min(2, Number(S.hijriMonthAdj[key] || 0) + Number(b.dataset.delta || 0)));
+      if (!S.hijriMonthAdj[key]) delete S.hijriMonthAdj[key];
+      afterSetting('hijriMonthAdj');
+      break;
+    }
     case 'soundTest': {
       unlockAudio();
       if (S.sound === 'off') { toast(t('soundOff')); break; }
@@ -2680,7 +2897,16 @@ document.addEventListener('change', ev => {
   if (path === 'city') {
     if (el.value === '__custom') return;
     if (el.value === '__auto') { S.loc.auto = true; refreshLocation(true); }
-    else { const c = D.CITIES.find(x => x[0] === el.value); if (c) { S.loc = { auto: false, lat: c[1], lng: c[2], name: c[0] }; S.fresh = false; } }
+    else {
+      const c = D.CITIES.find(x => x[0] === el.value);
+      if (c) {
+        resolveLocationTimeZone(c[1],c[2]).then(timeZone => {
+          S.loc = { auto: false, lat: c[1], lng: c[2], name: c[0], timeZone };
+          S.fresh = false; invalidate(); afterSetting('loc');
+        }).catch(() => toast(t('locFail') + ' — time zone could not be verified.'));
+        return;
+      }
+    }
     invalidate(); afterSetting('loc'); return;
   }
   if (path === 'notif') {
@@ -2689,7 +2915,7 @@ document.addEventListener('change', ev => {
     return;
   }
   let v = el.type === 'checkbox' ? el.checked : el.value;
-  if (['asr', 'weekStart', 'islandShift'].includes(path)) v = parseInt(v, 10);
+  if (['asr', 'weekStart', 'islandShift', 'widgetClockScale'].includes(path)) v = parseInt(v, 10);
   setPath(path, v); afterSetting(path);
 });
 
@@ -2739,6 +2965,11 @@ document.addEventListener('touchend', ev => {
 
 /* ---------- start ---------- */
 applyLang();
+if (!S.loc.auto && !S.loc.timeZone) {
+  resolveLocationTimeZone(S.loc.lat,S.loc.lng).then(timeZone => {
+    S.loc.timeZone=timeZone; invalidate(); save(); renderAll(true); syncAndroidAlarms();
+  }).catch(() => { /* Keep the saved location; ask the user to retry location lookup if needed. */ });
+}
 function applyAdhanChoice(action, salah) {
   if (!/^(fajr|dhuhr|asr|maghrib|isha)$/.test(salah || '')) return;
   if (action === 'stop-adhan') { stopSound(); return; }

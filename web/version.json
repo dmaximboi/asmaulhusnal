@@ -1,8 +1,8 @@
 {
-  "apkCode": 32,
-  "apkName": "1.28",
+  "apkCode": 34,
+  "apkName": "1.30",
   "apkUrl": "https://asmaulhusnal.vercel.app/#download",
   "apkFile": "https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/asma-clock.apk",
   "winFile": "https://github.com/dmaximboi/asmaulhusnal/releases/latest/download/Asma-Island-Setup.exe",
-  "notes": "Asma Clock 1.28: Open download now opens the new APK in the phone browser."
+  "notes": "Asma Clock 1.30: Adjustable home-screen clock dial, Windows island hover recovery and uninstall cleanup."
 }

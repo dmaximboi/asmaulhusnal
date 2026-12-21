@@ -14,3 +14,18 @@
     Abort
   ${EndIf}
 !macroend
+
+!macro customUnInstall
+  ; The app intentionally stays alive in the notification area when its windows
+  ; are closed. Stop that resident process before NSIS removes installed files.
+  ; /T also closes any child processes launched by the application.
+  ExecWait '"$SYSDIR\taskkill.exe" /F /T /IM "Asma Island.exe"'
+  Sleep 800
+
+  ; Remove the per-user Windows startup entry created by app.setLoginItemSettings.
+  SetRegView 64
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Asma Island"
+
+  ; Keep the user's settings/data in %APPDATA% so reinstalling does not erase
+  ; preferences. The application process and startup hook are removed above.
+!macroend

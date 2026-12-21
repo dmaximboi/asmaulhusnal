@@ -5,15 +5,23 @@ on:
     branches:
       - main
       - feat/arabic-cross-tracing
+      - civic-production-upgrade
     paths:
       - "db/migrations/**"
       - "db/tests/**"
+      - "db/migrations/008_app_bug_reports.sql"
+      - "db/migrations/009_moderation_rpc_schema_cache.sql"
+      - "db/migrations/010_civic_paid_listings_ratings_analytics.sql"
       - ".github/workflows/test-civic-sql.yml"
   pull_request:
     paths:
       - "db/migrations/**"
       - "db/tests/**"
       - ".github/workflows/test-civic-sql.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   postgres:
@@ -82,6 +90,30 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_migration_smoke.sql
       - name: Exercise Civic abuse controls and report permissions
         run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_security_smoke.sql
+      - name: Apply app report migration
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/008_app_bug_reports.sql
+      - name: Apply moderator RPC schema cache migration
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/009_moderation_rpc_schema_cache.sql
+      - name: Apply Civic paid listings, ratings and analytics
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/010_civic_paid_listings_ratings_analytics.sql
+      - name: Exercise combined Civic listing quota and paid entitlement
+        run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_paid_listings_smoke.sql
+      - name: Apply Civic nearby push notifications
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/011_civic_nearby_push_notifications.sql
+      - name: Exercise Civic nearby push notifications
+        run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_push_smoke.sql
+      - name: Apply Civic applicant management
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/012_civic_applicant_management.sql
+      - name: Apply Civic Android FCM token storage
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/013_civic_android_fcm_tokens.sql
+      - name: Apply Civic international currency validation
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/015_civic_currency_code_format.sql
+      - name: Exercise Civic international currency validation
+        run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_currency_code_smoke.sql
+      - name: Apply Civic age and Bachs payment grace migration
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/016_civic_age_and_bachs_grace.sql
+      - name: Exercise Civic age and Bachs payment grace rules
+        run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_age_and_grace_smoke.sql
       - name: Apply shared health endpoint rate limit
         run: psql -v ON_ERROR_STOP=1 -f db/migrations/007_health_rate_limit.sql
       - name: Exercise shared health endpoint rate limit

@@ -143,6 +143,12 @@ class AsmaAlarmsPlugin : Plugin(), SensorEventListener {
     }
 
     @PluginMethod
+    fun refreshWidget(call: PluginCall) {
+        ClockWidgetProvider.refreshAll(context)
+        call.resolve(JSObject().put("ok", true))
+    }
+
+    @PluginMethod
     fun requestNotifications(call: PluginCall) {
         if (notificationsOn()) {
             call.resolve(JSObject().put("granted", true))
@@ -447,15 +453,19 @@ class AsmaAlarmsPlugin : Plugin(), SensorEventListener {
         unregisterCompass()
         val rotationVector = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
         if (rotationVector != null) {
-            sm.registerListener(this, rotationVector, SensorManager.SENSOR_DELAY_GAME)
-            return true
+            val registered = sm.registerListener(this, rotationVector, SensorManager.SENSOR_DELAY_GAME)
+            if (registered) return true
+            unregisterCompass()
+            return false
         }
         val acc = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         val mag = sm.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)
         if (acc == null || mag == null) return false
-        sm.registerListener(this, acc, SensorManager.SENSOR_DELAY_GAME)
-        sm.registerListener(this, mag, SensorManager.SENSOR_DELAY_GAME)
-        return true
+        val gravityRegistered = sm.registerListener(this, acc, SensorManager.SENSOR_DELAY_GAME)
+        val magneticRegistered = sm.registerListener(this, mag, SensorManager.SENSOR_DELAY_GAME)
+        if (gravityRegistered && magneticRegistered) return true
+        unregisterCompass()
+        return false
     }
 
     private fun unregisterCompass() {

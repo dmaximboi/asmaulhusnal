@@ -4,7 +4,7 @@ const { attach } = require('./_http.cjs');
 const { corsHeaders } = require('./_cors.js');
 
 const OSM = 'https://tile.openstreetmap.org';
-const UA = 'AsmaClock/1.25 (https://asmaulhusnal.vercel.app; civic-map)';
+const UA = 'AsmaClock/1.29 (https://asmaulhusnal.vercel.app; civic-map)';
 
 function tileParts(event) {
   const q = event.queryStringParameters || {};
@@ -38,12 +38,17 @@ async function handler(event) {
   }
 
   try {
-    const response = await fetch(OSM + '/' + z + '/' + x + '/' + y + '.png', {
-      headers: {
-        'User-Agent': UA,
-        Accept: 'image/png,image/*;q=0.8'
-      }
-    });
+    const requestHeaders = event.headers || {};
+    const query = event.queryStringParameters || {};
+    const incomingReferer = String(requestHeaders.referer || requestHeaders.Referer || '');
+    const isAsmaWebReferer = /^https:\/\/(?:asmaulhusnal\.vercel\.app|asmaulhusnal\.app)(?:\/|$)/i.test(incomingReferer);
+    const upstreamHeaders = {
+      'User-Agent': UA,
+      Accept: 'image/png,image/*;q=0.8'
+    };
+    // OSM requires a Referer for websites, but native apps must not send one.
+    if (query.client !== 'native' && isAsmaWebReferer) upstreamHeaders.Referer = incomingReferer;
+    const response = await fetch(OSM + '/' + z + '/' + x + '/' + y + '.png', { headers: upstreamHeaders });
     if (!response.ok) {
       return { statusCode: 502, headers: { ...headers, 'Content-Type': 'text/plain' }, body: 'tile unavailable' };
     }
@@ -51,12 +56,21 @@ async function handler(event) {
     if (bytes.length < 8 || bytes[0] !== 0x89 || bytes[1] !== 0x50) {
       return { statusCode: 502, headers: { ...headers, 'Content-Type': 'text/plain' }, body: 'tile unavailable' };
     }
+    // Honour the upstream tile cache policy. If the upstream omits one, retain
+    // tiles for at least seven days as required by the OSM tile usage policy.
+    const cacheControl = response.headers.get('cache-control') || 'public, max-age=604800, s-maxage=604800';
+    const forwarded = {};
+    ['etag', 'last-modified', 'expires'].forEach(name => {
+      const value = response.headers.get(name);
+      if (value) forwarded[name.replace(/(^|-)([a-z])/g, (_, dash, letter) => dash + letter.toUpperCase())] = value;
+    });
     return {
       statusCode: 200,
       headers: {
         ...headers,
+        ...forwarded,
         'Content-Type': 'image/png',
-        'Cache-Control': 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800'
+        'Cache-Control': cacheControl
       },
       body: bytes.toString('base64'),
       isBase64Encoded: true

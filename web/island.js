@@ -334,7 +334,25 @@ function setHover(inside) {
 }
 const selfTestMode = new URLSearchParams(location.search).get('selftest') === '1';
 if (desk && typeof desk.onHover === 'function' && !selfTestMode) {
+  // The main process owns click-through and sends hover changes. Keep a small
+  // renderer-side cursor watchdog as a second signal so a missed IPC transition
+  // cannot leave the island expanded indefinitely.
   desk.onHover(inside => setHover(inside));
+  if (typeof desk.cursor === 'function') {
+    let cursorCheck = false;
+    setInterval(async () => {
+      if (cursorCheck) return;
+      cursorCheck = true;
+      try {
+        const p = await desk.cursor();
+        setHover(pointInIsland(p));
+      } catch (_) {
+        setHover(false);
+      } finally {
+        cursorCheck = false;
+      }
+    }, 160);
+  }
 } else if (desk && typeof desk.cursor === 'function' && !desk.noCursor && !selfTestMode) {
   setInterval(async () => {
     try {

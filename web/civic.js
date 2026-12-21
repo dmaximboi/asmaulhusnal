@@ -23,12 +23,14 @@
   const $ = selector => root() && root().querySelector(selector);
   let config = null, client = null, sdk = null, user = null, profile = null;
   let map = null, marker = null, leaflet = null, resultsMap = null, resultsMarkers = [], existingServices = [], selectedLat = null, selectedLon = null, searchLat = null, searchLon = null;
-  let imageUrl = '', mapReady = false, booting = false, rendered = false, searchTimer = null, geoTimer = null, feedName = 'nearby';
+  let imageUrl = '', mapReady = false, booting = false, rendered = false, searchTimer = null, geoTimer = null, feedName = 'nearby', geocodeResults = [], geocodeSearchSequence = 0;
 
   const copy = {
     en: {
       title:'Civic', lead:'Find useful people and local services in your community.',
       intro:'Offer your skills, discover nearby help, and connect with people around you.',
+      ageLabel:'Date of birth (Civic accounts are 16+)', ageNeed:'Enter your date of birth. Civic accounts must be at least 16.', ageError:'Civic is for people aged 16 and over. Check your date of birth and try again.',
+      billingTitle:'Civic membership', billingSubscribe:'Start membership · $2/month', billingManage:'Manage billing', billingNone:'Your existing one-month free trial is available at checkout. Bachs saves your card and charges $2 when the trial ends.', billingTrial:'Your one-month free trial is active through', billingActive:'Your $2/month membership is active through', billingCancel:'Your membership is set to end on', billingPastDue:'Your renewal payment failed. Your three-day grace period ends', billingExpired:'Your subscription is not active. Existing listings are kept; new listings are limited to the two free listings. Resubscribe to restore unlimited listings.', billingPastDueEnded:'Your three-day publishing grace period has ended. Existing listings remain visible; new listings are limited to the two free listings.', billingUnpaid:'Bachs has exhausted its automatic retries, but this subscription can still be recovered.',
       signIn:'Continue with Google', signOut:'Sign out', auth:'Sign in to create or manage your Civic profile.',
       search:'Search services, skills or keywords', searchBtn:'Search', near:'Use my location',
       register:'Offer a service', save:'Submit profile for review', name:'Full name', phone:'Phone number',
@@ -41,7 +43,7 @@
       mapTitle:'Choose your location', mapHint:'Tap the map to place your pin, type an address, or store your current location.',
       storeHere:'Store my current location as this listing location',
       storeHereHint:'If you allow it, Civic fills city, area and address from the map. You do not need to type an address.',
-      lookupAddress:'Find this address on the map', lookingUp:'Updating the map from this address…',
+      lookupAddress:'Find this address on the map', lookingUp:'Searching address matches…', geoChoose:'Choose the correct address result', geoSelect:'Select location', geoNoResults:'No matching address found.',
       geocodeError:'Could not place that address on the map. Adjust the pin or try a clearer address.',
       photoLimit:'JPG, PNG or WebP only, 1 MB maximum.', photoTooBig:'Choose an image of 1 MB or smaller.',
       photoType:'Use a JPG, PNG or WebP image.', addressFromGps:'Address filled from your current location.',
@@ -82,6 +84,8 @@
     fr: {
       title:'Civic', lead:'Trouvez des personnes utiles et des services près de vous.',
       intro:'Proposez vos compétences, trouvez de l’aide et échangez avec votre communauté.',
+      ageLabel:'Date de naissance (Civic est réservé aux personnes de 16 ans et plus)', ageNeed:'Saisissez votre date de naissance. Civic est réservé aux personnes âgées de 16 ans et plus.', ageError:'Civic est réservé aux personnes âgées de 16 ans et plus. Vérifiez votre date de naissance.',
+      billingTitle:'Abonnement Civic', billingSubscribe:'S’abonner · 2 $/mois', billingManage:'Gérer le paiement', billingNone:'Votre essai gratuit d’un mois est disponible lors de l’inscription. Bachs enregistre votre carte et prélève 2 $ à la fin de l’essai.', billingTrial:'Votre essai gratuit d’un mois est actif jusqu’au', billingActive:'Votre abonnement à 2 $/mois est actif jusqu’au', billingCancel:'Votre abonnement prendra fin le', billingPastDue:'Le paiement du renouvellement a échoué. Votre délai de grâce de trois jours se termine le', billingExpired:'Votre abonnement n’est pas actif. Vos annonces existantes sont conservées ; les nouvelles sont limitées aux deux annonces gratuites. Réabonnez-vous pour retrouver un nombre illimité d’annonces.', billingPastDueEnded:'Votre délai de grâce de trois jours est terminé. Vos annonces existantes restent visibles ; les nouvelles sont limitées aux deux annonces gratuites.', billingUnpaid:'Bachs a épuisé ses tentatives automatiques, mais cet abonnement peut encore être récupéré.',
       signIn:'Continuer avec Google', signOut:'Se déconnecter', auth:'Connectez-vous pour créer ou gérer votre profil Civic.',
       search:'Rechercher un service ou une compétence', searchBtn:'Rechercher', near:'Utiliser ma position',
       register:'Proposer un service', save:'Envoyer le profil pour validation', name:'Nom complet', phone:'Téléphone',
@@ -94,7 +98,7 @@
       mapTitle:'Choisissez votre position', mapHint:'Touchez la carte, saisissez une adresse, ou enregistrez votre position actuelle.',
       storeHere:'Enregistrer ma position actuelle comme lieu de cette fiche',
       storeHereHint:'Si vous acceptez, Civic remplit la ville, le quartier et l’adresse depuis la carte. Vous n’avez pas besoin de taper une adresse.',
-      lookupAddress:'Placer cette adresse sur la carte', lookingUp:'Mise à jour de la carte…',
+      lookupAddress:'Placer cette adresse sur la carte', lookingUp:'Recherche des adresses correspondantes…', geoChoose:'Choisissez la bonne adresse', geoSelect:'Choisir ce lieu', geoNoResults:'Aucune adresse correspondante trouvée.',
       geocodeError:'Impossible de placer cette adresse. Ajustez le repère ou précisez l’adresse.',
       photoLimit:'JPG, PNG ou WebP uniquement, 1 Mo maximum.', photoTooBig:'Choisissez une image de 1 Mo ou moins.',
       photoType:'Utilisez une image JPG, PNG ou WebP.', addressFromGps:'Adresse remplie depuis votre position actuelle.',
@@ -135,6 +139,8 @@
     ar: {
       title:'Civic', lead:'اعثر على أصحاب المهارات والخدمات القريبة منك.',
       intro:'اعرض مهاراتك وابحث عن المساعدة وتواصل مع مجتمعك.',
+      ageLabel:'تاريخ الميلاد (يجب ألا يقل عمر مستخدمي Civic عن 16 عامًا)', ageNeed:'أدخل تاريخ ميلادك. يجب ألا يقل عمرك عن 16 عامًا لاستخدام Civic.', ageError:'Civic مخصص لمن يبلغون 16 عامًا فأكثر. تحقق من تاريخ ميلادك.',
+      billingTitle:'اشتراك Civic', billingSubscribe:'ابدأ الاشتراك · 2 دولار شهريًا', billingManage:'إدارة الفوترة', billingNone:'تتوفر لك فترة تجريبية مجانية لمدة شهر عند التسجيل. يحفظ Bachs بطاقتك ويخصم 2 دولار عند انتهاء الفترة التجريبية.', billingTrial:'فترتك التجريبية المجانية لمدة شهر سارية حتى', billingActive:'اشتراكك بقيمة 2 دولار شهريًا ساري حتى', billingCancel:'من المقرر أن ينتهي اشتراكك في', billingPastDue:'فشل دفع التجديد. تنتهي مهلة السماح البالغة ثلاثة أيام في', billingExpired:'اشتراكك غير نشط. ستظل إعلاناتك الحالية محفوظة؛ ويقتصر نشر الإعلانات الجديدة على إعلانين مجانيين. أعد الاشتراك لاستعادة النشر غير المحدود.', billingPastDueEnded:'انتهت مهلة النشر البالغة ثلاثة أيام. ستظل إعلاناتك الحالية ظاهرة؛ ويقتصر نشر الإعلانات الجديدة على إعلانين مجانيين.', billingUnpaid:'استنفد Bachs محاولات الدفع التلقائية، لكن لا يزال من الممكن استعادة هذا الاشتراك.',
       signIn:'المتابعة باستخدام Google', signOut:'تسجيل الخروج', auth:'سجّل الدخول لإنشاء ملفك أو إدارته.',
       search:'ابحث عن خدمة أو مهارة', searchBtn:'بحث', near:'استخدم موقعي',
       register:'اعرض خدمة', save:'إرسال الملف للمراجعة', name:'الاسم الكامل', phone:'رقم الهاتف',
@@ -147,7 +153,7 @@
       mapTitle:'اختر موقعك', mapHint:'اضغط على الخريطة أو اكتب عنوانا أو خزّن موقعك الحالي.',
       storeHere:'تخزين موقعي الحالي كمكان هذا الإعلان',
       storeHereHint:'إذا وافقت، يملأ Civic المدينة والحي والعنوان من الخريطة. لا حاجة لكتابة العنوان.',
-      lookupAddress:'وضع هذا العنوان على الخريطة', lookingUp:'جارٍ تحديث الخريطة…',
+      lookupAddress:'وضع هذا العنوان على الخريطة', lookingUp:'جارٍ البحث عن العناوين المطابقة…', geoChoose:'اختر العنوان الصحيح', geoSelect:'اختيار هذا الموقع', geoNoResults:'لم يتم العثور على عنوان مطابق.',
       geocodeError:'تعذر وضع هذا العنوان. حرّك العلامة أو وضّح العنوان.',
       photoLimit:'JPG أو PNG أو WebP فقط، وبحد أقصى 1 ميغابايت.', photoTooBig:'اختر صورة بحجم 1 ميغابايت أو أقل.',
       photoType:'استخدم صورة JPG أو PNG أو WebP.', addressFromGps:'تم ملء العنوان من موقعك الحالي.',
@@ -228,15 +234,17 @@
     const p=account && account.querySelector('.civic-person');
     const out=document.getElementById('civic-signout');
     if (account) {
+      account.hidden=!!user;
       account.classList.toggle('on', !!user);
-      account.dataset.civicChrome=user ? 'profile' : 'google';
-      account.setAttribute('aria-label', user ? t('chipProfile') : t('signInGoogle'));
-      if (g) g.hidden=!!user;
-      if (p) p.hidden=!user;
+      account.dataset.civicChrome='google';
+      account.setAttribute('aria-label', t('signInGoogle'));
+      if (g) g.hidden=false;
+      if (p) p.hidden=true;
     }
     if (out) {
       out.hidden=!user;
-      out.textContent=t('signOut');
+      out.setAttribute('aria-label',t('signOut'));
+      out.setAttribute('title',t('signOut'));
     }
   }
   function setFeed(name) {
@@ -254,6 +262,10 @@
     const dir=document.getElementById('directory');
     if (dir) dir.scrollIntoView({behavior:'smooth',block:'start'});
     if (kind==='nearby') { setFeed('nearby'); locate(false); }
+    if (kind==='map') {
+      setFeed('nearby');
+      const m=$('#civic-results-map'); if(m){m.scrollIntoView({behavior:'smooth',block:'center'});m.focus&&m.focus();}
+    }
     if (kind==='search') {
       setFeed('nearby');
       const q=$('#civic-query'); if (q) { q.focus(); q.scrollIntoView({behavior:'smooth',block:'center'}); }
@@ -267,6 +279,7 @@
     }
     if (kind==='profile') {
       if (!user) { signIn(); return; }
+      if (!location.pathname.endsWith('/civic-profile.html')) { location.href='/civic-profile.html'; return; }
       const r=$('#civic-register');
       if (r) { r.hidden=false; r.scrollIntoView({behavior:'smooth',block:'start'}); }
       loadMap();
@@ -282,6 +295,7 @@
       if (action==='google') { event.preventDefault(); signIn(); }
       if (action==='reload') { event.preventDefault(); location.reload(); }
       if (action==='signout') { event.preventDefault(); signOut(); }
+      if (action==='billing') { event.preventDefault(); runBillingAction('portal'); }
       if (action==='profile') { event.preventDefault(); jumpCivic('profile'); }
       if (action==='jump') {
         event.preventDefault();
@@ -332,6 +346,7 @@
       '<section class="civic-hero"><h3>'+esc(t('lead'))+'</h3><p>'+esc(t('intro'))+'</p></section>' +
       '<div class="civic-status" id="civic-status" hidden></div>' +
       '<section class="civic-auth card"><div id="civic-user">'+esc(t('auth'))+'</div><div class="civic-actions"><button class="btn pri" data-civic="google">'+esc(t('signIn'))+'</button><button class="btn" data-civic="signout" hidden>'+esc(t('signOut'))+'</button></div></section>' +
+      '<section class="card civic-notification-settings" aria-labelledby="civic-notification-title"><h3 id="civic-notification-title">Nearby notifications</h3><p class="note">Get alerts about new work and services within 10 km of your saved Civic location.</p><label class="civic-check"><input id="civic-push-work" type="checkbox" checked> Work posts</label><label class="civic-check"><input id="civic-push-services" type="checkbox" checked> Service listings</label><div class="civic-actions"><button type="button" class="btn pri" data-civic="push-enable">Enable notifications</button><button type="button" class="btn" data-civic="push-save">Save preferences</button><button type="button" class="btn" data-civic="push-disable">Turn off</button></div><p class="note" id="civic-push-status" role="status">Sign in and enable notifications to receive nearby alerts.</p></section>' +
       '<div class="civic-feed-tabs" role="tablist">' +
         '<button type="button" class="on" data-civic="feed" data-feed="nearby">'+esc(t('feedNearby'))+'</button>' +
         '<button type="button" data-civic="feed" data-feed="work">'+esc(t('feedOffered'))+'</button>' +
@@ -340,6 +355,7 @@
       '<section class="civic-search card civic-feed-pane" data-pane="nearby"><h3>'+esc(t('results'))+'</h3><div class="civic-search-row"><input id="civic-query" type="search" placeholder="'+esc(t('search'))+'"><button class="btn pri" data-civic="search">'+esc(t('searchBtn'))+'</button></div><button class="btn civic-locate" data-civic="locate">'+esc(t('near'))+'</button><div id="civic-results-map" class="civic-map civic-results-map" aria-label="Approximate service locations"></div><div id="civic-results" class="civic-results"><p class="note">'+esc(t('locationRequired'))+'</p></div></section>' +
       '<section class="card civic-feed-pane" data-pane="work"><h3>'+esc(t('feedOffered'))+'</h3><p class="note">'+esc(t('workLead'))+'</p>' +
       '<form id="civic-work-form" hidden>' +
+      '<label>'+esc(t('ageLabel'))+'<input name="date_of_birth" type="date" required></label>' +
       '<label>'+esc(t('workTitle'))+'<input name="work_title" required maxlength="120"></label>' +
       '<label>'+esc(t('workDesc'))+'<textarea name="work_description" required maxlength="800" rows="3"></textarea></label>' +
       '<label>'+esc(t('city'))+'<input name="work_city" required maxlength="100"></label>' +
@@ -350,28 +366,46 @@
       '<section class="card civic-register" id="civic-register" hidden><h3>'+esc(t('profile'))+'</h3><p class="note">'+esc(t('privacy'))+'</p><p class="note">'+esc(t('trust'))+'</p>' +
       '<form id="civic-form">' +
       '<label class="civic-check"><input name="store_here" type="checkbox"> '+esc(t('storeHere'))+'</label><p class="note">'+esc(t('storeHereHint'))+'</p>' +
+      '<label>'+esc(t('ageLabel'))+'<input name="date_of_birth" type="date" required></label>' +
       '<label>'+esc(t('name'))+'<input name="display_name" required maxlength="80"></label>' +
       '<label>'+esc(t('phone'))+'<input name="contact_phone" type="tel" required maxlength="40"></label>' +
       '<label>'+esc(t('city'))+'<input name="city" required maxlength="100"></label>' +
       '<label>'+esc(t('area'))+'<input name="neighbourhood" maxlength="100"></label>' +
       '<label>'+esc(t('address'))+'<input name="private_address" id="civic-address" maxlength="240"></label>' +
+      '<div id="civic-location-results" class="civic-location-results" aria-live="polite"></div>' +
       '<label>'+esc(t('service'))+'<input name="title" required maxlength="100"></label>' +
       '<label>'+esc(t('otherServices'))+'<input name="other_services" maxlength="500" placeholder="cook, errand runner, cleaner"></label><p class="note">'+esc(t('extraPriceNote'))+'</p>' +
       '<label>'+esc(t('category'))+'<input name="category" required maxlength="60" placeholder="e.g. mechanic, cook, cleaning"></label>' +
       '<label>'+esc(t('description'))+'<textarea name="description" maxlength="800" rows="3"></textarea></label>' +
       '<label>'+esc(t('keywords'))+'<input name="search_terms" maxlength="300" placeholder="kitchen, cooking, catering"></label>' +
-      '<label>'+esc(t('social'))+'<select name="social_platform"><option value="">—</option><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>WhatsApp</option><option>LinkedIn</option><option>Other</option></select></label>' +
-      '<label>'+esc(t('handle'))+'<input name="social_handle" maxlength="100"></label>' +
-      '<label>'+esc(t('socialUrl'))+'<input name="social_url" type="url" maxlength="300"></label>' +
+      '<h4>Social accounts</h4><p class="note">Add at most one account for each platform. Use the full public HTTPS profile link.</p>' +
+      '<label>Instagram<input name="social_instagram" type="url" maxlength="400" placeholder="https://instagram.com/yourname"></label>' +
+      '<label>Facebook<input name="social_facebook" type="url" maxlength="400" placeholder="https://facebook.com/yourname"></label>' +
+      '<label>TikTok<input name="social_tiktok" type="url" maxlength="400" placeholder="https://tiktok.com/@yourname"></label>' +
+      '<label>YouTube<input name="social_youtube" type="url" maxlength="400" placeholder="https://youtube.com/@yourname"></label>' +
+      '<label>LinkedIn<input name="social_linkedin" type="url" maxlength="400" placeholder="https://linkedin.com/in/yourname"></label>' +
+      '<label>X<input name="social_x" type="url" maxlength="400" placeholder="https://x.com/yourname"></label>' +
       '<label>'+esc(t('photo'))+'<input id="civic-photo" type="file" accept="image/jpeg,image/png,image/webp"></label><div id="civic-photo-note" class="note">'+esc(t('photoLimit'))+'</div>' +
       '<label>'+esc(t('price'))+'<select name="price_type" id="civic-price-type"><option value="negotiable">'+esc(t('negotiable'))+'</option><option value="fixed">'+esc(t('fixed'))+'</option><option value="range">'+esc(t('range'))+'</option></select></label>' +
       '<div class="civic-price-row"><label>'+esc(t('priceMin'))+'<input name="price_min" type="number" min="0" step="0.01"></label><label>'+esc(t('priceMax'))+'<input name="price_max" type="number" min="0" step="0.01"></label></div>' +
-      '<label>'+esc(t('currency'))+'<select name="currency_code"><option value="XOF">XOF</option><option value="NGN">NGN</option><option value="GHS">GHS</option><option value="USD">USD</option></select></label>' +
+      '<label>'+esc(t('currency'))+'<select name="currency_code" required><option value="">Choose currency</option>'+currencyOptions()+'</select></label>' +
       '<label class="civic-check"><input name="contact_visibility" type="checkbox" value="public"> '+esc(t('publicPhone'))+'</label>' +
       '<h4>'+esc(t('mapTitle'))+'</h4><p class="note">'+esc(t('mapHint'))+'</p><div id="civic-map" class="civic-map"></div><div class="civic-coords" id="civic-coords">No pin selected</div>' +
       '<button class="btn pri block" type="submit">'+esc(t('save'))+'</button></form></section>' +
+      '<section class="card civic-billing" id="civic-billing-card" hidden><h3>'+esc(t('billingTitle'))+'</h3><p class="note" id="civic-billing-status" role="status"></p><div class="civic-actions"><button type="button" class="btn pri" id="civic-billing-subscribe" data-civic="subscribe" hidden>'+esc(t('billingSubscribe'))+'</button><button type="button" class="btn" id="civic-billing-manage" data-civic="billing-portal" hidden>'+esc(t('billingManage'))+'</button></div></section>' +
       '<section class="card civic-admin" id="civic-admin" hidden><h3>'+esc(t('adminTitle'))+'</h3><div id="civic-admin-queue"><p class="note">'+esc(t('adminLoading'))+'</p></div><h3>'+esc(t('adminReports'))+'</h3><div id="civic-admin-reports"><p class="note">'+esc(t('adminLoading'))+'</p></div></section>' +
       '</div>';
+  }
+  function currencyOptions() {
+    let codes=[];
+    try { codes=Intl.supportedValuesOf('currency'); } catch (_) {
+      codes=['EUR','USD','GBP','XOF','XAF','NGN','GHS','KES','ZAR','EGP','MAD','CAD','AUD','INR','SAR','AED'];
+    }
+    if(!codes.includes('XOF')) codes.push('XOF');
+    if(!codes.includes('XAF')) codes.push('XAF');
+    if(!codes.includes('NGN')) codes.push('NGN');
+    if(!codes.includes('GHS')) codes.push('GHS');
+    return codes.sort().map(code=>'<option value="'+esc(code)+'">'+esc(code)+'</option>').join('');
   }
   async function getConfig() {
     if (config) return config;
@@ -468,6 +502,7 @@
       try {
         await loadOwnProfile();
         paintAuthState();
+        await loadPushPreferences();
         await loadMap();
         if (map) setTimeout(()=>map && map.invalidateSize(),150);
         await loadAdminPanel();
@@ -493,6 +528,7 @@
         const n=$('#civic-photo-note'); if(n) n.textContent=t('noImage');
       }
       await refreshUser();
+      await refreshBillingStatus();
       try {
         const verifier=new URLSearchParams(location.search).get('neon_auth_session_verifier');
         if (verifier) {
@@ -509,6 +545,8 @@
       const foundGps=await locate(false);
       if (!foundGps) await search();
       await loadWorkPosts();
+      if (location.pathname.endsWith('/civic-profile.html') && user) jumpCivic('profile');
+      if(new URLSearchParams(location.search).get('billing')==='success')status('Checking your Bachs subscription confirmation. Listing access begins only after the verified webhook arrives.');
       const accessState=new URLSearchParams(location.search).get('access');
       if (accessState==='denied') status(t('signInError'),true);
       else if (accessState==='signin') status(t('auth'),true);
@@ -619,23 +657,55 @@
     }
   }
   async function signOut() {
-    try { await client.auth.signOut(); user=null; profile=null; refreshUser(); status(''); }
+    try {
+      if(androidShell()&&user){try{await pushRequest('fcm-unregister');}catch(err){hideFault(err);}}
+      await client.auth.signOut(); user=null; profile=null; refreshUser(); status('');
+    }
     catch (err) { hideFault(err); status(t('signInError'),true); }
   }
-  async function reverseGeocode(lat, lon) {
-    const url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon)+'&zoom=18&addressdetails=1';
+  const geocodeCache = new Map();
+  function normalizePhotonFeature(feature) {
+    if (!feature || !feature.geometry || !Array.isArray(feature.geometry.coordinates)) return null;
+    const props=feature.properties||{}, coords=feature.geometry.coordinates;
+    const lat=Number(coords[1]),lon=Number(coords[0]);
+    if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat > 90||lon < -180||lon > 180)return null;
+    const city=props.city||props.town||props.village||props.locality||props.county||'';
+    const area=props.district||props.suburb||props.neighbourhood||'';
+    const streetLine=[props.housenumber,props.street].filter(Boolean).join(' ').trim();
+    const placeName=props.name&&props.name!==props.street?props.name:'';
+    const unique=values=>values.map(v=>String(v||'').trim()).filter((v,i,a)=>v&&a.indexOf(v)===i);
+    const display=unique([placeName,streetLine,area,city,props.state,props.country]).join(', ');
+    const title=placeName||streetLine||city||props.state||props.country||'Location';
+    const subtitle=unique([streetLine,area,city,props.state,props.country]).filter(v=>v!==title).join(' · ');
+    return {lat,lon,title,subtitle,display_name:display,address:{city,suburb:area,neighbourhood:area,county:props.county||'',road:props.street||'',house_number:props.housenumber||''}};
+  }
+  async function photonRequest(url, cacheKey, multiple) {
+    if (geocodeCache.has(cacheKey)) return geocodeCache.get(cacheKey);
     const response=await fetch(url,{headers:{Accept:'application/json'}});
     if (!response.ok) throw new Error('geo');
-    return response.json();
+    const body=await response.json();
+    const features=body&&Array.isArray(body.features)?body.features:[];
+    const normalized=features.map(normalizePhotonFeature).filter(Boolean);
+    const result=multiple?normalized:(normalized[0]||null);
+    geocodeCache.set(cacheKey,result);
+    if(geocodeCache.size>50)geocodeCache.delete(geocodeCache.keys().next().value);
+    return result;
+  }
+  async function reverseGeocode(lat, lon) {
+    const lang='en';
+    const key='reverse:'+Number(lat).toFixed(4)+','+Number(lon).toFixed(4)+':'+lang;
+    const url='https://photon.komoot.io/reverse?lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon)+'&lang='+lang;
+    return photonRequest(url,key,false);
   }
   async function forwardGeocode(query) {
-    const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&q='+encodeURIComponent(query);
-    const response=await fetch(url,{headers:{Accept:'application/json'}});
-    if (!response.ok) throw new Error('geo');
-    const rows=await response.json();
-    return rows && rows[0] ? rows[0] : null;
+    const q=String(query||'').trim();
+    if(q.length<4) return [];
+    const lang='en';
+    const key='search:'+q.toLowerCase()+':'+lang;
+    const url='https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=5&lang='+lang;
+    return photonRequest(url,key,true);
   }
-  function applyNominatim(data) {
+  function applyPhotonFeature(data) {
     const form=$('#civic-form'); if (!form || !data) return;
     const a=data.address||{};
     const city=a.city||a.town||a.village||a.municipality||a.county||'';
@@ -660,7 +730,7 @@
     selectedLat=lat; selectedLon=lon;
     await panTo(lat, lon, true);
     if (reverse) {
-      try { applyNominatim(await reverseGeocode(lat,lon)); status(t('addressFromGps')); }
+      try { const address=await reverseGeocode(lat,lon); if(!address)throw new Error('geo'); applyPhotonFeature(address); status(t('addressFromGps')); }
       catch (_) { status(t('geocodeError'),true); }
     }
   }
@@ -676,23 +746,45 @@
       }, () => { status(t('locateError'),true); resolve(false); }, {enableHighAccuracy:true,timeout:12000,maximumAge:60000});
     });
   }
+  async function selectGeocodeResult(index) {
+    const hit=geocodeResults[Number(index)];
+    if(!hit)return;
+    geocodeSearchSequence++;
+    try{
+      await setLocation(hit.lat,hit.lon,false);
+      applyPhotonFeature(hit);
+      const results=$('#civic-location-results');if(results)results.innerHTML='';
+      status('');
+    }catch(_){status(t('geocodeError'),true);}
+  }
   function scheduleAddressLookup() {
+    const requestId=++geocodeSearchSequence;
     clearTimeout(geoTimer);
     geoTimer=setTimeout(async () => {
       const form=$('#civic-form'); if (!form) return;
       const query=[form.elements.namedItem('private_address')&&form.elements.namedItem('private_address').value,
         form.elements.namedItem('neighbourhood')&&form.elements.namedItem('neighbourhood').value,
         form.elements.namedItem('city')&&form.elements.namedItem('city').value].map(v=>String(v||'').trim()).filter(Boolean).join(', ');
-      if (query.length<4) return;
+      const results=$('#civic-location-results');
+      if(query.length<4){geocodeResults=[];if(results)results.innerHTML='';return;}
       status(t('lookingUp'));
       try {
-        const hit=await forwardGeocode(query);
-        if (!hit) { status(t('geocodeError'),true); return; }
-        await setLocation(Number(hit.lat), Number(hit.lon), false);
-        if (hit.display_name) applyNominatim(hit);
-        status('');
-      } catch (_) { status(t('geocodeError'),true); }
-    }, 800);
+        const hits=await forwardGeocode(query);
+        if(requestId!==geocodeSearchSequence)return;
+        geocodeResults=Array.isArray(hits)?hits:[];
+        if(!geocodeResults.length){if(results)results.innerHTML='<p class="note">'+esc(t('geoNoResults'))+'</p>';status(t('geocodeError'),true);return;}
+        if(results)results.innerHTML=geocodeResults.map((hit,index)=>
+          '<button type="button" class="civic-location-result" data-civic="geo-select" data-index="'+index+'">'+
+          '<span><strong>'+esc(hit.title||hit.display_name)+'</strong><small>'+esc(hit.subtitle||hit.display_name)+'</small></span>'+
+          '<span class="civic-location-select">'+esc(t('geoSelect'))+'</span></button>'
+        ).join('');
+        status(t('geoChoose'));
+      } catch (_) {
+        geocodeResults=[];
+        if(results)results.innerHTML='<p class="note">'+esc(t('geocodeError'))+'</p>';
+        status(t('geocodeError'),true);
+      }
+    }, 1000);
   }
   function loadScript(src) {
     return new Promise((resolve, reject) => {
@@ -707,8 +799,9 @@
   }
   function addMapTiles(target) {
     if (!leaflet || !target) return;
-    leaflet.tileLayer(API + '/map-tile?z={z}&x={x}&y={y}',{
-      maxZoom:19, attribution:'© OpenStreetMap'
+    const mapClient = androidShell() ? '&client=native' : '';
+    leaflet.tileLayer(API + '/map-tile?z={z}&x={x}&y={y}' + mapClient,{
+      maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>'
     }).addTo(target);
   }
   async function loadLeaflet() {
@@ -750,6 +843,21 @@
     });
     return Array.from(grouped.values());
   }
+  function showMapBusinessPanel(item) {
+    let panel=document.getElementById('civic-map-business-panel');
+    if(!panel){
+      panel=document.createElement('aside');panel.id='civic-map-business-panel';panel.className='civic-map-business-panel';panel.setAttribute('aria-live','polite');
+      const close=document.createElement('button');close.type='button';close.className='civic-map-panel-close';close.setAttribute('aria-label','Close business location');close.textContent='×';close.addEventListener('click',()=>panel.hidden=true);
+      const heading=document.createElement('h3');heading.dataset.mapName='1';
+      const location=document.createElement('p');location.dataset.mapLocation='1';
+      const services=document.createElement('p');services.dataset.mapServices='1';
+      panel.append(close,heading,location,services);document.body.appendChild(panel);
+    }
+    panel.querySelector('[data-map-name]').textContent=String(item.display_name||'Civic service');
+    panel.querySelector('[data-map-location]').textContent=[item.neighbourhood,item.city,item.distance_band||'Approximate location'].filter(Boolean).join(' · ');
+    panel.querySelector('[data-map-services]').textContent=(item.services||[]).map(x=>x.service_title).filter(Boolean).join(', ');
+    panel.hidden=false;
+  }
   async function renderResultsMap(items) {
     const el=$('#civic-results-map'); if(!el) return;
     const profiles=groupResults(items);
@@ -776,13 +884,14 @@
         resultsMarkers.forEach(item=>item.remove()); resultsMarkers=[];
       }
       if (searchLat!=null && searchLon!=null) {
-        const viewer=leaflet.circleMarker([searchLat,searchLon],{radius:6,color:'#80b6ff',fillColor:'#80b6ff',fillOpacity:.9}).addTo(resultsMap);
-        viewer.bindPopup('Search location'); resultsMarkers.push(viewer);
+        const viewer=leaflet.marker([searchLat,searchLon],{icon:civicPinIcon('you'),keyboard:true,title:'Your search location'}).addTo(resultsMap);
+        viewer.bindPopup('Your search location'); resultsMarkers.push(viewer);
       }
       points.forEach(item=>{
-        const pin=leaflet.circleMarker([Number(item.map_latitude),Number(item.map_longitude)],{radius:7,color:'#d6df8c',fillColor:'#d6df8c',fillOpacity:.85}).addTo(resultsMap);
+        const pin=leaflet.marker([Number(item.map_latitude),Number(item.map_longitude)],{icon:civicPinIcon('service'),keyboard:true,title:String(item.display_name||'Civic service')}).addTo(resultsMap);
         const titles=item.services.map(service=>esc(service.service_title)).join(', ');
         pin.bindPopup('<strong>'+esc(item.display_name)+'</strong><br>'+titles+'<br>'+esc(item.distance_band||'Approximate area'));
+        pin.on('click',()=>{showMapBusinessPanel(item);if(client&&user)client.rpc('civic_track_listing_event',{target_profile_id:item.profile_id,kind:'map'}).catch(()=>{});});
         resultsMarkers.push(pin);
       });
       const bounds=leaflet.latLngBounds(resultsMarkers.map(item=>item.getLatLng()));
@@ -791,12 +900,28 @@
       setTimeout(()=>resultsMap && resultsMap.invalidateSize(),100);
     } catch (err) { el.style.display='none'; }
   }
-  function renderResults(items) {
+  async function renderResults(items) {
     const out=$('#civic-results'); if(!out) return;
     const profiles=groupResults(items);
+    if(client&&user){const viewedIds=[...new Set(profiles.map(item=>item.profile_id).filter(Boolean))];if(viewedIds.length)client.rpc('civic_track_listing_views',{target_profile_ids:viewedIds}).catch(()=>{});}
+    let socialByProfile=Object.create(null);
+    if(client&&profiles.length){
+      try{
+        const ids=[...new Set(profiles.map(item=>item.profile_id).filter(Boolean))];
+        if(ids.length){
+          const result=await client.rpc('civic_public_social_links',{target_profile_ids:ids});
+          if(!result.error)(result.data||[]).forEach(link=>{(socialByProfile[link.profile_id]||(socialByProfile[link.profile_id]=[])).push(link);});
+        }
+      }catch(err){hideFault(err);}
+    }
     if (!profiles.length) { out.innerHTML='<p class="note">'+esc(t('empty'))+'</p>'; return; }
     out.innerHTML=profiles.map(item=>{
       const social=safeLink(item.social_url);
+      const socialAccounts=socialByProfile[item.profile_id]||[];
+      const socialIcons=socialAccounts.map(link=>{
+        const icon=link.platform==='Instagram'?'◎':link.platform==='Facebook'?'f':link.platform==='TikTok'?'♪':link.platform==='YouTube'?'▶':link.platform==='LinkedIn'?'in':'𝕏';
+        return '<a class="btn civic-social-icon" data-civic-track="social" data-profile="'+esc(item.profile_id)+'" aria-label="'+esc(link.platform)+'" title="'+esc(link.platform)+'" href="'+esc(safeLink(link.profile_url))+'" target="_blank" rel="noopener noreferrer">'+icon+'</a>';
+      }).join('');
       const phone=String(item.contact_phone||'').replace(/[^+0-9]/g,'');
       const whatsapp=String(item.whatsapp_phone||'').replace(/[^0-9]/g,'');
       const avatar=safeLink(item.avatar_url);
@@ -808,20 +933,26 @@
           (service.service_description?'<p>'+esc(service.service_description)+'</p>':'')+'</div>';
       }).join('');
       return '<article class="civic-result">'+(avatar?'<img class="civic-avatar" src="'+esc(avatar)+'" alt="">':'<div class="civic-avatar civic-avatar-empty">C</div>')+
-        '<div class="civic-result-main"><div class="civic-result-person">'+esc(item.display_name)+(item.is_verified?' · '+esc(t('verified')):'')+'</div>'+
+        '<div class="civic-result-main"><div class="civic-result-person">'+esc(item.display_name)+(item.is_verified?' <span class="civic-trust civic-trust--gold" role="img" aria-label="Gold verified badge" title="Gold verified">✓</span>':' <span class="civic-trust civic-trust--blue" role="img" aria-label="Approved listing" title="Approved">✓</span>')+'</div>'+
         '<div class="civic-result-meta">'+esc(item.neighbourhood||item.service_area||item.city||'')+(item.distance_band?' · '+esc(item.distance_band):'')+'</div>'+
         '<div class="civic-service-list">'+services+'</div>'+
-        '<div class="civic-actions">'+(phone?'<a class="btn" href="tel:'+esc(phone)+'">Call</a>':'')+(whatsapp?'<a class="btn" href="https://wa.me/'+esc(whatsapp)+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'')+(social?'<a class="btn" href="'+esc(social)+'" target="_blank" rel="noopener noreferrer">'+esc(item.social_platform||'Social')+'</a>':'')+(item.profile_id?'<button class="btn" type="button" data-civic="report" data-profile="'+esc(item.profile_id)+'">'+esc(t('report'))+'</button>':'')+'</div></div></article>';
+        '<div class="civic-actions">'+(phone?'<a class="btn" data-civic-track="contact" data-profile="'+esc(item.profile_id)+'" aria-label="Call" title="Call" href="tel:'+esc(phone)+'">☎</a>':'')+(whatsapp?'<a class="btn civic-social-icon" data-civic-track="whatsapp" data-profile="'+esc(item.profile_id)+'" aria-label="WhatsApp" title="WhatsApp" href="https://wa.me/'+esc(whatsapp)+'" target="_blank" rel="noopener noreferrer">◉</a>':'')+(socialIcons|| (social?'<a class="btn civic-social-icon" data-civic-track="social" data-profile="'+esc(item.profile_id)+'" aria-label="Social profile" title="Social profile" href="'+esc(social)+'" target="_blank" rel="noopener noreferrer">↗</a>':''))+(item.profile_id?'<button class="btn" type="button" data-civic="rate" data-profile="'+esc(item.profile_id)+'">★ Rate</button><button class="btn" type="button" data-civic="report" data-profile="'+esc(item.profile_id)+'">'+esc(t('report'))+'</button>':'')+'</div></div></article>';
     }).join('');
+  }
+  function civicPinIcon(kind) {
+    const tone = kind === 'you' ? 'you' : 'service';
+    return leaflet.divIcon({
+      className: 'civic-map-pin-wrap',
+      html: '<span class="civic-map-pin civic-map-pin--'+tone+'" aria-hidden="true"><svg viewBox="0 0 32 42" focusable="false"><path d="M16 1.8C8.3 1.8 2.1 8 2.1 15.7c0 10.2 13.9 24.1 13.9 24.1s13.9-13.9 13.9-24.1C29.9 8 23.7 1.8 16 1.8Z"/><circle cx="16" cy="15.5" r="5.1"/></svg></span>',
+      iconSize: [34, 44],
+      iconAnchor: [17, 42],
+      popupAnchor: [0, -38]
+    });
   }
   function setPin(lat,lon) {
     if (!map || !leaflet) return;
-    if (leaflet.circleMarker) {
-      if (marker) marker.setLatLng([lat,lon]);
-      else marker=leaflet.circleMarker([lat,lon],{radius:9,color:'#d6df8c',fillColor:'#d6df8c',fillOpacity:.85}).addTo(map);
-    } else {
-      const coords=$('#civic-coords'); if(coords) coords.textContent=lat.toFixed(5)+', '+lon.toFixed(5);
-    }
+    if (marker) marker.setLatLng([lat,lon]);
+    else marker=leaflet.marker([lat,lon],{icon:civicPinIcon('selected'),keyboard:true,title:'Selected listing location'}).addTo(map);
     const c=$('#civic-coords'); if(c) c.textContent=lat.toFixed(5)+', '+lon.toFixed(5)+' · private';
   }
   async function uploadPhoto(file) {
@@ -883,14 +1014,70 @@
     const tokenResult=await client.auth.token();
     return (tokenResult && tokenResult.data && tokenResult.data.token) || (tokenResult && tokenResult.token) || '';
   }
+  async function refreshBillingStatus(){
+    const card=document.getElementById('civic-billing-card');
+    const statusEl=document.getElementById('civic-billing-status');
+    const manage=document.getElementById('civic-billing-manage');
+    const subscribe=document.getElementById('civic-billing-subscribe');
+    if(!user){if(card)card.hidden=true;return;}
+    try{
+      const bearer=await civicBearer();if(!bearer)return;
+      const response=await fetch(API+'/civic-billing',{headers:{Accept:'application/json',Authorization:'Bearer '+bearer},cache:'no-store'});
+      const body=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(body.error||'Billing status is unavailable.');
+      if(card)card.hidden=false;
+      if(manage)manage.hidden=!body.canManage;
+      if(subscribe)subscribe.hidden=!!body.active||['past_due','unpaid'].includes(body.status);
+      const date=value=>value?new Date(value).toLocaleDateString():'';
+      let message=t('billingNone');
+      if(body.status==='trialing')message=t('billingTrial')+' '+date(body.currentPeriodEnd)+'.';
+      else if(body.status==='active'&&body.cancelAtPeriodEnd)message=t('billingCancel')+' '+date(body.currentPeriodEnd)+'.';
+      else if(body.status==='active')message=t('billingActive')+' '+date(body.currentPeriodEnd)+'.';
+      else if(body.status==='past_due'&&body.graceEndsAt&&new Date(body.graceEndsAt)>new Date())message=t('billingPastDue')+' '+date(body.graceEndsAt)+'. Update your card using Manage billing.';
+      else if(body.status==='past_due')message=t('billingPastDueEnded')+' Update your card using Manage billing. Bachs may still be retrying the payment.';
+      else if(body.status==='unpaid')message=t('billingUnpaid')+' Use Manage billing to recover the existing subscription.';
+      else if(body.status!=='none')message=t('billingExpired');
+      if(statusEl)statusEl.textContent=message;
+    }catch(err){hideFault(err);if(statusEl)statusEl.textContent='Billing status could not be loaded. Your listings remain unchanged.';}
+  }
+  async function runBillingAction(action){
+    if(!user){status(t('reportNeedSignIn'),true);signIn();return;}
+    try{
+      const bearer=await civicBearer();if(!bearer)throw new Error('auth');
+      const response=await fetch(API+'/civic-billing',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+bearer},body:JSON.stringify({action})});
+      const body=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(body.error||'Billing request failed.');
+      const target=action==='portal'?body.url:body.checkoutUrl;
+      const allowed=action==='portal'?/^https:\/\/portal\.bachs\.io\//.test(target||''):/^https:\/\/checkout\.bachs\.io\//.test(target||'');
+      if(!allowed)throw new Error('Bachs returned an invalid billing URL.');
+      location.assign(target);
+    }catch(err){hideFault(err);status(String(err&&err.message||'Could not open billing.'),true);}
+  }
+  function showBillingAction(message,action){
+    status(message,true);
+    const el=$('#civic-status');if(!el||!user)return;
+    const button=document.createElement('button');button.type='button';button.className='btn pri civic-billing-action';
+    button.textContent=action==='portal'?'Manage billing':'Subscribe · $2/month';
+    button.addEventListener('click',()=>runBillingAction(action));
+    el.appendChild(button);
+  }
+  async function trackWorkPostViews(posts){
+    if(!user||!Array.isArray(posts)||!posts.length)return;
+    try{
+      const bearer=await civicBearer();if(!bearer)return;
+      await fetch(API+'/civic-work',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+bearer},body:JSON.stringify({action:'views',workIds:posts.map(item=>item.id).filter(Boolean).slice(0,80)})});
+    }catch(err){hideFault(err);}
+  }
   function renderWorkPosts(posts) {
     const out=$('#civic-work-results'); if(!out) return;
     if (!posts || !posts.length) { out.innerHTML='<p class="note">'+esc(t('workEmpty'))+'</p>'; return; }
+    trackWorkPostViews(posts);
     out.innerHTML=posts.map(item=>{
       const id=item.id||'';
       const where=[item.city,item.neighbourhood].filter(Boolean).join(' · ');
       return '<article class="civic-result"><div class="civic-result-main"><div class="civic-result-person">'+esc(item.title||'')+'</div>'+
         '<div class="civic-result-meta">'+esc(where)+'</div>'+
+        '<div class="civic-result-meta">'+esc(item.views||0)+' views · '+esc(item.applications||0)+' applications</div>'+
         '<p>'+esc(item.description||'')+'</p>'+
         '<div class="civic-actions"><button class="btn pri" type="button" data-civic="apply-work" data-work="'+esc(id)+'">'+esc(t('applyProfile'))+'</button></div></div></article>';
     }).join('');
@@ -914,6 +1101,10 @@
     const description=String(fd.get('work_description')||'').trim();
     const city=String(fd.get('work_city')||'').trim();
     const neighbourhood=String(fd.get('work_area')||'').trim();
+    const dateOfBirth=String(fd.get('date_of_birth')||'').trim();
+    if(!dateOfBirth){status(''+t('ageNeed')+'',true);return;}
+    const ageCheck=await client.rpc('civic_confirm_age',{date_of_birth:dateOfBirth});
+    if(ageCheck.error){status(''+t('ageError')+'',true);return;}
     if (title.length<3 || description.length<8 || city.length<2) { status(t('needName'),true); return; }
     try {
       const bearer=await civicBearer();
@@ -928,7 +1119,11 @@
       form.reset();
       status(t('workSaved'));
       await loadWorkPosts();
-    } catch (err) { hideFault(err); status(t('saveError'),true); }
+    } catch (err) {
+      hideFault(err);
+      const message=String(err&&err.message||'');
+      if(message.includes('two free Civic listings'))showBillingAction(message,'subscribe');else status(message.includes('too many work-post attempts')?message:t('saveError'),true);
+    }
   }
   async function applyWork(workId) {
     if (!user) { status(t('workNeedSignIn'),true); signIn(); return; }
@@ -960,7 +1155,7 @@
         search_text:query || null, viewer_lat:searchLat, viewer_lon:searchLon, limit_count:100
       });
       if (error) throw error;
-      renderResults(data || []);
+      await renderResults(data || []);
       await renderResultsMap(data || []);
     } catch (err) {
       out.innerHTML='<p class="note">'+esc(t('searchError'))+'</p>';
@@ -1053,6 +1248,19 @@
       await loadModerationReports();
     } catch (err) { hideFault(err); status(t('adminError'),true); }
   }
+  async function rateListing(profileId) {
+    if (!client || !user) { status(t('reportNeedSignIn'),true); signIn(); return; }
+    const scoreRaw=window.prompt('Rate this listing from 1 to 5 stars','5');
+    if (scoreRaw===null) return;
+    const score=Number(scoreRaw);
+    if (!Number.isInteger(score)||score<1||score>5) { status('Choose a rating from 1 to 5.',true); return; }
+    const comment=window.prompt('Add a short comment (optional).','')||'';
+    try {
+      const {error}=await client.rpc('civic_rate_listing',{target_profile_id:profileId,score,note:comment.slice(0,500)});
+      if(error) throw error;
+      status('Thank you for rating this listing.');
+    } catch(err) { hideFault(err); status('Your rating could not be saved.',true); }
+  }
   async function reportListing(profileId) {
     if (!client || !user) { status(t('reportNeedSignIn'),true); return; }
     const reasonRaw=window.prompt(t('reportPrompt'),'other');
@@ -1102,6 +1310,15 @@
       const form=$('#civic-form');
       if (profile && form) {
         Object.keys(profile).forEach(key=>{const input=form.elements.namedItem(key);if(input && profile[key]!=null) input.value=profile[key];});
+        const socialResult=await client.rpc('civic_my_social_links',{target_profile_id:profile.id});
+        if(!socialResult.error)(socialResult.data||[]).forEach(link=>{
+          const key='social_'+String(link.platform||'').toLowerCase();
+          const input=form.elements.namedItem(key);if(input)input.value=link.profile_url||'';
+        });
+        if(profile.social_platform&&profile.social_url){
+          const legacy=form.elements.namedItem('social_'+String(profile.social_platform).toLowerCase());
+          if(legacy&&!legacy.value)legacy.value=profile.social_url;
+        }
         const otherInput=form.elements.namedItem('other_services'); if(otherInput) otherInput.value=existingServices.slice(1).map(service=>service.title).join(', ');
         if (existingServices[0]) {
           const service=existingServices[0];
@@ -1127,6 +1344,10 @@
     if (!client || !user) { status(t('auth'),true); return; }
     if (profile && profile.moderation_status==='suspended') { status(t('profileSuspendedSave'),true); return; }
     const fd=new FormData(form), get=k=>String(fd.get(k)||'').trim();
+    const dateOfBirth=get('date_of_birth');
+    if(!dateOfBirth){status(''+t('ageNeed')+'',true);return;}
+    const ageCheck=await client.rpc('civic_confirm_age',{date_of_birth:dateOfBirth});
+    if(ageCheck.error){status(''+t('ageError')+'',true);return;}
     const display_name=get('display_name'), contact_phone=get('contact_phone'), city=get('city'), title=get('title'), category=get('category');
     if (!display_name || !contact_phone || !city || !title || !category) { status(t('needName'),true); return; }
     if (selectedLat==null || selectedLon==null) { status(t('needLocation'),true); return; }
@@ -1142,18 +1363,14 @@
       const note=$('#civic-photo-note'); if(note) note.textContent=t('uploading');
       try { await uploadPhoto(photo); } catch (err) { hideFault(err); status(t('photoError'),true); }
     }
-    const socialPlatform=get('social_platform'), handle=get('social_handle');
-    let socialUrl=safeLink(get('social_url'));
-    if (!socialUrl && socialPlatform && handle) {
-      const h=handle.replace(/^@/,'');
-      const bases={Instagram:'https://instagram.com/',Facebook:'https://facebook.com/',TikTok:'https://tiktok.com/@',YouTube:'https://youtube.com/@',LinkedIn:'https://linkedin.com/in/'};
-      if (bases[socialPlatform]) socialUrl=bases[socialPlatform]+encodeURIComponent(h);
-    }
+    const socialInputs=[['Instagram','social_instagram'],['Facebook','social_facebook'],['TikTok','social_tiktok'],['YouTube','social_youtube'],['LinkedIn','social_linkedin'],['X','social_x']];
+    const socialLinks=socialInputs.map(([platform,key])=>({platform,url:safeLink(get(key))})).filter(item=>item.url);
+    if(socialLinks.length!==socialInputs.filter(([,key])=>get(key)).length){status('Every social account must use a valid HTTPS profile URL.',true);return;}
     const profilePayload={
       display_name, category, description:get('description'), avatar_url:imageUrl||null,
       city, neighbourhood:get('neighbourhood')||null, service_area:get('neighbourhood')||null,
-      website_url:null, social_url:socialUrl||null, social_platform:socialPlatform||null,
-      social_handle:handle||null, contact_phone, whatsapp_phone:contact_phone,
+      website_url:null, social_url:null, social_platform:null,
+      social_handle:null, contact_phone, whatsapp_phone:contact_phone,
       contact_visibility:fd.get('contact_visibility')==='public'?'public':'private'
     };
     status(t('loading'));
@@ -1187,22 +1404,143 @@
         services_payload:serviceRows
       });
       if (saveError) throw saveError;
+      const {error:socialError}=await client.rpc('civic_save_social_links',{target_profile_id:profileId,links_payload:socialLinks});
+      if(socialError)throw socialError;
       profile={...profilePayload,id:profileId};
       existingServices=serviceRows;
       status(t('saved'));
       await search();
-    } catch (err) { hideFault(err); status(t('saveError'),true); }
+    } catch (err) {
+      hideFault(err);
+      const message=String(err&&err.message||'');
+      if(message.includes('FREE_LISTING_LIMIT'))showBillingAction('You have used your two free Civic listings. Subscribe for $2/month to add more.','subscribe');else status(t('saveError'),true);
+    }
+  }
+
+  function pushStatus(message,bad){
+    const el=$('#civic-push-status');if(!el)return;
+    el.textContent=message;el.classList.toggle('bad',!!bad);
+  }
+  function vapidBytes(value){
+    const padding='='.repeat((4-value.length%4)%4);
+    const raw=atob((value+padding).replace(/-/g,'+').replace(/_/g,'/'));
+    return Uint8Array.from(raw,c=>c.charCodeAt(0));
+  }
+  async function pushRequest(action,extra){
+    const bearer=await civicBearer();if(!bearer)throw new Error('Sign in to manage notifications.');
+    const response=await fetch(API+'/civic-notifications',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+bearer},body:JSON.stringify({action,...(extra||{})})});
+    const body=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(body.error||'Notification settings could not be saved.');
+    return body;
+  }
+  async function loadPushPreferences(){
+    if(!user)return;
+    try{
+      const bearer=await civicBearer();if(!bearer)return;
+      const response=await fetch(API+'/civic-notifications',{headers:{Accept:'application/json',Authorization:'Bearer '+bearer},cache:'no-store'});
+      const body=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(body.error||'Notification settings unavailable.');
+      const work=$('#civic-push-work'),services=$('#civic-push-services');
+      if(work)work.checked=body.preferences?body.preferences.work_posts_enabled!==false:true;
+      if(services)services.checked=body.preferences?body.preferences.service_listings_enabled!==false:true;
+      const enable=$('[data-civic="push-enable"]'),disable=$('[data-civic="push-disable"]');
+      if(enable)enable.textContent=body.enabled?'Notifications enabled':'Enable notifications';
+      if(disable)disable.hidden=!body.enabled;
+      pushStatus(body.enabled?'Nearby notifications are enabled for a 10 km radius.':'Choose the alerts you want, then enable notifications.');
+    }catch(err){hideFault(err);pushStatus('Sign in to configure nearby notifications.',true);}
+  }
+  async function savePushPreferences(){
+    if(!user){pushStatus('Sign in to manage nearby notifications.',true);signIn();return;}
+    try{
+      const work=$('#civic-push-work'),services=$('#civic-push-services');
+      await pushRequest('preferences',{workPosts:!!(work&&work.checked),serviceListings:!!(services&&services.checked)});
+      pushStatus('Preferences saved. Both alert types use a 10 km radius.');
+    }catch(err){pushStatus(String(err&&err.message||'Could not save preferences.'),true);}
+  }
+  async function enableAndroidPushNotifications(){
+    const plugin=nativePlugin('PushNotifications');
+    if(!plugin)throw new Error('Android push plugin is not installed in this APK yet. Rebuild the Android app after syncing dependencies.');
+    if(!user)throw new Error('Sign in to enable nearby notifications.');
+    const permission=await plugin.requestPermissions();
+    if(!permission||permission.receive!=='granted')throw new Error('Android notification permission was not granted.');
+    await plugin.addListener('registration',async result=>{
+      try{
+        if(!result||typeof result.value!=='string'||!result.value)throw new Error('Firebase did not return a device token.');
+        await pushRequest('fcm-register',{token:result.value});
+        await savePushPreferences();
+        pushStatus('Android notifications enabled for nearby work and service listings within 10 km.');
+        const disable=$('[data-civic="push-disable"]');if(disable)disable.hidden=false;
+      }catch(err){hideFault(err);pushStatus(String(err&&err.message||'Could not register this Android device.'),true);}
+    });
+    await plugin.addListener('notificationActionPerformed',action=>{
+      const target=action&&action.notification&&action.notification.data&&action.notification.data.url;
+      if(typeof target==='string'&&target.startsWith('/civic'))location.assign(target);
+    });
+    await plugin.addListener('registrationError',error=>{
+      hideFault(error);
+      pushStatus('Firebase could not register this device. Check Google Play services and try again.',true);
+    });
+    await plugin.register();
+    pushStatus('Registering this Android device for nearby notifications…');
+  }
+  async function disableAndroidPushNotifications(){
+    const plugin=nativePlugin('PushNotifications');
+    if(plugin&&typeof plugin.removeAllListeners==='function')await plugin.removeAllListeners();
+    await pushRequest('fcm-unregister');
+    const disable=$('[data-civic="push-disable"]');if(disable)disable.hidden=true;
+    pushStatus('Android nearby notifications are turned off.');
+  }
+  async function enablePushNotifications(){
+    if(androidShell()){try{await enableAndroidPushNotifications();}catch(err){hideFault(err);pushStatus(String(err&&err.message||'Could not enable Android notifications.'),true);}return;}
+    if(!user){pushStatus('Sign in to enable nearby notifications.',true);signIn();return;}
+    if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){
+      pushStatus('Web Push is not supported in this browser or app container.',true);return;
+    }
+    try{
+      const bearer=await civicBearer();
+      const configResponse=await fetch(API+'/civic-notifications',{headers:{Accept:'application/json',Authorization:'Bearer '+bearer},cache:'no-store'});
+      const configBody=await configResponse.json().catch(()=>({}));
+      if(!configResponse.ok||!configBody.publicKey)throw new Error('Push delivery is not configured yet. The Civic VAPID keys must be added to the server.');
+      const permission=await Notification.requestPermission();
+      if(permission!=='granted')throw new Error('Notification permission was not granted.');
+      let registration=await navigator.serviceWorker.getRegistration('/');
+      if(!registration)registration=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
+      registration=await navigator.serviceWorker.ready;
+      let subscription=await registration.pushManager.getSubscription();
+      if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vapidBytes(configBody.publicKey)});
+      await pushRequest('subscribe',{subscription:subscription.toJSON()});
+      await savePushPreferences();
+      pushStatus('Nearby notifications are enabled. Work posts and service listings within 10 km will be sent here.');
+      const disable=$('[data-civic="push-disable"]');if(disable)disable.hidden=false;
+    }catch(err){hideFault(err);pushStatus(String(err&&err.message||'Could not enable notifications.'),true);}
+  }
+  async function disablePushNotifications(){
+    if(!user){pushStatus('Sign in to manage notifications.',true);return;}
+    if(androidShell()){try{await disableAndroidPushNotifications();}catch(err){hideFault(err);pushStatus(String(err&&err.message||'Could not turn off Android notifications.'),true);}return;}
+    try{
+      const registration=await navigator.serviceWorker.getRegistration('/');
+      const subscription=registration&&await registration.pushManager.getSubscription();
+      if(subscription)await subscription.unsubscribe();
+      await pushRequest('unsubscribe');
+      const disable=$('[data-civic="push-disable"]');if(disable)disable.hidden=true;
+      pushStatus('Nearby notifications are turned off.');
+    }catch(err){hideFault(err);pushStatus(String(err&&err.message||'Could not turn off notifications.'),true);}
   }
   function bind() {
     const el=root(); if(!el || el.dataset.civicBound) return;
     el.dataset.civicBound='1';
     el.addEventListener('click',event=>{
+      const tracked=event.target.closest('[data-civic-track]');
+      if(tracked && client && user) client.rpc('civic_track_listing_event',{target_profile_id:tracked.dataset.profile,kind:tracked.dataset.civicTrack}).catch(()=>{});
       const button=event.target.closest('[data-civic]'); if(!button) return;
       const action=button.dataset.civic;
       if(action==='google') signIn();
+      if(action==='subscribe') runBillingAction('subscribe');
+      if(action==='billing-portal') runBillingAction('portal');
       if(action==='signout') signOut();
       if(action==='search') search();
       if(action==='locate') locate(false);
+      if(action==='geo-select') selectGeocodeResult(button.dataset.index);
       if(action==='feed') setFeed(button.getAttribute('data-feed'));
       if(action==='apply-work') applyWork(button.getAttribute('data-work'));
       if(action==='review') {
@@ -1212,6 +1550,10 @@
         reviewProfile(button.dataset.profile,button.dataset.decision,verified,note);
       }
       if(action==='report') reportListing(button.dataset.profile);
+      if(action==='rate') rateListing(button.dataset.profile);
+      if(action==='push-enable') enablePushNotifications();
+      if(action==='push-save') savePushPreferences();
+      if(action==='push-disable') disablePushNotifications();
       if(action==='report-review') reviewReport(button.dataset.report,button.dataset.decision);
     });
     el.addEventListener('submit',event=>{

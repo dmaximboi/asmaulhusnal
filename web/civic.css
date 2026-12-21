@@ -76,6 +76,16 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
 .civic-page input,.civic-page select,.civic-page textarea{background:#161410!important;border:1px solid var(--civic-line)!important;border-radius:9px!important;color:#f3eee6!important;padding:12px!important}
 .civic-page .note,.civic-page .civic-status{color:var(--civic-muted)}
 .civic-page .civic-map{height:280px;min-height:280px;border:1px solid var(--civic-line);border-radius:12px;overflow:hidden;background:#222}
+
+/* Recognisable map pins: replace anonymous yellow dots with accessible pin markers. */
+.civic-page .civic-map-pin-wrap{background:transparent!important;border:0!important}
+.civic-page .civic-map-pin{display:block;width:34px;height:44px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.42))}
+.civic-page .civic-map-pin svg{display:block;width:34px;height:44px;overflow:visible}
+.civic-page .civic-map-pin path{fill:#d4b15a;stroke:#fff1c7;stroke-width:1.35}
+.civic-page .civic-map-pin circle{fill:#17130f;stroke:#fff1c7;stroke-width:1.2}
+.civic-page .civic-map-pin--you path{fill:#3988ed;stroke:#dcecff}
+.civic-page .civic-map-pin--you circle{fill:#fff;stroke:#dcecff}
+
 .civic-page .civic-results{color:#eef0e8}
 .civic-page .civic-result{border-color:var(--civic-line)}
 .civic-queue-photo{width:72px;height:72px;object-fit:cover;border-radius:12px;display:block;margin:0 0 10px;background:#1a1612}
@@ -98,3 +108,49 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
   .civic-feed-tabs button{font-size:14px;padding:14px 6px 12px}
   .civic-footer{align-items:start;flex-direction:column;gap:12px}
 }
+
+/* Trust levels and compact social actions. */
+.civic-page .civic-trust{display:inline-grid;place-items:center;width:19px;height:19px;margin-left:5px;border-radius:50%;font:800 12px/1 Arial,sans-serif;vertical-align:middle;color:#fff;border:1px solid rgba(255,255,255,.55)}
+.civic-page .civic-trust--gold{background:#c79a32;color:#211706;border-color:#f4d98b;box-shadow:0 0 0 2px rgba(212,177,90,.14)}
+.civic-page .civic-trust--blue{background:#2879d0;color:#fff;border-color:#a9d3ff}
+.civic-page .civic-social-icon{min-width:36px;min-height:36px;padding:7px 10px;display:inline-grid;place-items:center;font-weight:800;font-size:15px}
+.civic-page .civic-result{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--civic-line);border-radius:16px;background:rgba(255,255,255,.025);margin:12px 0}
+.civic-page .civic-result-main{min-width:0;flex:1}
+.civic-page .civic-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.civic-page textarea{min-height:112px;resize:vertical;line-height:1.5}
+.civic-page .civic-register form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.civic-page .civic-register form>label,.civic-page .civic-register form>p,.civic-page .civic-register form>h4,.civic-page .civic-register form>.civic-price-row,.civic-page .civic-register form>#civic-map,.civic-page .civic-register form>#civic-coords,.civic-page .civic-register form>button{grid-column:1/-1}
+.civic-page .civic-register .civic-price-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.civic-page .civic-register label{min-width:0}
+.civic-page .civic-register input,.civic-page .civic-register select,.civic-page .civic-register textarea{width:100%;max-width:100%;box-sizing:border-box}
+.civic-page .civic-register .civic-check{display:flex;align-items:center;gap:10px}
+.civic-page .civic-register .civic-check input{width:18px;height:18px;flex:none}
+@media(max-width:560px){.civic-page .civic-register form{grid-template-columns:1fr}.civic-page .civic-register .civic-price-row{grid-template-columns:1fr}.civic-page .civic-result{gap:10px;padding:12px}.civic-page .civic-result .civic-avatar{width:48px;height:48px}}
+
+.civic-profile-only .civic-chips,.civic-profile-only .civic-feed-tabs,.civic-profile-only .civic-feed,.civic-profile-only .civic-admin{display:none!important}
+.civic-profile-only .civic-register{display:block!important}
+.civic-profile-only .civic-main{padding-bottom:40px}
+
+.civic-map-fab{position:fixed;z-index:850;right:max(18px,env(safe-area-inset-right));bottom:max(20px,calc(env(safe-area-inset-bottom) + 14px));width:54px;height:54px;border:1px solid #f2d88f;border-radius:50%;background:#d4b15a;color:#17130f;box-shadow:0 8px 26px rgba(0,0,0,.38);display:grid;place-items:center;cursor:pointer}
+.civic-map-fab svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.civic-map-business-panel{position:fixed;z-index:900;right:18px;bottom:88px;width:min(340px,calc(100vw - 36px));padding:20px 46px 18px 18px;border:1px solid rgba(212,177,90,.5);border-radius:16px;background:#211c17;color:#f3eee6;box-shadow:0 14px 44px rgba(0,0,0,.48)}
+.civic-map-business-panel[hidden]{display:none}
+.civic-map-business-panel h3{margin:0 0 8px;font-size:16px}.civic-map-business-panel p{margin:6px 0;color:#bcb3a6;font-size:13px;line-height:1.5}
+.civic-map-panel-close{position:absolute;right:10px;top:8px;width:32px;height:32px;border:0;border-radius:50%;background:#332a20;color:#fff;font-size:23px;cursor:pointer}
+@media(min-width:900px){.civic-map-business-panel{right:max(28px,calc((100vw - 720px)/2));bottom:100px}}
+
+.civic-billing-manage{border:1px solid rgba(212,177,90,.45);border-radius:999px;background:#2b241b;color:#e8c879;padding:8px 12px;font:600 11px var(--sans);cursor:pointer}
+.civic-billing-manage[hidden]{display:none}
+.civic-page .civic-billing-action{display:inline-flex;margin:12px 0 0;align-items:center;justify-content:center;min-height:40px}
+
+.civic-signout{width:42px;height:42px;flex:none;display:grid;place-items:center;padding:0;border:1px solid var(--civic-line);border-radius:50%;background:#2a241c;color:#e8e0d4;cursor:pointer}
+.civic-signout svg{width:20px;height:20px}
+.civic-signout[hidden]{display:none}
+
+/* Photon address candidates */
+.civic-location-results{display:grid;gap:7px;margin:7px 0 12px}
+.civic-location-result{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid var(--civic-line);border-radius:12px;background:var(--civic-panel);color:inherit;text-align:left;cursor:pointer}
+.civic-location-result>span:first-child{min-width:0;display:grid;gap:3px}
+.civic-location-result strong{font-size:13px;line-height:1.3}
+.civic-location-result small{font-size:11px;line-height:1.35;color:var(--civic-muted);overflow-wrap:anywhere}
+.civic-location-select{flex:0 0 auto;font-size:10px;color:var(--civic-lime);text-transform:uppercase;letter-spacing:.04em}
