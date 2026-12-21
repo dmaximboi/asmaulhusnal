@@ -2888,7 +2888,7 @@ document.addEventListener('click', ev => {
     case 'locSearch': searchGlobalLocation(); break;
     case 'savePlace': {
       const place = b.dataset.place === 'workplace' ? 'workplace' : 'home';
-      S.savedLocations[place] = clone(S.loc); save();
+      S.savedLocations[place] = clone(S.loc); S.fresh = false; save();
       toast('Current location saved as ' + (place === 'home' ? 'Home' : 'Workplace') + '.');
       if (!$('#sheet').hidden) renderSettings();
       break;
