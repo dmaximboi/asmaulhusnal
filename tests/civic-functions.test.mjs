@@ -7,6 +7,7 @@ const civicConfig = require('../api/civic-config.js');
 const civicUpload = require('../api/civic-image-upload.js');
 const bachsWebhook = require('../api/civic-bachs-webhook.js');
 const civicBilling = require('../api/civic-billing.js');
+const civicEnv = require('../api/_civic-env.js');
 assert.equal(typeof civicBilling.handler,'function','Civic billing API must expose a testable handler');
 const { createHmac } = require('node:crypto');
 const webhookBody = '{"id":"evt_test","type":"customer.subscription.created"}';
@@ -93,7 +94,6 @@ try {
   assert.equal(config.ready, true);
   assert.match(config.authUrl, /preview-auth/);
   assert.match(config.dataApiUrl, /preview-data/);
-  assert.match(config.authUrl, /preview-auth/, 'Preview must use its environment-scoped Neon Auth endpoint.');
   assert.equal(civicEnv.getCivicEnvironment({headers:{host:'asmaulhusnal-git-main-team.vercel.app'}}).databaseUrl,'postgres://preview:test@localhost/preview','Preview API routes must use the preview-scoped DATABASE_URL.');
 
   process.env.NEON_AUTH_BASE_URL = 'https://auth.example.neon.tech/neondb/auth';
@@ -199,7 +199,6 @@ try {
   assert.equal(cors.originAllowed('capacitor://localhost'), true, 'Android Capacitor WebView origin must be allowed for bug reports');
   assert.equal(cors.originAllowed('http://127.0.0.1:8765'), true);
   assert.equal(cors.originAllowed('https://evil.vercel.app'), false);
-  const civicEnv = require('../api/_civic-env.js');
   assert.equal(civicEnv.isPreviewHost('asmaulhusnal.vercel.app'), false);
   assert.equal(civicEnv.isPreviewHost('asmaulhusnal-git-main-team.vercel.app'), true);
   const http = require('../api/_http.cjs');
