@@ -2389,10 +2389,14 @@ function photonLocationLabel(feature) {
   return { name: name || 'Selected location', title: primary || name || 'Selected location', subtitle: context.join(' · ') };
 }
 
+function locationSearchApi() {
+  const host = location.hostname || '';
+  return host.endsWith('.vercel.app') ? '/api/location-search' : 'https://asmaulhusnal.vercel.app/api/location-search';
+}
 async function reverseGeocodeLocation(lat, lng) {
   const key = lat.toFixed(4) + ',' + lng.toFixed(4) + ',' + (S.lang || 'en');
   if (reverseGeocodeCache.has(key)) return reverseGeocodeCache.get(key);
-  const url = 'https://photon.komoot.io/reverse?lat=' + encodeURIComponent(lat) +
+  const url = locationSearchApi() + '?lat=' + encodeURIComponent(lat) +
     '&lon=' + encodeURIComponent(lng) + '&lang=' + encodeURIComponent(S.lang || 'en');
   const response = await fetch(url, { headers: { Accept: 'application/json' } });
   if (!response.ok) throw new Error('Address lookup failed (' + response.status + ')');
@@ -2427,8 +2431,7 @@ async function searchGlobalLocation() {
     const cacheKey = query.toLocaleLowerCase() + '|' + (S.lang || 'en');
     let features = locationSearchCache.get(cacheKey);
     if (!features) {
-      const url = 'https://photon.komoot.io/api/?q=' + encodeURIComponent(query) +
-        '&limit=5&lang=' + encodeURIComponent(S.lang || 'en');
+      const url = locationSearchApi() + '?q=' + encodeURIComponent(query) + '&lang=' + encodeURIComponent(S.lang || 'en');
       const response = await fetch(url, { headers: { Accept: 'application/json' } });
       if (!response.ok) throw new Error('Location search failed (' + response.status + ')');
       const body = await response.json();
