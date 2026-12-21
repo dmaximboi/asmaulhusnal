@@ -1886,7 +1886,7 @@ function syncAndroidAlarms() {
   const tom = timesFor(addDays(now, 1));
   const items = [];
   if(typeof pl.setCustomAdhanEnabled==='function')pl.setCustomAdhanEnabled({enabled:S.sound==='file'}).catch(()=>{});
-  if(typeof pl.setPrayerAdhan==='function')SALAH_KEYS.forEach(prayer=>{const selection=selectedAdhanChoice(prayer);pl.setPrayerAdhan({prayer,selection}).catch(()=>{});});
+  if(typeof pl.setPrayerAdhan==='function')SALAH_KEYS.forEach(prayer=>{const selection=S.sound==='file'?'custom':selectedAdhanChoice(prayer);pl.setPrayerAdhan({prayer,selection}).catch(()=>{});});
   if (S.sound !== 'off') {
     SALAH_KEYS.forEach(k => {
       if (!prayerSlotOn(k)) return;
