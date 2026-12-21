@@ -102,7 +102,8 @@ export async function handleAppReport(request = {}, { sqlFactory = defaultSql } 
   const platform = String(payload.platform || 'unknown').trim();
   const appName = String(payload.appName || '').trim().slice(0, 32);
   const buildRaw = payload.appBuild;
-  const appBuild = Number.isInteger(buildRaw) ? buildRaw : (Number.isInteger(Number(buildRaw)) ? Number(buildRaw) : null);\n  const deviceInfo = sanitizeDeviceInfo(payload.deviceInfo);
+  const appBuild = Number.isInteger(buildRaw) ? buildRaw : (Number.isInteger(Number(buildRaw)) ? Number(buildRaw) : null);
+  const deviceInfo = sanitizeDeviceInfo(payload.deviceInfo);
 
   if (!KINDS.has(kind) || !PLATFORMS.has(platform) || details.length < 8 || details.length > 2000) {
     return json(request, 400, { ok: false, error: 'Invalid report' });
