@@ -182,7 +182,7 @@ begin
   select id into target_profile from public.directory_profiles where user_id=target_user_id;
   if action in ('suspend','remove') then
     insert into public.civic_user_moderation(user_id,status,reason,moderated_by,updated_at)
-    values(target_user_id,action,'Moderator action',auth.user_id(),now())
+    values(target_user_id,case when action='remove' then 'removed' else 'suspended' end,'Moderator action',auth.user_id(),now())
     on conflict(user_id) do update set status=excluded.status,moderated_by=excluded.moderated_by,updated_at=now();
     if action='suspend' then
       update public.directory_profiles set moderation_status='suspended',is_active=false,reviewed_by=auth.user_id(),reviewed_at=now()
