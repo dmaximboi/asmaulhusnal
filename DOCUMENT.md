@@ -103,7 +103,7 @@ SQL lives in `db/migrations/` (001 Civic directory through 008 app bug reports).
 
 Public reads use public views, not base tables. Writes go through security-definer RPCs. RLS uses `auth.user_id()`. Anonymous can search approved listings. Authenticated owners edit only their rows. Moderators use queue and review RPCs.
 
-Civic config, photo upload, work RPCs, health, and in-app reports are Vercel serverless routes in `api/` (`/api/civic-config` and the rest). Location search uses Photon directly from the client; there is no map-tile route.
+Civic config, photo upload, work RPCs, health, and in-app reports are Vercel serverless routes in `api/` (`/api/civic-config` and the rest). Location search and reverse geocoding use the same-origin `/api/location-search` route; there is no map-tile route.
 
 Civic API calls are limited to configuration, authenticated uploads/work actions, health and in-app reports. The location picker returns a list of selectable search results and never requests map tiles. The clock, Adhan and APK update check do not use these functions (updates read GitHub `version.json`).
 
