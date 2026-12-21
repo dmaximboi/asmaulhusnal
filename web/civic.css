@@ -182,3 +182,190 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
   .civic-page .civic-result{gap:9px;padding:11px}
   .civic-page .civic-actions{gap:6px}
 }
+
+/* Consistent Lucide-style controls, official brand logos and compact listing menus. */
+.civic-reload,.civic-settings-button{width:42px;height:42px;flex:none;display:grid;place-items:center;border:1px solid var(--civic-line);border-radius:50%;background:#2a241c;color:#e8d5a0;padding:0;cursor:pointer}
+.civic-reload svg,.civic-settings-button svg{width:22px;height:22px}
+.civic-settings-button:hover,.civic-reload:hover{border-color:#d4b15a;background:#342b20}
+.civic-page .civic-chips svg{width:42px;height:42px;padding:10px;stroke-width:1.8}
+.civic-nearby-location[hidden]{display:none!important}
+.civic-page .civic-nearby-location{margin-top:12px}
+.civic-page .civic-brand-icon{width:23px;height:23px;display:block;object-fit:contain}
+.civic-page .civic-social-icon{width:42px;height:42px;min-width:42px;min-height:42px;padding:0;display:inline-grid;place-items:center;border-radius:12px}
+.civic-page .civic-brand-whatsapp{background:rgba(37,211,102,.12)!important;border-color:rgba(37,211,102,.4)!important}
+.civic-page .civic-result-topline{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.civic-page .civic-result-person{min-width:0}
+.civic-card-menu{position:relative;flex:none;margin:-6px -6px 0 0}
+.civic-card-menu-trigger{width:34px;height:34px;display:flex;align-items:center;justify-content:center;gap:3px;border:0;border-radius:50%;background:transparent;color:#c9c0b3;cursor:pointer}
+.civic-card-menu-trigger:hover,.civic-card-menu-trigger[aria-expanded=true]{background:rgba(212,177,90,.12);color:#e8c879}
+.civic-card-menu-trigger span{width:3px;height:3px;border-radius:50%;background:currentColor}
+.civic-card-menu-panel{position:absolute;z-index:8;right:0;top:35px;min-width:174px;padding:6px;border:1px solid rgba(212,177,90,.28);border-radius:12px;background:#211d18;box-shadow:0 12px 28px rgba(0,0,0,.4)}
+.civic-card-menu-panel[hidden]{display:none}
+.civic-card-menu-panel button{display:block;width:100%;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:#eee6d9;text-align:left;font:600 12px var(--sans);cursor:pointer}
+.civic-card-menu-panel button:hover{background:rgba(212,177,90,.1)}
+.civic-card-menu-panel .civic-card-report{color:#f08d82;letter-spacing:.06em}
+.civic-page .civic-trust{width:16px;height:16px;border-radius:50%;font-size:10px;line-height:16px;margin-left:4px;box-shadow:none}
+.civic-page .civic-trust--blue{background:#1d9bf0;border-color:#1d9bf0;color:#fff}
+.civic-page .civic-trust--gold{background:#d4b15a;border-color:#f4d98b;color:#211706}
+.civic-empty-nearby{padding:10px 0}
+.civic-page:not(.civic-settings-page) .civic-notification-settings{display:none!important}
+.civic-settings-page .civic-intro,.civic-settings-page .civic-chips,.civic-settings-page .civic-section-heading,.civic-settings-page .civic-footer{display:none!important}
+.civic-settings-page .civic-wrap>.pagehead,.civic-settings-page .civic-wrap>.civic-hero,.civic-settings-page .civic-feed-tabs,.civic-settings-page .civic-feed,.civic-settings-page .civic-register,.civic-settings-page .civic-admin{display:none!important}
+.civic-settings-page .civic-wrap>.civic-auth,.civic-settings-page .civic-wrap>.civic-notification-settings{display:block!important}
+.civic-settings-page .civic-wrap{padding-top:14px}
+.civic-settings-page .civic-notification-settings{margin-top:14px}
+@media(max-width:700px){.civic-site-nav{gap:8px}.civic-reload,.civic-settings-button,.civic-account,.civic-signout{width:40px;height:40px}}
+
+/* Place the overflow menu at the leading top edge of each listing's content. */
+.civic-page .civic-result-topline{justify-content:flex-start}
+.civic-page .civic-card-menu{order:-1;margin:-5px 7px 0 -5px}
+.civic-page .civic-card-menu-trigger svg{width:19px;height:19px;display:block}
+.civic-page .civic-card-menu-trigger span{display:none}
+.civic-page .civic-card-menu-panel{left:0;right:auto}
+.civic-page .civic-outside-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px;color:var(--civic-muted);font-size:11px}
+
+/* Twitter-style verified rosette rather than a plain circular tick. */
+.civic-page svg.civic-trust{display:inline-block;width:17px;height:17px;vertical-align:-3px;margin-left:4px;border:0;border-radius:0;background:transparent;box-shadow:none;flex:none}
+.civic-page svg.civic-trust--blue{color:#1d9bf0}
+.civic-page svg.civic-trust--gold{color:#d4b15a}
+.civic-page .civic-card-menu{order:-1;margin:-5px 7px 0 -5px}
+.civic-page .civic-card-menu-trigger svg{width:19px;height:19px;display:block}
+.civic-page .civic-card-menu-panel{left:0;right:auto}
+
+.civic-admin-tabs{display:flex;gap:18px;overflow:auto;border-bottom:1px solid var(--civic-line);margin:12px 0 18px}
+.civic-admin-tabs button{flex:none;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--civic-muted);padding:12px 3px;font:600 12px var(--sans)}
+.civic-admin-tabs button.on{color:var(--civic-text);border-color:var(--civic-gold)}
+.civic-admin [hidden]{display:none!important}
+.civic-admin .admin-analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.civic-admin .admin-metric{padding:12px;border:1px solid var(--civic-line);border-radius:10px}
+.civic-admin .admin-metric strong{font-size:20px}
+.civic-admin .admin-table-wrap{overflow:auto}
+.civic-admin .admin-analytics-table{min-width:540px;width:100%;font-size:11px;border-collapse:collapse}
+.civic-admin .admin-analytics-table th,.civic-admin .admin-analytics-table td{padding:9px 7px;border-bottom:1px solid var(--civic-line);text-align:left}
+
+
+/* Official social-brand marks sit on their recognisable app colours. */
+.civic-page .civic-social-icon.civic-brand-whatsapp{background:#25D366!important;border-color:#25D366!important;color:#fff!important}
+.civic-page .civic-social-icon.civic-brand-instagram{background:linear-gradient(135deg,#833AB4 0%,#C13584 48%,#FCAF45 100%)!important;border-color:#C13584!important}
+.civic-page .civic-social-icon.civic-brand-facebook{background:#0866FF!important;border-color:#0866FF!important}
+.civic-page .civic-social-icon.civic-brand-tiktok{background:#111!important;border-color:#333!important}
+.civic-page .civic-social-icon.civic-brand-youtube{background:#FF0033!important;border-color:#FF0033!important}
+.civic-page .civic-social-icon.civic-brand-linkedin{background:#0A66C2!important;border-color:#0A66C2!important}
+.civic-page .civic-social-icon.civic-brand-x{background:#000!important;border-color:#444!important}
+.civic-page .civic-social-icon.civic-brand-whatsapp .civic-brand-icon,
+.civic-page .civic-social-icon.civic-brand-instagram .civic-brand-icon,
+.civic-page .civic-social-icon.civic-brand-facebook .civic-brand-icon,
+.civic-page .civic-social-icon.civic-brand-tiktok .civic-brand-icon,
+.civic-page .civic-social-icon.civic-brand-youtube .civic-brand-icon,
+.civic-page .civic-social-icon.civic-brand-linkedin .civic-brand-icon,
+.civic-page .civic-social-icon.civic-brand-x .civic-brand-icon{filter:none}
+
+/* Civic work-card layout follows the supplied profile / Job 1 / Job 2 sketch. */
+.civic-page .civic-work-card{display:block;padding:15px;overflow:visible}
+.civic-work-head{display:flex;align-items:center;gap:12px;min-width:0}
+.civic-work-head .civic-avatar{width:58px;height:58px;border-radius:15px}
+.civic-work-identity{display:grid;gap:5px;flex:1;min-width:0}
+.civic-work-identity strong{font-size:15px;line-height:1.3;color:#f5eee2;overflow-wrap:anywhere}
+.civic-work-identity strong .fas{font-size:12px;color:#d4b15a}
+.civic-work-identity>span{font-size:11px;line-height:1.4;color:#aaa194}
+.civic-work-card .civic-card-menu{margin:0;order:0}
+.civic-work-card .civic-card-menu-trigger{width:36px;height:36px}
+.civic-work-card .civic-card-menu-panel{left:auto;right:0;top:38px}
+.civic-work-job{display:grid;gap:6px;margin-top:14px;padding:13px 14px;border:1px solid rgba(212,177,90,.17);border-radius:13px;background:rgba(10,9,8,.28)}
+.civic-work-job-label{font:700 10px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#d4b15a}
+.civic-work-job>strong{font-size:14px;line-height:1.35;color:#f4ecdf}
+.civic-work-job p{margin:0;color:#bdb3a5;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.civic-work-stats{margin-top:11px;color:#948b7f;font-size:10px}
+.civic-work-contact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--civic-line)}
+.civic-work-contact .civic-social-icon{width:40px;height:40px;min-width:40px;display:grid;place-items:center;text-decoration:none}
+.civic-work-contact .civic-social-icon i{font-size:19px}
+.civic-work-edit-form{display:grid;gap:10px;margin-top:14px;padding:14px;border:1px solid rgba(212,177,90,.28);border-radius:13px;background:#1b1814}
+.civic-work-edit-form[hidden]{display:none}
+.civic-work-edit-form label{display:grid;gap:6px;color:#e8dfd2;font-size:12px;font-weight:600}
+.civic-work-edit-form input,.civic-work-edit-form textarea{width:100%;box-sizing:border-box;color:#f5eee6!important;-webkit-text-fill-color:#f5eee6!important;background:#11100e!important;border:1px solid rgba(212,177,90,.28)!important}
+.civic-work-edit-form textarea{min-height:105px;resize:vertical}
+@media(max-width:420px){.civic-page .civic-work-card{padding:12px}.civic-work-head .civic-avatar{width:50px;height:50px}}
+
+/* Civic form controls and private app diagnostics. */
+.civic-page .civic-register textarea,.civic-page .civic-work-edit-form textarea{
+  background:#11100e!important;color:#f7f3ec!important;-webkit-text-fill-color:#f7f3ec!important;
+  border:1px solid rgba(212,177,90,.34)!important;caret-color:#e8c879;
+}
+.civic-page .civic-register textarea::placeholder,.civic-page .civic-work-edit-form textarea::placeholder{color:#918879!important;-webkit-text-fill-color:#918879!important;opacity:1}
+.civic-page .civic-register textarea:focus,.civic-page .civic-work-edit-form textarea:focus{
+  outline:2px solid rgba(212,177,90,.32);outline-offset:1px;border-color:#d4b15a!important;
+}
+.civic-photo-upload{display:grid;gap:9px;padding:14px;border:1px dashed rgba(212,177,90,.42);border-radius:14px;background:rgba(255,255,255,.025)}
+.civic-photo-upload>label{display:grid!important;grid-template-columns:42px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:11px;cursor:pointer}
+.civic-photo-upload-icon{grid-row:1/3;width:42px;height:42px;border-radius:12px;background:rgba(212,177,90,.12);display:grid;place-items:center;color:#e8c879;font-size:18px}
+.civic-photo-upload strong{font-size:13px;color:#f3eee6}
+.civic-photo-upload small{font-size:11px;color:#9f9689;font-weight:400}
+.civic-photo-upload input[type=file]{width:100%;padding:8px!important;min-height:42px}
+.civic-device-details{margin-top:10px;padding:10px 12px;border:1px solid var(--civic-line);border-radius:10px;background:rgba(0,0,0,.15)}
+.civic-device-details summary{cursor:pointer;color:#e8c879;font-size:12px;font-weight:650}
+.civic-device-details dl{display:grid;grid-template-columns:minmax(95px,.7fr) minmax(0,1.3fr);gap:7px 12px;margin:12px 0 0;font-size:11px}
+.civic-device-details dt{color:#a69d90}.civic-device-details dd{margin:0;color:#eee6d9;overflow-wrap:anywhere}
+
+.civic-work-contact .civic-contact-phone{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--civic-line);border-radius:11px;color:#f0e8dc;text-decoration:none;font-size:12px;font-weight:650}
+.civic-work-contact .civic-contact-phone i{color:#d4b15a;font-size:16px}
+.civic-reload i,.civic-settings-button i{font-size:17px}
+.civic-site-nav button i,.civic-site-nav a i{display:inline-block}
+
+#civic-form textarea,#civic-work-form textarea,#civic-form input,#civic-work-form input,#civic-form select,#civic-work-form select{
+  color:#f7f3ec!important;-webkit-text-fill-color:#f7f3ec!important;background:#11100e!important;border:1px solid rgba(212,177,90,.34)!important;
+}
+#civic-form textarea::placeholder,#civic-work-form textarea::placeholder{color:#918879!important;-webkit-text-fill-color:#918879!important;opacity:1}
+#civic-form textarea:focus,#civic-work-form textarea:focus{outline:2px solid rgba(212,177,90,.32);outline-offset:1px;border-color:#d4b15a!important}
+
+.civic-profile-form{display:grid;gap:12px}
+.civic-form-section{display:grid;gap:12px;padding:15px;border:1px solid var(--civic-line);border-radius:15px;background:rgba(255,255,255,.018)}
+.civic-form-section>header{display:flex;align-items:flex-start;gap:11px;margin-bottom:2px}
+.civic-form-section>header>span{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:rgba(212,177,90,.13);color:#e7c778;font:700 11px var(--mono)}
+.civic-form-section>header>div{display:grid;gap:4px}
+.civic-form-section>header h4{margin:0;color:#f4ecdf;font-size:14px}
+.civic-form-section>header p{margin:0;color:#9f9689;font-size:11px;line-height:1.45}
+.civic-form-section>label{margin:0}
+.civic-form-section .civic-location-summary{margin-top:3px}
+.civic-form-section .civic-photo-upload{margin:0}
+.civic-settings-page .civic-wrap{max-width:860px}
+.civic-settings-page .civic-register{order:1}
+.civic-settings-page .civic-notification-settings{order:2}
+.civic-settings-page .civic-admin{order:3}
+.civic-settings-page .civic-wrap{display:flex;flex-direction:column;gap:14px}
+.civic-settings-page .civic-auth{order:0}
+.civic-settings-page .civic-status{order:-1}
+.civic-settings-page .civic-profile-form{grid-template-columns:1fr}
+@media(min-width:720px){.civic-profile-form .civic-form-section:nth-child(3){grid-template-columns:1fr 1fr}.civic-profile-form .civic-form-section:nth-child(3)>header{grid-column:1/-1}}
+
+/* Public Civic profile cards: avatar, identity, two service blocks and contact strip. */
+.civic-page .civic-profile-card{display:flex;align-items:flex-start;gap:12px;padding:15px}
+.civic-profile-card>.civic-avatar{flex:none;width:62px;height:62px;border-radius:15px}
+.civic-profile-card .civic-result-main{flex:1;min-width:0;display:grid;gap:10px}
+.civic-profile-card .civic-result-topline{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.civic-profile-card .civic-result-person{font-size:15px;font-weight:750;line-height:1.3;color:#f5eee2;overflow-wrap:anywhere}
+.civic-profile-card .civic-result-person .civic-trust{width:14px;height:14px;vertical-align:-2px}
+.civic-profile-card .civic-card-menu{margin:0;flex:none}
+.civic-profile-card .civic-result-meta{margin:0;color:#aaa194;font-size:11px;line-height:1.4}
+.civic-profile-card .civic-service-list{display:grid;gap:9px}
+.civic-profile-card .civic-service-item{display:grid;gap:6px;margin:0;padding:12px 13px;border:1px solid rgba(212,177,90,.17);border-radius:13px;background:rgba(10,9,8,.28)}
+.civic-profile-card .civic-service-item>strong{font-size:14px;line-height:1.35;color:#f4ecdf}
+.civic-profile-card .civic-service-item .civic-service-price{font-size:11px;color:#e7c778}
+.civic-profile-card .civic-service-item p{margin:0;color:#bdb3a5;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.civic-profile-contact{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:2px}
+.civic-profile-contact .civic-social-icon{width:40px;height:40px;min-width:40px;display:grid;place-items:center;text-decoration:none}
+.civic-profile-contact .civic-social-icon i{font-size:19px}
+.civic-profile-contact .civic-contact-phone{display:inline-flex;align-items:center;gap:8px;width:auto;padding:0 12px;color:#f0e8dc;font-size:12px;font-weight:650}
+.civic-profile-contact .civic-contact-phone i{color:#d4b15a;font-size:16px}
+.civic-profile-card .civic-card-menu-panel button{display:flex;align-items:center;gap:8px}
+.civic-profile-card .civic-card-menu-panel button i{width:16px;color:#d4b15a}
+@media(max-width:420px){.civic-page .civic-profile-card{padding:12px;gap:9px}.civic-profile-card>.civic-avatar{width:52px;height:52px}}
+
+/* Modern accessible controls for profile and settings. */
+.civic-page .civic-check{display:flex;align-items:center;gap:12px;min-height:42px;padding:8px 10px;border:1px solid var(--civic-line);border-radius:12px;background:rgba(255,255,255,.025);font-size:12px}
+.civic-page .civic-check input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:42px;height:24px;margin:0;border:1px solid #6f675b!important;border-radius:999px;background:#302d29!important;cursor:pointer;transition:background .18s,border-color .18s}
+.civic-page .civic-check input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#eee5d8;transition:transform .18s}
+.civic-page .civic-check input[type=checkbox]:checked{background:#b68e3e!important;border-color:#d4b15a!important}
+.civic-page .civic-check input[type=checkbox]:checked::after{transform:translateX(18px);background:#17130b}
+.civic-page .civic-check input[type=checkbox]:focus-visible{outline:2px solid #e7c778;outline-offset:3px}
+.civic-page .civic-profile-form button[type=submit],.civic-page .civic-profile-form .btn.pri{min-height:46px;border-radius:12px;font-weight:700;letter-spacing:.01em}
+.civic-page .civic-profile-form select{appearance:auto;border-radius:10px}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#161410">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src 'self'; script-src 'self'; style-src 'self' https://cdnjs.cloudflare.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://asmaulhusnal.vercel.app https://ik.imagekit.io https://cdn.simpleicons.org; font-src 'self' https://cdnjs.cloudflare.com; connect-src 'self' https://asmaulhusnal.vercel.app https://*.neon.build https://*.neon.tech; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Civic settings | Asma Clock</title>
+<link rel="icon" href="/icons/civic-logo.jpg" type="image/jpeg">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/civic.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<body class="civic-page civic-settings-page">
+<header class="civic-sitebar">
+  <a class="civic-logo" href="/civic" aria-label="Back to Civic">
+    <img class="civic-logo-mark" src="/icons/civic-logo.jpg" width="44" height="44" alt="">
+    <span><strong>Civic settings</strong><small id="civic-user-name">Guest</small></span>
+  </a>
+  <nav class="civic-site-nav">
+    <a href="/civic" aria-label="Back to Civic" title="Back to Civic"><i class="fas fa-arrow-left" aria-hidden="true"></i></a>
+    <button type="button" class="civic-signout" id="civic-signout" data-civic-chrome="signout" aria-label="Sign out" title="Sign out" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M16 16l5-4-5-4M21 12H9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" class="civic-reload" id="civic-reload" data-civic-chrome="reload" aria-label="Refresh" title="Refresh"><i class="fas fa-refresh" aria-hidden="true"></i></button>
+    <button type="button" class="civic-account" id="civic-account" data-civic-chrome="google" aria-label="Sign in with Google"><svg class="civic-google" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h5.9c-.3 1.4-1.1 2.6-2.3 3.4v2.8h3.7c2.2-2 3.4-5 3.4-8.3z"/><path fill="#34A853" d="M12 23c3.1 0 5.7-1 7.6-2.8l-3.7-2.8c-1 .7-2.4 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v3c1.9 3.8 5.8 6.2 10.2 6.2z"/><path fill="#FBBC05" d="M5.6 13.8c-.2-.7-.4-1.4-.4-2.2s.1-1.5.4-2.2V6.5H1.8C1 8 0.5 9.9.5 11.6c0 1.7.5 3.6 1.3 5.1l3.8-2.9z"/><path fill="#EA4335" d="M12 5.5c1.7 0 3.2.6 4.4 1.7l3.3-3.3C17.7 2 15.1 1 12 1 7.6 1 3.7 3.4 1.8 7.2l3.8 2.9C6.5 7.5 9 5.5 12 5.5z"/></svg><svg class="civic-person" hidden viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 19.2c1.2-3.2 3.5-4.8 6.5-4.8s5.3 1.6 6.5 4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+  </nav>
+</header>
+<main class="civic-main"><div id="v-civic"></div></main>
+<footer class="civic-footer"><a class="civic-footer-brand" href="/app.html">ASMA CLOCK</a><span>Civic account and notification settings.</span></footer>
+<script src="/civic.js"></script>
+</body>
+</html>

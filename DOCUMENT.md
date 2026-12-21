@@ -2,7 +2,13 @@
 
 Asma Clock is a free Islamic clock and learning app. Owner: Maxim (Digital26). The product ships on three clients from one repository: the Vercel website, the Capacitor Android APK, and the Electron Windows island. English, French and Arabic are first-class. Arabic layouts are RTL.
 
-This is the only Markdown file in the repository. It is both the public system description and the working guide for anyone who changes the code. The public website copy of this guide lives at `/docs`.
+This is the main product description and working guide for anyone who changes the code. Feature-specific operational documents live in `/docs` and should be updated alongside implementation changes.
+
+## Feature operations and implementation contracts
+
+- [Civic and Premium Adhan operations](docs/civic-and-premium-adhan-operations.md) — public/private data, location collection, work-post rules, admin moderation, device bug reports, subscription-gated Adhan downloads, local storage and release checks.
+- [Civic security](docs/civic-security.md) — authentication, authorisation, database controls and outstanding provider requirements.
+- [Civic billing](docs/civic-billing.md) — Bachs checkout, webhook handling and environment requirements.
 
 ## What people get
 
@@ -164,4 +170,4 @@ Adhan files are documented in `docs/AUDIO-LICENCES.txt`. Keep that file. Do not 
 
 ## What this file replaced
 
-Older scattered Markdown (project guide, README, Civic database notes, Android Google notes, security setup) is folded here so git holds one document.
+Older project notes are consolidated here, while the `/docs` directory contains the operational runbooks linked above.

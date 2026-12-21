@@ -38,6 +38,44 @@ test('POST stores a report when Neon accepts the insert', async () => {
   }
 });
 
+test('POST stores bounded device diagnostics for the admin report queue', async () => {
+  const previous = process.env.DATABASE_URL;
+  process.env.DATABASE_URL = 'postgresql://example.invalid/db';
+  try {
+    let values = [];
+    const sqlFactory = () => async (strings, ...params) => {
+      values = params;
+      return [{ id: '33333333-3333-3333-3333-333333333333' }];
+    };
+    const result = await handleAppReport({
+      httpMethod: 'POST',
+      body: JSON.stringify({
+        kind: 'bug',
+        details: 'The Android prayer alert did not play.',
+        platform: 'android',
+        deviceInfo: {
+          manufacturer: 'Google',
+          model: 'Pixel 8',
+          os: 'Android',
+          osVersion: '15',
+          userAgent: 'Android WebView test',
+          screenWidth: 1080,
+          screenHeight: 2400,
+          timeZone: 'Africa/Abidjan',
+          accessToken: 'must-not-be-stored'
+        }
+      })
+    }, { sqlFactory });
+    assert.equal(result.statusCode, 200);
+    const stored = JSON.parse(values[6]);
+    assert.equal(stored.manufacturer, 'Google');
+    assert.equal(stored.model, 'Pixel 8');
+    assert.equal(stored.osVersion, '15');
+    assert.equal(stored.screenWidth, 1080);
+    assert.equal(stored.accessToken, undefined);
+  } finally { restoreDatabaseUrl(previous); }
+});
+
 test('POST rejects short details without calling the database', async () => {
   const previous = process.env.DATABASE_URL;
   process.env.DATABASE_URL = 'postgresql://example.invalid/db';

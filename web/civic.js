@@ -23,7 +23,7 @@
   const $ = selector => root() && root().querySelector(selector);
   let config = null, client = null, sdk = null, user = null, profile = null;
   let existingServices = [], selectedLat = null, selectedLon = null, searchLat = null, searchLon = null;
-  let imageUrl = '', booting = false, rendered = false, searchTimer = null, geoTimer = null, feedName = 'nearby', geocodeResults = [], geocodeSearchSequence = 0;
+  let imageUrl = '', booting = false, rendered = false, searchTimer = null, geoTimer = null, feedName = 'nearby', geocodeResults = [], geocodeSearchSequence = 0, directoryOutsideMode = false;
 
   const copy = {
     en: {
@@ -264,7 +264,10 @@
     if (kind==='nearby') { setFeed('nearby'); locate(false); }
     if (kind==='location') {
       setFeed('nearby');
-      const input=$('#civic-nearby-location'); if(input){input.focus();input.scrollIntoView({behavior:'smooth',block:'center'});}
+      const panel=$('.civic-nearby-location');
+      const trigger=document.querySelector('[data-jump="location"]');
+      if(panel){panel.hidden=!panel.hidden;if(trigger)trigger.setAttribute('aria-expanded',String(!panel.hidden));}
+      if(panel&&!panel.hidden){panel.scrollIntoView({behavior:'smooth',block:'center'});const input=$('#civic-nearby-location');if(input)input.focus();}
     }
     if (kind==='search') {
       setFeed('nearby');
@@ -293,6 +296,7 @@
       if (!button) return;
       const action=button.dataset.civicChrome;
       if (action==='google') { event.preventDefault(); signIn(); }
+      if (action==='settings') { event.preventDefault(); location.href='civic-settings.html'; }
       if (action==='reload') { event.preventDefault(); location.reload(); }
       if (action==='signout') { event.preventDefault(); signOut(); }
       if (action==='billing') { event.preventDefault(); runBillingAction('portal'); }
@@ -352,7 +356,7 @@
         '<button type="button" data-civic="feed" data-feed="work">'+esc(t('feedOffered'))+'</button>' +
       '</div>' +
       '<div class="civic-feed" id="civic-feed"><div class="civic-feed-track" id="civic-feed-track">' +
-      '<section class="civic-search card civic-feed-pane" data-pane="nearby"><h3>'+esc(t('results'))+'</h3><div class="civic-search-row"><input id="civic-query" type="search" placeholder="'+esc(t('search'))+'"><button class="btn pri" data-civic="search">'+esc(t('searchBtn'))+'</button></div><div class="civic-nearby-location"><label for="civic-nearby-location">Location for nearby results</label><div class="civic-search-row"><input id="civic-nearby-location" type="search" maxlength="140" placeholder="Search city, area or landmark"><button class="btn" type="button" data-civic="nearby-location-search">Find</button></div><div id="civic-nearby-location-results" class="civic-location-results" aria-live="polite"></div><button class="btn civic-locate" type="button" data-civic="locate">'+esc(t('near'))+'</button><p class="note" id="civic-nearby-location-status">Choose a location or use your current location.</p></div><div id="civic-results" class="civic-results"><p class="note">'+esc(t('locationRequired'))+'</p></div></section>' +
+      '<section class="civic-search card civic-feed-pane" data-pane="nearby"><h3>'+esc(t('results'))+'</h3><div class="civic-search-row"><input id="civic-query" type="search" placeholder="'+esc(t('search'))+'"><button class="btn pri" data-civic="search">'+esc(t('searchBtn'))+'</button></div><div class="civic-nearby-location" hidden><label for="civic-nearby-location">Location for nearby results</label><div class="civic-search-row"><input id="civic-nearby-location" type="search" maxlength="140" placeholder="Search city, area or landmark"><button class="btn" type="button" data-civic="nearby-location-search">Find</button></div><div id="civic-nearby-location-results" class="civic-location-results" aria-live="polite"></div><button class="btn civic-locate" type="button" data-civic="locate">'+esc(t('near'))+'</button><p class="note" id="civic-nearby-location-status">Choose a location or use your current location.</p></div><div id="civic-results" class="civic-results"><p class="note">'+esc(t('locationRequired'))+'</p></div></section>' +
       '<section class="card civic-feed-pane" data-pane="work"><h3>'+esc(t('feedOffered'))+'</h3><p class="note">'+esc(t('workLead'))+'</p>' +
       '<form id="civic-work-form" hidden>' +
       '<label>'+esc(t('ageLabel'))+'<input name="date_of_birth" type="date" required></label>' +
@@ -364,36 +368,38 @@
       '<div id="civic-work-results" class="civic-results"><p class="note">'+esc(t('workEmpty'))+'</p></div></section>' +
       '</div></div>' +
       '<section class="card civic-register" id="civic-register" hidden><h3>'+esc(t('profile'))+'</h3><p class="note">'+esc(t('privacy'))+'</p><p class="note">'+esc(t('trust'))+'</p>' +
-      '<form id="civic-form">' +
-      '<label class="civic-check"><input name="store_here" type="checkbox"> '+esc(t('storeHere'))+'</label><p class="note">'+esc(t('storeHereHint'))+'</p>' +
+      '<form id="civic-form" class="civic-profile-form">' + '<section class="civic-form-section"><header><span>01</span><div><h4>Personal information</h4><p>Your public name, gender and contact number.</p></div></header>' +
+      
       '<label>'+esc(t('ageLabel'))+'<input name="date_of_birth" type="date" required></label>' +
-      '<label>'+esc(t('name'))+'<input name="display_name" required maxlength="80"></label>' +
-      '<label>'+esc(t('phone'))+'<input name="contact_phone" type="tel" required maxlength="40"></label>' +
-      '<label>'+esc(t('city'))+'<input name="city" required maxlength="100"></label>' +
-      '<label>'+esc(t('area'))+'<input name="neighbourhood" maxlength="100"></label>' +
-      '<label>'+esc(t('address'))+'<input name="private_address" id="civic-address" maxlength="240"></label>' +
-      '<div id="civic-location-results" class="civic-location-results" aria-live="polite"></div>' +
+      '<label>'+esc(t('name'))+'<input name="display_name" required maxlength="80" autocomplete="name"></label>' +
+      '<label>Gender<select name="gender" required><option value="">Choose gender</option><option value="female">Female</option><option value="male">Male</option><option value="prefer_not_to_say">Prefer not to say</option></select></label>' +
+      '<label>'+esc(t('phone'))+'<input name="contact_phone" type="tel" required maxlength="40" autocomplete="tel"></label></section>' + '<section class="civic-form-section"><header><span>02</span><div><h4>Work location</h4><p>Use your current location or search for another work address.</p></div></header>' +
+      '<input type="hidden" name="city" value="">' +
+      '<label class="civic-check"><input name="store_here" type="checkbox"> Yes, this is where I currently work</label><p class="note">Tick Yes to use your device location. We will identify the area and ask you to confirm the neighbourhood. Leave it unticked to search for another work address.</p>' +
+      '<label>Environment / neighbourhood<input name="neighbourhood" maxlength="100" placeholder="Enter your area or neighbourhood"></label>' +
+      '<label>Address or landmark<input name="private_address" id="civic-address" maxlength="240" placeholder="Search another work location"></label>' +
+      '<div id="civic-location-results" class="civic-location-results" aria-live="polite"></div></section>' + '<section class="civic-form-section"><header><span>03</span><div><h4>Services you offer</h4><p>Describe your main work and any additional services.</p></div></header>' +
       '<label>'+esc(t('service'))+'<input name="title" required maxlength="100"></label>' +
       '<label>'+esc(t('otherServices'))+'<input name="other_services" maxlength="500" placeholder="cook, errand runner, cleaner"></label><p class="note">'+esc(t('extraPriceNote'))+'</p>' +
       '<label>'+esc(t('category'))+'<input name="category" required maxlength="60" placeholder="e.g. mechanic, cook, cleaning"></label>' +
       '<label>'+esc(t('description'))+'<textarea name="description" maxlength="800" rows="3"></textarea></label>' +
       '<label>'+esc(t('keywords'))+'<input name="search_terms" maxlength="300" placeholder="kitchen, cooking, catering"></label>' +
-      '<h4>Social accounts</h4><p class="note">Add at most one account for each platform. Use the full public HTTPS profile link.</p>' +
+      '</section>' + '<section class="civic-form-section"><header><span>04</span><div><h4>Social accounts</h4><p>Let customers contact or find your public profiles.</p></div></header>' + '<h4>Social accounts</h4><p class="note">Add at most one account for each platform. Use the full public HTTPS profile link.</p>' +
       '<label>Instagram<input name="social_instagram" type="url" maxlength="400" placeholder="https://instagram.com/yourname"></label>' +
       '<label>Facebook<input name="social_facebook" type="url" maxlength="400" placeholder="https://facebook.com/yourname"></label>' +
       '<label>TikTok<input name="social_tiktok" type="url" maxlength="400" placeholder="https://tiktok.com/@yourname"></label>' +
       '<label>YouTube<input name="social_youtube" type="url" maxlength="400" placeholder="https://youtube.com/@yourname"></label>' +
       '<label>LinkedIn<input name="social_linkedin" type="url" maxlength="400" placeholder="https://linkedin.com/in/yourname"></label>' +
       '<label>X<input name="social_x" type="url" maxlength="400" placeholder="https://x.com/yourname"></label>' +
-      '<label>'+esc(t('photo'))+'<input id="civic-photo" type="file" accept="image/jpeg,image/png,image/webp"></label><div id="civic-photo-note" class="note">'+esc(t('photoLimit'))+'</div>' +
-      '<label>'+esc(t('price'))+'<select name="price_type" id="civic-price-type"><option value="negotiable">'+esc(t('negotiable'))+'</option><option value="fixed">'+esc(t('fixed'))+'</option><option value="range">'+esc(t('range'))+'</option></select></label>' +
+      '</section>' + '<section class="civic-form-section"><header><span>05</span><div><h4>Profile picture</h4><p>Choose a clear image so customers can recognise you.</p></div></header>' + '<div class="civic-photo-upload"><label for="civic-photo"><span class="civic-photo-upload-icon"><i class="fas fa-cloud-arrow-up" aria-hidden="true"></i></span><strong>'+esc(t('photo'))+'</strong><small>Choose a clear profile picture · JPG, PNG or WebP · Max 1 MB</small></label><input id="civic-photo" type="file" accept="image/jpeg,image/png,image/webp"><div id="civic-photo-note" class="note">'+esc(t('photoLimit'))+'</div></div>' +
+      '</section>' + '<section class="civic-form-section"><header><span>06</span><div><h4>Pricing</h4><p>Choose how you charge for your services.</p></div></header>' + '<label>'+esc(t('price'))+'<select name="price_type" id="civic-price-type"><option value="negotiable">'+esc(t('negotiable'))+'</option><option value="fixed">'+esc(t('fixed'))+'</option><option value="range">'+esc(t('range'))+'</option></select></label>' +
       '<div class="civic-price-row"><label>'+esc(t('priceMin'))+'<input name="price_min" type="number" min="0" step="0.01"></label><label>'+esc(t('priceMax'))+'<input name="price_max" type="number" min="0" step="0.01"></label></div>' +
       '<label>'+esc(t('currency'))+'<select name="currency_code" required><option value="">Choose currency</option>'+currencyOptions()+'</select></label>' +
-      '<label class="civic-check"><input name="contact_visibility" type="checkbox" value="public"> '+esc(t('publicPhone'))+'</label>' +
-      '<h4>Choose your listing location</h4><p class="note">Search for your city, neighbourhood, street or landmark, then select the correct result. You can also use your current GPS location. No map is needed.</p><div class="civic-location-summary" id="civic-selected-location">No location selected yet.</div>' +
-      '<button class="btn pri block" type="submit">'+esc(t('save'))+'</button></form></section>' +
+      
+      '</section>' + '<section class="civic-form-section"><header><span>07</span><div><h4>Location confirmation</h4><p>Review the approximate public area before submitting.</p></div></header>' + '<h4>Confirm your work location</h4><p class="note">Your approximate location is used for nearby discovery. Your exact GPS coordinates and private address are never shown on your public profile.</p><div class="civic-location-summary" id="civic-selected-location">No location selected yet.</div>' +
+      '<button class="btn pri block" type="submit">'+esc(t('save'))+'</button></section></form></section>' +
       '<section class="card civic-billing" id="civic-billing-card" hidden><h3>'+esc(t('billingTitle'))+'</h3><p class="note" id="civic-billing-status" role="status"></p><div class="civic-actions"><button type="button" class="btn pri" id="civic-billing-subscribe" data-civic="subscribe" hidden>'+esc(t('billingSubscribe'))+'</button><button type="button" class="btn" id="civic-billing-manage" data-civic="billing-portal" hidden>'+esc(t('billingManage'))+'</button></div></section>' +
-      '<section class="card civic-admin" id="civic-admin" hidden><h3>'+esc(t('adminTitle'))+'</h3><div id="civic-admin-queue"><p class="note">'+esc(t('adminLoading'))+'</p></div><h3>'+esc(t('adminReports'))+'</h3><div id="civic-admin-reports"><p class="note">'+esc(t('adminLoading'))+'</p></div></section>' +
+      '<section class="card civic-admin" id="civic-admin" hidden><h3>'+esc(t('adminTitle'))+'</h3><div class="civic-admin-tabs"><button type="button" class="on" data-civic="admin-tab" data-tab="queue">Submissions</button><button type="button" data-civic="admin-tab" data-tab="reports">Reports</button><button type="button" data-civic="admin-tab" data-tab="analytics">Analytics</button><button type="button" data-civic="admin-tab" data-tab="directory">Users &amp; jobs</button></div><div id="civic-admin-pane-queue"><div id="civic-admin-queue"><p class="note">'+esc(t('adminLoading'))+'</p></div></div><div id="civic-admin-pane-reports" hidden><h4>Listing reports</h4><div id="civic-admin-reports"><p class="note">'+esc(t('adminLoading'))+'</p></div><h4>App bug reports</h4><div id="civic-admin-app-reports"><p class="note">Loading device reports…</p></div></div><div id="civic-admin-pane-analytics" hidden><div id="civic-admin-analytics-summary" class="admin-analytics-grid"><p class="note">Loading analytics…</p></div><h4>Listing performance</h4><div id="civic-admin-listing-analytics"><p class="note">Loading…</p></div><h4>Member activity</h4><div id="civic-admin-clients"><p class="note">Loading…</p></div><h4>Work performance</h4><div id="civic-admin-work-analytics"><p class="note">Loading…</p></div></div><div id="civic-admin-pane-directory" hidden><h4>All user accounts</h4><div id="civic-admin-directory-users"><p class="note">Loading…</p></div><h4>All posted jobs</h4><div id="civic-admin-directory-jobs"><p class="note">Loading…</p></div><h4>Reports on jobs</h4><div id="civic-admin-work-reports"><p class="note">Loading…</p></div></div></div></section>' +
       '</div>';
   }
   function currencyOptions() {
@@ -501,6 +507,7 @@
     if (user) {
       try {
         await loadOwnProfile();
+        if(document.body.classList.contains('civic-settings-page')){const register=$('#civic-register');if(register)register.hidden=false;}
         paintAuthState();
         await loadPushPreferences();
         await loadAdminPanel();
@@ -513,7 +520,17 @@
     return !!user;
   }
   async function boot() {
+    if(document.body.classList.contains('civic-settings-page')){
+      const feed=$('.civic-feed');if(feed)feed.hidden=true;
+      const tabs=$('.civic-feed-tabs');if(tabs)tabs.hidden=true;
+      const hero=$('.civic-hero');if(hero)hero.hidden=true;
+    }
+
     if (booting) return; booting=true;
+    // Approved job posts are public directory content. Load them before any
+    // authentication/configuration checks so a guest can browse and decide
+    // whether to sign in only when applying or posting.
+    void loadWorkPosts();
     try {
       const cfg=await getConfig();
       if (!cfg.authUrl) { status(t('noAuth'),true); return; }
@@ -541,7 +558,6 @@
       let savedNearby=null;try{savedNearby=JSON.parse(localStorage.getItem('civic.nearby.location')||'null');}catch(_){}
       if(savedNearby&&Number.isFinite(Number(savedNearby.lat))&&Number.isFinite(Number(savedNearby.lon))){searchLat=Number(savedNearby.lat);searchLon=Number(savedNearby.lon);const label=$('#civic-nearby-location-status');if(label)label.textContent='Using saved location: '+String(savedNearby.name||'Selected location');}
       await search();
-      await loadWorkPosts();
       if (location.pathname.endsWith('/civic-profile.html') && user) jumpCivic('profile');
       if(new URLSearchParams(location.search).get('billing')==='success')status('Checking your Bachs subscription confirmation. Listing access begins only after the verified webhook arrives.');
       const accessState=new URLSearchParams(location.search).get('access');
@@ -708,7 +724,7 @@
   function applyPhotonFeature(data) {
     const form=$('#civic-form'); if (!form || !data) return;
     const a=data.address||{};
-    const city=a.city||a.town||a.village||a.municipality||a.county||'';
+    const city=a.city||a.town||a.village||a.municipality||a.county||a.state||a.country||data.name||'';
     const area=a.suburb||a.neighbourhood||a.quarter||a.hamlet||a.city_district||'';
     const cityEl=form.elements.namedItem('city');
     const areaEl=form.elements.namedItem('neighbourhood');
@@ -716,6 +732,7 @@
     if (cityEl && city) cityEl.value=String(city).slice(0,100);
     if (areaEl && area) areaEl.value=String(area).slice(0,100);
     if (addrEl && data.display_name) addrEl.value=String(data.display_name).slice(0,240);
+    const summary=$('#civic-selected-location');if(summary)summary.textContent=[areaEl&&areaEl.value,cityEl&&cityEl.value].filter(Boolean).join(', ')||String(data.display_name||'Location selected').slice(0,160);
   }
   async function panTo(lat, lon) { searchLat=Number(lat); searchLon=Number(lon); return true; }
   async function setLocation(lat, lon, reverse) {
@@ -797,6 +814,17 @@
     const out=$('#civic-results'); if(!out) return;
     const profiles=groupResults(items);
     if(client&&user){const viewedIds=[...new Set(profiles.map(item=>item.profile_id).filter(Boolean))];if(viewedIds.length)client.rpc('civic_track_listing_views',{target_profile_ids:viewedIds}).catch(()=>{});}
+    let adminByProfile=Object.create(null);
+    if(profiles.length){
+      try{
+        const ids=[...new Set(profiles.map(item=>item.profile_id).filter(Boolean))];
+        if(ids.length){
+          const response=await fetch(API+'/civic-badges?profileIds='+encodeURIComponent(ids.join(',')),{headers:{Accept:'application/json'}});
+          const body=await response.json().catch(()=>({}));
+          if(response.ok)(body.badges||[]).forEach(row=>{adminByProfile[row.profile_id]=row.is_admin===true;});
+        }
+      }catch(err){hideFault(err);}
+    }
     let socialByProfile=Object.create(null);
     if(client&&profiles.length){
       try{
@@ -807,28 +835,34 @@
         }
       }catch(err){hideFault(err);}
     }
-    if (!profiles.length) { out.innerHTML='<p class="note">'+esc(t('empty'))+'</p>'; return; }
-    out.innerHTML=profiles.map(item=>{
+    if (!profiles.length) { out.innerHTML='<p class="note">'+esc(t('empty'))+'</p>'; if(directoryOutsideMode)out.insertAdjacentHTML('beforeend','<button type="button" class="btn" data-civic="directory-nearby">Back to nearby</button>'); return; }
+    const outsideBack=directoryOutsideMode?'<div class="civic-outside-toolbar"><span>Showing services outside your 15 km area</span><button type="button" class="btn" data-civic="directory-nearby">Back to nearby</button></div>':'';
+    out.innerHTML=outsideBack+profiles.map(item=>{
+      const isAdmin=adminByProfile[item.profile_id]===true;
       const social=safeLink(item.social_url);
       const socialAccounts=socialByProfile[item.profile_id]||[];
       const externalTarget=androidShell()?'':' target="_blank"';
       const iconSvg=name=>{const paths={instagram:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',facebook:'<path d="M15 21v-8h3l.5-4H15V7c0-1.2.4-2 2-2h2V1.5C18.3 1.4 17.2 1.3 16 1.3c-3.2 0-5 1.9-5 5.3V9H8v4h3v8Z"/>',music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',youtube:'<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/>',linkedin:'<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6ZM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/>',external:'<path d="M15 3h6v6M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'};return '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(paths[name]||paths.external)+'</svg>';};
-      const socialIcons=socialAccounts.map(link=>{const key=String(link.platform||'').toLowerCase();const icon=key==='instagram'?'instagram':key==='facebook'?'facebook':key==='tiktok'?'music':key==='youtube'?'youtube':key==='linkedin'?'linkedin':'external';const href=safeLink(link.profile_url);return href?'<a class="btn civic-social-icon" data-civic-track="social" data-profile="'+esc(item.profile_id)+'" aria-label="'+esc(link.platform)+'" title="'+esc(link.platform)+'" href="'+esc(href)+'"'+externalTarget+' rel="noopener noreferrer">'+iconSvg(icon)+'</a>':'';}).join('');
+      const socialIcons=socialAccounts.map(link=>{const key=String(link.platform||'').toLowerCase();const classes={instagram:'fab fa-instagram',facebook:'fab fa-facebook',tiktok:'fab fa-tiktok',youtube:'fab fa-youtube',linkedin:'fab fa-linkedin',x:'fab fa-x-twitter',whatsapp:'fab fa-whatsapp'};const href=safeLink(link.profile_url);return href&&classes[key]?'<a class="btn civic-social-icon civic-brand-'+esc(key)+'" data-civic-track="social" data-profile="'+esc(item.profile_id)+'" aria-label="'+esc(link.platform)+'" title="'+esc(link.platform)+'" href="'+esc(href)+'"'+externalTarget+' rel="noopener noreferrer"><i class="'+classes[key]+'" aria-hidden="true"></i></a>':'';}).join('');
       const phone=String(item.contact_phone||'').replace(/[^+0-9]/g,'');
       const whatsapp=String(item.whatsapp_phone||'').replace(/[^0-9]/g,'');
       const avatar=safeLink(item.avatar_url);
-      const services=item.services.map(service=>{
+      const services=item.services.slice(0,2).map((service,index)=>{
         const price=service.price_type==='negotiable' ? t('negotiablePrice') :
           (Number(service.price_min||0).toLocaleString()+(service.price_type==='range'?' – '+Number(service.price_max||0).toLocaleString():'')+' '+esc(service.currency_code||'XOF'));
-        return '<div class="civic-service-item"><strong>'+esc(service.service_title)+'</strong><span class="civic-service-price">'+price+'</span>'+
+        return '<section class="civic-service-item civic-work-job"><span class="civic-work-job-label">Job '+(index+1)+'</span><strong>'+esc(service.service_title)+'</strong><span class="civic-service-price">'+price+'</span>'+
           (service.service_category?'<div class="note">'+esc(service.service_category)+'</div>':'')+
-          (service.service_description?'<p>'+esc(service.service_description)+'</p>':'')+'</div>';
+          (service.service_description?'<p>'+esc(service.service_description)+'</p>':'')+'</section>';
       }).join('');
-      return '<article class="civic-result">'+(avatar?'<img class="civic-avatar" src="'+esc(avatar)+'" alt="">':'<div class="civic-avatar civic-avatar-empty">C</div>')+
-        '<div class="civic-result-main"><div class="civic-result-person">'+esc(item.display_name)+(item.is_verified?' <span class="civic-trust civic-trust--gold" role="img" aria-label="Gold verified badge" title="Gold verified">✓</span>':' <span class="civic-trust civic-trust--blue" role="img" aria-label="Approved listing" title="Approved">✓</span>')+'</div>'+
-        '<div class="civic-result-meta">'+esc(item.neighbourhood||item.service_area||item.city||'')+(item.distance_band?' · '+esc(item.distance_band):'')+'</div>'+
+      let savedIds=[];try{savedIds=JSON.parse(localStorage.getItem('civic.saved.profiles.v1')||'[]');if(!Array.isArray(savedIds))savedIds=[];}catch(_){}
+      const isSaved=savedIds.map(String).includes(String(item.profile_id));
+      const gender={female:'Female',male:'Male',prefer_not_to_say:'Prefer not to say'}[item.gender]||'';
+      const distanceLabel=item.distance_km!==null&&item.distance_km!==undefined&&Number.isFinite(Number(item.distance_km))?Number(item.distance_km).toFixed(1)+' km':(item.distance_band||'');
+      return '<article class="civic-result civic-profile-card">'+(avatar?'<img class="civic-avatar" src="'+esc(avatar)+'" alt="">':'<div class="civic-avatar civic-avatar-empty">C</div>')+
+        '<div class="civic-result-main"><div class="civic-result-topline"><div class="civic-result-person">'+esc(item.display_name)+(isAdmin?' <i class="fas fa-shield-alt civic-trust civic-trust--gold" aria-label="Administrator"></i>':' <i class="fas fa-circle-check civic-trust civic-trust--blue" aria-label="Verified member"></i>')+'</div><div class="civic-card-menu"><button class="civic-card-menu-trigger" type="button" data-civic="card-menu" aria-label="More listing options" aria-expanded="false"><i class="fas fa-ellipsis-v" aria-hidden="true"></i></button><div class="civic-card-menu-panel" hidden><button type="button" data-civic="save-profile" data-profile="'+esc(item.profile_id)+'"><i class="fas fa-star" aria-hidden="true"></i> '+(isSaved?'Remove saved listing':'Save listing')+'</button><button type="button" data-civic="rate" data-profile="'+esc(item.profile_id)+'"><i class="fas fa-star-half-alt" aria-hidden="true"></i> Rate and review</button><button type="button" class="civic-card-report" data-civic="report" data-profile="'+esc(item.profile_id)+'"><i class="fas fa-flag" aria-hidden="true"></i> Report listing</button></div></div></div>'+
+        '<div class="civic-result-meta">'+esc([gender,item.neighbourhood||item.service_area||item.city||'',distanceLabel].filter(Boolean).join(' · '))+'</div>'+
         '<div class="civic-service-list">'+services+'</div>'+
-        '<div class="civic-actions">'+(phone?'<a class="btn civic-social-icon" data-civic-track="contact" data-profile="'+esc(item.profile_id)+'" aria-label="Call" title="Call" href="tel:'+esc(phone)+'"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.2-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.8 2.1Z"/></svg></a>':'')+(whatsapp?'<a class="btn civic-social-icon" data-civic-track="whatsapp" data-profile="'+esc(item.profile_id)+'" aria-label="WhatsApp" title="WhatsApp" href="https://wa.me/'+esc(whatsapp)+'"'+externalTarget+' rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg></a>':'')+(socialIcons|| (social?'<a class="btn civic-social-icon" data-civic-track="social" data-profile="'+esc(item.profile_id)+'" aria-label="Social profile" title="Social profile" href="'+esc(social)+'"'+externalTarget+' rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>':''))+(item.profile_id?'<button class="btn" type="button" data-civic="rate" data-profile="'+esc(item.profile_id)+'">★ Rate</button><button class="btn" type="button" data-civic="report" data-profile="'+esc(item.profile_id)+'">'+esc(t('report'))+'</button>':'')+'</div></div></article>';
+        '<div class="civic-actions civic-profile-contact">'+(phone?'<a class="btn civic-social-icon civic-contact-phone" data-civic-track="contact" data-profile="'+esc(item.profile_id)+'" aria-label="Call '+esc(item.display_name)+'" title="Call" href="tel:'+esc(phone)+'"><i class="fas fa-phone" aria-hidden="true"></i><span>'+esc(item.contact_phone||'')+'</span></a>':'')+(whatsapp?'<a class="btn civic-social-icon civic-brand-whatsapp" data-civic-track="whatsapp" data-profile="'+esc(item.profile_id)+'" aria-label="WhatsApp" title="WhatsApp" href="https://wa.me/'+esc(whatsapp)+'"'+externalTarget+' rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>':'')+socialIcons+'</div></div></article>';
     }).join('');
   }
   async function uploadPhoto(file) {
@@ -890,6 +924,10 @@
     const tokenResult=await client.auth.token();
     return (tokenResult && tokenResult.data && tokenResult.data.token) || (tokenResult && tokenResult.token) || '';
   }
+  window.AsmaCivicAuth = {
+    getBearer: civicBearer,
+    getEmail: () => user && user.email ? String(user.email) : ''
+  };
   async function refreshBillingStatus(){
     const card=document.getElementById('civic-billing-card');
     const statusEl=document.getElementById('civic-billing-status');
@@ -948,14 +986,39 @@
     const out=$('#civic-work-results'); if(!out) return;
     if (!posts || !posts.length) { out.innerHTML='<p class="note">'+esc(t('workEmpty'))+'</p>'; return; }
     trackWorkPostViews(posts);
+    const currentUserId=user&&(user.id||user.sub)||'';
+    const distanceFor=item=>{
+      if(searchLat==null||searchLon==null||item.map_latitude==null||item.map_longitude==null)return '';
+      const rad=n=>n*Math.PI/180, dLat=rad(Number(item.map_latitude)-Number(searchLat)),dLon=rad(Number(item.map_longitude)-Number(searchLon));
+      const a=Math.sin(dLat/2)**2+Math.cos(rad(Number(searchLat)))*Math.cos(rad(Number(item.map_latitude)))*Math.sin(dLon/2)**2;
+      return (6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))).toFixed(1)+' km';
+    };
     out.innerHTML=posts.map(item=>{
-      const id=item.id||'';
-      const where=[item.city,item.neighbourhood].filter(Boolean).join(' · ');
-      return '<article class="civic-result"><div class="civic-result-main"><div class="civic-result-person">'+esc(item.title||'')+'</div>'+
-        '<div class="civic-result-meta">'+esc(where)+'</div>'+
-        '<div class="civic-result-meta">'+esc(item.views||0)+' views · '+esc(item.applications||0)+' applications</div>'+
-        '<p>'+esc(item.description||'')+'</p>'+
-        '<div class="civic-actions"><button class="btn pri" type="button" data-civic="apply-work" data-work="'+esc(id)+'">'+esc(t('applyProfile'))+'</button></div></div></article>';
+      const id=String(item.id||''), owner=String(item.owner_user_id||''), own=!!currentUserId&&currentUserId===owner;
+      const where=[item.neighbourhood,item.city].filter(Boolean).join(' · ');
+      const genderLabel={female:'Female',male:'Male',prefer_not_to_say:'Prefer not to say'}[item.gender]||'';
+      const distance=distanceFor(item);
+      const created=Date.parse(item.created_at||'');
+      const canEdit=own&&Number.isFinite(created)&&Date.now()<created+60*60*1000;
+      const avatar=safeLink(item.avatar_url);
+      const phone=String(item.contact_phone||'').replace(/[^+0-9]/g,'');
+      const whatsapp=String(item.whatsapp_phone||item.contact_phone||'').replace(/[^0-9]/g,'');
+      const socialIcons=(Array.isArray(item.social_links)?item.social_links:[]).map(link=>{
+        const key=String(link.platform||'').toLowerCase(),classes={whatsapp:'fab fa-whatsapp',instagram:'fab fa-instagram',youtube:'fab fa-youtube',facebook:'fab fa-facebook',tiktok:'fab fa-tiktok',linkedin:'fab fa-linkedin',x:'fab fa-x-twitter'};
+        const href=safeLink(link.profile_url);
+        return href&&classes[key]?'<a class="civic-social-icon civic-brand-'+esc(key)+'" href="'+esc(href)+'" aria-label="'+esc(link.platform)+'" title="'+esc(link.platform)+'" target="_blank" rel="noopener noreferrer"><i class="'+classes[key]+'" aria-hidden="true"></i></a>':'';
+      }).join('');
+      const secondary=item.secondary_service&&item.secondary_service.title
+        ? '<section class="civic-work-job"><span class="civic-work-job-label">Job 2</span><strong>'+esc(item.secondary_service.title)+'</strong><p>'+esc(item.secondary_service.description||'')+'</p></section>' : '';
+      return '<article class="civic-result civic-work-card" data-work-card="'+esc(id)+'">'+
+        '<div class="civic-work-head">'+(avatar?'<img class="civic-avatar" src="'+esc(avatar)+'" alt="">':'<div class="civic-avatar civic-avatar-empty">'+esc(String(item.display_name||'C').trim().charAt(0).toUpperCase())+'</div>')+
+        '<div class="civic-work-identity"><strong>'+esc(item.display_name||'Community member')+(item.is_admin===true?' <i class="fas fa-shield-alt" aria-label="Administrator"></i>':'')+'</strong><span>'+esc([genderLabel,where||'Location not provided',distance].filter(Boolean).join(' · '))+'</span></div>'+
+        '<div class="civic-card-menu"><button class="civic-card-menu-trigger" type="button" data-civic="card-menu" aria-label="More work options" aria-expanded="false"><i class="fas fa-ellipsis-v" aria-hidden="true"></i></button><div class="civic-card-menu-panel" hidden>'+(canEdit?'<button type="button" data-civic="edit-work" data-work="'+esc(id)+'">Edit work</button>':'')+'<button type="button" class="civic-card-report" data-civic="report-work" data-work="'+esc(id)+'">Report listing</button></div></div></div>'+
+        '<section class="civic-work-job"><span class="civic-work-job-label">Job 1</span><strong>'+esc(item.title||'')+'</strong><p>'+esc(item.description||'')+'</p></section>'+secondary+
+        '<div class="civic-work-stats">'+esc(item.views||0)+' views · '+esc(item.applications||0)+' applications</div>'+
+        '<div class="civic-work-contact">'+(phone?'<a class="civic-contact-phone" href="tel:'+esc(phone)+'" aria-label="Call '+esc(item.display_name||'worker')+'" title="Call"><i class="fas fa-phone" aria-hidden="true"></i><span>'+esc(item.contact_phone)+'</span></a>':'')+(whatsapp?'<a class="civic-social-icon civic-brand-whatsapp" href="https://wa.me/'+esc(whatsapp)+'" aria-label="WhatsApp '+esc(item.display_name||'worker')+'" title="WhatsApp" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>':'')+socialIcons+'</div>'+
+        '<form class="civic-work-edit-form" data-work-edit-form data-work="'+esc(id)+'" hidden><label>Job title<input name="title" maxlength="120" required value="'+esc(item.title||'')+'"></label><label>Description<textarea name="description" maxlength="800" rows="4" required>'+esc(item.description||'')+'</textarea></label><label>City or town<input name="city" maxlength="100" required value="'+esc(item.city||'')+'"></label><label>Neighbourhood<input name="neighbourhood" maxlength="100" value="'+esc(item.neighbourhood||'')+'"></label><div class="civic-actions"><button class="btn pri" type="submit">Save changes</button><button class="btn" type="button" data-civic="cancel-work-edit">Cancel</button></div><p class="note">Editing is available only during the first 60 minutes after posting.</p></form>'+
+        '<div class="civic-actions"><button class="btn pri" type="button" data-civic="apply-work" data-work="'+esc(id)+'">'+esc(t('applyProfile'))+'</button></div></article>';
     }).join('');
   }
   async function loadWorkPosts() {
@@ -1001,6 +1064,18 @@
       if(message.includes('two free Civic listings'))showBillingAction(message,'subscribe');else status(message.includes('too many work-post attempts')?message:t('saveError'),true);
     }
   }
+  async function saveWorkEdit(form) {
+    if(!user){status(t('workNeedSignIn'),true);signIn();return;}
+    const fd=new FormData(form),workId=form.dataset.work;
+    const payload={action:'edit',workId,title:String(fd.get('title')||'').trim(),description:String(fd.get('description')||'').trim(),city:String(fd.get('city')||'').trim(),neighbourhood:String(fd.get('neighbourhood')||'').trim()};
+    try{
+      const bearer=await civicBearer();if(!bearer)throw new Error('auth');
+      const response=await fetch(API+'/civic-work',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+bearer},body:JSON.stringify(payload)});
+      const body=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(body.error||'Could not update this work post.');
+      status('Your work post has been updated.');await loadWorkPosts();
+    }catch(error){hideFault(error);status(String(error&&error.message||'Could not update this work post.'),true);}
+  }
   async function applyWork(workId) {
     if (!user) { status(t('workNeedSignIn'),true); signIn(); return; }
     if (!profile || profile.moderation_status==='suspended') {
@@ -1032,20 +1107,36 @@
     }catch(err){if(out)out.innerHTML='<p class="note">Location search is unavailable. Check your connection and try again.</p>';}
   }
   async function selectNearbyLocation(index){const hit=nearbyGeocodeResults[Number(index)];if(!hit)return;searchLat=Number(hit.lat);searchLon=Number(hit.lon);const name=String(hit.title||hit.display_name||'Selected location');try{localStorage.setItem('civic.nearby.location',JSON.stringify({lat:searchLat,lon:searchLon,name}));}catch(_){}const label=$('#civic-nearby-location-status');if(label)label.textContent='Nearby results centred on '+name+'.';const out=$('#civic-nearby-location-results');if(out)out.innerHTML='';await search();}
-  async function search() {
-    const out=$('#civic-results'); if(!out) return;
-    if (!client) { out.innerHTML='<p class="note">'+esc(t('unavailable'))+'</p>'; return; }
-    const query=($('#civic-query') && $('#civic-query').value || '').trim();
+  function civicDistanceKm(lat1,lon1,lat2,lon2){
+    const rad=value=>value*Math.PI/180, dLat=rad(lat2-lat1),dLon=rad(lon2-lon1);
+    const a=Math.sin(dLat/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;
+    return 6371*2*Math.asin(Math.sqrt(Math.min(1,a)));
+  }
+  async function search(forceOutside){
+    const out=$('#civic-results');if(!out)return;
+    if(typeof forceOutside==='boolean')directoryOutsideMode=forceOutside;else directoryOutsideMode=false;
+    if(!client){out.innerHTML='<p class="note">'+esc(t('unavailable'))+'</p>';return;}
+    const query=($('#civic-query')&&$('#civic-query').value||'').trim();
     out.innerHTML='<p class="note">'+esc(t('loading'))+'</p>';
-    try {
+    try{
       const {data,error}=await client.rpc('directory_search_services',{
-        search_text:query || null, viewer_lat:searchLat, viewer_lon:searchLon, limit_count:100
+        search_text:query||null,viewer_lat:searchLat,viewer_lon:searchLon,limit_count:100
       });
-      if (error) throw error;
-      await renderResults(data || []);
-    } catch (err) {
-      out.innerHTML='<p class="note">'+esc(t('searchError'))+'</p>';
-    }
+      if(error)throw error;
+      const all=Array.isArray(data)?data:[];
+      if(directoryOutsideMode){await renderResults(all);return;}
+      if(searchLat==null||searchLon==null){await renderResults(all);return;}
+      const nearby=all.filter(item=>{
+        const lat=Number(item.map_latitude),lon=Number(item.map_longitude);
+        return Number.isFinite(lat)&&Number.isFinite(lon)&&civicDistanceKm(searchLat,searchLon,lat,lon)<=15;
+      });
+      if(nearby.length){await renderResults(nearby);return;}
+      if(all.length){
+        out.innerHTML='<div class="civic-empty-nearby"><p class="note">There are no matching services within 15 km of your selected location.</p><button type="button" class="btn pri" data-civic="directory-outside">Search outside your region</button></div>';
+        return;
+      }
+      await renderResults([]);
+    }catch(err){hideFault(err);out.innerHTML='<p class="note">'+esc(t('searchError'))+'</p>';}
   }
   async function loadAdminPanel() {
     const panel=$('#civic-admin'); if(!panel || !client || !user) return;
@@ -1053,13 +1144,83 @@
       const {data,error}=await client.rpc('is_directory_admin');
       if (error) throw error;
       const isAdmin=data===true || (Array.isArray(data) && data[0]===true);
-      if (isAdmin && document.body.classList.contains('civic-page') && (location.pathname === '/civic' || location.pathname === '/civic/' || location.pathname === '/civic.html' || location.pathname.endsWith('/civic.html'))) {
+      panel.hidden=!isAdmin;
+      const useBrowserPortal=(location.protocol==='http:'||location.protocol==='https:')&&!androidShell();
+      if(isAdmin&&useBrowserPortal&&(location.pathname==='/civic'||location.pathname==='/civic/'||location.pathname==='/civic.html'||location.pathname.endsWith('/civic.html'))){
         location.replace('civic-review-portal-7m4q9x.html');
         return;
       }
-      panel.hidden=!isAdmin;
-      if (isAdmin) { await loadModerationQueue(); await loadModerationReports(); }
+      if (isAdmin) { await loadModerationQueue(); await loadModerationReports(); await loadAdminAppReports(); await loadAdminAnalytics(); await loadAdminDirectory(); }
     } catch (_) { panel.hidden=true; }
+  }
+  function showInlineAdminTab(name){
+    const panes={queue:'civic-admin-pane-queue',reports:'civic-admin-pane-reports',analytics:'civic-admin-pane-analytics',directory:'civic-admin-pane-directory'};
+    Object.keys(panes).forEach(key=>{const pane=$('#'+panes[key]);if(pane)pane.hidden=key!==name;});
+    document.querySelectorAll('#civic-admin [data-civic="admin-tab"]').forEach(button=>button.classList.toggle('on',button.dataset.tab===name));
+    if(name==='analytics')loadAdminAnalytics();if(name==='directory')loadAdminDirectory();if(name==='reports')loadAdminAppReports();
+  }
+  async function loadAdminDirectory(){
+    if(!client||!user)return;
+    const users=$('#civic-admin-directory-users'),jobs=$('#civic-admin-directory-jobs'),reports=$('#civic-admin-work-reports');
+    const tasks=[['users',client.rpc('civic_admin_directory_users')],['jobs',client.rpc('civic_admin_directory_work_posts')],['reports',client.rpc('civic_admin_work_reports')]];
+    const results=await Promise.all(tasks.map(async([key,p])=>{try{return[key,await p];}catch(error){return[key,{error}];}}));
+    const data=Object.fromEntries(results),errorText=x=>String(x&&x.error&&(x.error.message||x.error.details)||'Request failed');
+    if(users){if(data.users.error)users.textContent='Users unavailable: '+errorText(data.users);else{const rows=data.users.data||[];users.innerHTML=rows.length?'<div class="admin-table-wrap"><table class="admin-analytics-table"><thead><tr><th>User</th><th>Email</th><th>Profile</th><th>Civic access</th><th>Jobs</th><th>Actions</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.display_name||'Member')+'</td><td>'+esc(x.email||'Unavailable')+'</td><td>'+esc(x.profile_status||'No profile')+'</td><td>'+esc(x.civic_status||'active')+'</td><td>'+esc(x.work_posts||0)+'</td><td>'+(x.civic_status?'<button class="btn sm" data-civic="admin-user" data-user="'+esc(x.user_id)+'" data-decision="restore">Restore</button>':'<button class="btn sm" data-civic="admin-user" data-user="'+esc(x.user_id)+'" data-decision="suspend">Suspend</button> <button class="btn sm" data-civic="admin-user" data-user="'+esc(x.user_id)+'" data-decision="remove">Remove</button>')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="note">No accounts found.</p>';}}
+    if(jobs){if(data.jobs.error)jobs.textContent='Jobs unavailable: '+errorText(data.jobs);else{const rows=data.jobs.data||[];jobs.innerHTML=rows.length?rows.map(x=>'<article class="civic-admin-item"><strong>'+esc(x.title)+'</strong><p class="note">'+esc(x.owner_email||x.owner_user_id)+' · '+esc(x.city)+' · '+esc(x.moderation_status)+' · '+esc(x.open_reports||0)+' open reports</p><p>'+esc(x.description||'')+'</p><div class="civic-actions"><button class="btn" data-civic="admin-job" data-work="'+esc(x.work_id)+'" data-decision="cancel">Cancel job</button><button class="btn" data-civic="admin-job" data-work="'+esc(x.work_id)+'" data-decision="delete">Delete job</button></div></article>').join(''):'<p class="note">No job posts found.</p>';}}
+    if(reports){if(data.reports.error)reports.textContent='Job reports unavailable: '+errorText(data.reports);else{const rows=data.reports.data||[];reports.innerHTML=rows.length?rows.map(x=>'<article class="civic-admin-item"><strong>'+esc(x.title)+'</strong><p>'+esc(x.reason)+' · '+esc(x.details||'')+'</p><p class="note">'+esc(x.owner_email||x.owner_user_id)+'</p><div class="civic-actions"><button class="btn pri" data-civic="admin-work-report" data-report="'+esc(x.report_id)+'" data-decision="actioned">Action · Suspend job</button><button class="btn" data-civic="admin-work-report" data-report="'+esc(x.report_id)+'" data-decision="dismissed">Dismiss</button></div></article>').join(''):'<p class="note">No open job reports.</p>';}}
+  }
+  async function loadAdminAppReports(){
+    const out=$('#civic-admin-app-reports');if(!out||!client||!user)return;
+    try{
+      const {data,error}=await client.rpc('asma_moderation_app_reports');
+      if(error)throw error;
+      const rows=Array.isArray(data)?data:[];
+      out.innerHTML=rows.length?rows.map(item=>{
+        const d=item.device_info&&typeof item.device_info==='object'?item.device_info:{};
+        const device=[d.manufacturer,d.model,d.os,d.osVersion].filter(Boolean).join(' ');
+        const browser=d.browser||d.userAgent||'Not supplied';
+        const screen=d.screenWidth&&d.screenHeight?d.screenWidth+' × '+d.screenHeight:'Not supplied';
+        return '<article class="civic-admin-item"><strong>'+esc(item.app_name||'Asma Clock')+' · '+esc(item.platform||'unknown')+'</strong><p>'+esc(item.details||'')+'</p><p class="note">Build '+esc(item.app_build||'unknown')+' · '+esc(new Date(item.created_at).toLocaleString())+'</p><details class="civic-device-details"><summary>Device diagnostics</summary><dl><dt>Device</dt><dd>'+esc(device||'Not supplied')+'</dd><dt>Browser / WebView</dt><dd>'+esc(browser)+'</dd><dt>Screen</dt><dd>'+esc(screen)+'</dd><dt>Locale / time zone</dt><dd>'+esc([d.locale,d.timeZone].filter(Boolean).join(' · ')||'Not supplied')+'</dd><dt>User agent</dt><dd>'+esc(d.userAgent||'Not supplied')+'</dd></dl></details><div class="civic-actions"><button class="btn pri" data-civic="app-report-review" data-report="'+esc(item.report_id)+'" data-decision="reviewed">Mark reviewed</button><button class="btn" data-civic="app-report-review" data-report="'+esc(item.report_id)+'" data-decision="dismissed">Dismiss</button></div></article>';
+      }).join(''):'<p class="note">No pending app bug reports.</p>';
+    }catch(error){hideFault(error);out.innerHTML='<p class="note">App reports unavailable: '+esc(error.message||'Request failed')+'</p>';}
+  }
+  async function reviewAppReport(button){
+    button.disabled=true;
+    try{
+      const {error}=await client.rpc('asma_review_app_report',{target_report_id:button.dataset.report,decision:button.dataset.decision});
+      if(error)throw error;
+      status('App report updated.');await loadAdminAppReports();
+    }catch(error){button.disabled=false;hideFault(error);status('Could not update the app report.',true);}
+  }
+  async function moderateCivicUser(button){
+    const remove=button.dataset.decision==='remove';
+    if(!window.confirm(remove?'Remove this user’s Civic profile, services and job posts and block future Civic registration? Their sign-in account remains.':button.dataset.decision==='restore'?'Restore Civic access? The user will need to resubmit their profile for approval.':'Suspend this user’s Civic profile and job posts?'))return;
+    button.disabled=true;
+    try{const result=await client.rpc('civic_admin_moderate_user',{target_user_id:button.dataset.user,action:button.dataset.decision});if(result.error)throw result.error;status(remove?'User removed from Civic.':button.dataset.decision==='restore'?'Civic access restored.':'User suspended.');await loadAdminDirectory();await loadAdminAnalytics();}
+    catch(error){button.disabled=false;hideFault(error);status('Could not moderate this user.',true);}
+  }
+  async function moderateCivicJob(button){
+    const remove=button.dataset.decision==='delete';
+    if(!window.confirm(remove?'Permanently delete this job post and its applications?':'Cancel this job post and hide it from public results?'))return;
+    button.disabled=true;
+    try{const result=await client.rpc('civic_admin_moderate_work_post',{target_work_id:button.dataset.work,action:button.dataset.decision});if(result.error)throw result.error;status(remove?'Job deleted.':'Job cancelled.');await loadAdminDirectory();await loadAdminAnalytics();}
+    catch(error){button.disabled=false;hideFault(error);status('Could not moderate this job.',true);}
+  }
+  async function moderateCivicWorkReport(button){
+    button.disabled=true;
+    try{const result=await client.rpc('civic_admin_review_work_report',{target_report_id:button.dataset.report,decision:button.dataset.decision});if(result.error)throw result.error;status('Job report updated.');await loadAdminDirectory();}
+    catch(error){button.disabled=false;hideFault(error);status('Could not update this report.',true);}
+  }
+  async function loadAdminAnalytics(){
+    if(!client||!user)return;
+    const summary=$('#civic-admin-analytics-summary'),listing=$('#civic-admin-listing-analytics'),clients=$('#civic-admin-clients'),work=$('#civic-admin-work-analytics');
+    const tasks=[['totals',client.rpc('civic_admin_analytics')],['listing',client.rpc('civic_admin_listing_analytics')],['clients',client.rpc('civic_admin_clients')],['work',client.rpc('civic_admin_work_analytics')]];
+    const results=await Promise.all(tasks.map(async([key,p])=>{try{return[key,await p];}catch(error){return[key,{error}];}}));
+    const data=Object.fromEntries(results),message=x=>String(x&&x.error&&(x.error.message||x.error.details)||'Request failed');
+    if(summary){if(data.totals.error)summary.textContent='Summary unavailable: '+message(data.totals);else{const x=Array.isArray(data.totals.data)?data.totals.data[0]:(data.totals.data||{});summary.innerHTML=Object.entries({'Total users':x.total_users,'Active users · 30 days':x.active_users_30d,'Pending profiles':x.pending_profiles,'Approved profiles':x.approved_profiles,'Open reports':x.open_reports,'Work posts':x.total_work_posts,'Listing events':x.total_listing_events}).map(([label,value])=>'<div class="admin-metric"><span>'+esc(label)+'</span><strong>'+esc(value==null?0:value)+'</strong></div>').join('');}}
+    if(listing){if(data.listing.error)listing.textContent='Listing analytics unavailable: '+message(data.listing);else{const rows=data.listing.data||[];listing.innerHTML=rows.length?'<div class="admin-table-wrap"><table class="admin-analytics-table"><thead><tr><th>Listing</th><th>Views</th><th>Contacts</th><th>Rating</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.display_name)+'</td><td>'+esc(x.views)+'</td><td>'+esc(x.contacts)+'</td><td>'+esc(x.average_rating==null?'—':x.average_rating)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="note">No listing activity recorded.</p>';}}
+    if(clients){if(data.clients.error)clients.textContent='Account analytics unavailable: '+message(data.clients);else{const rows=data.clients.data||[];clients.innerHTML=rows.length?'<div class="admin-table-wrap"><table class="admin-analytics-table"><thead><tr><th>Email</th><th>User</th><th>Services</th><th>Jobs</th><th>Reports</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.email||'Unavailable')+'</td><td>'+esc(x.display_name||x.user_id)+'</td><td>'+esc(x.service_listings)+'</td><td>'+esc(x.work_posts)+'</td><td>'+esc(x.member_reports)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="note">No client accounts.</p>';}}
+    if(work){if(data.work.error)work.textContent='Work analytics unavailable: '+message(data.work);else{const rows=data.work.data||[];work.innerHTML=rows.length?'<div class="admin-table-wrap"><table class="admin-analytics-table"><thead><tr><th>Job</th><th>City</th><th>Views</th><th>Applications</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.city)+'</td><td>'+esc(x.views)+'</td><td>'+esc(x.applications)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="note">No job activity.</p>';}}
   }
   async function loadModerationQueue() {
     const out=$('#civic-admin-queue'); if(!out) return;
@@ -1162,6 +1323,19 @@
       status(t('reportSent'));
     } catch (err) { hideFault(err); status(t('adminError'),true); }
   }
+  async function reportWorkPost(workId) {
+    if(!client||!user){status(t('reportNeedSignIn'),true);return;}
+    const reasonRaw=window.prompt(t('reportPrompt'),'other');
+    if(reasonRaw==null)return;
+    const allowed=['spam','fraud','incorrect','abuse','other'];
+    const reason=allowed.includes(String(reasonRaw).trim().toLowerCase())?String(reasonRaw).trim().toLowerCase():'other';
+    const details=window.prompt(t('reportHint'),'')||'';
+    try{
+      const {error}=await client.rpc('directory_report_work_post',{target_work_id:workId,reason,details});
+      if(error)throw error;
+      status(t('reportSent'));
+    }catch(err){hideFault(err);status(t('adminError'),true);}
+  }
   async function reviewProfile(profileId, decision, verified, note) {
     try {
       const {error}=await client.rpc('directory_review_profile',{
@@ -1235,7 +1409,7 @@
     const ageCheck=await client.rpc('civic_confirm_age',{date_of_birth:dateOfBirth});
     if(ageCheck.error){status(''+t('ageError')+'',true);return;}
     const display_name=get('display_name'), contact_phone=get('contact_phone'), city=get('city'), title=get('title'), category=get('category');
-    if (!display_name || !contact_phone || !city || !title || !category) { status(t('needName'),true); return; }
+    if (!display_name || !contact_phone || !city || !get('gender') || !title || !category) { status(t('needName'),true); return; }
     if (selectedLat==null || selectedLon==null) { status(t('needLocation'),true); return; }
     const priceType=get('price_type'), pmin=get('price_min'), pmax=get('price_max');
     let price_min=null, price_max=null;
@@ -1257,7 +1431,7 @@
       city, neighbourhood:get('neighbourhood')||null, service_area:get('neighbourhood')||null,
       website_url:null, social_url:null, social_platform:null,
       social_handle:null, contact_phone, whatsapp_phone:contact_phone,
-      contact_visibility:fd.get('contact_visibility')==='public'?'public':'private'
+      contact_visibility:'public', gender:get('gender')
     };
     status(t('loading'));
     try {
@@ -1299,7 +1473,7 @@
     } catch (err) {
       hideFault(err);
       const message=String(err&&err.message||'');
-      if(message.includes('FREE_LISTING_LIMIT'))showBillingAction('You have used your two free Civic listings. Subscribe for $2/month to add more.','subscribe');else status(t('saveError'),true);
+      if(message.includes('ACTIVE_WORK_POST_EXISTS'))status('You already have an active work post. Only one active post is allowed at a time.',true);else if(message.includes('WORK_EDIT_WINDOW_CLOSED'))status('The 60-minute editing window has closed.',true);else if(message.includes('FREE_LISTING_LIMIT'))showBillingAction('You have used your two free Civic listings. Subscribe for $2/month to add more.','subscribe');else status(t('saveError'),true);
     }
   }
 
@@ -1428,23 +1602,57 @@
       if(action==='locate') locate(false);
       if(action==='nearby-location-search') searchNearbyLocation();
       if(action==='nearby-location-select') selectNearbyLocation(button.dataset.index);
+      if(action==='directory-outside') search(true);
+      if(action==='directory-nearby') search(false);
+      if(action==='card-menu'){
+        const menu=button.closest('.civic-card-menu'),panel=menu&&menu.querySelector('.civic-card-menu-panel');
+        if(panel){panel.hidden=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden));}
+      }
       if(action==='geo-select') selectGeocodeResult(button.dataset.index);
       if(action==='feed') setFeed(button.getAttribute('data-feed'));
       if(action==='apply-work') applyWork(button.getAttribute('data-work'));
+      if(action==='edit-work'){const card=button.closest('[data-work-card]'),form=card&&card.querySelector('[data-work-edit-form]');if(form){form.hidden=false;form.scrollIntoView({behavior:'smooth',block:'nearest'});}}
+      if(action==='cancel-work-edit'){const form=button.closest('[data-work-edit-form]');if(form)form.hidden=true;}
+
       if(action==='review') {
         const card=button.closest('.civic-admin-item');
         const note=card && card.querySelector('[data-civic-note]') ? card.querySelector('[data-civic-note]').value : '';
         const verified=!!(card && card.querySelector('[data-civic-verified]') && card.querySelector('[data-civic-verified]').checked);
         reviewProfile(button.dataset.profile,button.dataset.decision,verified,note);
       }
-      if(action==='report') reportListing(button.dataset.profile);
-      if(action==='rate') rateListing(button.dataset.profile);
+      if(action==='report-work'){
+        const menu=button.closest('.civic-card-menu'),panel=menu&&menu.querySelector('.civic-card-menu-panel');
+        if(panel)panel.hidden=true;
+        const trigger=menu&&menu.querySelector('.civic-card-menu-trigger');if(trigger)trigger.setAttribute('aria-expanded','false');
+        reportWorkPost(button.dataset.work);
+      }
+      if(action==='save-profile'){
+        const id=String(button.dataset.profile||'');let list=[];try{list=JSON.parse(localStorage.getItem('civic.saved.profiles.v1')||'[]');if(!Array.isArray(list))list=[];}catch(_){}
+        list=list.map(String);const exists=list.includes(id);list=exists?list.filter(value=>value!==id):list.concat(id);
+        try{localStorage.setItem('civic.saved.profiles.v1',JSON.stringify(list));status(exists?'Saved listing removed.':'Listing saved.');}catch(_){status('Could not save this listing on this device.',true);}
+        const menu=button.closest('.civic-card-menu'),panel=menu&&menu.querySelector('.civic-card-menu-panel');if(panel)panel.hidden=true;
+        search();
+      }
+      if(action==='report'||action==='rate'){
+        const menu=button.closest('.civic-card-menu'),panel=menu&&menu.querySelector('.civic-card-menu-panel');
+        if(panel)panel.hidden=true;
+        const trigger=menu&&menu.querySelector('.civic-card-menu-trigger');if(trigger)trigger.setAttribute('aria-expanded','false');
+        if(action==='report')reportListing(button.dataset.profile);
+        if(action==='rate')rateListing(button.dataset.profile);
+      }
       if(action==='push-enable') enablePushNotifications();
       if(action==='push-save') savePushPreferences();
       if(action==='push-disable') disablePushNotifications();
       if(action==='report-review') reviewReport(button.dataset.report,button.dataset.decision);
+      if(action==='admin-tab') showInlineAdminTab(button.dataset.tab||'queue');
+      if(action==='app-report-review')reviewAppReport(button);
+      if(action==='admin-user')moderateCivicUser(button);
+      if(action==='admin-job')moderateCivicJob(button);
+      if(action==='admin-work-report')moderateCivicWorkReport(button);
     });
     el.addEventListener('submit',event=>{
+      if(event.target&&event.target.matches('[data-work-edit-form]')){event.preventDefault();saveWorkEdit(event.target);return;}
+
       if(event.target && event.target.id==='civic-form'){event.preventDefault();saveProfile(event.target);}
       if(event.target && event.target.id==='civic-work-form'){event.preventDefault();saveWork(event.target);}
     });
@@ -1521,7 +1729,7 @@
   window.AsmaCivic={render};
   if (document.body && document.body.classList.contains('civic-page')) {
     window.AsmaBack=function(){
-      location.replace('app.html');
+      location.replace(document.body.classList.contains('civic-settings-page') ? civicHref() : 'app.html');
       return true;
     };
     bindChrome();

@@ -12,6 +12,7 @@ test('every declared offline asset exists in the web bundle', () => {
     const assets = [...match[1].matchAll(/'([^']+)'/g)].map(item => item[1]);
     assert.ok(assets.length > 0, name + ' must not be empty');
     for (const asset of assets) {
+      if (asset.startsWith('http://') || asset.startsWith('https://')) continue;
       assert.ok(existsSync(new URL('../web/' + asset, import.meta.url)), 'Missing offline asset: ' + asset);
     }
   }
@@ -84,12 +85,13 @@ test('service worker precaches core pages and serves the exact page offline', as
   listeners.get('install')({ waitUntil(promise) { installPromise = promise; } });
   await installPromise;
 
-  const currentCache = stores.get('asma-v108');
+  const currentCache = stores.get('asma-v116');
   assert.ok(currentCache.has('app.html'), 'the main clock page must be precached');
   assert.ok(currentCache.has('island.html'), 'the Island page must be precached');
   assert.ok(currentCache.has('island.js'), 'the Island script must be precached');
   assert.ok(currentCache.has('adhkar.js'), 'the adhkar collection must be precached');
   assert.ok(currentCache.has('civic.html'), 'the Civic page must be included in optional offline assets');
+  assert.ok(currentCache.has('civic-settings.html'), 'the Civic settings page must be included in optional offline assets');
 
   let activatePromise;
   listeners.get('activate')({ waitUntil(promise) { activatePromise = promise; } });

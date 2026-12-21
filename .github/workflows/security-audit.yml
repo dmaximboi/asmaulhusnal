@@ -24,13 +24,15 @@ on:
       - ".github/workflows/security-audit.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -49,5 +51,18 @@ jobs:
         if: always()
         with:
           name: asma-dependency-audit
-          path: "*-audit.json"
+          path: |
+            *-audit.json
+            package-lock.json
+            desktop/package-lock.json
           if-no-files-found: warn
+      - name: Commit resolved lockfiles
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'fix/civic-lucide-settings-location-premium-adhan'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json desktop/package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: refresh audited npm lockfiles [skip ci]"
+            git push origin HEAD:refs/heads/fix/civic-lucide-settings-location-premium-adhan
+          fi

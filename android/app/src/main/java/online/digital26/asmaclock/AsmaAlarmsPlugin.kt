@@ -31,6 +31,9 @@ import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 import com.getcapacitor.annotation.Permission
 import com.getcapacitor.annotation.PermissionCallback
+import android.util.Base64
+import java.io.File
+import java.io.FileOutputStream
 import org.json.JSONArray
 import java.util.concurrent.Executor
 import java.util.function.Consumer
@@ -111,6 +114,114 @@ class AsmaAlarmsPlugin : Plugin(), SensorEventListener {
         val json = call.getString("json") ?: ""
         AsmaStore.write(context, json)
         call.resolve()
+    }
+
+    @PluginMethod
+    fun getDeviceInfo(call: PluginCall) {
+        val result = JSObject()
+        result.put("manufacturer", Build.MANUFACTURER.orEmpty().take(80))
+        result.put("model", Build.MODEL.orEmpty().take(120))
+        result.put("os", "Android")
+        result.put("osVersion", Build.VERSION.RELEASE.orEmpty().take(80))
+        result.put("androidApi", Build.VERSION.SDK_INT)
+        call.resolve(result)
+    }
+
+    @PluginMethod
+    fun saveCustomAdhan(call: PluginCall) {
+        val encoded = call.getString("base64") ?: run { call.reject("Missing audio data"); return }
+        if (encoded.length > 28 * 1024 * 1024) { call.reject("Audio file is too large"); return }
+        try {
+            val bytes = Base64.decode(encoded, Base64.DEFAULT)
+            if (bytes.isEmpty() || bytes.size > 20 * 1024 * 1024) { call.reject("Audio file must be smaller than 20 MB"); return }
+            val folder = File(context.filesDir, "adhan").apply { if (!exists() && !mkdirs()) throw IllegalStateException("Storage unavailable") }
+            val target = File(folder, "my-adhan.audio")
+            val temp = File(folder, "my-adhan.audio.tmp")
+            FileOutputStream(temp).use { stream -> stream.write(bytes); stream.fd.sync() }
+            if (target.exists() && !target.delete()) throw IllegalStateException("Could not replace saved Adhan")
+            if (!temp.renameTo(target)) throw IllegalStateException("Could not save Adhan")
+            AsmaStore.prefs(context).edit().putString("adhan_custom_path", target.absolutePath).apply()
+            call.resolve(JSObject().put("ok", true).put("bytes", bytes.size))
+        } catch (error: Exception) {
+            call.reject(error.message ?: "Could not save custom Adhan")
+        }
+    }
+
+    @PluginMethod
+    fun savePremiumAdhan(call: PluginCall) {
+        val id = call.getInt("id") ?: run { call.reject("Missing Adhan id"); return }
+        if (id !in 1..8) { call.reject("Invalid Adhan id"); return }
+        val encoded = call.getString("base64") ?: run { call.reject("Missing audio data"); return }
+        if (encoded.length > 28 * 1024 * 1024) { call.reject("Audio file is too large"); return }
+        try {
+            val bytes = Base64.decode(encoded, Base64.DEFAULT)
+            if (bytes.isEmpty() || bytes.size > 20 * 1024 * 1024) { call.reject("Audio file must be smaller than 20 MB"); return }
+            val folder = File(context.filesDir, "adhan").apply { if (!exists() && !mkdirs()) throw IllegalStateException("Storage unavailable") }
+            val target = File(folder, "premium-adhan-$id.audio")
+            val temp = File(folder, "premium-adhan-$id.audio.tmp")
+            FileOutputStream(temp).use { stream -> stream.write(bytes); stream.fd.sync() }
+            if (target.exists() && !target.delete()) throw IllegalStateException("Could not replace saved Adhan")
+            if (!temp.renameTo(target)) throw IllegalStateException("Could not save premium Adhan")
+            call.resolve(JSObject().put("ok", true).put("id", id).put("bytes", bytes.size))
+        } catch (error: Exception) {
+            call.reject(error.message ?: "Could not save premium Adhan")
+        }
+    }
+
+    @PluginMethod
+    fun deletePremiumAdhan(call: PluginCall) {
+        val id = call.getInt("id") ?: run { call.reject("Missing Adhan id"); return }
+        if (id !in 1..8) { call.reject("Invalid Adhan id"); return }
+        try {
+            val folder = File(context.filesDir, "adhan")
+            val target = File(folder, "premium-adhan-$id.audio")
+            val temp = File(folder, "premium-adhan-$id.audio.tmp")
+            if (target.exists() && !target.delete()) throw IllegalStateException("Could not remove saved Adhan")
+            if (temp.exists()) temp.delete()
+            val prefs = AsmaStore.prefs(context)
+            val editor = prefs.edit()
+            listOf("fajr", "dhuhr", "asr", "maghrib", "isha").forEach { prayer ->
+                if (prefs.getString("adhan_prayer_$prayer", null) == "premium:$id") {
+                    editor.putString("adhan_prayer_$prayer", "bundled:1")
+                }
+            }
+            editor.apply()
+            call.resolve(JSObject().put("ok", true).put("id", id))
+        } catch (error: Exception) {
+            call.reject(error.message ?: "Could not remove premium Adhan")
+        }
+    }
+
+    @PluginMethod
+    fun setPrayerAdhan(call: PluginCall) {
+        val prayer = (call.getString("prayer") ?: "").lowercase()
+        val selection = call.getString("selection") ?: ""
+        if (prayer !in setOf("fajr", "dhuhr", "asr", "maghrib", "isha")) {
+            call.reject("Invalid prayer"); return
+        }
+        if (!Regex("^(bundled:[123]|premium:[1-8]|custom)$").matches(selection)) {
+            call.reject("Invalid Adhan selection"); return
+        }
+        AsmaStore.prefs(context).edit().putString("adhan_prayer_$prayer", selection).apply()
+        call.resolve(JSObject().put("ok", true).put("prayer", prayer).put("selection", selection))
+    }
+
+    @PluginMethod
+    fun setCustomAdhanEnabled(call: PluginCall) {
+        val enabled = call.getBoolean("enabled", false) ?: false
+        AsmaStore.prefs(context).edit().putBoolean("adhan_custom_enabled", enabled).apply()
+        call.resolve(JSObject().put("ok", true).put("enabled", enabled))
+    }
+
+    @PluginMethod
+    fun clearCustomAdhan(call: PluginCall) {
+        val path = AsmaStore.prefs(context).getString("adhan_custom_path", null)
+        if (!path.isNullOrBlank()) {
+            val file = File(path)
+            if (file.canonicalPath.startsWith(context.filesDir.canonicalPath + File.separator)) file.delete()
+        }
+        AsmaStore.prefs(context).edit().remove("adhan_custom_path").apply()
+        call.resolve(JSObject().put("ok", true))
     }
 
     @PluginMethod

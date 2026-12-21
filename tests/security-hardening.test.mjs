@@ -75,7 +75,7 @@ assert.ok(civicScript.includes("credentials:'include'") && civicScript.includes(
 assert.ok(civicScript.includes('const nativePlugins=Object.create(null);') && civicScript.includes('nativePlugins[name]=cap.registerPlugin(name)'), 'Native Capacitor plugins must be registered and cached without mutating the Capacitor Plugins object');
 
 assert.ok(vercelConfig.includes('"/civic"') && vercelConfig.includes('/civic.html'), 'The public web directory must have a clean /civic route');
-assert.ok(civicScript.includes("location.pathname === '/civic'"), 'Civic moderator routing must recognise the clean route');
+assert.ok(civicScript.includes("location.pathname==='/civic'"), 'Civic moderator routing must recognise the clean route');
 assert.ok(civicScript.includes("return SITE + '/civic'"), 'Civic must use the clean web route while retaining file-compatible links in Windows');
 assert.ok(appSource.includes("return 'https://asmaulhusnal.vercel.app/civic'"), 'The app header must use the clean web route without breaking the Windows local Civic page');
 assert.ok(appSource.includes("return 'civic.html'") && appSource.includes("hostname === 'localhost'"), 'The APK origin https://localhost must open bundled civic.html');
@@ -102,7 +102,7 @@ assert.ok(islandAndroid.includes('it == ".."'), 'Android Island WebView must rej
 assert.ok(headers.includes("style-src-attr 'unsafe-inline'"), 'CSP must explicitly permit the app’s existing style attributes');
 assert.ok(appHtml.includes("style-src-attr 'unsafe-inline'"), 'Meta CSP must match the deployed header policy');
 assert.ok(appHtml.includes('https://api.github.com'), 'Meta CSP must allow the app’s GitHub API update check');
-assert.ok(serviceWorker.includes("const CACHE = 'asma-v108'"), 'Offline cache must be versioned');
+assert.ok(serviceWorker.includes("const CACHE = 'asma-v116'"), 'Offline cache must be versioned');
 for (const asset of ['island.html', 'island.css', 'island.js', 'android-bridge.js', 'audio/adhan-1.m4a', 'civic.html', 'civic-review-portal.js']) {
   assert.ok(serviceWorker.includes(`'${asset}'`), `Offline cache must include ${asset}`);
 }
