@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const app=fs.readFileSync('web/app.js','utf8');
+const plugin=fs.readFileSync('android/app/src/main/java/online/digital26/asmaclock/AsmaAlarmsPlugin.kt','utf8');
+const player=fs.readFileSync('android/app/src/main/java/online/digital26/asmaclock/AdhanPlayerService.kt','utf8');
+assert.ok(app.includes("idbSet('adhan', file)") && app.includes('saveNativeCustomAdhan(file)'), 'the existing My Adhan picker must persist to browser and Android storage');
+assert.ok(app.includes('window.AsmaInstallDownloadedAdhan'), 'premium downloads must be installable into the existing My Adhan slot');
+assert.ok(app.includes("setCustomAdhanEnabled({enabled:S.sound==='file'})"), 'native playback must follow the selected sound setting');
+assert.ok(plugin.includes('fun saveCustomAdhan(call: PluginCall)') && plugin.includes('adhan_custom_path'), 'Android must store the downloaded audio in app-private storage');
+assert.ok(plugin.includes('fun setCustomAdhanEnabled(call: PluginCall)'), 'Android must preserve the user-selected custom/bundled mode');
+assert.ok(player.includes('adhan_custom_enabled') && player.includes('mp.setDataSource(customFile.absolutePath)'), 'scheduled native prayer alerts must play the saved custom audio when selected');
+assert.ok(player.includes('resources.openRawResourceFd(rawFor(key))'), 'bundled Adhan fallback must remain intact');
+console.log('My Adhan Android storage and scheduled playback tests passed.');
