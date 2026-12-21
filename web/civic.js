@@ -967,7 +967,7 @@
       const response=await fetch(API+'/civic-billing',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+bearer},body:JSON.stringify({action})});
       const body=await response.json().catch(()=>({}));
       if(!response.ok){
-        const detail=[body.providerCode?'Bachs code: '+body.providerCode:'',body.providerStatus?'HTTP '+body.providerStatus:'',body.requestId?'Request ID: '+body.requestId:''].filter(Boolean).join(' · ');
+        const detail=[body.providerMessage||'',body.providerCode?'Bachs code: '+body.providerCode:'',body.providerStatus?'HTTP '+body.providerStatus:'',body.requestId?'Request ID: '+body.requestId:''].filter(Boolean).join(' · ');
         throw new Error((body.error||'Billing request failed.')+(detail?' ('+detail+')':''));
       }
       const target=action==='portal'?body.url:body.checkoutUrl;
