@@ -968,14 +968,38 @@
     const out=$('#civic-work-results'); if(!out) return;
     if (!posts || !posts.length) { out.innerHTML='<p class="note">'+esc(t('workEmpty'))+'</p>'; return; }
     trackWorkPostViews(posts);
+    const currentUserId=user&&(user.id||user.sub)||'';
+    const distanceFor=item=>{
+      if(searchLat==null||searchLon==null||item.map_latitude==null||item.map_longitude==null)return '';
+      const rad=n=>n*Math.PI/180, dLat=rad(Number(item.map_latitude)-Number(searchLat)),dLon=rad(Number(item.map_longitude)-Number(searchLon));
+      const a=Math.sin(dLat/2)**2+Math.cos(rad(Number(searchLat)))*Math.cos(rad(Number(item.map_latitude)))*Math.sin(dLon/2)**2;
+      return (6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))).toFixed(1)+' km';
+    };
     out.innerHTML=posts.map(item=>{
-      const id=item.id||'';
-      const where=[item.city,item.neighbourhood].filter(Boolean).join(' · ');
-      return '<article class="civic-result"><div class="civic-result-main"><div class="civic-result-topline"><div class="civic-result-person">'+esc(item.title||'')+(item.is_admin===true?' <svg class="civic-trust civic-trust--gold" viewBox="0 0 24 24" role="img" aria-label="Administrator badge" title="Administrator"><path d="M12 1.8 14.6 3l3-.2 1.2 2.7 2.5 1.7-.7 2.9.7 2.9-2.5 1.7-1.2 2.7-3-.2-2.6 1.2-2.6-1.2-3 .2-1.2-2.7-2.5-1.7.7-2.9-.7-2.9 2.5-1.7 1.2-2.7 3 .2Z" fill="currentColor"/><path d="m8.1 12.2 2.5 2.5 5.3-5.4" fill="none" stroke="#211706" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>':' <svg class="civic-trust civic-trust--blue" viewBox="0 0 24 24" role="img" aria-label="Verified member" title="Verified member"><path d="M12 1.8 14.6 3l3-.2 1.2 2.7 2.5 1.7-.7 2.9.7 2.9-2.5 1.7-1.2 2.7-3-.2-2.6 1.2-2.6-1.2-3 .2-1.2-2.7-2.5-1.7.7-2.9-.7-2.9 2.5-1.7 1.2-2.7 3 .2Z" fill="#1d9bf0"/><path d="m8.1 12.2 2.5 2.5 5.3-5.4" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>')+'</div>'+'<div class="civic-card-menu"><button class="civic-card-menu-trigger" type="button" data-civic="card-menu" aria-label="More work options" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg></button><div class="civic-card-menu-panel" hidden>'+(item.profile_id?'<button type="button" data-civic="rate" data-profile="'+esc(item.profile_id)+'">Rate and review</button>':'')+'<button type="button" class="civic-card-report" data-civic="report-work" data-work="'+esc(id)+'">REPORT LISTING</button></div></div>'+'</div>'+
-        '<div class="civic-result-meta">'+esc(where)+'</div>'+
-        '<div class="civic-result-meta">'+esc(item.views||0)+' views · '+esc(item.applications||0)+' applications</div>'+
-        '<p>'+esc(item.description||'')+'</p>'+
-        '<div class="civic-actions"><button class="btn pri" type="button" data-civic="apply-work" data-work="'+esc(id)+'">'+esc(t('applyProfile'))+'</button></div></div></article>';
+      const id=String(item.id||''), owner=String(item.owner_user_id||''), own=!!currentUserId&&currentUserId===owner;
+      const where=[item.neighbourhood,item.city].filter(Boolean).join(' · ');
+      const distance=distanceFor(item);
+      const created=Date.parse(item.created_at||'');
+      const canEdit=own&&Number.isFinite(created)&&Date.now()<created+60*60*1000;
+      const avatar=safeLink(item.avatar_url);
+      const phone=String(item.contact_phone||'').replace(/[^+0-9]/g,'');
+      const whatsapp=String(item.whatsapp_phone||item.contact_phone||'').replace(/[^0-9]/g,'');
+      const socialIcons=(Array.isArray(item.social_links)?item.social_links:[]).map(link=>{
+        const key=String(link.platform||'').toLowerCase(),classes={whatsapp:'fab fa-whatsapp',instagram:'fab fa-instagram',youtube:'fab fa-youtube',facebook:'fab fa-facebook',tiktok:'fab fa-tiktok',linkedin:'fab fa-linkedin',x:'fab fa-x-twitter'};
+        const href=safeLink(link.profile_url);
+        return href&&classes[key]?'<a class="civic-social-icon civic-brand-'+esc(key)+'" href="'+esc(href)+'" aria-label="'+esc(link.platform)+'" title="'+esc(link.platform)+'" target="_blank" rel="noopener noreferrer"><i class="'+classes[key]+'" aria-hidden="true"></i></a>':'';
+      }).join('');
+      const secondary=item.secondary_service&&item.secondary_service.title
+        ? '<section class="civic-work-job"><span class="civic-work-job-label">Job 2</span><strong>'+esc(item.secondary_service.title)+'</strong><p>'+esc(item.secondary_service.description||'')+'</p></section>' : '';
+      return '<article class="civic-result civic-work-card" data-work-card="'+esc(id)+'">'+
+        '<div class="civic-work-head">'+(avatar?'<img class="civic-avatar" src="'+esc(avatar)+'" alt="">':'<div class="civic-avatar civic-avatar-empty">'+esc(String(item.display_name||'C').trim().charAt(0).toUpperCase())+'</div>')+
+        '<div class="civic-work-identity"><strong>'+esc(item.display_name||'Community member')+(item.is_admin===true?' <i class="fas fa-shield-alt" aria-label="Administrator"></i>':'')+'</strong><span>'+esc(where||'Location not provided')+(distance?' · '+esc(distance):'')+'</span></div>'+
+        '<div class="civic-card-menu"><button class="civic-card-menu-trigger" type="button" data-civic="card-menu" aria-label="More work options" aria-expanded="false"><i class="fas fa-ellipsis-v" aria-hidden="true"></i></button><div class="civic-card-menu-panel" hidden>'+(canEdit?'<button type="button" data-civic="edit-work" data-work="'+esc(id)+'">Edit work</button>':'')+'<button type="button" class="civic-card-report" data-civic="report-work" data-work="'+esc(id)+'">Report listing</button></div></div></div>'+
+        '<section class="civic-work-job"><span class="civic-work-job-label">Job 1</span><strong>'+esc(item.title||'')+'</strong><p>'+esc(item.description||'')+'</p></section>'+secondary+
+        '<div class="civic-work-stats">'+esc(item.views||0)+' views · '+esc(item.applications||0)+' applications</div>'+
+        '<div class="civic-work-contact">'+(phone?'<a class="civic-social-icon" href="tel:'+esc(phone)+'" aria-label="Call '+esc(item.display_name||'worker')+'" title="Call"><i class="fas fa-phone" aria-hidden="true"></i></a>':'')+(whatsapp?'<a class="civic-social-icon civic-brand-whatsapp" href="https://wa.me/'+esc(whatsapp)+'" aria-label="WhatsApp '+esc(item.display_name||'worker')+'" title="WhatsApp" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>':'')+socialIcons+'</div>'+
+        '<form class="civic-work-edit-form" data-work-edit-form data-work="'+esc(id)+'" hidden><label>Job title<input name="title" maxlength="120" required value="'+esc(item.title||'')+'"></label><label>Description<textarea name="description" maxlength="800" rows="4" required>'+esc(item.description||'')+'</textarea></label><label>City or town<input name="city" maxlength="100" required value="'+esc(item.city||'')+'"></label><label>Neighbourhood<input name="neighbourhood" maxlength="100" value="'+esc(item.neighbourhood||'')+'"></label><div class="civic-actions"><button class="btn pri" type="submit">Save changes</button><button class="btn" type="button" data-civic="cancel-work-edit">Cancel</button></div><p class="note">Editing is available only during the first 60 minutes after posting.</p></form>'+
+        '<div class="civic-actions"><button class="btn pri" type="button" data-civic="apply-work" data-work="'+esc(id)+'">'+esc(t('applyProfile'))+'</button></div></article>';
     }).join('');
   }
   async function loadWorkPosts() {
@@ -1020,6 +1044,18 @@
       const message=String(err&&err.message||'');
       if(message.includes('two free Civic listings'))showBillingAction(message,'subscribe');else status(message.includes('too many work-post attempts')?message:t('saveError'),true);
     }
+  }
+  async function saveWorkEdit(form) {
+    if(!user){status(t('workNeedSignIn'),true);signIn();return;}
+    const fd=new FormData(form),workId=form.dataset.work;
+    const payload={action:'edit',workId,title:String(fd.get('title')||'').trim(),description:String(fd.get('description')||'').trim(),city:String(fd.get('city')||'').trim(),neighbourhood:String(fd.get('neighbourhood')||'').trim()};
+    try{
+      const bearer=await civicBearer();if(!bearer)throw new Error('auth');
+      const response=await fetch(API+'/civic-work',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+bearer},body:JSON.stringify(payload)});
+      const body=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(body.error||'Could not update this work post.');
+      status('Your work post has been updated.');await loadWorkPosts();
+    }catch(error){hideFault(error);status(String(error&&error.message||'Could not update this work post.'),true);}
   }
   async function applyWork(workId) {
     if (!user) { status(t('workNeedSignIn'),true); signIn(); return; }
@@ -1533,6 +1569,9 @@
       if(action==='geo-select') selectGeocodeResult(button.dataset.index);
       if(action==='feed') setFeed(button.getAttribute('data-feed'));
       if(action==='apply-work') applyWork(button.getAttribute('data-work'));
+      if(action==='edit-work'){const card=button.closest('[data-work-card]'),form=card&&card.querySelector('[data-work-edit-form]');if(form){form.hidden=false;form.scrollIntoView({behavior:'smooth',block:'nearest'});}}
+      if(action==='cancel-work-edit'){const form=button.closest('[data-work-edit-form]');if(form)form.hidden=true;}
+
       if(action==='review') {
         const card=button.closest('.civic-admin-item');
         const note=card && card.querySelector('[data-civic-note]') ? card.querySelector('[data-civic-note]').value : '';
@@ -1562,6 +1601,8 @@
       if(action==='admin-work-report')moderateCivicWorkReport(button);
     });
     el.addEventListener('submit',event=>{
+      if(event.target&&event.target.matches('[data-work-edit-form]')){event.preventDefault();saveWorkEdit(event.target);return;}
+
       if(event.target && event.target.id==='civic-form'){event.preventDefault();saveProfile(event.target);}
       if(event.target && event.target.id==='civic-work-form'){event.preventDefault();saveWork(event.target);}
     });
