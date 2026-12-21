@@ -23,7 +23,7 @@
   const $ = selector => root() && root().querySelector(selector);
   let config = null, client = null, sdk = null, user = null, profile = null;
   let existingServices = [], selectedLat = null, selectedLon = null, searchLat = null, searchLon = null;
-  let imageUrl = '', mapReady = false, booting = false, rendered = false, searchTimer = null, geoTimer = null, feedName = 'nearby', geocodeResults = [], geocodeSearchSequence = 0;
+  let imageUrl = '', booting = false, rendered = false, searchTimer = null, geoTimer = null, feedName = 'nearby', geocodeResults = [], geocodeSearchSequence = 0;
 
   const copy = {
     en: {
