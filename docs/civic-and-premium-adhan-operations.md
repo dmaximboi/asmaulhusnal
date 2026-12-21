@@ -12,7 +12,7 @@ This document is the operational contract for Civic and the premium Adhan librar
 - City/town and neighbourhood or environment name.
 - Public service listings and approved work posts.
 
-A newly submitted or resubmitted profile sets phone visibility to public. Existing profiles retain their previous visibility until the owner resubmits them; do not silently publish previously private phone numbers.
+The Civic profile migration sets existing non-empty phone numbers to public, and new or resubmitted profiles also set phone visibility to public. Profiles without a phone number are excluded from the public directory until the owner supplies one.
 
 ### Private
 
