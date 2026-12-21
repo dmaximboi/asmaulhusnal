@@ -137,6 +137,13 @@ class AsmaAlarmsPlugin : Plugin(), SensorEventListener {
     }
 
     @PluginMethod
+    fun setCustomAdhanEnabled(call: PluginCall) {
+        val enabled = call.getBoolean("enabled", false) ?: false
+        AsmaStore.prefs(context).edit().putBoolean("adhan_custom_enabled", enabled).apply()
+        call.resolve(JSObject().put("ok", true).put("enabled", enabled))
+    }
+
+    @PluginMethod
     fun clearCustomAdhan(call: PluginCall) {
         val path = AsmaStore.prefs(context).getString("adhan_custom_path", null)
         if (!path.isNullOrBlank()) {
