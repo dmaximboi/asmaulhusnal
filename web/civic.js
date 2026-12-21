@@ -374,7 +374,8 @@
       '<label>'+esc(t('name'))+'<input name="display_name" required maxlength="80" autocomplete="name"></label>' +
       '<label>Gender<select name="gender" required><option value="">Choose gender</option><option value="female">Female</option><option value="male">Male</option><option value="prefer_not_to_say">Prefer not to say</option></select></label>' +
       '<label>'+esc(t('phone'))+'<input name="contact_phone" type="tel" required maxlength="40" autocomplete="tel"></label></section>' + '<section class="civic-form-section"><header><span>02</span><div><h4>Work location</h4><p>Use your current location or search for another work address.</p></div></header>' +
-      '<input type="hidden" name="city" value="">' +\n      '<label class="civic-check"><input name="store_here" type="checkbox"> Yes, this is where I currently work</label><p class="note">Tick Yes to use your device location. We will identify the area and ask you to confirm the neighbourhood. Leave it unticked to search for another work address.</p>' +
+      '<input type="hidden" name="city" value="">' +
+      '<label class="civic-check"><input name="store_here" type="checkbox"> Yes, this is where I currently work</label><p class="note">Tick Yes to use your device location. We will identify the area and ask you to confirm the neighbourhood. Leave it unticked to search for another work address.</p>' +
       '<label>Environment / neighbourhood<input name="neighbourhood" maxlength="100" placeholder="Enter your area or neighbourhood"></label>' +
       '<label>Address or landmark<input name="private_address" id="civic-address" maxlength="240" placeholder="Search another work location"></label>' +
       '<div id="civic-location-results" class="civic-location-results" aria-live="polite"></div></section>' + '<section class="civic-form-section"><header><span>03</span><div><h4>Services you offer</h4><p>Describe your main work and any additional services.</p></div></header>' +
