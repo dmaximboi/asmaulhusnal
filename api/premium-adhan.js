@@ -98,7 +98,7 @@ async function hasDownloadEntitlement(req, id, email) {
   const rows = await sql`
     select u.email, u."emailVerified" as email_verified, s.status,
       s.current_period_end, s.past_due_since,
-      exists(select 1 from public.directory_profiles p where p.user_id=u.id) as civic_registered
+      exists(select 1 from public.directory_profiles p where p.user_id=u.id and p.moderation_status <> 'suspended') as civic_registered
     from neon_auth."user" u
     left join public.civic_subscriptions s on s.user_id=u.id
     where u.id=${String(user.sub)} limit 1
