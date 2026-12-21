@@ -134,3 +134,94 @@ revoke all on function public.asma_moderation_app_reports() from public,anonymou
 grant execute on function public.asma_moderation_app_reports() to authenticated;
 
 notify pgrst,'reload schema';
+
+-- Public profile fields: gender is intentionally public; private GPS/address remains in
+-- directory_private_locations. New/resubmitted profiles publish their required phone.
+alter table public.directory_profiles
+  add column if not exists gender text;
+
+alter table public.directory_profiles
+  drop constraint if exists directory_profiles_gender_check;
+alter table public.directory_profiles
+  add constraint directory_profiles_gender_check
+  check (gender is null or gender in ('female','male','prefer_not_to_say'));
+
+create or replace function public.directory_save_profile(profile_payload jsonb, location_payload jsonb, services_payload jsonb)
+returns uuid language plpgsql security definer set search_path=public,pg_temp as $$
+declare
+  current_user_id text := auth.user_id();
+  saved_profile_id uuid;
+  service_item jsonb;
+  existing_status text;
+  avatar_value text;
+begin
+  if current_user_id is null then raise exception 'Authentication required' using errcode='42501'; end if;
+  if profile_payload is null or jsonb_typeof(profile_payload) is distinct from 'object'
+     or location_payload is null or jsonb_typeof(location_payload) is distinct from 'object' then
+    raise exception 'Profile and location must be JSON objects' using errcode='22023';
+  end if;
+  if services_payload is null or jsonb_typeof(services_payload) is distinct from 'array'
+     or jsonb_array_length(services_payload) < 1 or jsonb_array_length(services_payload) > 9 then
+    raise exception 'Submit between 1 and 9 services' using errcode='22023';
+  end if;
+  if coalesce(profile_payload->>'gender','') not in ('female','male','prefer_not_to_say') then
+    raise exception 'Choose a gender option' using errcode='22023';
+  end if;
+  if length(coalesce(profile_payload->>'contact_phone','')) < 7 then
+    raise exception 'A valid public phone number is required' using errcode='22023';
+  end if;
+  select p.moderation_status into existing_status from public.directory_profiles p where p.user_id=current_user_id;
+  if existing_status='suspended' then raise exception 'Suspended Civic profiles cannot be resubmitted' using errcode='42501'; end if;
+  avatar_value:=nullif(profile_payload->>'avatar_url','');
+  if avatar_value is not null and avatar_value !~ '^https://ik\.imagekit\.io/[A-Za-z0-9_-]+/civic-profiles/' then
+    raise exception 'Profile photos must be stored on the Civic ImageKit endpoint' using errcode='22023';
+  end if;
+  insert into public.directory_profiles(
+    user_id,display_name,category,description,avatar_url,city,neighbourhood,
+    service_area,website_url,social_url,social_platform,social_handle,
+    contact_phone,whatsapp_phone,contact_visibility,gender
+  ) values(
+    current_user_id,profile_payload->>'display_name',profile_payload->>'category',
+    coalesce(profile_payload->>'description',''),avatar_value,profile_payload->>'city',
+    nullif(profile_payload->>'neighbourhood',''),nullif(profile_payload->>'service_area',''),
+    nullif(profile_payload->>'website_url',''),nullif(profile_payload->>'social_url',''),
+    nullif(profile_payload->>'social_platform',''),nullif(profile_payload->>'social_handle',''),
+    nullif(profile_payload->>'contact_phone',''),nullif(profile_payload->>'whatsapp_phone',''),
+    'public',profile_payload->>'gender'
+  )
+  on conflict(user_id) do update set
+    display_name=excluded.display_name,category=excluded.category,description=excluded.description,
+    avatar_url=excluded.avatar_url,city=excluded.city,neighbourhood=excluded.neighbourhood,
+    service_area=excluded.service_area,website_url=excluded.website_url,social_url=excluded.social_url,
+    social_platform=excluded.social_platform,social_handle=excluded.social_handle,
+    contact_phone=excluded.contact_phone,whatsapp_phone=excluded.whatsapp_phone,
+    contact_visibility='public',gender=excluded.gender,
+    moderation_status='pending',is_verified=false,is_active=false,reviewed_by=null,reviewed_at=null
+  returning id into saved_profile_id;
+  insert into public.directory_private_locations(profile_id,user_id,latitude,longitude,private_address)
+  values(saved_profile_id,current_user_id,(location_payload->>'latitude')::double precision,
+    (location_payload->>'longitude')::double precision,nullif(location_payload->>'private_address',''))
+  on conflict(profile_id) do update set user_id=excluded.user_id,latitude=excluded.latitude,
+    longitude=excluded.longitude,private_address=excluded.private_address;
+  delete from public.directory_services where profile_id=saved_profile_id;
+  for service_item in select value from jsonb_array_elements(services_payload) loop
+    insert into public.directory_services(profile_id,title,category,description,search_terms,price_type,price_min,price_max,currency_code)
+    values(saved_profile_id,service_item->>'title',service_item->>'category',coalesce(service_item->>'description',''),
+      array(select jsonb_array_elements_text(coalesce(service_item->'search_terms','[]'::jsonb))),
+      coalesce(service_item->>'price_type','negotiable'),nullif(service_item->>'price_min','')::numeric,
+      nullif(service_item->>'price_max','')::numeric,coalesce(service_item->>'currency_code','XOF'));
+  end loop;
+  return saved_profile_id;
+end;
+$$;
+
+create or replace view public.directory_public_profiles as
+select id,display_name,category,description,avatar_url,city,neighbourhood,service_area,
+  website_url,social_url,social_platform,social_handle,
+  case when contact_visibility='public' then contact_phone else null end as contact_phone,
+  case when contact_visibility='public' then whatsapp_phone else null end as whatsapp_phone,
+  is_verified,created_at,gender
+from public.directory_profiles
+where moderation_status='approved' and is_active=true;
+
+notify pgrst,'reload schema';
