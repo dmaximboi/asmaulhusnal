@@ -49,5 +49,7 @@ jobs:
         if: always()
         with:
           name: asma-dependency-audit
-          path: "*-audit.json"
+          path: |
+            *-audit.json
+            desktop/package-lock.json
           if-no-files-found: warn
