@@ -1800,13 +1800,13 @@ async function loadPremiumAdhanLibrary() {
 async function removePremiumAdhan(id) {
   if(!confirm('Remove Adhan '+id+' from this app? Any prayer using it will return to the default Adhan.'))return;
   try{
-    await idbDelete('premium-adhan-'+Number(id));
     const native=capPlugin('AsmaAlarms');
     const isNative=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
     if(isNative){
       if(!native||typeof native.deletePremiumAdhan!=='function')throw new Error('Update the APK before removing native Adhan files.');
       await native.deletePremiumAdhan({id:Number(id)});
     }
+    await idbDelete('premium-adhan-'+Number(id));
     Object.keys(S.adhanByPrayer||{}).forEach(prayer=>{if(S.adhanByPrayer[prayer]==='premium:'+Number(id))S.adhanByPrayer[prayer]='bundled:1';});
     if(S.premiumAdhanDownloaded)delete S.premiumAdhanDownloaded[id];
     save();syncAndroidAlarms();renderSettings();toast('Adhan '+id+' removed from this app.');
