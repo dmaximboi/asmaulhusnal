@@ -208,6 +208,7 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
 .civic-page .civic-trust--blue{background:#1d9bf0;border-color:#1d9bf0;color:#fff}
 .civic-page .civic-trust--gold{background:#d4b15a;border-color:#f4d98b;color:#211706}
 .civic-empty-nearby{padding:10px 0}
+.civic-page:not(.civic-settings-page) .civic-notification-settings{display:none!important}
 .civic-settings-page .civic-intro,.civic-settings-page .civic-chips,.civic-settings-page .civic-section-heading,.civic-settings-page .civic-footer{display:none!important}
 .civic-settings-page .civic-wrap>.pagehead,.civic-settings-page .civic-wrap>.civic-hero,.civic-settings-page .civic-feed-tabs,.civic-settings-page .civic-feed,.civic-settings-page .civic-register,.civic-settings-page .civic-admin{display:none!important}
 .civic-settings-page .civic-wrap>.civic-auth,.civic-settings-page .civic-wrap>.civic-notification-settings{display:block!important}
