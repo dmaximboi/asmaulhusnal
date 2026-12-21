@@ -25,8 +25,9 @@ const islandAndroid = readFileSync(new URL('../android/app/src/main/java/online/
 const widgetSource = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/ClockWidgetProvider.kt', import.meta.url), 'utf8');
 const alarmsPlugin = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/AsmaAlarmsPlugin.kt', import.meta.url), 'utf8');
 
-assert.ok(envSource.includes('NEON_PREVIEW_DATABASE_URL'), 'Preview must use a separate server-side database URL');
-assert.ok(envSource.includes('NEON_PREVIEW_') && envSource.includes('AUTH_BASE_URL'), 'Preview must use a separate auth endpoint');
+assert.ok(envSource.includes('process.env.DATABASE_URL'), 'Preview must use its Vercel preview-scoped database URL');
+assert.ok(envSource.includes('process.env.NEON_AUTH_BASE_URL') && envSource.includes('process.env.NEON_AUTH_JWKS_URL'), 'Preview must use its Vercel preview-scoped auth endpoints');
+assert.ok(!envSource.includes('NEON_PREVIEW_'), 'Vercel target-scoped credentials must use the same variable names without cross-environment fallbacks');
 assert.ok(envSource.includes('asmaulhusnal.vercel.app') && envSource.includes('.vercel.app'), 'Environment routing must be based on the deploy host');
 assert.ok(!uploadSource.includes('x-forwarded-for'), 'Upload limiter must not trust caller-supplied X-Forwarded-For');
 assert.ok(!healthSource.includes('x-forwarded-for'), 'Health limiter must not trust caller-supplied X-Forwarded-For');
