@@ -8,6 +8,7 @@ const civicUpload = require('../api/civic-image-upload.js');
 const bachsWebhook = require('../api/civic-bachs-webhook.js');
 const civicBilling = require('../api/civic-billing.js');
 const civicEnv = require('../api/_civic-env.js');
+const civicWork = require('../api/civic-work.js');
 assert.equal(typeof civicBilling.handler,'function','Civic billing API must expose a testable handler');
 const { createHmac } = require('node:crypto');
 const webhookBody = '{"id":"evt_test","type":"customer.subscription.created"}';
@@ -201,6 +202,17 @@ try {
   assert.equal(cors.originAllowed('https://evil.vercel.app'), false);
   assert.equal(civicEnv.isPreviewHost('asmaulhusnal.vercel.app'), false);
   assert.equal(civicEnv.isPreviewHost('asmaulhusnal-git-main-team.vercel.app'), true);
+  const nearbyFeed = civicWork.parseWorkFeedQuery({lat:'5.35',lon:'-4.00'});
+  assert.equal(nearbyFeed.mode,'nearby');
+  assert.equal(nearbyFeed.radiusKm,15);
+  assert.equal(nearbyFeed.limit,21);
+  const outsideFeed = civicWork.parseWorkFeedQuery({mode:'outside',lat:'5.35',lon:'-4.00',radiusKm:'20',limit:'31',offset:'31'});
+  assert.equal(outsideFeed.mode,'outside');
+  assert.equal(outsideFeed.radiusKm,20);
+  assert.equal(outsideFeed.limit,31);
+  assert.equal(outsideFeed.offset,31);
+  assert.equal(civicWork.parseWorkFeedQuery({lat:'91',lon:'-4'}).error,'Choose a valid location before searching nearby work.');
+  assert.equal(civicWork.parseWorkFeedQuery({lat:'5.35'}).error,'Choose a valid location before searching nearby work.');
   const http = require('../api/_http.cjs');
   const bridged = http.toEvent({
     method: 'GET',
