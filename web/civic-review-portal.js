@@ -163,9 +163,10 @@
   function renderDirectoryUsers(items){
     const out=$('admin-directory-users');if(!out)return;
     if(!items.length){out.innerHTML='<p class="note">No user accounts found.</p>';return;}
-    out.innerHTML='<div class="admin-table-wrap"><table class="admin-analytics-table"><thead><tr><th>User</th><th>Email</th><th>Profile</th><th>Services</th><th>Jobs</th><th>Reports</th><th>Last activity</th><th>Moderation</th></tr></thead><tbody>'+items.map(x=>{
+    out.innerHTML='<div class="admin-table-wrap"><table class="admin-analytics-table"><thead><tr><th>User</th><th>Email</th><th>Profile</th><th>Civic access</th><th>Services</th><th>Jobs</th><th>Reports</th><th>Last activity</th><th>Moderation</th></tr></thead><tbody>'+items.map(x=>{
       const last=x.last_activity?new Date(x.last_activity).toLocaleString():'—';
-      return '<tr><td>'+esc(x.display_name||'Member')+'</td><td>'+esc(x.email||'Email unavailable')+'</td><td>'+esc(x.profile_status||'No Civic profile')+'</td><td>'+esc(x.service_listings||0)+'</td><td>'+esc(x.work_posts||0)+'</td><td>'+esc(x.member_reports||0)+'</td><td>'+esc(last)+'</td><td><div class="admin-actions"><button class="btn" type="button" data-action="user-moderate" data-user="'+esc(x.user_id)+'" data-decision="suspend">Suspend Civic</button><button class="btn" type="button" data-action="user-moderate" data-user="'+esc(x.user_id)+'" data-decision="remove">Remove from Civic</button></div></td></tr>';
+      const actions=x.civic_status?'<button class="btn" type="button" data-action="user-moderate" data-user="'+esc(x.user_id)+'" data-decision="restore">Restore Civic access</button>':'<button class="btn" type="button" data-action="user-moderate" data-user="'+esc(x.user_id)+'" data-decision="suspend">Suspend Civic</button><button class="btn" type="button" data-action="user-moderate" data-user="'+esc(x.user_id)+'" data-decision="remove">Remove from Civic</button>';
+      return '<tr><td>'+esc(x.display_name||'Member')+'</td><td>'+esc(x.email||'Email unavailable')+'</td><td>'+esc(x.profile_status||'No Civic profile')+'</td><td>'+esc(x.civic_status||'active')+'</td><td>'+esc(x.service_listings||0)+'</td><td>'+esc(x.work_posts||0)+'</td><td>'+esc(x.member_reports||0)+'</td><td>'+esc(last)+'</td><td><div class="admin-actions">'+actions+'</div></td></tr>';
     }).join('')+'</tbody></table></div>';
   }
   function renderDirectoryJobs(items){
@@ -181,9 +182,9 @@
   async function moderateUser(button){
     if(!isAdmin||!client)return;
     const remove=button.dataset.decision==='remove';
-    if(!window.confirm(remove?"Remove this user's Civic profile, services and job posts? Their Neon sign-in account will remain.":"Suspend this user's Civic profile and all their job posts?"))return;
+    if(!window.confirm(remove?"Remove this user's Civic profile, services and job posts, and block future Civic registration? Their Neon sign-in account will remain.":button.dataset.decision==='restore'?"Restore this account’s Civic access? Its old profile will need to be resubmitted and approved.":"Suspend this user's Civic profile and all their job posts?"))return;
     button.disabled=true;
-    try{const result=await client.rpc('civic_admin_moderate_user',{target_user_id:button.dataset.user,action:button.dataset.decision});if(result.error)throw result.error;status(remove?'User removed from Civic.':'User suspended in Civic.');await loadDirectoryAdmin();await loadAnalytics();}
+    try{const result=await client.rpc('civic_admin_moderate_user',{target_user_id:button.dataset.user,action:button.dataset.decision});if(result.error)throw result.error;status(remove?'User removed from Civic.':button.dataset.decision==='restore'?'Civic access restored.':'User suspended in Civic.');await loadDirectoryAdmin();await loadAnalytics();}
     catch(error){button.disabled=false;try{console.error(error);}catch(_){}status('Could not moderate this user: '+String(error.message||''),true);}
   }
   async function moderateJob(button){
