@@ -31,6 +31,9 @@ assert.ok(civic.includes('data-tab="analytics"') && civic.includes('function loa
 assert.ok(civic.includes("useBrowserPortal=(location.protocol==='http:'||location.protocol==='https:')&&!androidShell()"), 'Android and desktop file shells must stay in the inline admin dashboard rather than the browser-only portal');
 
 assert.ok(civic.includes('data-civic="report-work"') && civic.includes('REPORT LISTING'), 'every offered-work card must support reporting');
+assert.ok(civic.includes('// Approved job posts are public directory content.') && civic.indexOf('void loadWorkPosts();', civic.indexOf('async function boot()')) < civic.indexOf('const cfg=await getConfig();'), 'guest job browsing must start before authentication configuration checks');
+assert.ok(workApi.indexOf("if (event.httpMethod === 'GET')") < workApi.indexOf('verifyUserToken(event, env)'), 'public job listing GET must not require an authenticated session');
+
 assert.ok(civic.includes('civic-trust--blue') && civic.includes('Verified member'), 'Civic member badge must use the blue verification mark');
 assert.ok(fs.readFileSync('db/migrations/017_civic_admin_directory_moderation.sql','utf8').includes('civic_admin_moderate_user'), 'admin moderation RPC migration must be present');
 assert.ok(fs.readFileSync('db/migrations/017_civic_admin_directory_moderation.sql','utf8').includes('civic_user_moderation'), 'suspended and removed Civic users must be blocked from re-registering');
