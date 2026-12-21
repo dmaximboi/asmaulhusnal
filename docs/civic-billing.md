@@ -10,14 +10,18 @@ Create one recurring product in the Bachs Developer Portal:
 - Billing cycle: every 1 month
 - Keep the existing one-month free trial configured on the Bachs product. Do not add a second trial in Civic code; Bachs controls trial timing and the first charge.
 
-Use the product ID from that product as `BACHS_CIVIC_MONTHLY_PRODUCT_ID`. Sandbox and live products have different IDs.
+Use the product ID from that product as `BACHS_CIVIC_MONTHLY_PRODUCT_ID`. Sandbox and live products have different IDs. The product must be active and have a recurring monthly billing cycle, not a one-time price. A completed checkout for a recurring product creates the subscription; there is no separate create-subscription call.
+
+## Free listing allowance
+
+Each account may publish two Civic listings before a subscription is required. The allowance is counted server-side across service listings and work posts. The checkout panel stays hidden while any free listing remains, and the billing API independently rejects a subscription checkout request before the account reaches the two-listing limit. A browser cannot bypass this rule by calling the endpoint directly.
 
 ## Server environment variables
 
 Set these in the Vercel project environment, never in Git or browser configuration:
 
 - `BACHS_API_URL`: exactly `https://sandbox-api.bachs.io` for sandbox or `https://api.bachs.io` for live.
-- `BACHS_API_KEY`: Bachs secret key with only the scopes needed for product checkout and customer portal sessions.
+- `BACHS_API_KEY`: server-only Bachs secret key. Enable `payments:write` for checkout creation and `customers:write` where the integration creates or manages customer records/portal sessions. Add only other scopes required by endpoints you explicitly call; never use a full-access key.
 - `BACHS_CIVIC_MONTHLY_PRODUCT_ID`: the recurring USD 2/month product ID.
 - `BACHS_WEBHOOK_SECRET`: signing secret for the webhook endpoint.
 - `DATABASE_URL`: Neon server-side database connection string.
