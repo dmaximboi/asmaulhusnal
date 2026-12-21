@@ -420,18 +420,26 @@
   }
   async function getConfig() {
     if (config) return config;
+    const host=String(location.hostname||'').toLowerCase();
+    const isPreview=host!=='asmaulhusnal.vercel.app' && host.endsWith('.vercel.app') && host.startsWith('asmaulhusnal');
     try {
-      const response=await fetch(API+'/civic-config',{headers:{Accept:'application/json'}});
-      if (response.ok) {
-        const body=await response.json();
-        if (body && body.authUrl && body.dataApiUrl) {
-          config=body;
-          return config;
-        }
+      const response=await fetch(API+'/civic-config',{headers:{Accept:'application/json'},cache:'no-store'});
+      if (!response.ok) throw new Error('Civic environment configuration is unavailable (HTTP '+response.status+').');
+      const body=await response.json();
+      if (body && body.authUrl && body.dataApiUrl) {
+        config=body;
+        return config;
       }
-    } catch (_) {}
-    config=PUBLIC_CIVIC;
-    return config;
+      throw new Error('Civic '+(isPreview?'preview':'production')+' environment is missing its Neon Auth or Data API configuration.');
+    } catch (err) {
+      if(isPreview) {
+        config=null;
+        try { console.error('[Civic preview configuration]',String(err&&err.message||err)); } catch (_) {}
+        throw err;
+      }
+      config=PUBLIC_CIVIC;
+      return config;
+    }
   }
   function neonAuthAdapter(mod) {
     if (mod && typeof mod.SupabaseAuthAdapter === 'function') return mod.SupabaseAuthAdapter();
