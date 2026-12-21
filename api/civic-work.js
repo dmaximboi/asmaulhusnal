@@ -107,6 +107,7 @@ async function handler(event) {
     if (event.httpMethod === 'GET') {
       const rows = await sql`
         select id, title, description, city, neighbourhood, map_latitude, map_longitude, created_at,
+          (select id from public.directory_profiles p where p.user_id=directory_work_posts.owner_user_id and p.is_active=true order by p.created_at desc limit 1) as profile_id,
           (select count(*) from public.civic_work_post_events e where e.work_id=directory_work_posts.id and e.event_type='view') as views,
           (select count(*) from public.directory_work_applications a where a.work_id=directory_work_posts.id) as applications
         from public.directory_work_posts
