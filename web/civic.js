@@ -262,9 +262,9 @@
     const dir=document.getElementById('directory');
     if (dir) dir.scrollIntoView({behavior:'smooth',block:'start'});
     if (kind==='nearby') { setFeed('nearby'); locate(false); }
-    if (kind==='map') {
+    if (kind==='location') {
       setFeed('nearby');
-      const m=$('#civic-results-map'); if(m){m.scrollIntoView({behavior:'smooth',block:'center'});m.focus&&m.focus();}
+      const input=$('#civic-nearby-location'); if(input){input.focus();input.scrollIntoView({behavior:'smooth',block:'center'});}
     }
     if (kind==='search') {
       setFeed('nearby');
@@ -352,7 +352,7 @@
         '<button type="button" data-civic="feed" data-feed="work">'+esc(t('feedOffered'))+'</button>' +
       '</div>' +
       '<div class="civic-feed" id="civic-feed"><div class="civic-feed-track" id="civic-feed-track">' +
-      '<section class="civic-search card civic-feed-pane" data-pane="nearby"><h3>'+esc(t('results'))+'</h3><div class="civic-search-row"><input id="civic-query" type="search" placeholder="'+esc(t('search'))+'"><button class="btn pri" data-civic="search">'+esc(t('searchBtn'))+'</button></div><button class="btn civic-locate" data-civic="locate">'+esc(t('near'))+'</button><div id="civic-results-map" class="civic-map civic-results-map" aria-label="Approximate service locations"></div><div id="civic-results" class="civic-results"><p class="note">'+esc(t('locationRequired'))+'</p></div></section>' +
+      '<section class="civic-search card civic-feed-pane" data-pane="nearby"><h3>'+esc(t('results'))+'</h3><div class="civic-search-row"><input id="civic-query" type="search" placeholder="'+esc(t('search'))+'"><button class="btn pri" data-civic="search">'+esc(t('searchBtn'))+'</button></div><div class="civic-nearby-location"><label for="civic-nearby-location">Location for nearby results</label><div class="civic-search-row"><input id="civic-nearby-location" type="search" maxlength="140" placeholder="Search city, area or landmark"><button class="btn" type="button" data-civic="nearby-location-search">Find</button></div><div id="civic-nearby-location-results" class="civic-location-results" aria-live="polite"></div><button class="btn civic-locate" type="button" data-civic="locate">'+esc(t('near'))+'</button><p class="note" id="civic-nearby-location-status">Choose a location or use your current location.</p></div><div id="civic-results" class="civic-results"><p class="note">'+esc(t('locationRequired'))+'</p></div></section>' +
       '<section class="card civic-feed-pane" data-pane="work"><h3>'+esc(t('feedOffered'))+'</h3><p class="note">'+esc(t('workLead'))+'</p>' +
       '<form id="civic-work-form" hidden>' +
       '<label>'+esc(t('ageLabel'))+'<input name="date_of_birth" type="date" required></label>' +
@@ -390,7 +390,7 @@
       '<div class="civic-price-row"><label>'+esc(t('priceMin'))+'<input name="price_min" type="number" min="0" step="0.01"></label><label>'+esc(t('priceMax'))+'<input name="price_max" type="number" min="0" step="0.01"></label></div>' +
       '<label>'+esc(t('currency'))+'<select name="currency_code" required><option value="">Choose currency</option>'+currencyOptions()+'</select></label>' +
       '<label class="civic-check"><input name="contact_visibility" type="checkbox" value="public"> '+esc(t('publicPhone'))+'</label>' +
-      '<h4>'+esc(t('mapTitle'))+'</h4><p class="note">'+esc(t('mapHint'))+'</p><div id="civic-map" class="civic-map"></div><div class="civic-coords" id="civic-coords">No pin selected</div>' +
+      '<h4>Choose your listing location</h4><p class="note">Search for your city, neighbourhood, street or landmark, then select the correct result. You can also use your current GPS location. No map is needed.</p><div class="civic-location-summary" id="civic-selected-location">No location selected yet.</div>' +
       '<button class="btn pri block" type="submit">'+esc(t('save'))+'</button></form></section>' +
       '<section class="card civic-billing" id="civic-billing-card" hidden><h3>'+esc(t('billingTitle'))+'</h3><p class="note" id="civic-billing-status" role="status"></p><div class="civic-actions"><button type="button" class="btn pri" id="civic-billing-subscribe" data-civic="subscribe" hidden>'+esc(t('billingSubscribe'))+'</button><button type="button" class="btn" id="civic-billing-manage" data-civic="billing-portal" hidden>'+esc(t('billingManage'))+'</button></div></section>' +
       '<section class="card civic-admin" id="civic-admin" hidden><h3>'+esc(t('adminTitle'))+'</h3><div id="civic-admin-queue"><p class="note">'+esc(t('adminLoading'))+'</p></div><h3>'+esc(t('adminReports'))+'</h3><div id="civic-admin-reports"><p class="note">'+esc(t('adminLoading'))+'</p></div></section>' +
@@ -503,8 +503,6 @@
         await loadOwnProfile();
         paintAuthState();
         await loadPushPreferences();
-        await loadMap();
-        if (map) setTimeout(()=>map && map.invalidateSize(),150);
         await loadAdminPanel();
       } catch (err) {
         hideFault(err);
@@ -540,10 +538,9 @@
           history.replaceState({},'',location.pathname+(location.hash||''));
         }
       } catch (err) { hideFault(err); }
-      await loadMap();
-      if (selectedLat!=null && selectedLon!=null && map) { map.setView([selectedLat,selectedLon],15); setPin(selectedLat,selectedLon); }
-      const foundGps=await locate(false);
-      if (!foundGps) await search();
+      let savedNearby=null;try{savedNearby=JSON.parse(localStorage.getItem('civic.nearby.location')||'null');}catch(_){}
+      if(savedNearby&&Number.isFinite(Number(savedNearby.lat))&&Number.isFinite(Number(savedNearby.lon))){searchLat=Number(savedNearby.lat);searchLon=Number(savedNearby.lon);const label=$('#civic-nearby-location-status');if(label)label.textContent='Using saved location: '+String(savedNearby.name||'Selected location');}
+      await search();
       await loadWorkPosts();
       if (location.pathname.endsWith('/civic-profile.html') && user) jumpCivic('profile');
       if(new URLSearchParams(location.search).get('billing')==='success')status('Checking your Bachs subscription confirmation. Listing access begins only after the verified webhook arrives.');
@@ -717,18 +714,11 @@
     if (areaEl && area) areaEl.value=String(area).slice(0,100);
     if (addrEl && data.display_name) addrEl.value=String(data.display_name).slice(0,240);
   }
-  async function panTo(lat, lon, listingPin) {
-    searchLat=lat; searchLon=lon;
-    await loadMap();
-    if (map) {
-      map.setView([lat,lon],13);
-      if (listingPin) setPin(lat,lon);
-    }
-    if (resultsMap) resultsMap.setView([lat,lon],13);
-  }
+  async function panTo(lat, lon) { searchLat=Number(lat); searchLon=Number(lon); return true; }
   async function setLocation(lat, lon, reverse) {
     selectedLat=lat; selectedLon=lon;
     await panTo(lat, lon, true);
+    const summary=$('#civic-selected-location');if(summary)summary.textContent=lat.toFixed(4)+', '+lon.toFixed(4);
     if (reverse) {
       try { const address=await reverseGeocode(lat,lon); if(!address)throw new Error('geo'); applyPhotonFeature(address); status(t('addressFromGps')); }
       catch (_) { status(t('geocodeError'),true); }
@@ -740,7 +730,7 @@
       navigator.geolocation.getCurrentPosition(async pos => {
         const lat=pos.coords.latitude, lon=pos.coords.longitude;
         if (fillAddress) await setLocation(lat, lon, true);
-        else await panTo(lat, lon, false);
+        else { await panTo(lat, lon, false); const saved={lat,lon,name:'Current location'};try{localStorage.setItem('civic.nearby.location',JSON.stringify(saved));}catch(_){} const label=$('#civic-nearby-location-status');if(label)label.textContent='Using your current location.'; }
         search();
         resolve(true);
       }, () => { status(t('locateError'),true); resolve(false); }, {enableHighAccuracy:true,timeout:12000,maximumAge:60000});
@@ -753,6 +743,7 @@
     try{
       await setLocation(hit.lat,hit.lon,false);
       applyPhotonFeature(hit);
+      const summary=$('#civic-selected-location');if(summary)summary.textContent=String(hit.title||hit.display_name||'Selected location');
       const results=$('#civic-location-results');if(results)results.innerHTML='';
       status('');
     }catch(_){status(t('geocodeError'),true);}
@@ -918,10 +909,8 @@
     out.innerHTML=profiles.map(item=>{
       const social=safeLink(item.social_url);
       const socialAccounts=socialByProfile[item.profile_id]||[];
-      const socialIcons=socialAccounts.map(link=>{
-        const icon=link.platform==='Instagram'?'◎':link.platform==='Facebook'?'f':link.platform==='TikTok'?'♪':link.platform==='YouTube'?'▶':link.platform==='LinkedIn'?'in':'𝕏';
-        return '<a class="btn civic-social-icon" data-civic-track="social" data-profile="'+esc(item.profile_id)+'" aria-label="'+esc(link.platform)+'" title="'+esc(link.platform)+'" href="'+esc(safeLink(link.profile_url))+'" target="_blank" rel="noopener noreferrer">'+icon+'</a>';
-      }).join('');
+      const iconSvg=name=>{const paths={instagram:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',facebook:'<path d="M15 21v-8h3l.5-4H15V7c0-1.2.4-2 2-2h2V1.5C18.3 1.4 17.2 1.3 16 1.3c-3.2 0-5 1.9-5 5.3V9H8v4h3v8Z"/>',music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',youtube:'<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/>',linkedin:'<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6ZM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/>',external:'<path d="M15 3h6v6M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'};return '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(paths[name]||paths.external)+'</svg>';};
+      const socialIcons=socialAccounts.map(link=>{const key=String(link.platform||'').toLowerCase();const icon=key==='instagram'?'instagram':key==='facebook'?'facebook':key==='tiktok'?'music':key==='youtube'?'youtube':key==='linkedin'?'linkedin':'external';const href=safeLink(link.profile_url);return href?'<a class="btn civic-social-icon" data-civic-track="social" data-profile="'+esc(item.profile_id)+'" aria-label="'+esc(link.platform)+'" title="'+esc(link.platform)+'" href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+iconSvg(icon)+'</a>':'';}).join('');
       const phone=String(item.contact_phone||'').replace(/[^+0-9]/g,'');
       const whatsapp=String(item.whatsapp_phone||'').replace(/[^0-9]/g,'');
       const avatar=safeLink(item.avatar_url);
@@ -936,7 +925,7 @@
         '<div class="civic-result-main"><div class="civic-result-person">'+esc(item.display_name)+(item.is_verified?' <span class="civic-trust civic-trust--gold" role="img" aria-label="Gold verified badge" title="Gold verified">✓</span>':' <span class="civic-trust civic-trust--blue" role="img" aria-label="Approved listing" title="Approved">✓</span>')+'</div>'+
         '<div class="civic-result-meta">'+esc(item.neighbourhood||item.service_area||item.city||'')+(item.distance_band?' · '+esc(item.distance_band):'')+'</div>'+
         '<div class="civic-service-list">'+services+'</div>'+
-        '<div class="civic-actions">'+(phone?'<a class="btn" data-civic-track="contact" data-profile="'+esc(item.profile_id)+'" aria-label="Call" title="Call" href="tel:'+esc(phone)+'">☎</a>':'')+(whatsapp?'<a class="btn civic-social-icon" data-civic-track="whatsapp" data-profile="'+esc(item.profile_id)+'" aria-label="WhatsApp" title="WhatsApp" href="https://wa.me/'+esc(whatsapp)+'" target="_blank" rel="noopener noreferrer">◉</a>':'')+(socialIcons|| (social?'<a class="btn civic-social-icon" data-civic-track="social" data-profile="'+esc(item.profile_id)+'" aria-label="Social profile" title="Social profile" href="'+esc(social)+'" target="_blank" rel="noopener noreferrer">↗</a>':''))+(item.profile_id?'<button class="btn" type="button" data-civic="rate" data-profile="'+esc(item.profile_id)+'">★ Rate</button><button class="btn" type="button" data-civic="report" data-profile="'+esc(item.profile_id)+'">'+esc(t('report'))+'</button>':'')+'</div></div></article>';
+        '<div class="civic-actions">'+(phone?'<a class="btn civic-social-icon" data-civic-track="contact" data-profile="'+esc(item.profile_id)+'" aria-label="Call" title="Call" href="tel:'+esc(phone)+'"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.2-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.8 2.1Z"/></svg></a>':'')+(whatsapp?'<a class="btn civic-social-icon" data-civic-track="whatsapp" data-profile="'+esc(item.profile_id)+'" aria-label="WhatsApp" title="WhatsApp" href="https://wa.me/'+esc(whatsapp)+'" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg></a>':'')+(socialIcons|| (social?'<a class="btn civic-social-icon" data-civic-track="social" data-profile="'+esc(item.profile_id)+'" aria-label="Social profile" title="Social profile" href="'+esc(social)+'" target="_blank" rel="noopener noreferrer">↗</a>':''))+(item.profile_id?'<button class="btn" type="button" data-civic="rate" data-profile="'+esc(item.profile_id)+'">★ Rate</button><button class="btn" type="button" data-civic="report" data-profile="'+esc(item.profile_id)+'">'+esc(t('report'))+'</button>':'')+'</div></div></article>';
     }).join('');
   }
   function civicPinIcon(kind) {
@@ -1145,6 +1134,17 @@
       status(t('applied'));
     } catch (err) { hideFault(err); status(t('saveError'),true); }
   }
+  let nearbyGeocodeResults=[];
+  async function searchNearbyLocation(){
+    const input=$('#civic-nearby-location'),out=$('#civic-nearby-location-results');
+    const query=String(input&&input.value||'').trim();
+    if(query.length<3){if(out)out.innerHTML='<p class="note">Enter at least three characters.</p>';return;}
+    if(out)out.innerHTML='<p class="note">Searching locations…</p>';
+    try{nearbyGeocodeResults=await forwardGeocode(query);if(!nearbyGeocodeResults.length){if(out)out.innerHTML='<p class="note">No matching locations found. Try a nearby town or landmark.</p>';return;}
+      if(out)out.innerHTML=nearbyGeocodeResults.map((hit,index)=>'<button type="button" class="civic-location-result" data-civic="nearby-location-select" data-index="'+index+'"><span><strong>'+esc(hit.title||hit.display_name)+'</strong><small>'+esc(hit.subtitle||hit.display_name)+'</small></span><span class="civic-location-select">Use this</span></button>').join('');
+    }catch(err){if(out)out.innerHTML='<p class="note">Location search is unavailable. Check your connection and try again.</p>';}
+  }
+  async function selectNearbyLocation(index){const hit=nearbyGeocodeResults[Number(index)];if(!hit)return;searchLat=Number(hit.lat);searchLon=Number(hit.lon);const name=String(hit.title||hit.display_name||'Selected location');try{localStorage.setItem('civic.nearby.location',JSON.stringify({lat:searchLat,lon:searchLon,name}));}catch(_){}const label=$('#civic-nearby-location-status');if(label)label.textContent='Nearby results centred on '+name+'.';const out=$('#civic-nearby-location-results');if(out)out.innerHTML='';await search();}
   async function search() {
     const out=$('#civic-results'); if(!out) return;
     if (!client) { out.innerHTML='<p class="note">'+esc(t('unavailable'))+'</p>'; renderResultsMap([]); return; }
@@ -1156,7 +1156,6 @@
       });
       if (error) throw error;
       await renderResults(data || []);
-      await renderResultsMap(data || []);
     } catch (err) {
       out.innerHTML='<p class="note">'+esc(t('searchError'))+'</p>';
     }
@@ -1540,6 +1539,8 @@
       if(action==='signout') signOut();
       if(action==='search') search();
       if(action==='locate') locate(false);
+      if(action==='nearby-location-search') searchNearbyLocation();
+      if(action==='nearby-location-select') selectNearbyLocation(button.dataset.index);
       if(action==='geo-select') selectGeocodeResult(button.dataset.index);
       if(action==='feed') setFeed(button.getAttribute('data-feed'));
       if(action==='apply-work') applyWork(button.getAttribute('data-work'));
@@ -1562,6 +1563,7 @@
     });
     el.addEventListener('keydown',event=>{
       if(event.target && event.target.id==='civic-query' && event.key==='Enter'){event.preventDefault();search();}
+      if(event.target && event.target.id==='civic-nearby-location' && event.key==='Enter'){event.preventDefault();searchNearbyLocation();}
     });
     el.addEventListener('change',event=>{
       if(event.target && event.target.id==='civic-photo' && event.target.files[0]){
@@ -1583,8 +1585,6 @@
   }
   function render() {
     const el=root(); if(!el) return;
-    if (map) { map.remove(); map=null; marker=null; mapReady=false; }
-    if (resultsMap) { resultsMap.remove(); resultsMap=null; resultsMarkers=[]; }
     el.innerHTML=htmlShell(); rendered=true; bind();
     const track=$('#civic-feed-track');
     if (track && !track.dataset.civicSwipe) {
