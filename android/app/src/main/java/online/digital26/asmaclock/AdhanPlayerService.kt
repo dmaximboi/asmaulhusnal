@@ -13,6 +13,7 @@ import android.media.MediaPlayer
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import java.io.File
 import androidx.core.app.NotificationCompat
 
 class AdhanPlayerService : Service() {
@@ -65,7 +66,8 @@ class AdhanPlayerService : Service() {
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build()
             )
-            val customPath = AsmaStore.prefs(this).getString("adhan_custom_path", null)
+            val customEnabled = AsmaStore.prefs(this).getBoolean("adhan_custom_enabled", false)
+            val customPath = if (customEnabled) AsmaStore.prefs(this).getString("adhan_custom_path", null) else null
             val customFile = customPath?.let { File(it) }
             if (customFile != null && customFile.isFile && customFile.canRead() &&
                 customFile.canonicalPath.startsWith(filesDir.canonicalPath + File.separator)) {
