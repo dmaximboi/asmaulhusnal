@@ -22,7 +22,7 @@
   };
   const $ = selector => root() && root().querySelector(selector);
   let config = null, client = null, sdk = null, user = null, profile = null;
-  let map = null, marker = null, leaflet = null, resultsMap = null, resultsMarkers = [], existingServices = [], selectedLat = null, selectedLon = null, searchLat = null, searchLon = null;
+  let existingServices = [], selectedLat = null, selectedLon = null, searchLat = null, searchLon = null;
   let imageUrl = '', mapReady = false, booting = false, rendered = false, searchTimer = null, geoTimer = null, feedName = 'nearby', geocodeResults = [], geocodeSearchSequence = 0;
 
   const copy = {
@@ -282,7 +282,7 @@
       if (!location.pathname.endsWith('/civic-profile.html')) { location.href='/civic-profile.html'; return; }
       const r=$('#civic-register');
       if (r) { r.hidden=false; r.scrollIntoView({behavior:'smooth',block:'start'}); }
-      loadMap();
+      const summary=$('#civic-selected-location');if(summary&&selectedLat!=null&&selectedLon!=null)summary.textContent=selectedLat.toFixed(4)+', '+selectedLon.toFixed(4);
     }
   }
   function bindChrome() {
@@ -777,50 +777,6 @@
       }
     }, 1000);
   }
-  function loadScript(src) {
-    return new Promise((resolve, reject) => {
-      const existing=document.querySelector('script[src="'+src+'"]');
-      if (existing) { if (window.L) resolve(); else existing.addEventListener('load', () => resolve()); return; }
-      const script=document.createElement('script');
-      script.src=src; script.async=true;
-      script.onload=()=>resolve();
-      script.onerror=()=>reject(new Error('map'));
-      document.head.appendChild(script);
-    });
-  }
-  function addMapTiles(target) {
-    if (!leaflet || !target) return;
-    const mapClient = androidShell() ? '&client=native' : '';
-    leaflet.tileLayer(API + '/map-tile?z={z}&x={x}&y={y}' + mapClient,{
-      maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>'
-    }).addTo(target);
-  }
-  async function loadLeaflet() {
-    if (leaflet) return leaflet;
-    if (!document.getElementById('leaflet-css')) {
-      const link=document.createElement('link'); link.id='leaflet-css'; link.rel='stylesheet';
-      link.href='vendor/leaflet/leaflet.css'; document.head.appendChild(link);
-    }
-    await loadScript('vendor/leaflet/leaflet.js');
-    leaflet=window.L;
-    if (!leaflet) throw new Error('map');
-    if (leaflet.Icon && leaflet.Icon.Default) leaflet.Icon.Default.imagePath='vendor/leaflet/images/';
-    return leaflet;
-  }
-  async function loadMap() {
-    if (mapReady || !$('#civic-map')) return;
-    try {
-      await loadLeaflet();
-      map=leaflet.map('civic-map',{scrollWheelZoom:false,touchZoom:true,bounceAtZoomLimits:true}).setView([5.35,-4.0],11);
-      addMapTiles(map);
-      map.on('click',e=>{setLocation(e.latlng.lat,e.latlng.lng,true);});
-      map.on('zoomend',()=>{ try { map.invalidateSize(); } catch (_) {} });
-      mapReady=true;
-      setTimeout(()=>map && map.invalidateSize(),100);
-    } catch (err) {
-      const el=$('#civic-map'); if(el) el.innerHTML='<p class="note">'+esc(t('mapUnavailable'))+'</p>';
-    }
-  }
   function groupResults(items) {
     const grouped=new Map();
     (items||[]).forEach(item=>{
@@ -833,63 +789,6 @@
       });
     });
     return Array.from(grouped.values());
-  }
-  function showMapBusinessPanel(item) {
-    let panel=document.getElementById('civic-map-business-panel');
-    if(!panel){
-      panel=document.createElement('aside');panel.id='civic-map-business-panel';panel.className='civic-map-business-panel';panel.setAttribute('aria-live','polite');
-      const close=document.createElement('button');close.type='button';close.className='civic-map-panel-close';close.setAttribute('aria-label','Close business location');close.textContent='×';close.addEventListener('click',()=>panel.hidden=true);
-      const heading=document.createElement('h3');heading.dataset.mapName='1';
-      const location=document.createElement('p');location.dataset.mapLocation='1';
-      const services=document.createElement('p');services.dataset.mapServices='1';
-      panel.append(close,heading,location,services);document.body.appendChild(panel);
-    }
-    panel.querySelector('[data-map-name]').textContent=String(item.display_name||'Civic service');
-    panel.querySelector('[data-map-location]').textContent=[item.neighbourhood,item.city,item.distance_band||'Approximate location'].filter(Boolean).join(' · ');
-    panel.querySelector('[data-map-services]').textContent=(item.services||[]).map(x=>x.service_title).filter(Boolean).join(', ');
-    panel.hidden=false;
-  }
-  async function renderResultsMap(items) {
-    const el=$('#civic-results-map'); if(!el) return;
-    const profiles=groupResults(items);
-    const points=profiles.filter(item=>item.map_latitude!=null && item.map_longitude!=null && Number.isFinite(Number(item.map_latitude)) && Number.isFinite(Number(item.map_longitude)));
-    if (!points.length) {
-      try {
-        await loadLeaflet();
-        el.style.display='block';
-        if (!resultsMap) {
-          resultsMap=leaflet.map('civic-results-map',{scrollWheelZoom:false}).setView([5.35,-4.0],6);
-          addMapTiles(resultsMap);
-        }
-        setTimeout(()=>resultsMap && resultsMap.invalidateSize(),100);
-      } catch (err) { hideFault(err); el.style.display='none'; }
-      return;
-    }
-    el.style.display='block';
-    try {
-      await loadLeaflet();
-      if (!resultsMap) {
-        resultsMap=leaflet.map('civic-results-map',{scrollWheelZoom:false}).setView([Number(points[0].map_latitude),Number(points[0].map_longitude)],12);
-        addMapTiles(resultsMap);
-      } else {
-        resultsMarkers.forEach(item=>item.remove()); resultsMarkers=[];
-      }
-      if (searchLat!=null && searchLon!=null) {
-        const viewer=leaflet.marker([searchLat,searchLon],{icon:civicPinIcon('you'),keyboard:true,title:'Your search location'}).addTo(resultsMap);
-        viewer.bindPopup('Your search location'); resultsMarkers.push(viewer);
-      }
-      points.forEach(item=>{
-        const pin=leaflet.marker([Number(item.map_latitude),Number(item.map_longitude)],{icon:civicPinIcon('service'),keyboard:true,title:String(item.display_name||'Civic service')}).addTo(resultsMap);
-        const titles=item.services.map(service=>esc(service.service_title)).join(', ');
-        pin.bindPopup('<strong>'+esc(item.display_name)+'</strong><br>'+titles+'<br>'+esc(item.distance_band||'Approximate area'));
-        pin.on('click',()=>{showMapBusinessPanel(item);if(client&&user)client.rpc('civic_track_listing_event',{target_profile_id:item.profile_id,kind:'map'}).catch(()=>{});});
-        resultsMarkers.push(pin);
-      });
-      const bounds=leaflet.latLngBounds(resultsMarkers.map(item=>item.getLatLng()));
-      if (resultsMarkers.length>1) resultsMap.fitBounds(bounds,{padding:[20,20],maxZoom:13});
-      else resultsMap.setView(bounds.getCenter(),12);
-      setTimeout(()=>resultsMap && resultsMap.invalidateSize(),100);
-    } catch (err) { el.style.display='none'; }
   }
   async function renderResults(items) {
     const out=$('#civic-results'); if(!out) return;
@@ -927,22 +826,6 @@
         '<div class="civic-service-list">'+services+'</div>'+
         '<div class="civic-actions">'+(phone?'<a class="btn civic-social-icon" data-civic-track="contact" data-profile="'+esc(item.profile_id)+'" aria-label="Call" title="Call" href="tel:'+esc(phone)+'"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.2-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.8 2.1Z"/></svg></a>':'')+(whatsapp?'<a class="btn civic-social-icon" data-civic-track="whatsapp" data-profile="'+esc(item.profile_id)+'" aria-label="WhatsApp" title="WhatsApp" href="https://wa.me/'+esc(whatsapp)+'" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg></a>':'')+(socialIcons|| (social?'<a class="btn civic-social-icon" data-civic-track="social" data-profile="'+esc(item.profile_id)+'" aria-label="Social profile" title="Social profile" href="'+esc(social)+'" target="_blank" rel="noopener noreferrer">↗</a>':''))+(item.profile_id?'<button class="btn" type="button" data-civic="rate" data-profile="'+esc(item.profile_id)+'">★ Rate</button><button class="btn" type="button" data-civic="report" data-profile="'+esc(item.profile_id)+'">'+esc(t('report'))+'</button>':'')+'</div></div></article>';
     }).join('');
-  }
-  function civicPinIcon(kind) {
-    const tone = kind === 'you' ? 'you' : 'service';
-    return leaflet.divIcon({
-      className: 'civic-map-pin-wrap',
-      html: '<span class="civic-map-pin civic-map-pin--'+tone+'" aria-hidden="true"><svg viewBox="0 0 32 42" focusable="false"><path d="M16 1.8C8.3 1.8 2.1 8 2.1 15.7c0 10.2 13.9 24.1 13.9 24.1s13.9-13.9 13.9-24.1C29.9 8 23.7 1.8 16 1.8Z"/><circle cx="16" cy="15.5" r="5.1"/></svg></span>',
-      iconSize: [34, 44],
-      iconAnchor: [17, 42],
-      popupAnchor: [0, -38]
-    });
-  }
-  function setPin(lat,lon) {
-    if (!map || !leaflet) return;
-    if (marker) marker.setLatLng([lat,lon]);
-    else marker=leaflet.marker([lat,lon],{icon:civicPinIcon('selected'),keyboard:true,title:'Selected listing location'}).addTo(map);
-    const c=$('#civic-coords'); if(c) c.textContent=lat.toFixed(5)+', '+lon.toFixed(5)+' · private';
   }
   async function uploadPhoto(file) {
     if (!file) return '';
@@ -1147,7 +1030,7 @@
   async function selectNearbyLocation(index){const hit=nearbyGeocodeResults[Number(index)];if(!hit)return;searchLat=Number(hit.lat);searchLon=Number(hit.lon);const name=String(hit.title||hit.display_name||'Selected location');try{localStorage.setItem('civic.nearby.location',JSON.stringify({lat:searchLat,lon:searchLon,name}));}catch(_){}const label=$('#civic-nearby-location-status');if(label)label.textContent='Nearby results centred on '+name+'.';const out=$('#civic-nearby-location-results');if(out)out.innerHTML='';await search();}
   async function search() {
     const out=$('#civic-results'); if(!out) return;
-    if (!client) { out.innerHTML='<p class="note">'+esc(t('unavailable'))+'</p>'; renderResultsMap([]); return; }
+    if (!client) { out.innerHTML='<p class="note">'+esc(t('unavailable'))+'</p>'; return; }
     const query=($('#civic-query') && $('#civic-query').value || '').trim();
     out.innerHTML='<p class="note">'+esc(t('loading'))+'</p>';
     try {
