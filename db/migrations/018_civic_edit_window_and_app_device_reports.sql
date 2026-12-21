@@ -140,6 +140,10 @@ notify pgrst,'reload schema';
 -- directory_private_locations. New/resubmitted profiles publish their required phone.
 alter table public.directory_profiles
   add column if not exists gender text;
+update public.directory_profiles set gender='prefer_not_to_say' where gender is null;
+alter table public.directory_profiles alter column gender set default 'prefer_not_to_say';
+alter table public.directory_profiles alter column gender set not null;
+update public.directory_profiles set contact_visibility='public' where nullif(trim(contact_phone),'') is not null;
 
 alter table public.directory_profiles
   drop constraint if exists directory_profiles_gender_check;
@@ -269,6 +273,7 @@ begin
     left join public.directory_private_locations loc on loc.profile_id=p.id
     where s.moderation_status='approved' and s.is_active=true
       and p.moderation_status='approved' and p.is_active=true
+      and nullif(trim(p.contact_phone),'') is not null
       and (
         nullif(trim(search_text),'') is null
         or s.title ilike '%'||trim(search_text)||'%'
