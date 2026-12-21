@@ -17,14 +17,14 @@ alter table public.civic_user_moderation enable row level security;
 revoke all on public.civic_user_moderation from public,anonymous,authenticated;
 
 create or replace function public.civic_block_moderated_profile()
-returns trigger language plpgsql security definer set search_path=public,pg_temp as $
+returns trigger language plpgsql security definer set search_path=public,pg_temp as $civic$
 begin
   if auth.user_id()=new.user_id and exists(select 1 from public.civic_user_moderation m where m.user_id=new.user_id) then
     raise exception 'Civic access has been suspended or removed by a moderator' using errcode='42501';
   end if;
   return new;
 end;
-$;
+$civic$;
 drop trigger if exists civic_block_moderated_profile on public.directory_profiles;
 create trigger civic_block_moderated_profile before insert or update
 on public.directory_profiles for each row execute function public.civic_block_moderated_profile();
