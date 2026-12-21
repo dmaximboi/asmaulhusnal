@@ -518,3 +518,6 @@ input, textarea, select {
 #sheet .adhan-choice button{min-height:38px;padding:8px 11px;white-space:nowrap}
 
 @keyframes toastDrop{from{opacity:0;transform:translateY(-9px)}to{opacity:1;transform:translateY(0)}}
+
+#sheet .location-timezone-warning{padding:10px 12px;border:1px solid rgba(212,177,90,.25);border-left:3px solid #d4b15a;border-radius:10px;background:rgba(212,177,90,.06);color:#e4d9c5;line-height:1.5}
+#sheet .location-timezone-warning button{margin-left:6px}
