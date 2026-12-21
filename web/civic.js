@@ -371,7 +371,8 @@
       '<form id="civic-form">' +
       '<label class="civic-check"><input name="store_here" type="checkbox"> Yes, this is where I currently work</label><p class="note">Tick Yes to use your device location. We will identify the area and ask you to confirm the neighbourhood. Leave it unticked to search for another work address.</p>' +
       '<label>'+esc(t('ageLabel'))+'<input name="date_of_birth" type="date" required></label>' +
-      '<label>'+esc(t('name'))+'<input name="display_name" required maxlength="80" autocomplete="name"></label>' +\n      '<label>Gender<select name="gender" required><option value="">Choose gender</option><option value="female">Female</option><option value="male">Male</option><option value="prefer_not_to_say">Prefer not to say</option></select></label>' +
+      '<label>'+esc(t('name'))+'<input name="display_name" required maxlength="80" autocomplete="name"></label>' +
+      '<label>Gender<select name="gender" required><option value="">Choose gender</option><option value="female">Female</option><option value="male">Male</option><option value="prefer_not_to_say">Prefer not to say</option></select></label>' +
       '<label>'+esc(t('phone'))+'<input name="contact_phone" type="tel" required maxlength="40"></label>' +
       '<input type="hidden" name="city" value="">' +
       '<label>Environment / neighbourhood<input name="neighbourhood" maxlength="100" placeholder="Enter your area or neighbourhood"></label>' +
@@ -1613,7 +1614,8 @@
       if(action==='push-save') savePushPreferences();
       if(action==='push-disable') disablePushNotifications();
       if(action==='report-review') reviewReport(button.dataset.report,button.dataset.decision);
-      if(action==='admin-tab') showInlineAdminTab(button.dataset.tab||'queue');\n      if(action==='app-report-review')reviewAppReport(button);
+      if(action==='admin-tab') showInlineAdminTab(button.dataset.tab||'queue');
+      if(action==='app-report-review')reviewAppReport(button);
       if(action==='admin-user')moderateCivicUser(button);
       if(action==='admin-job')moderateCivicJob(button);
       if(action==='admin-work-report')moderateCivicWorkReport(button);
