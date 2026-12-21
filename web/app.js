@@ -872,13 +872,33 @@ function capacitorHttpPlugin() {
   } catch (_) {}
   return null;
 }
+async function collectReportDeviceInfo() {
+  const nav = typeof navigator !== 'undefined' ? navigator : {};
+  const info = {
+    os: reportPlatform(),
+    browser: String(nav.userAgent || '').slice(0, 500),
+    userAgent: String(nav.userAgent || '').slice(0, 500),
+    locale: String(nav.language || '').slice(0, 24),
+    timeZone: (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) { return ''; } })(),
+    screenWidth: Number(window.screen && window.screen.width) || 0,
+    screenHeight: Number(window.screen && window.screen.height) || 0,
+    devicePixelRatio: Number(window.devicePixelRatio) || 1,
+    appVersion: String(APP_BUILD || '')
+  };
+  const native = capPlugin('AsmaAlarms');
+  if (native && typeof native.getDeviceInfo === 'function') {
+    try { Object.assign(info, await native.getDeviceInfo()); } catch (_) {}
+  }
+  return info;
+}
 async function submitAppReport(details) {
   const payload = {
     kind: 'bug',
     details: details,
     appBuild: APP_BUILD,
     appName: APP_NAME,
-    platform: reportPlatform()
+    platform: reportPlatform(),
+    deviceInfo: await collectReportDeviceInfo()
   };
   try {
     const nativeHttp = reportPlatform() === 'android' ? capacitorHttpPlugin() : null;
