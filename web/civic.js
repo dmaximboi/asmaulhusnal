@@ -1017,7 +1017,7 @@
       const id=item.id||'';
       const where=[item.city,item.neighbourhood].filter(Boolean).join(' · ');
       const distance=item.distance_km==null?'':Number(item.distance_km).toFixed(1)+' '+t('workDistance');
-      return '<article class="civic-result"><div class="civic-result-main"><div class="civic-result-person">'+esc(item.title||'')+'</div>'+
+      return '<article class="civic-result"><div class="civic-result-main"><div class="civic-result-topline"><div class="civic-result-person">'+esc(item.title||'')+'</div>'+(item.profile_id?'<div class="civic-card-menu"><button class="civic-card-menu-trigger" type="button" data-civic="card-menu" aria-label="More work-post options" aria-expanded="false"><span></span><span></span><span></span></button><div class="civic-card-menu-panel" hidden><button type="button" data-civic="rate" data-profile="'+esc(item.profile_id)+'">Rate and review</button><button type="button" class="civic-card-report" data-civic="report" data-profile="'+esc(item.profile_id)+'">REPORT LISTING</button></div></div>':'')+'</div>'+
         '<div class="civic-result-meta">'+esc(where)+'</div>'+
         (distance?'<div class="civic-result-meta">'+esc(distance)+'</div>':'')+
         '<div class="civic-result-meta">'+esc(item.views||0)+' views · '+esc(item.applications||0)+' applications</div>'+
