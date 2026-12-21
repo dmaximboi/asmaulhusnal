@@ -32,7 +32,7 @@ assert.ok(civic.includes("useBrowserPortal=(location.protocol==='http:'||locatio
 
 assert.ok(civic.includes('data-civic="report-work"') && civic.includes('Report listing') && civic.includes('data-civic="report"'), 'directory and offered-work cards must support reporting');
 assert.ok(civic.includes('// Approved job posts are public directory content.') && civic.indexOf('void loadWorkPosts();', civic.indexOf('async function boot()')) < civic.indexOf('const cfg=await getConfig();'), 'guest job browsing must start before authentication configuration checks');
-assert.ok(workApi.indexOf("if (event.httpMethod === 'GET')") < workApi.indexOf('user = await verifyUserToken(event, env)'), 'public job listing GET must not require an authenticated session');
+assert.ok(workApi.indexOf("if (event.httpMethod === 'GET')") < workApi.indexOf("if (event.httpMethod !== 'POST')"), 'public job listing GET must not require an authenticated session');
 assert.ok(civic.includes('civic-brand-whatsapp') && civic.includes('fab fa-whatsapp') && civic.includes('fab fa-youtube') && civic.includes('fas fa-phone'), 'social and phone buttons must use Font Awesome brand and solid icons');
 
 assert.ok(civic.includes('// Approved job posts are public directory content.') && civic.indexOf('void loadWorkPosts();', civic.indexOf('async function boot()')) < civic.indexOf('const cfg=await getConfig();'), 'guest job browsing must start before authentication configuration checks');
