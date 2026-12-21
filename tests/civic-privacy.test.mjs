@@ -80,6 +80,7 @@ assert.ok(!civicSource.includes('map-tile') && !civicSource.includes('leaflet.ma
 assert.ok(!civicHtml.includes('data-jump="map"') && !civicHtml.includes('civic-map-fab'), 'Civic page must not show map navigation or a map floating button');
 assert.ok(civicSource.includes('nearby-location-search') && civicSource.includes('nearby-location-select'), 'Civic nearby results must support searched location selection');
 assert.ok(androidLinks.includes('wa.me') && androidLinks.includes('instagram.com') && androidLinks.includes('Intent.ACTION_DIAL'), 'Android must open WhatsApp, social links and telephone actions externally');
+assert.ok(civicSource.includes('iconSvg') && civicSource.includes('externalTarget=androidShell()') && !civicSource.includes('☎') && !civicSource.includes('◉'), 'Civic contact and social actions must use SVG icons and native Android link handling');
 assert.ok(upload.includes("stored.includes('/civic-profiles/')"));
 
 console.log('Civic privacy, reports and release-APK checks passed. Exact pin', exactLat, exactLon, 'is not recoverable; public pin is', publicLat, publicLon);
