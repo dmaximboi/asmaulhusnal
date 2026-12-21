@@ -3137,7 +3137,7 @@ document.addEventListener('change', ev => {
   if (el.dataset && el.dataset.rton) {
     const it = S.routine.find(x => x.id === el.dataset.rton); if (it) { it.on = el.checked; save(); if (el.checked) { audioCtx(); } syncAndroidAlarms(); } return;
   }
-  if (el.dataset && el.dataset.adhanPrayer) { const prayer=el.dataset.adhanPrayer; if(SALAH_KEYS.includes(prayer)){ S.adhanByPrayer=S.adhanByPrayer||{}; S.adhanByPrayer[prayer]=String(el.value||'bundled:1'); save(); syncAndroidAlarms(); } return; }
+  if (el.dataset && el.dataset.adhanPrayer) { const prayer=el.dataset.adhanPrayer; if(SALAH_KEYS.includes(prayer)){ S.adhanByPrayer=S.adhanByPrayer||{}; S.adhanByPrayer[prayer]=String(el.value||'bundled:1'); if(S.sound==='off'||S.sound==='chime')S.sound='bundled'; save(); syncAndroidAlarms(); } return; }
   const path = el.dataset && el.dataset.set; if (!path) return;
   if (path === 'city') {
     if (el.value === '__custom') return;
