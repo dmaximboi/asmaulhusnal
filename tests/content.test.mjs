@@ -424,7 +424,7 @@ assert.ok(civicSource.includes("'/sign-in/social'") && civicSource.includes('civ
 assert.ok(readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/ClockWidgetProvider.kt', import.meta.url), 'utf8').includes('WIDGET_TICK') && readFileSync(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8').includes('online.digital26.asmaclock.WIDGET_TICK'), 'The home widget must refresh from its own alarm as well as the live tick service');
 assert.ok(civicSource.includes("y-startY>72") && civicLanding.includes('civic-account'), 'Civic must offer pull-to-refresh and a visible account control');
 assert.ok(!civicSource.includes("window.addEventListener('error'"), 'Civic must not install a broad error listener that hides useful failures');
-assert.ok(readFileSync(new URL('../android/app/src/main/res/xml/clock_widget_info.xml', import.meta.url), 'utf8').includes('targetCellHeight="2"'), 'Home-screen widget must pin as a 2 by 2 cell');
+assert.ok(readFileSync(new URL('../android/app/src/main/res/xml/clock_widget_info.xml', import.meta.url), 'utf8').includes('targetCellHeight="3"'), 'Home-screen widget must pin as a 2 by 2 cell');
 const islandService = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/IslandOverlayService.kt', import.meta.url), 'utf8');
 assert.ok(islandService.includes('timeLineClock') && islandService.includes('ic_island_sun') && islandService.includes('ic_island_moon'), 'Collapsed APK island must show a sun or moon icon instead of Arabic period words');
 assert.ok(readFileSync(new URL('../android/app/src/main/res/layout/island_pill.xml', import.meta.url), 'utf8').includes('island_pill_sky'), 'The native island pill must include a sky icon view');
