@@ -54,10 +54,21 @@ async function handler(event){
     const sql=await sqlClient(env.databaseUrl);
     const rows=await sql`select provider_customer_id,status,current_period_end,cancel_at_period_end,past_due_since from public.civic_subscriptions where user_id=${String(user.sub)} limit 1`;
     const saved=rows[0]||null;
+    const countRows=await sql`
+      select
+        (select count(*)::int from public.directory_services s
+          join public.directory_profiles p on p.id=s.profile_id
+          where p.user_id=${String(user.sub)})
+        +
+        (select count(*)::int from public.directory_work_posts w
+          where w.owner_user_id=${String(user.sub)}) as listing_count
+    `;
+    const listingCount=Math.max(0,Number(countRows[0]&&countRows[0].listing_count)||0);
+    const freeListingsRemaining=Math.max(0,2-listingCount);
     if(event.httpMethod==='GET'){
       const now=Date.now();
       const active=!!(saved&&((['active','trialing'].includes(saved.status)&&saved.current_period_end&&new Date(saved.current_period_end).getTime()>now)||(saved.status==='past_due'&&saved.past_due_since&&new Date(saved.past_due_since).getTime()>now-3*24*60*60*1000)));
-      return{statusCode:200,headers,body:JSON.stringify({configured:true,active,status:saved?saved.status:'none',currentPeriodEnd:saved&&saved.current_period_end||null,pastDueSince:saved&&saved.past_due_since||null,graceEndsAt:saved&&saved.past_due_since?new Date(new Date(saved.past_due_since).getTime()+3*24*60*60*1000).toISOString():null,cancelAtPeriodEnd:!!(saved&&saved.cancel_at_period_end),canManage:!!(saved&&saved.provider_customer_id)})};
+      return{statusCode:200,headers,body:JSON.stringify({configured:true,active,status:saved?saved.status:'none',listingCount,freeListingsRemaining,currentPeriodEnd:saved&&saved.current_period_end||null,pastDueSince:saved&&saved.past_due_since||null,graceEndsAt:saved&&saved.past_due_since?new Date(new Date(saved.past_due_since).getTime()+3*24*60*60*1000).toISOString():null,cancelAtPeriodEnd:!!(saved&&saved.cancel_at_period_end),canManage:!!(saved&&saved.provider_customer_id)})};
     }
     if(input.action==='portal'){
       if(!saved||!saved.provider_customer_id)return{statusCode:409,headers,body:JSON.stringify({error:'No Bachs billing customer is linked to this account yet.'})};
@@ -73,6 +84,14 @@ async function handler(event){
     if(saved&&((['active','trialing'].includes(saved.status)&&saved.current_period_end&&new Date(saved.current_period_end)>new Date())||['past_due','unpaid'].includes(saved.status))){
       const recovering=['past_due','unpaid'].includes(saved.status);
       return{statusCode:409,headers,body:JSON.stringify({error:recovering?'Your existing Bachs subscription is still recoverable. Use Manage billing to update your card; do not start a second subscription.':'Your Civic subscription is already active.',code:recovering?'PAYMENT_RECOVERY_IN_PROGRESS':'SUBSCRIPTION_ACTIVE'})};
+    }
+    if(listingCount<2){
+      return{statusCode:403,headers,body:JSON.stringify({
+        error:'Your two free Civic listings are still available. You can subscribe after publishing two listings.',
+        code:'FREE_LISTINGS_REMAINING',
+        listingCount,
+        freeListingsRemaining
+      })};
     }
     const email=typeof user.email==='string'?user.email:'';
     if(!email&&!saved?.provider_customer_id)return{statusCode:400,headers,body:JSON.stringify({error:'Your verified sign-in token did not include an email address. Please sign out and sign in again.'})};
@@ -93,9 +112,10 @@ async function handler(event){
     const body=await response.json().catch(()=>({}));
     if(!response.ok){
       const providerCode=String(body&&((body.error&&body.error.code)||body.code)||'').slice(0,80);
+      const providerMessage=String(body&&((body.error&&(body.error.message||body.error))||body.message)||'').replace(/[\\r\\n\\t]+/g,' ').slice(0,180);
       const requestId=String(response.headers.get('x-request-id')||response.headers.get('request-id')||'').slice(0,100);
-      try{console.error('[civic-billing] Bachs checkout rejected',{status:response.status,providerCode,requestId});}catch(_){}
-      return{statusCode:502,headers,body:JSON.stringify({error:'Bachs could not start checkout. Check the API key scope, environment and monthly product configuration.',code:'BACHS_CHECKOUT_FAILED',providerCode:providerCode||null,requestId:requestId||null})};
+      try{console.error('[civic-billing] Bachs checkout rejected',{status:response.status,providerCode,providerMessage,requestId});}catch(_){}
+      return{statusCode:502,headers,body:JSON.stringify({error:'Bachs could not start checkout. Check the API key scope, environment and monthly product configuration.',code:'BACHS_CHECKOUT_FAILED',providerCode:providerCode||null,providerMessage:providerMessage||null,providerStatus:response.status,requestId:requestId||null})};
     }
     if(!body.checkout_url||!/^https:\/\/checkout\.bachs\.io\//.test(body.checkout_url))return{statusCode:502,headers,body:JSON.stringify({error:'Bachs returned an invalid checkout URL.'})};
     return{statusCode:200,headers,body:JSON.stringify({checkoutUrl:body.checkout_url,checkoutId:body.checkout_id})};

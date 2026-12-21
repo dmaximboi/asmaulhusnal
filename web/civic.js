@@ -517,6 +517,10 @@
     } else {
       const admin=$('#civic-admin'); if(admin) admin.hidden=true;
     }
+    // Re-fetch the public jobs feed after the auth state is settled. The
+    // directory remains public; sign-in must never change which approved jobs
+    // are visible.
+    await loadWorkPosts();
     return !!user;
   }
   async function boot() {
@@ -939,9 +943,11 @@
       const response=await fetch(API+'/civic-billing',{headers:{Accept:'application/json',Authorization:'Bearer '+bearer},cache:'no-store'});
       const body=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(body.error||'Billing status is unavailable.');
-      if(card)card.hidden=false;
+      const freeListingsExhausted=Number(body.listingCount)>=2;
+      const hasSubscriptionRecord=body.status!=='none';
+      if(card)card.hidden=!(freeListingsExhausted||hasSubscriptionRecord);
       if(manage)manage.hidden=!body.canManage;
-      if(subscribe)subscribe.hidden=!!body.active||['past_due','unpaid'].includes(body.status);
+      if(subscribe)subscribe.hidden=!freeListingsExhausted||!!body.active||['past_due','unpaid'].includes(body.status);
       const date=value=>value?new Date(value).toLocaleDateString():'';
       let message=t('billingNone');
       if(body.status==='trialing')message=t('billingTrial')+' '+date(body.currentPeriodEnd)+'.';
@@ -960,7 +966,10 @@
       const bearer=await civicBearer();if(!bearer)throw new Error('auth');
       const response=await fetch(API+'/civic-billing',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+bearer},body:JSON.stringify({action})});
       const body=await response.json().catch(()=>({}));
-      if(!response.ok)throw new Error(body.error||'Billing request failed.');
+      if(!response.ok){
+        const detail=[body.providerMessage||'',body.providerCode?'Bachs code: '+body.providerCode:'',body.providerStatus?'HTTP '+body.providerStatus:'',body.requestId?'Request ID: '+body.requestId:''].filter(Boolean).join(' · ');
+        throw new Error((body.error||'Billing request failed.')+(detail?' ('+detail+')':''));
+      }
       const target=action==='portal'?body.url:body.checkoutUrl;
       const allowed=action==='portal'?/^https:\/\/portal\.bachs\.io\//.test(target||''):/^https:\/\/checkout\.bachs\.io\//.test(target||'');
       if(!allowed)throw new Error('Bachs returned an invalid billing URL.');
