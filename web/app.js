@@ -1621,16 +1621,13 @@ function renderSettings() {
     '<div class="r"><span>' + esc(t('setWeekStart')) + '</span>' + select('weekStart', S.weekStart, [[6, D.DAYS[S.lang][6]], [0, D.DAYS[S.lang][0]], [1, D.DAYS[S.lang][1]]]) + '</div></div>';
 
   s += '<div class="set"><div class="st">' + esc(t('setLocation')) + '</div>' +
-    '<div class="r"><span>' + esc(S.loc.name) + '<small>' + nA(S.loc.lat.toFixed(3)) + ', ' + nA(S.loc.lng.toFixed(3)) + '</small></span><button class="btn sm" data-act="locUpdate">' + esc(t('locUpdate')) + '</button></div>' +
+    '<div class="r"><span>' + esc(S.loc.name) + '<small>' + nA(S.loc.lat.toFixed(3)) + ', ' + nA(S.loc.lng.toFixed(3)) + '</small></span><button class="btn sm" data-act="locUpdate">' + 'Use device location' + '</button></div>' +
     '<div class="r"><span>' + esc(t('locManual')) + '</span>' + select('city', curCity, cityOpts) + '</div>' +
     '<div class="r"><span>' + esc(t('locSearchLabel')) + '</span></div>' +
-    '<div class="field"><input type="search" id="locSearch" maxlength="120" placeholder="' + esc(t('locSearchPlaceholder')) + '"><button class="btn sm" type="button" data-act="locSearch">' + esc(t('locSearchButton')) + '</button></div>' +
+    '<div class="field loc-search-field"><input type="search" id="locSearch" maxlength="120" autocomplete="off" placeholder="' + esc(t('locSearchPlaceholder')) + '"><button class="btn sm" type="button" data-act="locSearch">' + esc(t('locSearchButton')) + '</button></div>' +
     '<div id="locSearchResults" class="loc-search-results" aria-live="polite"></div>' +
     '<p class="note">' + esc(t('locSearchPrivacy')) + '</p>' +
-    '<label class="field"><span>' + esc(t('latLbl')) + '</span><input type="number" id="locLat" step="0.0001" min="-90" max="90" value="' + S.loc.lat + '"></label>' +
-    '<label class="field"><span>' + esc(t('lngLbl')) + '</span><input type="number" id="locLng" step="0.0001" min="-180" max="180" value="' + S.loc.lng + '"></label>' +
-    '<label class="field"><span>' + esc(t('locName')) + '</span><input type="text" id="locName" maxlength="60" value="' + esc(S.loc.auto ? '' : S.loc.name) + '"></label>' +
-    '<div class="btns" style="margin-top:10px"><button class="btn sm" data-act="locApply">' + esc(t('locApply')) + '</button></div></div>';
+    '<p class="note">Select a search result to save it as your prayer location. You can also use your device location above.</p></div>';
 
   s += '<div class="set"><div class="st">' + esc(t('timesTitle')) + '</div>' +
     '<div class="r"><span>' + esc(t('setMethod')) + '</span>' + select('method', S.method, [['MWL', 'Muslim World League'], ['UOIF', 'UOIF (France)'], ['EGYPT', 'Egyptian Authority'], ['KARACHI', 'Karachi'], ['ISNA', 'ISNA'], ['UMM', 'Umm al-Qura']]) + '</div>' +
@@ -1761,7 +1758,7 @@ function syncAndroidAlarms() {
           key: 'notice',
           title: morn.title,
           body: morn.body,
-          speak: morn.speak || morn.body,
+          speak: '',
           share: morn.share || (morn.body + '\n' + SITE_URL),
           lang: S.lang,
           stay: true
@@ -1778,7 +1775,7 @@ function syncAndroidAlarms() {
           key: 'notice',
           title: eve.title,
           body: eve.body,
-          speak: eve.speak || eve.body,
+          speak: '',
           share: eve.share || (eve.body + '\n' + SITE_URL),
           lang: S.lang,
           stay: true
@@ -1919,7 +1916,7 @@ function postTodayFastNotice() {
   pl.showFastNotice({
     title: msg.title,
     body: msg.body,
-    speak: msg.speak || msg.body,
+    speak: '',
     share: msg.share || (msg.body + '\n' + SITE_URL),
     lang: S.lang,
     stay: true
@@ -2879,7 +2876,7 @@ document.addEventListener('click', ev => {
     case 'pinWidget': {
       const pl = capPlugin('AsmaAlarms');
       if (pl && typeof pl.pinWidget === 'function') {
-        pl.pinWidget().then(r => { if (!r || !r.ok) toast(t('androidPinNeed')); }).catch(() => toast(t('androidPinNeed')));
+        pl.pinWidget().then(r => { if (!r || !r.ok) toast(t('androidPinNeed')); else toast('Widget request sent. Choose Asma Clock in your home-screen widget picker.'); }).catch(() => toast(t('androidPinNeed')));
       } else toast(t('androidPinNeed'));
       break;
     }
@@ -2930,6 +2927,7 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 document.addEventListener('keydown', ev => {
+  if (ev.key === 'Enter' && ev.target && ev.target.id === 'locSearch') { ev.preventDefault(); searchGlobalLocation(); return; }
   if (ev.key !== 'Escape') return;
   if ($('#duaSide') && $('#duaSide').classList.contains('on')) { setDuaSide(false); return; }
   if (!$('#sheet').hidden) closeSheet();
