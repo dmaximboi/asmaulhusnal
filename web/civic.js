@@ -1128,6 +1128,11 @@
       if (error) throw error;
       const isAdmin=data===true || (Array.isArray(data) && data[0]===true);
       panel.hidden=!isAdmin;
+      const useBrowserPortal=(location.protocol==='http:'||location.protocol==='https:')&&!androidShell();
+      if(isAdmin&&useBrowserPortal&&(location.pathname==='/civic'||location.pathname==='/civic/'||location.pathname==='/civic.html'||location.pathname.endsWith('/civic.html'))){
+        location.replace('civic-review-portal-7m4q9x.html');
+        return;
+      }
       if (isAdmin) { await loadModerationQueue(); await loadModerationReports(); await loadAdminAppReports(); await loadAdminAnalytics(); await loadAdminDirectory(); }
     } catch (_) { panel.hidden=true; }
   }
