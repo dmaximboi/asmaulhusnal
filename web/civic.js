@@ -395,7 +395,7 @@
       '<div class="civic-price-row"><label>'+esc(t('priceMin'))+'<input name="price_min" type="number" min="0" step="0.01"></label><label>'+esc(t('priceMax'))+'<input name="price_max" type="number" min="0" step="0.01"></label></div>' +
       '<label>'+esc(t('currency'))+'<select name="currency_code" required><option value="">Choose currency</option>'+currencyOptions()+'</select></label>' +
       
-      '<h4>Choose your listing location</h4><p class="note">Search for your city, neighbourhood, street or landmark, then select the correct result. You can also use your current GPS location. No map is needed.</p><div class="civic-location-summary" id="civic-selected-location">No location selected yet.</div>' +
+      '<h4>Confirm your work location</h4><p class="note">Your approximate location is used for nearby discovery. Your exact GPS coordinates and private address are never shown on your public profile.</p><div class="civic-location-summary" id="civic-selected-location">No location selected yet.</div>' +
       '<button class="btn pri block" type="submit">'+esc(t('save'))+'</button></form></section>' +
       '<section class="card civic-billing" id="civic-billing-card" hidden><h3>'+esc(t('billingTitle'))+'</h3><p class="note" id="civic-billing-status" role="status"></p><div class="civic-actions"><button type="button" class="btn pri" id="civic-billing-subscribe" data-civic="subscribe" hidden>'+esc(t('billingSubscribe'))+'</button><button type="button" class="btn" id="civic-billing-manage" data-civic="billing-portal" hidden>'+esc(t('billingManage'))+'</button></div></section>' +
       '<section class="card civic-admin" id="civic-admin" hidden><h3>'+esc(t('adminTitle'))+'</h3><div class="civic-admin-tabs"><button type="button" class="on" data-civic="admin-tab" data-tab="queue">Submissions</button><button type="button" data-civic="admin-tab" data-tab="reports">Reports</button><button type="button" data-civic="admin-tab" data-tab="analytics">Analytics</button><button type="button" data-civic="admin-tab" data-tab="directory">Users &amp; jobs</button></div><div id="civic-admin-pane-queue"><div id="civic-admin-queue"><p class="note">'+esc(t('adminLoading'))+'</p></div></div><div id="civic-admin-pane-reports" hidden><h4>Listing reports</h4><div id="civic-admin-reports"><p class="note">'+esc(t('adminLoading'))+'</p></div><h4>App bug reports</h4><div id="civic-admin-app-reports"><p class="note">Loading device reports…</p></div></div><div id="civic-admin-pane-analytics" hidden><div id="civic-admin-analytics-summary" class="admin-analytics-grid"><p class="note">Loading analytics…</p></div><h4>Listing performance</h4><div id="civic-admin-listing-analytics"><p class="note">Loading…</p></div><h4>Member activity</h4><div id="civic-admin-clients"><p class="note">Loading…</p></div><h4>Work performance</h4><div id="civic-admin-work-analytics"><p class="note">Loading…</p></div></div><div id="civic-admin-pane-directory" hidden><h4>All user accounts</h4><div id="civic-admin-directory-users"><p class="note">Loading…</p></div><h4>All posted jobs</h4><div id="civic-admin-directory-jobs"><p class="note">Loading…</p></div><h4>Reports on jobs</h4><div id="civic-admin-work-reports"><p class="note">Loading…</p></div></div></div></section>' +
@@ -506,6 +506,7 @@
     if (user) {
       try {
         await loadOwnProfile();
+        if(document.body.classList.contains('civic-settings-page')){const register=$('#civic-register');if(register)register.hidden=false;}
         paintAuthState();
         await loadPushPreferences();
         await loadAdminPanel();
@@ -518,6 +519,12 @@
     return !!user;
   }
   async function boot() {
+    if(document.body.classList.contains('civic-settings-page')){
+      const feed=$('.civic-feed');if(feed)feed.hidden=true;
+      const tabs=$('.civic-feed-tabs');if(tabs)tabs.hidden=true;
+      const hero=$('.civic-hero');if(hero)hero.hidden=true;
+    }
+
     if (booting) return; booting=true;
     // Approved job posts are public directory content. Load them before any
     // authentication/configuration checks so a guest can browse and decide
@@ -1456,7 +1463,7 @@
     } catch (err) {
       hideFault(err);
       const message=String(err&&err.message||'');
-      if(message.includes('FREE_LISTING_LIMIT'))showBillingAction('You have used your two free Civic listings. Subscribe for $2/month to add more.','subscribe');else status(t('saveError'),true);
+      if(message.includes('ACTIVE_WORK_POST_EXISTS'))status('You already have an active work post. Only one active post is allowed at a time.',true);else if(message.includes('WORK_EDIT_WINDOW_CLOSED'))status('The 60-minute editing window has closed.',true);else if(message.includes('FREE_LISTING_LIMIT'))showBillingAction('You have used your two free Civic listings. Subscribe for $2/month to add more.','subscribe');else status(t('saveError'),true);
     }
   }
 
