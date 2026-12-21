@@ -62,6 +62,22 @@ function parseBody(request) {
   }
 }
 
+function sanitizeDeviceInfo(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const clean = {};
+  const fields = { manufacturer:80, model:120, os:80, osVersion:80, browser:120, appVersion:40, userAgent:500, locale:24, timeZone:80 };
+  for (const [key, max] of Object.entries(fields)) {
+    if (typeof value[key] === 'string') clean[key] = value[key].trim().slice(0, max);
+  }
+  for (const key of ['screenWidth', 'screenHeight']) {
+    const n = Number(value[key]);
+    if (Number.isInteger(n) && n > 0 && n <= 10000) clean[key] = n;
+  }
+  const ratio = Number(value.devicePixelRatio);
+  if (Number.isFinite(ratio) && ratio >= 0.5 && ratio <= 10) clean.devicePixelRatio = ratio;
+  return clean;
+}
+
 export async function handleAppReport(request = {}, { sqlFactory = defaultSql } = {}) {
   const method = methodOf(request);
   if (method === 'OPTIONS') {
@@ -86,7 +102,7 @@ export async function handleAppReport(request = {}, { sqlFactory = defaultSql } 
   const platform = String(payload.platform || 'unknown').trim();
   const appName = String(payload.appName || '').trim().slice(0, 32);
   const buildRaw = payload.appBuild;
-  const appBuild = Number.isInteger(buildRaw) ? buildRaw : (Number.isInteger(Number(buildRaw)) ? Number(buildRaw) : null);
+  const appBuild = Number.isInteger(buildRaw) ? buildRaw : (Number.isInteger(Number(buildRaw)) ? Number(buildRaw) : null);\n  const deviceInfo = sanitizeDeviceInfo(payload.deviceInfo);
 
   if (!KINDS.has(kind) || !PLATFORMS.has(platform) || details.length < 8 || details.length > 2000) {
     return json(request, 400, { ok: false, error: 'Invalid report' });
@@ -104,7 +120,8 @@ export async function handleAppReport(request = {}, { sqlFactory = defaultSql } 
       ${details},
       ${appBuild},
       ${appName || null},
-      ${platform}
+      ${platform},
+      ${JSON.stringify(deviceInfo)}::jsonb
     ) AS id`;
     const id = rows && rows[0] && rows[0].id;
     if (!id) return json(request, 503, { ok: false, error: 'Service unavailable' });
