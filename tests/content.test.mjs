@@ -339,7 +339,7 @@ assert.ok(civicSource.includes('service_category:item.service_category') && civi
 assert.ok(civicSource.includes('limit_count:100'), 'Civic must fetch a broad result set before grouping multiple services per member');
 assert.ok(civicSource.includes('private_address') && civicSource.includes('distance_band'), 'Civic must store the private address and show only approximate distance');
 assert.ok(civicSource.includes("contact_visibility:fd.get('contact_visibility')==='public'?'public':'private'"), 'Civic phone visibility must be opt-in');
-assert.ok(civicConfig.includes('getCivicEnvironment') && civicEnv.includes('DATA_API_URL') && civicEnv.includes('NEON_PREVIEW_DATABASE_URL'), 'The public config endpoint must resolve environment-specific public endpoints without exposing database credentials');
+assert.ok(civicConfig.includes('getCivicEnvironment') && civicEnv.includes('NEON_DATA_API_URL') && civicEnv.includes('DATABASE_URL') && !civicEnv.includes('NEON_PREVIEW_DATABASE_URL'), 'The public config endpoint must use Vercel target-scoped public endpoints without exposing database credentials or mixing preview and production keys');
 assert.ok(civicEnv.includes('AUTH_JWKS_URL') && civicConfig.includes('IMAGEKIT_URL_ENDPOINT'), 'Photo-upload readiness must require server-side ImageKit and environment-specific Neon JWT verification settings');
 assert.ok(civicImageUpload.includes("payload.iss !== issuer") && civicImageUpload.includes("tokenHeader.alg !== 'EdDSA'"), 'Image uploads must verify the Neon Auth issuer and supported signing algorithm');
 assert.ok(civicImageUpload.includes("key.kty === 'OKP'") && civicImageUpload.includes("key.crv === 'Ed25519'"), 'Image uploads must reject signing keys with an unexpected key type or curve');

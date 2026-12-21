@@ -91,7 +91,19 @@ async function handler(event){
       body:JSON.stringify(payload)
     });
     const body=await response.json().catch(()=>({}));
-    if(!response.ok)return{statusCode:502,headers,body:JSON.stringify({error:'Bachs could not start checkout. Check the API key scope and monthly product configuration.'})};
+    if(!response.ok){
+      const providerCode=typeof body.code==='string'?body.code:
+        (body.error&&typeof body.error.code==='string'?body.error.code:'');
+      console.error('[Civic billing] Bachs checkout rejected',JSON.stringify({
+        status:response.status,
+        code:providerCode.slice(0,80)
+      }));
+      let message='Bachs rejected the checkout request (HTTP '+response.status+'). Check the monthly product and billing setup.';
+      if(response.status===401||response.status===403)message='Bachs rejected the server API key or its checkout permissions. Check that the key matches the selected Bachs environment.';
+      else if(response.status===404)message='Bachs could not find the configured monthly product. Check that the product ID belongs to the selected Bachs environment.';
+      else if(response.status===422)message='Bachs rejected the checkout details. Check the monthly product configuration and required customer fields.';
+      return{statusCode:502,headers,body:JSON.stringify({error:message,code:'BACHS_CHECKOUT_REJECTED',providerStatus:response.status,providerCode:providerCode||null})};
+    }
     if(!body.checkout_url||!/^https:\/\/checkout\.bachs\.io\//.test(body.checkout_url))return{statusCode:502,headers,body:JSON.stringify({error:'Bachs returned an invalid checkout URL.'})};
     return{statusCode:200,headers,body:JSON.stringify({checkoutUrl:body.checkout_url,checkoutId:body.checkout_id})};
   }catch(_){return{statusCode:503,headers,body:JSON.stringify({error:'Civic billing is temporarily unavailable.'})};}

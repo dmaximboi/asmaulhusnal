@@ -20,14 +20,15 @@ function getCivicEnvironment(event) {
   const headers = event && event.headers ? event.headers : {};
   const host = headers.host || headers.Host || '';
   const preview = isPreviewHost(host);
-  const prefix = preview ? 'NEON_PREVIEW_' : 'NEON_';
-  const databaseKey = preview ? 'NEON_PREVIEW_DATABASE_URL' : 'DATABASE_URL';
+  // Vercel selects environment-variable values by deployment target (production/preview)
+  // and optional Git-branch scope. Keep the key names identical across targets so the
+  // same code reads the correct isolated credentials in each deployment.
   return {
     environment: preview ? 'preview' : 'production',
-    authUrl: safeNeonUrl(process.env[prefix + 'AUTH_BASE_URL']),
-    dataApiUrl: safeNeonUrl(process.env[prefix + 'DATA_API_URL']),
-    jwksUrl: safeNeonUrl(process.env[prefix + 'AUTH_JWKS_URL']),
-    databaseUrl: process.env[databaseKey] || ''
+    authUrl: safeNeonUrl(process.env.NEON_AUTH_BASE_URL),
+    dataApiUrl: safeNeonUrl(process.env.NEON_DATA_API_URL),
+    jwksUrl: safeNeonUrl(process.env.NEON_AUTH_JWKS_URL),
+    databaseUrl: process.env.DATABASE_URL || ''
   };
 }
 

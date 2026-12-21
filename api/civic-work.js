@@ -53,6 +53,24 @@ async function verifyUserToken(event, env) {
   } catch (_) { return null; }
 }
 
+function parseWorkFeedQuery(query) {
+  const mode = query.mode === 'outside' ? 'outside' : 'nearby';
+  const rawLat = query.lat == null || query.lat === '' ? null : Number(query.lat);
+  const rawLon = query.lon == null || query.lon === '' ? null : Number(query.lon);
+  if ((rawLat == null) !== (rawLon == null) ||
+      (rawLat != null && (!Number.isFinite(rawLat) || rawLat < -90 || rawLat > 90)) ||
+      (rawLon != null && (!Number.isFinite(rawLon) || rawLon < -180 || rawLon > 180))) {
+    return { error: 'Choose a valid location before searching nearby work.' };
+  }
+  const rawRadius = Number(query.radiusKm);
+  const radiusKm = Number.isFinite(rawRadius) ? Math.min(20, Math.max(10, rawRadius)) : 15;
+  const rawLimit = Number(query.limit);
+  const limit = Number.isInteger(rawLimit) ? Math.min(31, Math.max(1, rawLimit)) : 21;
+  const rawOffset = Number(query.offset);
+  const offset = Number.isInteger(rawOffset) ? Math.min(10000, Math.max(0, rawOffset)) : 0;
+  return { mode, lat: rawLat, lon: rawLon, radiusKm, limit, offset };
+}
+
 function roundPin(value) {
   const n = Number(value);
   if (!Number.isFinite(n)) return null;
@@ -105,15 +123,53 @@ async function handler(event) {
     await ensureTables(sql);
 
     if (event.httpMethod === 'GET') {
+      const feed = parseWorkFeedQuery(event.queryStringParameters || {});
+      if (feed.error) return { statusCode: 400, headers, body: JSON.stringify({ error: feed.error }) };
+      headers['Cache-Control'] = 'private, max-age=30, stale-while-revalidate=60';
+      if (feed.mode === 'nearby' && feed.lat == null) {
+        return { statusCode: 200, headers, body: JSON.stringify({
+          posts: [], mode: feed.mode, radiusKm: feed.radiusKm,
+          hasMore: false, nextOffset: 0, needsLocation: true
+        }) };
+      }
       const rows = await sql`
-        select id, title, description, city, neighbourhood, map_latitude, map_longitude, created_at,
-          (select count(*) from public.civic_work_post_events e where e.work_id=directory_work_posts.id and e.event_type='view') as views,
-          (select count(*) from public.directory_work_applications a where a.work_id=directory_work_posts.id) as applications
-        from public.directory_work_posts
-        where moderation_status = 'approved'
-        order by created_at desc
-        limit 80`;
-      return { statusCode: 200, headers, body: JSON.stringify({ posts: rows || [] }) };
+        with candidates as (
+          select w.id, w.title, w.description, w.city, w.neighbourhood,
+            w.map_latitude, w.map_longitude, w.created_at,
+            case
+              when ${feed.lat}::double precision is null or ${feed.lon}::double precision is null
+                or w.map_latitude is null or w.map_longitude is null then null
+              else 6371.0 * 2.0 * asin(sqrt(least(1.0,
+                power(sin(radians(w.map_latitude - ${feed.lat}) / 2.0), 2)
+                + cos(radians(${feed.lat})) * cos(radians(w.map_latitude))
+                * power(sin(radians(w.map_longitude - ${feed.lon}) / 2.0), 2)
+              )))
+            end as distance_km
+          from public.directory_work_posts w
+          where w.moderation_status = 'approved'
+        ),
+        visible as (
+          select * from candidates
+          where (
+            (${feed.mode} = 'nearby' and distance_km is not null and distance_km <= ${feed.radiusKm})
+            or
+            (${feed.mode} = 'outside' and (distance_km is null or distance_km > ${feed.radiusKm}))
+          )
+        )
+        select v.id, v.title, v.description, v.city, v.neighbourhood,
+          v.map_latitude, v.map_longitude, v.created_at,
+          case when v.distance_km is null then null else round(v.distance_km::numeric, 1)::double precision end as distance_km,
+          (select count(*) from public.civic_work_post_events e where e.work_id=v.id and e.event_type='view') as views,
+          (select count(*) from public.directory_work_applications a where a.work_id=v.id) as applications
+        from visible v
+        order by v.distance_km asc nulls last, v.created_at desc
+        limit ${feed.limit + 1} offset ${feed.offset}`;
+      const hasMore = rows.length > feed.limit;
+      const posts = hasMore ? rows.slice(0, feed.limit) : rows;
+      return { statusCode: 200, headers, body: JSON.stringify({
+        posts, mode: feed.mode, radiusKm: feed.radiusKm,
+        hasMore, nextOffset: feed.offset + posts.length, needsLocation: false
+      }) };
     }
 
     if (event.httpMethod !== 'POST') {
@@ -185,3 +241,4 @@ async function handler(event) {
 }
 
 module.exports = attach(handler);
+module.exports.parseWorkFeedQuery = parseWorkFeedQuery;

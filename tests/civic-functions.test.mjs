@@ -7,6 +7,8 @@ const civicConfig = require('../api/civic-config.js');
 const civicUpload = require('../api/civic-image-upload.js');
 const bachsWebhook = require('../api/civic-bachs-webhook.js');
 const civicBilling = require('../api/civic-billing.js');
+const civicEnv = require('../api/_civic-env.js');
+const civicWork = require('../api/civic-work.js');
 assert.equal(typeof civicBilling.handler,'function','Civic billing API must expose a testable handler');
 const { createHmac } = require('node:crypto');
 const webhookBody = '{"id":"evt_test","type":"customer.subscription.created"}';
@@ -20,7 +22,6 @@ assert.equal(bachsWebhook.verifySignature({'x-bachs-signature-v2':`t=${webhookTi
 
 const envKeys = [
   'NEON_AUTH_BASE_URL', 'NEON_AUTH_JWKS_URL', 'NEON_DATA_API_URL', 'DATABASE_URL',
-  'NEON_PREVIEW_AUTH_BASE_URL', 'NEON_PREVIEW_AUTH_JWKS_URL', 'NEON_PREVIEW_DATA_API_URL', 'NEON_PREVIEW_DATABASE_URL',
   'IMAGEKIT_PRIVATE_KEY', 'IMAGEKIT_URL_ENDPOINT', 'BACHS_WEBHOOK_SECRET', 'BACHS_CIVIC_MONTHLY_PRODUCT_ID'
 ];
 const savedEnv = Object.fromEntries(envKeys.map(key => [key, process.env[key]]));
@@ -84,15 +85,17 @@ try {
   config = JSON.parse(configResponse.body);
   assert.equal(config.environment, 'preview');
   assert.equal(config.ready, false, 'Preview Civic must not inherit production configuration');
-  process.env.NEON_PREVIEW_AUTH_BASE_URL = 'https://preview-auth.example.neon.tech/neondb/auth';
-  process.env.NEON_PREVIEW_AUTH_JWKS_URL = 'https://preview-auth.example.neon.tech/.well-known/jwks.json';
-  process.env.NEON_PREVIEW_DATA_API_URL = 'https://preview-data.example.neon.tech/rest/v1';
-  process.env.NEON_PREVIEW_DATABASE_URL = 'postgres://preview:test@localhost/preview';
+  // Vercel injects preview-target values under the same keys, scoped to the preview environment.
+  process.env.NEON_AUTH_BASE_URL = 'https://preview-auth.example.neon.tech/neondb/auth';
+  process.env.NEON_AUTH_JWKS_URL = 'https://preview-auth.example.neon.tech/.well-known/jwks.json';
+  process.env.NEON_DATA_API_URL = 'https://preview-data.example.neon.tech/rest/v1';
+  process.env.DATABASE_URL = 'postgres://preview:test@localhost/preview';
   configResponse = await civicConfig.handler({ httpMethod: 'GET', headers: { host: 'asmaulhusnal-git-main-team.vercel.app' } });
   config = JSON.parse(configResponse.body);
   assert.equal(config.ready, true);
   assert.match(config.authUrl, /preview-auth/);
   assert.match(config.dataApiUrl, /preview-data/);
+  assert.equal(civicEnv.getCivicEnvironment({headers:{host:'asmaulhusnal-git-main-team.vercel.app'}}).databaseUrl,'postgres://preview:test@localhost/preview','Preview API routes must use the preview-scoped DATABASE_URL.');
 
   process.env.NEON_AUTH_BASE_URL = 'https://auth.example.neon.tech/neondb/auth';
   process.env.NEON_DATA_API_URL = 'https://data.example.neon.tech/rest/v1';
@@ -197,9 +200,19 @@ try {
   assert.equal(cors.originAllowed('capacitor://localhost'), true, 'Android Capacitor WebView origin must be allowed for bug reports');
   assert.equal(cors.originAllowed('http://127.0.0.1:8765'), true);
   assert.equal(cors.originAllowed('https://evil.vercel.app'), false);
-  const civicEnv = require('../api/_civic-env.js');
   assert.equal(civicEnv.isPreviewHost('asmaulhusnal.vercel.app'), false);
   assert.equal(civicEnv.isPreviewHost('asmaulhusnal-git-main-team.vercel.app'), true);
+  const nearbyFeed = civicWork.parseWorkFeedQuery({lat:'5.35',lon:'-4.00'});
+  assert.equal(nearbyFeed.mode,'nearby');
+  assert.equal(nearbyFeed.radiusKm,15);
+  assert.equal(nearbyFeed.limit,21);
+  const outsideFeed = civicWork.parseWorkFeedQuery({mode:'outside',lat:'5.35',lon:'-4.00',radiusKm:'20',limit:'31',offset:'31'});
+  assert.equal(outsideFeed.mode,'outside');
+  assert.equal(outsideFeed.radiusKm,20);
+  assert.equal(outsideFeed.limit,31);
+  assert.equal(outsideFeed.offset,31);
+  assert.equal(civicWork.parseWorkFeedQuery({lat:'91',lon:'-4'}).error,'Choose a valid location before searching nearby work.');
+  assert.equal(civicWork.parseWorkFeedQuery({lat:'5.35'}).error,'Choose a valid location before searching nearby work.');
   const http = require('../api/_http.cjs');
   const bridged = http.toEvent({
     method: 'GET',

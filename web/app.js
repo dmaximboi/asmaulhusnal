@@ -2872,9 +2872,11 @@ document.addEventListener('click', ev => {
         toast(t('reportBugSent'));
         setTimeout(function () { closeSheet(); }, 450);
       }).catch(function (err) {
-        try { console.error('[Bug report] send failed', err && err.message); } catch (_) {}
-        if (feedback) feedback.textContent = 'Could not send your report. It has not been submitted. Check your connection and try again.';
-        toast('Report not sent. Please try again.');
+        try { console.error('[Bug report] send failed', { status: err && err.status, message: err && err.message }); } catch (_) {}
+        const reason = String(err && err.message || 'Network request failed');
+        const statusCode = Number(err && err.status || 0);
+        if (feedback) feedback.textContent = 'Report not sent (' + (statusCode ? 'HTTP ' + statusCode : 'connection error') + '): ' + reason + ' Please try again.';
+        toast('Report not sent. Your text is still here so you can retry.');
       }).then(function () {
         btn.disabled = false;
         btn.textContent = original;
