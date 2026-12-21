@@ -1,6 +1,5 @@
-const { attach } = require('./_http.cjs');
-const { corsHeaders } = require('./_cors.js');
 const { createHmac } = require('node:crypto');
+const { Readable } = require('node:stream');
 
 const BUCKET = 'asma-premium-adhan';
 const CATALOGUE = [
@@ -14,12 +13,16 @@ const CATALOGUE = [
   { id: 8, label: 'Adhan 8', key: 'a4.mp3', type: 'audio/mpeg', size: 5375044 }
 ];
 
-function json(event, statusCode, body) {
-  return { statusCode, headers: corsHeaders(event, {
-    'Access-Control-Allow-Methods': 'GET, OPTIONS',
-    'Cache-Control': 'no-store',
-    'Content-Type': 'application/json; charset=utf-8'
-  }), body: JSON.stringify(body) };
+function headers(res, type = 'application/json; charset=utf-8') {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('Content-Type', type);
+}
+function json(res, status, value) {
+  headers(res);
+  res.status(status).json(value);
 }
 function enc(value) {
   return encodeURIComponent(String(value)).replace(/[!'()*]/g, ch => '%' + ch.charCodeAt(0).toString(16).toUpperCase());
@@ -34,13 +37,11 @@ function presignGet(key, expires = 900) {
   const region = process.env.AWS_REGION || 'eu-central-1';
   if (!accessKey || !secret || !endpointRaw) throw new Error('Premium audio storage is not configured');
   const endpoint = new URL(endpointRaw);
-  const now = new Date();
-  const stamp = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
+  const stamp = new Date().toISOString().replace(/[:-]|\.\d{3}/g, '');
   const day = stamp.slice(0, 8);
   const scope = day + '/' + region + '/s3/aws4_request';
-  const basePath = endpoint.pathname.replace(/\/$/, '');
   const objectPath = key.split('/').map(enc).join('/');
-  const canonicalUri = (basePath + '/' + BUCKET + '/' + objectPath).replace(/\/+/g, '/');
+  const canonicalUri = (endpoint.pathname.replace(/\/$/, '') + '/' + BUCKET + '/' + objectPath).replace(/\/+/g, '/');
   const query = {
     'X-Amz-Algorithm': 'AWS4-HMAC-SHA256',
     'X-Amz-Credential': accessKey + '/' + scope,
@@ -49,8 +50,7 @@ function presignGet(key, expires = 900) {
     'X-Amz-SignedHeaders': 'host'
   };
   const canonicalQuery = Object.keys(query).sort().map(k => enc(k) + '=' + enc(query[k])).join('&');
-  const canonicalHeaders = 'host:' + endpoint.host + '\n';
-  const canonicalRequest = ['GET', canonicalUri, canonicalQuery, canonicalHeaders, 'host', 'UNSIGNED-PAYLOAD'].join('\n');
+  const canonicalRequest = ['GET', canonicalUri, canonicalQuery, 'host:' + endpoint.host + '\n', 'host', 'UNSIGNED-PAYLOAD'].join('\n');
   const stringToSign = ['AWS4-HMAC-SHA256', stamp, scope, createHmac('sha256').update(canonicalRequest).digest('hex')].join('\n');
   const kDate = hmac('AWS4' + secret, day);
   const kRegion = hmac(kDate, region);
@@ -60,21 +60,32 @@ function presignGet(key, expires = 900) {
   return endpoint.origin + canonicalUri + '?' + canonicalQuery + '&X-Amz-Signature=' + signature;
 }
 
-async function handler(event) {
-  if (event.httpMethod === 'OPTIONS') return json(event, 204, {});
-  if (event.httpMethod !== 'GET') return json(event, 405, { error: 'Method not allowed' });
-  const params = new URLSearchParams(event.rawQuery || event.queryStringParameters || {});
-  const rawId = params.get('id');
-  if (!rawId) return json(event, 200, { recordings: CATALOGUE.map(({id,label,size,type}) => ({id,label,size,type})) });
-  const id = Number(rawId);
-  const item = CATALOGUE.find(entry => entry.id === id);
-  if (!item) return json(event, 404, { error: 'Recording not found.' });
+module.exports = async function premiumAdhan(req, res) {
+  const method = String(req.method || 'GET').toUpperCase();
+  if (method === 'OPTIONS') { headers(res); return res.status(204).end(); }
+  if (method !== 'GET') return json(res, 405, { error: 'Method not allowed' });
+  const query = req.query || {};
+  const rawId = Array.isArray(query.id) ? query.id[0] : query.id;
+  if (rawId == null || rawId === '') {
+    return json(res, 200, { recordings: CATALOGUE.map(({id,label,size,type}) => ({id,label,size,type})) });
+  }
+  const item = CATALOGUE.find(entry => entry.id === Number(rawId));
+  if (!item) return json(res, 404, { error: 'Recording not found.' });
+  const download = query.download === '1' || query.download === 'true';
+  if (!download) return json(res, 200, { id:item.id,label:item.label,size:item.size,type:item.type });
   try {
-    const url = presignGet(item.key, 900);
-    return json(event, 200, { id: item.id, label: item.label, type: item.type, size: item.size, url, expiresIn: 900 });
+    const upstream = await fetch(presignGet(item.key, 900));
+    if (!upstream.ok || !upstream.body) {
+      try { console.error('[premium-adhan] storage read failed', upstream.status); } catch (_) {}
+      return json(res, 502, { error: 'The recording could not be retrieved from private storage.' });
+    }
+    headers(res, item.type);
+    res.setHeader('Content-Length', String(item.size));
+    res.setHeader('Content-Disposition', 'attachment; filename="adhan-' + item.id + (item.type === 'audio/ogg' ? '.ogg' : '.mp3') + '"');
+    res.statusCode = 200;
+    Readable.fromWeb(upstream.body).pipe(res);
   } catch (error) {
     try { console.error('[premium-adhan]', String(error && error.message || error).slice(0, 160)); } catch (_) {}
-    return json(event, 503, { error: 'Premium Adhan downloads are temporarily unavailable.' });
+    return json(res, 503, { error: 'Premium Adhan downloads are temporarily unavailable.' });
   }
-}
-module.exports = attach(handler);
+};
