@@ -172,3 +172,8 @@ revoke all on function public.civic_admin_moderate_user(text,text) from public,a
 grant execute on function public.civic_admin_moderate_user(text,text) to authenticated;
 
 notify pgrst,'reload schema';
+
+comment on function public.civic_admin_moderate_user(text,text) is
+  'Moderator action on Civic directory data only; the Neon Auth identity is retained.';
+comment on function public.civic_admin_moderate_work_post(uuid,text) is
+  'Moderator can cancel a job post from public search or permanently delete its Civic record.';
