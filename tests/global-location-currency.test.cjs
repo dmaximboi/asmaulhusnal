@@ -42,8 +42,8 @@ test('Civic currency selector is populated from supported ISO currency codes', (
 
 test('content security policy permits only the required external lookup hosts', () => {
   assert.match(read('web/app.html'), /https:\/\/timeapi\.io/);
-  assert.doesNotMatch(read('web/app.html'), /https:\/\/photon\.komoot\.io/);
-  assert.doesNotMatch(read('web/civic.html'), /https:\/\/photon\.komoot\.io/);
+  assert.match(read('web/app.html'), /https:\/\/photon\.komoot\.io/);
+  assert.match(read('web/civic.html'), /https:\/\/photon\.komoot\.io/);
   assert.match(read('vercel.json'), /https:\/\/timeapi\.io/);
-  assert.doesNotMatch(read('vercel.json'), /https:\/\/photon\.komoot\.io/);
+  assert.match(read('vercel.json'), /https:\/\/photon\.komoot\.io/);
 });
