@@ -149,3 +149,36 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
 .civic-location-summary{padding:12px 14px;border:1px solid var(--civic-line);border-radius:12px;background:#171511;color:#f3eee6;font-size:13px;overflow-wrap:anywhere}
 .civic-page .civic-social-icon{width:40px;height:40px;min-width:40px;padding:0;border-radius:12px;display:inline-grid;place-items:center;background:#171511;color:#e7c77b;border-color:rgba(212,177,90,.35)}
 .civic-page .civic-social-icon svg{display:block}
+
+/* Final compact mobile-first Civic presentation. */
+.civic-page .civic-search-row{display:flex;align-items:stretch;gap:9px}
+.civic-page .civic-search-row input{flex:1;min-width:0;width:100%;box-sizing:border-box;color:#f3eee6!important;-webkit-text-fill-color:#f3eee6!important;background:#171511!important;border:1px solid rgba(212,177,90,.28)!important}
+.civic-page .civic-search-row input::placeholder{color:#9b9387;opacity:1}
+.civic-page .civic-search-row .btn{flex:none;min-height:44px}
+.civic-page .civic-result{background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012));box-shadow:0 8px 24px rgba(0,0,0,.13)}
+.civic-page .civic-avatar{width:56px;height:56px;flex:none;border:1px solid rgba(212,177,90,.22);border-radius:16px;object-fit:cover}
+.civic-page .civic-result-person{font-size:15px;font-weight:700;line-height:1.35;color:#f5eee2;overflow-wrap:anywhere}
+.civic-page .civic-result-meta{margin-top:4px;color:#a69d90;font-size:11px;line-height:1.4}
+.civic-page .civic-service-list{display:grid;gap:8px;margin-top:12px}
+.civic-page .civic-service-item{display:grid;gap:4px;padding:11px 12px;border:1px solid rgba(212,177,90,.13);border-radius:12px;background:rgba(12,11,9,.32)}
+.civic-page .civic-service-item>strong{font-size:13px;color:#eee6d9}
+.civic-page .civic-service-item p{margin:3px 0 0;color:#aaa194;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.civic-page .civic-actions .btn{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+.civic-page .civic-social-icon{box-shadow:inset 0 0 0 1px rgba(212,177,90,.04)}
+.civic-page .civic-notification-settings{padding:16px}
+.civic-page .civic-notification-settings h3{margin:0 0 7px;font-size:15px}
+.civic-page .civic-notification-settings .civic-check{display:flex;align-items:center;gap:9px;margin:9px 0;color:#d8d0c4;font-size:13px}
+.civic-page .civic-notification-settings input[type=checkbox]{accent-color:#d4b15a;width:17px;height:17px}
+.civic-page .civic-register form{gap:14px}
+.civic-page .civic-register label{display:grid;gap:7px;color:#ded4c6;font-size:12px;font-weight:600}
+.civic-page .civic-register input,.civic-page .civic-register select,.civic-page .civic-register textarea{min-height:46px}
+.civic-page .civic-register textarea{min-height:120px}
+@media(max-width:420px){
+  .civic-page .card{padding:15px;border-radius:15px}
+  .civic-page .civic-nearby-location{padding:11px}
+  .civic-page .civic-search-row{gap:7px}
+  .civic-page .civic-search-row .btn{padding:10px 11px}
+  .civic-page .civic-avatar{width:46px;height:46px;border-radius:13px}
+  .civic-page .civic-result{gap:9px;padding:11px}
+  .civic-page .civic-actions{gap:6px}
+}
