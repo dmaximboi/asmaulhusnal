@@ -21,6 +21,15 @@ assert.ok(js.includes("client.rpc('directory_review_profile'"));
 assert.ok(js.includes("client.rpc('asma_moderation_app_reports')"));
 assert.ok(js.includes("client.rpc('asma_review_app_report'"));
 assert.ok(html.includes('id="admin-app-reports"'));
+assert.ok(html.includes('data-tab="directory"') && html.includes('admin-pane-directory'), 'admin portal must include the Users & jobs tab');
+assert.ok(js.includes("client.rpc('civic_admin_directory_users')") && js.includes("client.rpc('civic_admin_directory_work_posts')"), 'admin portal must load all Civic users and jobs');
+assert.ok(js.includes("client.rpc('civic_admin_work_reports')") && js.includes("client.rpc('civic_admin_review_work_report'"), 'admin portal must moderate reported job posts');
+assert.ok(js.includes("client.rpc('civic_admin_moderate_user'") && js.includes("client.rpc('civic_admin_moderate_work_post'"), 'admin portal must support user and job moderation');
+assert.ok(civic.includes('data-tab="analytics"') && civic.includes('function loadAdminAnalytics'), 'Android Civic must expose its own analytics tab');
+assert.ok(civic.includes('data-civic="report-work"') && civic.includes('REPORT LISTING'), 'every offered-work card must support reporting');
+assert.ok(civic.includes('civic-trust--blue') && civic.includes('Verified member'), 'Civic member badge must use the blue verification mark');
+assert.ok(fs.readFileSync('db/migrations/017_civic_admin_directory_moderation.sql','utf8').includes('civic_admin_moderate_user'), 'admin moderation RPC migration must be present');
+
 assert.ok(home.includes('href="/civic"'));
 assert.ok(js.includes('./vendor/neon-js.js') && !js.includes('esm.sh'));
 assert.ok(civic.includes("client.auth.signInWithOAuth({") && civic.includes('function signInAndroid'));
