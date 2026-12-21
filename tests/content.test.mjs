@@ -236,16 +236,16 @@ const civicEnv = readFileSync(new URL('../api/_civic-env.js', import.meta.url), 
 const civicImageUpload = readFileSync(new URL('../api/civic-image-upload.js', import.meta.url), 'utf8');
 const headersSource = readFileSync(new URL('../vercel.json', import.meta.url), 'utf8');
 const desktopMain = readFileSync(new URL('../desktop/main.js', import.meta.url), 'utf8');
-const mapTileProxy = readFileSync(new URL('../api/map-tile.js', import.meta.url), 'utf8');
+
 assert.ok(html.includes('href="civic.html"') && html.includes('home-shortcut') && !html.includes('data-tab="civic"') && !html.includes('id="v-civic"'), 'Civic must open from the header shortcut, not the bottom nav');
 assert.ok(html.includes('<script src="civic.js"></script>'), 'Civic client must load in the shared web app');
-assert.ok(!headersSource.includes('https://esm.sh') && !headersSource.includes('https://unpkg.com') && headersSource.includes('https://*.neon.tech') && !headersSource.includes('https://tile.openstreetmap.org') && !headersSource.includes('nominatim.openstreetmap.org') && civicSource.includes("API + '/map-tile?z=") && mapTileProxy.includes("https://tile.openstreetmap.org"), 'Civic map tiles must be proxied same-origin; direct tile and unused Nominatim hosts must not be allowed by the page CSP');
-assert.ok(mapTileProxy.includes("'User-Agent': UA") && mapTileProxy.includes('isAsmaWebReferer') && mapTileProxy.includes("query.client !== 'native'") && mapTileProxy.includes('upstreamHeaders.Referer = incomingReferer') && mapTileProxy.includes("response.headers.get('cache-control')") && mapTileProxy.includes('max-age=604800') && civicSource.includes('OpenStreetMap contributors'), 'OSM tile proxy must identify the app, send Referer only for web requests, honour upstream cache headers or use a seven-day fallback, and show contributor attribution');
+assert.ok(!headersSource.includes('https://esm.sh') && !headersSource.includes('https://unpkg.com') && headersSource.includes('https://*.neon.tech') && !headersSource.includes('https://tile.openstreetmap.org') && !headersSource.includes('nominatim.openstreetmap.org') && !civicSource.includes('map-tile') && !civicSource.includes('leaflet'), 'Civic must use search-first location selection without loading maps or tile providers');
+assert.ok(civicSource.includes('nearby-location-search') && civicSource.includes('nearby-location-select') && civicSource.includes('civic.nearby.location'), 'Civic must let users search, select and save a nearby location without a map');
 assert.ok(desktopMain.includes('contextIsolation: true') && desktopMain.includes('nodeIntegration: false') && desktopMain.includes('sandbox: true'), 'Electron windows must use context isolation, disabled Node integration and renderer sandboxing');
 assert.ok(appSource.includes("tab === 'civic'") && appSource.includes('civic.html') && appSource.includes('window.AsmaBack'), 'The header Civic page must return to Asma Clock on hardware back');
 assert.ok(appSource.includes('sourceHisnLink') && appSource.includes('sourceDorarLink') && appSource.includes('Dua & Adhkar App'), 'Settings must credit the Qur’an, hadith, Hisn al-Muslim, grading and Dua & Adhkar app sources');
 assert.ok(appSource.includes('aboutTitle') && appSource.includes('aboutBody') && appSource.includes('about-app'), 'Settings must include a multilingual About Asma Clock section before the source credits');
-assert.ok(sw.includes("'civic.js'") && sw.includes("'civic.html'") && sw.includes("'civic.css'") && sw.includes('asma-v106') && sw.includes('vendor/leaflet/leaflet.js') && sw.includes('vendor/neon-js.js') && sw.includes('icons/civic-logo.jpg'), 'Civic client, map assets and standalone landing page must be cached and invalidate the previous offline cache');
+assert.ok(sw.includes("'civic.js'") && sw.includes("'civic.html'") && sw.includes("'civic.css'") && sw.includes('asma-v107') && !sw.includes('vendor/leaflet/leaflet.js') && sw.includes('vendor/neon-js.js') && sw.includes('icons/civic-logo.jpg'), 'Civic client, map assets and standalone landing page must be cached and invalidate the previous offline cache');
 assert.ok(readFileSync(new URL('../web/manifest.webmanifest', import.meta.url), 'utf8').includes('icons/civic-logo.jpg') && !readFileSync(new URL('../web/manifest.webmanifest', import.meta.url), 'utf8').includes('icon-192.png'), 'The installed app icon must be the Civic logo');
 assert.ok(readFileSync(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8').includes('@drawable/civic_logo'), 'The Android launcher must use the Civic logo');
 assert.ok(existsSync(new URL('../android/app/src/main/res/drawable/civic_logo.jpg', import.meta.url)), 'The Android package must contain the Civic logo');
@@ -320,15 +320,14 @@ const civicCss = readFileSync(new URL('../web/civic.css', import.meta.url), 'utf
 assert.ok(civicCss.includes('#d4b15a') && !civicCss.includes('linear-gradient(135deg,#3b7dff'), 'Civic home must use gold, dark and brown without rainbow tiles');
 assert.ok(readFileSync(new URL('../web/style.css', import.meta.url), 'utf8').includes('repeat(7,minmax(0,1fr))'), 'Bottom nav must fill seven tabs after Civic moved to the header');
 
-assert.ok(civicSource.includes('./vendor/neon-js.js') && civicSource.includes('vendor/leaflet/leaflet.js'), 'Civic must load the vendored Neon Auth client and Leaflet map locally');
+assert.ok(civicSource.includes('vendor/neon-js.js') && !civicSource.includes('leaflet'), 'Civic must load the vendored Neon Auth client without a map library');
 assert.ok(civicSource.includes("host.endsWith('.vercel.app')") && civicSource.includes("return '/api'"), 'Vercel hosts must call /api on the same origin');
 assert.ok(civicSource.includes("client.rpc('directory_search_services'"), 'Civic search must query the database, not mock listings');
 assert.ok(civicSource.includes("client.rpc('directory_save_profile'"), 'Civic profile and services must be submitted through the atomic RLS-protected RPC');
 assert.ok(civicSource.includes("client.rpc('directory_my_profile')"), 'Civic private contact fields must be fetched through the owner-only RPC');
 assert.ok(civicSource.includes('client.auth.token()'), 'ImageKit signing must use the Neon JWT endpoint, not the opaque session cookie');
-assert.ok(civicSource.includes("API + '/map-tile?z={z}&x={x}&y={y}'") && civicSource.includes('function civicPinIcon') && civicSource.includes('leaflet.marker') && civicSource.includes('leaflet.divIcon'), 'Civic must provide selectable custom map pin icons on proxied OpenStreetMap tiles');
-assert.ok(civicSource.includes('renderResultsMap') && civicSource.includes('map_latitude'), 'Civic search must plot only the approximate public service areas');
-assert.ok(civicSource.includes('id="civic-results-map"'), 'The Civic search page must render its approximate location map container');
+assert.ok(!civicSource.includes('map-tile') && !civicSource.includes('renderResultsMap') && !civicSource.includes('leaflet.map'), 'Civic must not render any map or request map tiles');
+assert.ok(civicSource.includes('nearby-location-search') && civicSource.includes('nearby-location-select'), 'Civic nearby location search must expose selectable location results');
 assert.ok(civicSource.includes('function groupResults(items)') && civicSource.includes('grouped.get(key).services.push'), 'Civic search results must group multiple services under one person');
 assert.ok(civicSource.includes('service_category:item.service_category') && civicSource.includes('service_description:item.service_description'), 'Grouped Civic cards must map the actual service_category and service_description RPC fields');
 assert.ok(civicSource.includes('limit_count:100'), 'Civic must fetch a broad result set before grouping multiple services per member');
@@ -423,7 +422,7 @@ assert.ok(html.includes('https://asmaulhusnal.vercel.app') && html.includes('con
 assert.ok(civicSource.includes("'/sign-in/social'") && civicSource.includes('civic-oauth-return.html'), 'Android must start Neon social sign-in and return through the Vercel page');
 assert.ok(readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/ClockWidgetProvider.kt', import.meta.url), 'utf8').includes('WIDGET_TICK') && readFileSync(new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8').includes('online.digital26.asmaclock.WIDGET_TICK'), 'The home widget must refresh from its own alarm as well as the live tick service');
 assert.ok(civicSource.includes("y-startY>72") && civicLanding.includes('civic-account'), 'Civic must offer pull-to-refresh and a visible account control');
-assert.ok(!civicSource.includes("window.addEventListener('error'"), 'Leaflet map zoom must not mark Civic unavailable through window error');
+assert.ok(!civicSource.includes("window.addEventListener('error'"), 'Civic must not install a broad error listener that hides useful failures');
 assert.ok(readFileSync(new URL('../android/app/src/main/res/xml/clock_widget_info.xml', import.meta.url), 'utf8').includes('targetCellHeight="2"'), 'Home-screen widget must pin as a 2 by 2 cell');
 const islandService = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/IslandOverlayService.kt', import.meta.url), 'utf8');
 assert.ok(islandService.includes('timeLineClock') && islandService.includes('ic_island_sun') && islandService.includes('ic_island_moon'), 'Collapsed APK island must show a sun or moon icon instead of Arabic period words');
