@@ -2389,6 +2389,12 @@ function photonLocationLabel(feature) {
   return { name: name || 'Selected location', title: primary || name || 'Selected location', subtitle: context.join(' · ') };
 }
 
+async function fetchLocationJson(primaryUrl, fallbackUrl) {
+  let response = null;
+  try { response = await fetch(primaryUrl, { headers: { Accept: 'application/json' } }); if (response.ok) return await response.json(); } catch (_) {}
+  if (fallbackUrl) { response = await fetch(fallbackUrl, { headers: { Accept: 'application/json' } }); if (response.ok) return await response.json(); }
+  throw new Error('Location provider is unavailable');
+}
 function locationSearchApi() {
   const host = location.hostname || '';
   return host.endsWith('.vercel.app') ? '/api/location-search' : 'https://asmaulhusnal.vercel.app/api/location-search';
@@ -2398,9 +2404,8 @@ async function reverseGeocodeLocation(lat, lng) {
   if (reverseGeocodeCache.has(key)) return reverseGeocodeCache.get(key);
   const url = locationSearchApi() + '?lat=' + encodeURIComponent(lat) +
     '&lon=' + encodeURIComponent(lng) + '&lang=' + encodeURIComponent(S.lang || 'en');
-  const response = await fetch(url, { headers: { Accept: 'application/json' } });
-  if (!response.ok) throw new Error('Address lookup failed (' + response.status + ')');
-  const body = await response.json();
+  const fallback = 'https://photon.komoot.io/reverse?lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng) + '&lang=' + encodeURIComponent(S.lang || 'en');
+  const body = await fetchLocationJson(url, fallback);
   const feature = body && body.features && body.features[0];
   const label = feature ? photonLocationLabel(feature).name : '';
   const result = label || '';
@@ -2432,9 +2437,8 @@ async function searchGlobalLocation() {
     let features = locationSearchCache.get(cacheKey);
     if (!features) {
       const url = locationSearchApi() + '?q=' + encodeURIComponent(query) + '&lang=' + encodeURIComponent(S.lang || 'en');
-      const response = await fetch(url, { headers: { Accept: 'application/json' } });
-      if (!response.ok) throw new Error('Location search failed (' + response.status + ')');
-      const body = await response.json();
+      const fallback = 'https://photon.komoot.io/api/?q=' + encodeURIComponent(query) + '&limit=5&lang=' + encodeURIComponent(S.lang || 'en');
+      const body = await fetchLocationJson(url, fallback);
       features = (body && Array.isArray(body.features) ? body.features : []).filter(feature => {
         const coords = feature && feature.geometry && feature.geometry.coordinates;
         return Array.isArray(coords) && coords.length >= 2 &&
