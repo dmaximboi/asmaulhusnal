@@ -20,7 +20,6 @@ assert.equal(bachsWebhook.verifySignature({'x-bachs-signature-v2':`t=${webhookTi
 
 const envKeys = [
   'NEON_AUTH_BASE_URL', 'NEON_AUTH_JWKS_URL', 'NEON_DATA_API_URL', 'DATABASE_URL',
-  'NEON_PREVIEW_AUTH_BASE_URL', 'NEON_PREVIEW_AUTH_JWKS_URL', 'NEON_PREVIEW_DATA_API_URL', 'NEON_PREVIEW_DATABASE_URL',
   'IMAGEKIT_PRIVATE_KEY', 'IMAGEKIT_URL_ENDPOINT', 'BACHS_WEBHOOK_SECRET', 'BACHS_CIVIC_MONTHLY_PRODUCT_ID'
 ];
 const savedEnv = Object.fromEntries(envKeys.map(key => [key, process.env[key]]));
@@ -84,15 +83,18 @@ try {
   config = JSON.parse(configResponse.body);
   assert.equal(config.environment, 'preview');
   assert.equal(config.ready, false, 'Preview Civic must not inherit production configuration');
-  process.env.NEON_PREVIEW_AUTH_BASE_URL = 'https://preview-auth.example.neon.tech/neondb/auth';
-  process.env.NEON_PREVIEW_AUTH_JWKS_URL = 'https://preview-auth.example.neon.tech/.well-known/jwks.json';
-  process.env.NEON_PREVIEW_DATA_API_URL = 'https://preview-data.example.neon.tech/rest/v1';
-  process.env.NEON_PREVIEW_DATABASE_URL = 'postgres://preview:test@localhost/preview';
+  // Vercel injects preview-target values under the same keys, scoped to the preview environment.
+  process.env.NEON_AUTH_BASE_URL = 'https://preview-auth.example.neon.tech/neondb/auth';
+  process.env.NEON_AUTH_JWKS_URL = 'https://preview-auth.example.neon.tech/.well-known/jwks.json';
+  process.env.NEON_DATA_API_URL = 'https://preview-data.example.neon.tech/rest/v1';
+  process.env.DATABASE_URL = 'postgres://preview:test@localhost/preview';
   configResponse = await civicConfig.handler({ httpMethod: 'GET', headers: { host: 'asmaulhusnal-git-main-team.vercel.app' } });
   config = JSON.parse(configResponse.body);
   assert.equal(config.ready, true);
   assert.match(config.authUrl, /preview-auth/);
   assert.match(config.dataApiUrl, /preview-data/);
+  assert.match(config.authUrl, /preview-auth/, 'Preview must use its environment-scoped Neon Auth endpoint.');
+  assert.equal(civicEnv.getCivicEnvironment({headers:{host:'asmaulhusnal-git-main-team.vercel.app'}}).databaseUrl,'postgres://preview:test@localhost/preview','Preview API routes must use the preview-scoped DATABASE_URL.');
 
   process.env.NEON_AUTH_BASE_URL = 'https://auth.example.neon.tech/neondb/auth';
   process.env.NEON_DATA_API_URL = 'https://data.example.neon.tech/rest/v1';
