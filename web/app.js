@@ -1886,6 +1886,7 @@ function syncAndroidAlarms() {
   const tom = timesFor(addDays(now, 1));
   const items = [];
   if(typeof pl.setCustomAdhanEnabled==='function')pl.setCustomAdhanEnabled({enabled:S.sound==='file'}).catch(()=>{});
+  if(typeof pl.setPrayerAdhan==='function')SALAH_KEYS.forEach(prayer=>{const selection=selectedAdhanChoice(prayer);pl.setPrayerAdhan({prayer,selection}).catch(()=>{});});
   if (S.sound !== 'off') {
     SALAH_KEYS.forEach(k => {
       if (!prayerSlotOn(k)) return;
@@ -2187,10 +2188,9 @@ function chime() {
 }
 function bundledPick(it) {
   const k = it && it.key;
-  if (k === 'fajr') return S.adhanFajr || '2';
-  if (k === 'dhuhr' || k === 'asr') return S.adhanDhuhr || '3';
-  if (k === 'maghrib' || k === 'isha') return S.adhanMaghrib || '1';
-  return S.adhanFajr || '2';
+  const choice = selectedAdhanChoice(k || 'fajr');
+  const match = /^bundled:([123])$/.exec(choice);
+  return match ? match[1] : '2';
 }
 function bundledSrc(it) {
   const n = bundledPick(it);
@@ -2220,9 +2220,15 @@ async function playUrl(src) {
 }
 async function previewSelectedAdhan(prayer) {
   unlockAudio();
-  const source = bundledSrc({ key: prayer });
-  if (!source) { toast('This bundled Adhan recording is not available.'); return; }
+  const choice = selectedAdhanChoice(prayer);
   try {
+    let source = bundledSrc({ key: prayer });
+    if (choice.startsWith('premium:')) {
+      const id = choice.split(':')[1], file = await idbGet('premium-adhan-'+id);
+      if (!file) { toast('Download this premium recording before previewing it.'); return; }
+      if (adhanUrl) URL.revokeObjectURL(adhanUrl);
+      adhanUrl = URL.createObjectURL(file); source = adhanUrl;
+    }
     await playUrl(source);
     const bar = toast('Previewing ' + prayer + ' Adhan', { action: t('stop'), onAction: stopSound, ms: 12000 });
     if (aud) aud.onended = () => { if (bar && bar.parentNode) bar.remove(); };
@@ -2246,7 +2252,7 @@ async function playSound(kind, it) {
     wantPlay = false; chime();
     return;
   }
-  try { await playUrl(bundledSrc(it)); } catch (e) { wantPlay = false; chime(); }
+  try { const choice=selectedAdhanChoice(it&&it.key||'fajr'); if(choice.startsWith('premium:')){const id=choice.split(':')[1],file=await idbGet('premium-adhan-'+id);if(file){if(adhanUrl)URL.revokeObjectURL(adhanUrl);adhanUrl=URL.createObjectURL(file);await playUrl(adhanUrl);return;} } await playUrl(bundledSrc(it)); } catch (e) { wantPlay = false; chime(); }
 }
 function stopSound(stopNative) {
   wantPlay = false; clearInterval(keepT); keepT = 0;
@@ -3033,6 +3039,7 @@ document.addEventListener('click', ev => {
       break;
     }
     case 'adhanPreview': previewSelectedAdhan(b.dataset.prayer || 'fajr'); break;
+    case 'premiumAdhanDownload': downloadPremiumAdhan(Number(b.dataset.adhanId)); break;
     case 'soundTest': {
       unlockAudio();
       if (S.sound === 'off') { toast(t('soundOff')); break; }
@@ -3085,6 +3092,7 @@ document.addEventListener('change', ev => {
   if (el.dataset && el.dataset.rton) {
     const it = S.routine.find(x => x.id === el.dataset.rton); if (it) { it.on = el.checked; save(); if (el.checked) { audioCtx(); } syncAndroidAlarms(); } return;
   }
+  if (el.dataset && el.dataset.adhanPrayer) { const prayer=el.dataset.adhanPrayer; if(SALAH_KEYS.includes(prayer)){ S.adhanByPrayer=S.adhanByPrayer||{}; S.adhanByPrayer[prayer]=String(el.value||'bundled:1'); save(); syncAndroidAlarms(); } return; }
   const path = el.dataset && el.dataset.set; if (!path) return;
   if (path === 'city') {
     if (el.value === '__custom') return;
