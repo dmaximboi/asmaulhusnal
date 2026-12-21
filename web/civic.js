@@ -1565,7 +1565,7 @@
   window.AsmaCivic={render};
   if (document.body && document.body.classList.contains('civic-page')) {
     window.AsmaBack=function(){
-      location.replace('app.html');
+      location.replace(document.body.classList.contains('civic-settings-page') ? civicHref() : 'app.html');
       return true;
     };
     bindChrome();
