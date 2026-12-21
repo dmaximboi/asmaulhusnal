@@ -503,3 +503,10 @@ input, textarea, select {
 #sheet .loc-search-field button{flex:0 0 auto;min-height:44px}
 #sheet .loc-result{color:#f5f1e9;background:#24231f;border-color:#69645a}
 #sheet .loc-result small{color:#aaa398}
+
+#sheet .saved-places .r{align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+#sheet .saved-places .r:last-child{border-bottom:0}
+#sheet .saved-places .r>span:first-child{min-width:0;display:flex;flex-direction:column;gap:4px}
+#sheet .saved-places .r small{color:var(--mut);font-size:11px;overflow-wrap:anywhere}
+#sheet .saved-places .btns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+#sheet .saved-places button:disabled{opacity:.38;cursor:not-allowed}
