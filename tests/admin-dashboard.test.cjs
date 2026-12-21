@@ -36,7 +36,6 @@ assert.ok(workApi.indexOf("if (event.httpMethod === 'GET')") < workApi.indexOf("
 assert.ok(civic.includes('civic-brand-whatsapp') && civic.includes('fab fa-whatsapp') && civic.includes('fab fa-youtube') && civic.includes('fas fa-phone'), 'social and phone buttons must use Font Awesome brand and solid icons');
 
 assert.ok(civic.includes('// Approved job posts are public directory content.') && civic.indexOf('void loadWorkPosts();', civic.indexOf('async function boot()')) < civic.indexOf('const cfg=await getConfig();'), 'guest job browsing must start before authentication configuration checks');
-assert.ok(workApi.indexOf("if (event.httpMethod === 'GET')") < workApi.indexOf('verifyUserToken(event, env)'), 'public job listing GET must not require an authenticated session');
 
 assert.ok(civic.includes('civic-trust--blue') && civic.includes('Verified member'), 'Civic member badge must use the blue verification mark');
 assert.ok(fs.readFileSync('db/migrations/017_civic_admin_directory_moderation.sql','utf8').includes('civic_admin_moderate_user'), 'admin moderation RPC migration must be present');
