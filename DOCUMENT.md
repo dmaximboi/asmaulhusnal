@@ -4,7 +4,13 @@ Asma Clock is a free Islamic clock and learning app. Owner: Maxim (Digital26). T
 
 This is the main product description and working guide for anyone who changes the code. Feature-specific operational documents live in `/docs` and should be updated alongside implementation changes.
 
-## Feature operations and implementation contracts\n\n- [Civic and Premium Adhan operations](docs/civic-and-premium-adhan-operations.md) — public/private data, location collection, work-post rules, admin moderation, device bug reports, subscription-gated Adhan downloads, local storage and release checks.\n- [Civic security](docs/civic-security.md) — authentication, authorisation, database controls and outstanding provider requirements.\n- [Civic billing](docs/civic-billing.md) — Bachs checkout, webhook handling and environment requirements.\n\n## What people get
+## Feature operations and implementation contracts
+
+- [Civic and Premium Adhan operations](docs/civic-and-premium-adhan-operations.md) — public/private data, location collection, work-post rules, admin moderation, device bug reports, subscription-gated Adhan downloads, local storage and release checks.
+- [Civic security](docs/civic-security.md) — authentication, authorisation, database controls and outstanding provider requirements.
+- [Civic billing](docs/civic-billing.md) — Bachs checkout, webhook handling and environment requirements.
+
+## What people get
 
 The analog face is a 99 Names dial. The second hand completes one lap per minute. Each second lights the next Name. Allah is at the centre. Grey names have already passed in the current minute. Digital time uses Arabic numerals with a left-to-right time block on purpose.
 
@@ -164,4 +170,4 @@ Adhan files are documented in `docs/AUDIO-LICENCES.txt`. Keep that file. Do not 
 
 ## What this file replaced
 
-Older scattered Markdown (project guide, README, Civic database notes, Android Google notes, security setup) is folded here so git holds one document.
+Older project notes are consolidated here, while the `/docs` directory contains the operational runbooks linked above.
