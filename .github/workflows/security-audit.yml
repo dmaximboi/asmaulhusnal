@@ -51,5 +51,6 @@ jobs:
           name: asma-dependency-audit
           path: |
             *-audit.json
+            package-lock.json
             desktop/package-lock.json
           if-no-files-found: warn
