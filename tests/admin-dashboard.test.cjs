@@ -30,10 +30,10 @@ assert.ok(js.includes("client.rpc('civic_admin_moderate_user'") && js.includes("
 assert.ok(civic.includes('data-tab="analytics"') && civic.includes('function loadAdminAnalytics'), 'Android Civic must expose its own analytics tab');
 assert.ok(civic.includes("useBrowserPortal=(location.protocol==='http:'||location.protocol==='https:')&&!androidShell()"), 'Android and desktop file shells must stay in the inline admin dashboard rather than the browser-only portal');
 
-assert.ok(civic.includes('data-civic="report-work"') && civic.includes('REPORT LISTING'), 'every offered-work card must support reporting');
+assert.ok(civic.includes('data-civic="report-work"') && civic.includes('Report listing') && civic.includes('data-civic="report"'), 'directory and offered-work cards must support reporting');
 assert.ok(civic.includes('// Approved job posts are public directory content.') && civic.indexOf('void loadWorkPosts();', civic.indexOf('async function boot()')) < civic.indexOf('const cfg=await getConfig();'), 'guest job browsing must start before authentication configuration checks');
 assert.ok(workApi.indexOf("if (event.httpMethod === 'GET')") < workApi.indexOf('verifyUserToken(event, env)'), 'public job listing GET must not require an authenticated session');
-assert.ok(civic.includes('civic-brand-whatsapp') && civic.includes('cdn.simpleicons.org/whatsapp/FFFFFF') && civic.includes('civic-brand-youtube'), 'social buttons must use official brand marks and brand-coloured app tiles');
+assert.ok(civic.includes('civic-brand-whatsapp') && civic.includes('fab fa-whatsapp') && civic.includes('fab fa-youtube') && civic.includes('fas fa-phone'), 'social and phone buttons must use Font Awesome brand and solid icons');
 
 assert.ok(civic.includes('// Approved job posts are public directory content.') && civic.indexOf('void loadWorkPosts();', civic.indexOf('async function boot()')) < civic.indexOf('const cfg=await getConfig();'), 'guest job browsing must start before authentication configuration checks');
 assert.ok(workApi.indexOf("if (event.httpMethod === 'GET')") < workApi.indexOf('verifyUserToken(event, env)'), 'public job listing GET must not require an authenticated session');
@@ -45,7 +45,7 @@ assert.ok(workApi.includes('CIVIC_ACCOUNT_MODERATED'), 'moderated users must be 
 assert.ok(js.includes('data-decision="restore"') && js.includes('Restore Civic access'), 'admin portal must be able to restore Civic access');
 
 assert.ok(appJs.includes('AsmaInstallDownloadedAdhan') && appJs.includes('saveNativeCustomAdhan'), 'premium downloads must be able to install into the existing Android My Adhan slot');
-assert.ok(fs.readFileSync('web/sw.js','utf8').includes("const CACHE = 'asma-v111'"), 'offline cache version must match current web assets');
+assert.ok(fs.readFileSync('web/sw.js','utf8').includes("const CACHE = 'asma-v113'"), 'offline cache version must match current web assets');
 
 
 assert.ok(home.includes('href="/civic"'));
