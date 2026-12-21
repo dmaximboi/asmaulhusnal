@@ -148,6 +148,41 @@ class AsmaAlarmsPlugin : Plugin(), SensorEventListener {
     }
 
     @PluginMethod
+    fun savePremiumAdhan(call: PluginCall) {
+        val id = call.getInt("id") ?: run { call.reject("Missing Adhan id"); return }
+        if (id !in 1..8) { call.reject("Invalid Adhan id"); return }
+        val encoded = call.getString("base64") ?: run { call.reject("Missing audio data"); return }
+        if (encoded.length > 28 * 1024 * 1024) { call.reject("Audio file is too large"); return }
+        try {
+            val bytes = Base64.decode(encoded, Base64.DEFAULT)
+            if (bytes.isEmpty() || bytes.size > 20 * 1024 * 1024) { call.reject("Audio file must be smaller than 20 MB"); return }
+            val folder = File(context.filesDir, "adhan").apply { if (!exists() && !mkdirs()) throw IllegalStateException("Storage unavailable") }
+            val target = File(folder, "premium-adhan-$id.audio")
+            val temp = File(folder, "premium-adhan-$id.audio.tmp")
+            FileOutputStream(temp).use { stream -> stream.write(bytes); stream.fd.sync() }
+            if (target.exists() && !target.delete()) throw IllegalStateException("Could not replace saved Adhan")
+            if (!temp.renameTo(target)) throw IllegalStateException("Could not save premium Adhan")
+            call.resolve(JSObject().put("ok", true).put("id", id).put("bytes", bytes.size))
+        } catch (error: Exception) {
+            call.reject(error.message ?: "Could not save premium Adhan")
+        }
+    }
+
+    @PluginMethod
+    fun setPrayerAdhan(call: PluginCall) {
+        val prayer = (call.getString("prayer") ?: "").lowercase()
+        val selection = call.getString("selection") ?: ""
+        if (prayer !in setOf("fajr", "dhuhr", "asr", "maghrib", "isha")) {
+            call.reject("Invalid prayer"); return
+        }
+        if (!Regex("^(bundled:[123]|premium:[1-8]|custom)$").matches(selection)) {
+            call.reject("Invalid Adhan selection"); return
+        }
+        AsmaStore.prefs(context).edit().putString("adhan_prayer_$prayer", selection).apply()
+        call.resolve(JSObject().put("ok", true).put("prayer", prayer).put("selection", selection))
+    }
+
+    @PluginMethod
     fun setCustomAdhanEnabled(call: PluginCall) {
         val enabled = call.getBoolean("enabled", false) ?: false
         AsmaStore.prefs(context).edit().putBoolean("adhan_custom_enabled", enabled).apply()
