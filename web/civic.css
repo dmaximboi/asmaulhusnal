@@ -310,3 +310,9 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
 .civic-work-contact .civic-contact-phone i{color:#d4b15a;font-size:16px}
 .civic-reload i,.civic-settings-button i{font-size:17px}
 .civic-site-nav button i,.civic-site-nav a i{display:inline-block}
+
+#civic-form textarea,#civic-work-form textarea,#civic-form input,#civic-work-form input,#civic-form select,#civic-work-form select{
+  color:#f7f3ec!important;-webkit-text-fill-color:#f7f3ec!important;background:#11100e!important;border:1px solid rgba(212,177,90,.34)!important;
+}
+#civic-form textarea::placeholder,#civic-work-form textarea::placeholder{color:#918879!important;-webkit-text-fill-color:#918879!important;opacity:1}
+#civic-form textarea:focus,#civic-work-form textarea:focus{outline:2px solid rgba(212,177,90,.32);outline-offset:1px;border-color:#d4b15a!important}
