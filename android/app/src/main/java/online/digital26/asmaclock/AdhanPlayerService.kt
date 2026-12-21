@@ -66,14 +66,24 @@ class AdhanPlayerService : Service() {
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build()
             )
-            val customEnabled = AsmaStore.prefs(this).getBoolean("adhan_custom_enabled", false)
-            val customPath = if (customEnabled) AsmaStore.prefs(this).getString("adhan_custom_path", null) else null
+            val prefs = AsmaStore.prefs(this)
+            val selection = prefs.getString("adhan_prayer_$key", null)
+            val premiumId = selection?.takeIf { it.startsWith("premium:") }?.substringAfter(":")?.toIntOrNull()
+            val premiumFile = premiumId?.takeIf { it in 1..8 }?.let { File(filesDir, "adhan/premium-adhan-$it.audio") }
+            val customEnabled = selection == "custom" || (selection == null && prefs.getBoolean("adhan_custom_enabled", false))
+            val customPath = if (customEnabled) prefs.getString("adhan_custom_path", null) else null
             val customFile = customPath?.let { File(it) }
-            if (customFile != null && customFile.isFile && customFile.canRead() &&
-                customFile.canonicalPath.startsWith(filesDir.canonicalPath + File.separator)) {
-                mp.setDataSource(customFile.absolutePath)
+            val selectedFile = when {
+                premiumFile != null -> premiumFile
+                customFile != null -> customFile
+                else -> null
+            }
+            if (selectedFile != null && selectedFile.isFile && selectedFile.canRead() &&
+                selectedFile.canonicalPath.startsWith(filesDir.canonicalPath + File.separator)) {
+                mp.setDataSource(selectedFile.absolutePath)
             } else {
-                val fd = resources.openRawResourceFd(rawFor(key))
+                val rawKey = if (selection?.startsWith("bundled:") == true) selection.substringAfter(":") else key
+                val fd = resources.openRawResourceFd(rawFor(rawKey))
                 mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
                 fd.close()
             }
@@ -102,8 +112,9 @@ class AdhanPlayerService : Service() {
 
     private fun rawFor(key: String): Int {
         return when (key) {
-            "fajr" -> R.raw.adhan_fajr
-            "dhuhr", "asr" -> R.raw.adhan_dhuhr
+            "1" -> R.raw.adhan_other
+            "2", "fajr" -> R.raw.adhan_fajr
+            "3", "dhuhr", "asr" -> R.raw.adhan_dhuhr
             else -> R.raw.adhan_other
         }
     }
