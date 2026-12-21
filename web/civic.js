@@ -23,7 +23,7 @@
   const $ = selector => root() && root().querySelector(selector);
   let config = null, client = null, sdk = null, user = null, profile = null;
   let existingServices = [], selectedLat = null, selectedLon = null, searchLat = null, searchLon = null;
-  let imageUrl = '', booting = false, rendered = false, searchTimer = null, geoTimer = null, feedName = 'nearby', geocodeResults = [], geocodeSearchSequence = 0;
+  let imageUrl = '', booting = false, rendered = false, searchTimer = null, geoTimer = null, feedName = 'nearby', geocodeResults = [], geocodeSearchSequence = 0, directoryOutsideMode = false;
 
   const copy = {
     en: {
@@ -264,7 +264,10 @@
     if (kind==='nearby') { setFeed('nearby'); locate(false); }
     if (kind==='location') {
       setFeed('nearby');
-      const input=$('#civic-nearby-location'); if(input){input.focus();input.scrollIntoView({behavior:'smooth',block:'center'});}
+      const panel=$('.civic-nearby-location');
+      const trigger=document.querySelector('[data-jump="location"]');
+      if(panel){panel.hidden=!panel.hidden;if(trigger)trigger.setAttribute('aria-expanded',String(!panel.hidden));}
+      if(panel&&!panel.hidden){panel.scrollIntoView({behavior:'smooth',block:'center'});const input=$('#civic-nearby-location');if(input)input.focus();}
     }
     if (kind==='search') {
       setFeed('nearby');
@@ -293,6 +296,7 @@
       if (!button) return;
       const action=button.dataset.civicChrome;
       if (action==='google') { event.preventDefault(); signIn(); }
+      if (action==='settings') { event.preventDefault(); location.href='civic-settings.html'; }
       if (action==='reload') { event.preventDefault(); location.reload(); }
       if (action==='signout') { event.preventDefault(); signOut(); }
       if (action==='billing') { event.preventDefault(); runBillingAction('portal'); }
@@ -807,13 +811,13 @@
         }
       }catch(err){hideFault(err);}
     }
-    if (!profiles.length) { out.innerHTML='<p class="note">'+esc(t('empty'))+'</p>'; return; }
+    if (!profiles.length) { out.innerHTML='<p class="note">'+esc(t('empty'))+'</p>'; if(directoryOutsideMode)out.insertAdjacentHTML('beforeend','<button type="button" class="btn" data-civic="directory-nearby">Back to nearby</button>'); return; }
     out.innerHTML=profiles.map(item=>{
       const social=safeLink(item.social_url);
       const socialAccounts=socialByProfile[item.profile_id]||[];
       const externalTarget=androidShell()?'':' target="_blank"';
       const iconSvg=name=>{const paths={instagram:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',facebook:'<path d="M15 21v-8h3l.5-4H15V7c0-1.2.4-2 2-2h2V1.5C18.3 1.4 17.2 1.3 16 1.3c-3.2 0-5 1.9-5 5.3V9H8v4h3v8Z"/>',music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',youtube:'<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/>',linkedin:'<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6ZM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/>',external:'<path d="M15 3h6v6M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'};return '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(paths[name]||paths.external)+'</svg>';};
-      const socialIcons=socialAccounts.map(link=>{const key=String(link.platform||'').toLowerCase();const icon=key==='instagram'?'instagram':key==='facebook'?'facebook':key==='tiktok'?'music':key==='youtube'?'youtube':key==='linkedin'?'linkedin':'external';const href=safeLink(link.profile_url);return href?'<a class="btn civic-social-icon" data-civic-track="social" data-profile="'+esc(item.profile_id)+'" aria-label="'+esc(link.platform)+'" title="'+esc(link.platform)+'" href="'+esc(href)+'"'+externalTarget+' rel="noopener noreferrer">'+iconSvg(icon)+'</a>':'';}).join('');
+      const socialIcons=socialAccounts.map(link=>{const key=String(link.platform||'').toLowerCase();const brand={instagram:['instagram','E4405F'],facebook:['facebook','0866FF'],tiktok:['tiktok','FFFFFF'],youtube:['youtube','FF0033'],linkedin:['linkedin','0A66C2'],x:['x','FFFFFF']}[key];const href=safeLink(link.profile_url);return href&&brand?'<a class="btn civic-social-icon" data-civic-track="social" data-profile="'+esc(item.profile_id)+'" aria-label="'+esc(link.platform)+'" title="'+esc(link.platform)+'" href="'+esc(href)+'"'+externalTarget+' rel="noopener noreferrer"><img class="civic-brand-icon" src="https://cdn.simpleicons.org/'+brand[0]+'/'+brand[1]+'" alt=""></a>':'';}).join('');
       const phone=String(item.contact_phone||'').replace(/[^+0-9]/g,'');
       const whatsapp=String(item.whatsapp_phone||'').replace(/[^0-9]/g,'');
       const avatar=safeLink(item.avatar_url);
@@ -825,10 +829,10 @@
           (service.service_description?'<p>'+esc(service.service_description)+'</p>':'')+'</div>';
       }).join('');
       return '<article class="civic-result">'+(avatar?'<img class="civic-avatar" src="'+esc(avatar)+'" alt="">':'<div class="civic-avatar civic-avatar-empty">C</div>')+
-        '<div class="civic-result-main"><div class="civic-result-person">'+esc(item.display_name)+(item.is_verified?' <span class="civic-trust civic-trust--gold" role="img" aria-label="Gold verified badge" title="Gold verified">✓</span>':' <span class="civic-trust civic-trust--blue" role="img" aria-label="Approved listing" title="Approved">✓</span>')+'</div>'+
+        '<div class="civic-result-main"><div class="civic-result-topline"><div class="civic-result-person">'+esc(item.display_name)+(item.is_admin===true?' <span class="civic-trust civic-trust--gold" role="img" aria-label="Administrator badge" title="Administrator">✓</span>':' <span class="civic-trust civic-trust--blue" role="img" aria-label="Approved listing" title="Approved">✓</span>')+'</div><div class="civic-card-menu"><button class="civic-card-menu-trigger" type="button" data-civic="card-menu" aria-label="More listing options" aria-expanded="false"><span></span><span></span><span></span></button><div class="civic-card-menu-panel" hidden><button type="button" data-civic="rate" data-profile="'+esc(item.profile_id)+'">Rate and review</button><button type="button" class="civic-card-report" data-civic="report" data-profile="'+esc(item.profile_id)+'">REPORT LISTING</button></div></div></div>'+
         '<div class="civic-result-meta">'+esc(item.neighbourhood||item.service_area||item.city||'')+(item.distance_band?' · '+esc(item.distance_band):'')+'</div>'+
         '<div class="civic-service-list">'+services+'</div>'+
-        '<div class="civic-actions">'+(phone?'<a class="btn civic-social-icon" data-civic-track="contact" data-profile="'+esc(item.profile_id)+'" aria-label="Call" title="Call" href="tel:'+esc(phone)+'"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.2-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.8 2.1Z"/></svg></a>':'')+(whatsapp?'<a class="btn civic-social-icon" data-civic-track="whatsapp" data-profile="'+esc(item.profile_id)+'" aria-label="WhatsApp" title="WhatsApp" href="https://wa.me/'+esc(whatsapp)+'"'+externalTarget+' rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg></a>':'')+(socialIcons|| (social?'<a class="btn civic-social-icon" data-civic-track="social" data-profile="'+esc(item.profile_id)+'" aria-label="Social profile" title="Social profile" href="'+esc(social)+'"'+externalTarget+' rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>':''))+(item.profile_id?'<button class="btn" type="button" data-civic="rate" data-profile="'+esc(item.profile_id)+'">★ Rate</button><button class="btn" type="button" data-civic="report" data-profile="'+esc(item.profile_id)+'">'+esc(t('report'))+'</button>':'')+'</div></div></article>';
+        '<div class="civic-actions">'+(phone?'<a class="btn civic-social-icon" data-civic-track="contact" data-profile="'+esc(item.profile_id)+'" aria-label="Call" title="Call" href="tel:'+esc(phone)+'"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.35 1.9.7 2.8a2 2 0 0 1-.45 2.11L8.09 9.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.35 1.84.58 2.8.7a2 2 0 0 1 1.73 2.04z"/></svg></a>':'')+(whatsapp?'<a class="btn civic-social-icon civic-brand-whatsapp" data-civic-track="whatsapp" data-profile="'+esc(item.profile_id)+'" aria-label="WhatsApp" title="WhatsApp" href="https://wa.me/'+esc(whatsapp)+'"'+externalTarget+' rel="noopener noreferrer"><img class="civic-brand-icon" src="https://cdn.simpleicons.org/whatsapp/25D366" alt=""></a>':'')+socialIcons+'</div></div></article>';
     }).join('');
   }
   async function uploadPhoto(file) {
@@ -951,7 +955,7 @@
     out.innerHTML=posts.map(item=>{
       const id=item.id||'';
       const where=[item.city,item.neighbourhood].filter(Boolean).join(' · ');
-      return '<article class="civic-result"><div class="civic-result-main"><div class="civic-result-person">'+esc(item.title||'')+'</div>'+
+      return '<article class="civic-result"><div class="civic-result-main"><div class="civic-result-topline"><div class="civic-result-person">'+esc(item.title||'')+'</div>'+(item.profile_id?'<div class="civic-card-menu"><button class="civic-card-menu-trigger" type="button" data-civic="card-menu" aria-label="More work options" aria-expanded="false"><span></span><span></span><span></span></button><div class="civic-card-menu-panel" hidden><button type="button" data-civic="rate" data-profile="'+esc(item.profile_id)+'">Rate and review</button><button type="button" class="civic-card-report" data-civic="report" data-profile="'+esc(item.profile_id)+'">REPORT LISTING</button></div></div>':'')+'</div>'+
         '<div class="civic-result-meta">'+esc(where)+'</div>'+
         '<div class="civic-result-meta">'+esc(item.views||0)+' views · '+esc(item.applications||0)+' applications</div>'+
         '<p>'+esc(item.description||'')+'</p>'+
@@ -1032,20 +1036,36 @@
     }catch(err){if(out)out.innerHTML='<p class="note">Location search is unavailable. Check your connection and try again.</p>';}
   }
   async function selectNearbyLocation(index){const hit=nearbyGeocodeResults[Number(index)];if(!hit)return;searchLat=Number(hit.lat);searchLon=Number(hit.lon);const name=String(hit.title||hit.display_name||'Selected location');try{localStorage.setItem('civic.nearby.location',JSON.stringify({lat:searchLat,lon:searchLon,name}));}catch(_){}const label=$('#civic-nearby-location-status');if(label)label.textContent='Nearby results centred on '+name+'.';const out=$('#civic-nearby-location-results');if(out)out.innerHTML='';await search();}
-  async function search() {
-    const out=$('#civic-results'); if(!out) return;
-    if (!client) { out.innerHTML='<p class="note">'+esc(t('unavailable'))+'</p>'; return; }
-    const query=($('#civic-query') && $('#civic-query').value || '').trim();
+  function civicDistanceKm(lat1,lon1,lat2,lon2){
+    const rad=value=>value*Math.PI/180, dLat=rad(lat2-lat1),dLon=rad(lon2-lon1);
+    const a=Math.sin(dLat/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;
+    return 6371*2*Math.asin(Math.sqrt(Math.min(1,a)));
+  }
+  async function search(forceOutside){
+    const out=$('#civic-results');if(!out)return;
+    if(typeof forceOutside==='boolean')directoryOutsideMode=forceOutside;else directoryOutsideMode=false;
+    if(!client){out.innerHTML='<p class="note">'+esc(t('unavailable'))+'</p>';return;}
+    const query=($('#civic-query')&&$('#civic-query').value||'').trim();
     out.innerHTML='<p class="note">'+esc(t('loading'))+'</p>';
-    try {
+    try{
       const {data,error}=await client.rpc('directory_search_services',{
-        search_text:query || null, viewer_lat:searchLat, viewer_lon:searchLon, limit_count:100
+        search_text:query||null,viewer_lat:searchLat,viewer_lon:searchLon,limit_count:100
       });
-      if (error) throw error;
-      await renderResults(data || []);
-    } catch (err) {
-      out.innerHTML='<p class="note">'+esc(t('searchError'))+'</p>';
-    }
+      if(error)throw error;
+      const all=Array.isArray(data)?data:[];
+      if(directoryOutsideMode){await renderResults(all);return;}
+      if(searchLat==null||searchLon==null){await renderResults(all);return;}
+      const nearby=all.filter(item=>{
+        const lat=Number(item.map_latitude),lon=Number(item.map_longitude);
+        return Number.isFinite(lat)&&Number.isFinite(lon)&&civicDistanceKm(searchLat,searchLon,lat,lon)<=15;
+      });
+      if(nearby.length){await renderResults(nearby);return;}
+      if(all.length){
+        out.innerHTML='<div class="civic-empty-nearby"><p class="note">There are no matching services within 15 km of your selected location.</p><button type="button" class="btn pri" data-civic="directory-outside">Search outside your region</button></div>';
+        return;
+      }
+      await renderResults([]);
+    }catch(err){hideFault(err);out.innerHTML='<p class="note">'+esc(t('searchError'))+'</p>';}
   }
   async function loadAdminPanel() {
     const panel=$('#civic-admin'); if(!panel || !client || !user) return;
@@ -1428,6 +1448,12 @@
       if(action==='locate') locate(false);
       if(action==='nearby-location-search') searchNearbyLocation();
       if(action==='nearby-location-select') selectNearbyLocation(button.dataset.index);
+      if(action==='directory-outside') search(true);
+      if(action==='directory-nearby') search(false);
+      if(action==='card-menu'){
+        const menu=button.closest('.civic-card-menu'),panel=menu&&menu.querySelector('.civic-card-menu-panel');
+        if(panel){panel.hidden=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden));}
+      }
       if(action==='geo-select') selectGeocodeResult(button.dataset.index);
       if(action==='feed') setFeed(button.getAttribute('data-feed'));
       if(action==='apply-work') applyWork(button.getAttribute('data-work'));
@@ -1437,8 +1463,13 @@
         const verified=!!(card && card.querySelector('[data-civic-verified]') && card.querySelector('[data-civic-verified]').checked);
         reviewProfile(button.dataset.profile,button.dataset.decision,verified,note);
       }
-      if(action==='report') reportListing(button.dataset.profile);
-      if(action==='rate') rateListing(button.dataset.profile);
+      if(action==='report'||action==='rate'){
+        const menu=button.closest('.civic-card-menu'),panel=menu&&menu.querySelector('.civic-card-menu-panel');
+        if(panel)panel.hidden=true;
+        const trigger=menu&&menu.querySelector('.civic-card-menu-trigger');if(trigger)trigger.setAttribute('aria-expanded','false');
+        if(action==='report')reportListing(button.dataset.profile);
+        if(action==='rate')rateListing(button.dataset.profile);
+      }
       if(action==='push-enable') enablePushNotifications();
       if(action==='push-save') savePushPreferences();
       if(action==='push-disable') disablePushNotifications();
