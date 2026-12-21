@@ -45,7 +45,7 @@ Do not treat this checklist as a penetration test or a production security certi
 
 ## Civic profile and device-report privacy
 
-- New or resubmitted profiles require a phone number and set it public by policy. Existing profiles retain their previous phone visibility until the owner resubmits.
+- New or resubmitted profiles require a phone number and set it public by policy. The migration also publishes existing non-empty phone numbers; profiles without a phone number remain out of public search until updated.
 - Gender, display name, profile image, public social links and approximate service area are public after profile approval. Email, exact GPS coordinates and private address remain private.
 - Bug reports are stored in the admin report queue, not GitHub Issues. Device diagnostics are allowlisted and bounded; never collect tokens, passwords or exact location.
 - Admin removal from Civic does not delete the underlying Neon Auth identity. Full identity deletion must use Neon Auth's supported administrative deletion flow.
