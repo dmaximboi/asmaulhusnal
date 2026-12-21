@@ -56,7 +56,7 @@ const DEF = {
   lang: 'en', arClock: true, arAll: false, h24: false, widgetClockScale: 100, method: 'MWL', asr: 1,
   adj: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
   imsakMin: 10, hijriAdj: 0, hijriCalendar: 'ummalqura', hijriMonthAdj: {}, hijriMaghrib: true, weekStart: 1,
-  loc: { auto: true, lat: 5.36, lng: -4.0083, name: 'Abidjan' }, savedLocations: { home: null, workplace: null },
+  loc: { auto: true, lat: 5.36, lng: -4.0083, name: 'Abidjan', timeZoneFallback: false }, savedLocations: { home: null, workplace: null },
   notif: false, sound: 'bundled', adhanFajr: '2', adhanDhuhr: '3', adhanMaghrib: '1', wake: false, panel: 'minute',
   routine: null, fasting: {}, salahLog: {}, ramadan: {}, ramadanPop: '', taskSetup: 'today', tab: 'clock', calMode: 'hijri', lastCheck: null, checkedAt: null, fresh: true,
   islandTheme: 'black', islandShift: 0
@@ -1657,7 +1657,8 @@ function renderSettings() {
     '<div class="field loc-search-field"><input type="search" id="locSearch" maxlength="120" autocomplete="off" placeholder="' + esc(t('locSearchPlaceholder')) + '"><button class="btn sm" type="button" data-act="locSearch">' + esc(t('locSearchButton')) + '</button></div>' +
     '<div id="locSearchResults" class="loc-search-results" aria-live="polite"></div>' +
     '<p class="note">' + esc(t('locSearchPrivacy')) + '</p>' +
-    '<p class="note">Select a search result to save it as your prayer location. You can also use your device location above.</p></div>';
+    '<p class="note">Select a search result to save it as your prayer location. You can also use your device location above.</p>' +
+    (S.loc.timeZoneFallback ? '<p class="note location-timezone-warning">Time zone lookup is unavailable. Using your device time zone (' + esc(S.loc.timeZone || deviceTimeZone()) + '). Check this if you selected a different country. <button class="btn sm" type="button" data-act="retryLocationTimezone">Retry</button></p>' : '') + '</div>';
   const savedHome = S.savedLocations.home, savedWork = S.savedLocations.workplace;
   s += '<div class="set saved-places"><div class="st">Saved places</div>' +
     '<div class="r"><span>Home<small>' + esc(savedHome && savedHome.name || 'Not saved yet') + '</small></span><span class="btns"><button class="btn sm" type="button" data-act="savePlace" data-place="home">Save current</button><button class="btn sm" type="button" data-act="usePlace" data-place="home" ' + (savedHome ? '' : 'disabled') + '>Use</button></span></div>' +
@@ -2454,6 +2455,15 @@ async function resolveLocationTimeZone(lat, lng) {
   timezoneCache.set(key, zone);
   return zone;
 }
+function deviceTimeZone() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (_) { return 'UTC'; } }
+async function resolveLocationTimeZoneSafe(lat, lng) {
+  try { return { timeZone: await resolveLocationTimeZone(lat, lng), fallback: false }; }
+  catch (_) { return { timeZone: deviceTimeZone(), fallback: true }; }
+}
+async function retryLocationTimezone() {
+  try { const zone=await resolveLocationTimeZone(S.loc.lat,S.loc.lng); S.loc.timeZone=zone; S.loc.timeZoneFallback=false; save(); invalidate(); renderAll(true); syncAndroidAlarms(); toast('Time zone verified: '+zone); if(!$('#sheet').hidden)renderSettings(); }
+  catch (_) { toast('Time zone lookup is still unavailable. Your device time zone remains in use.'); }
+}
 async function searchGlobalLocation() {
   const input = $('#locSearch');
   const results = $('#locSearchResults');
@@ -2505,16 +2515,12 @@ async function selectGlobalLocation(index) {
     toast(t('locFail')); return;
   }
   const name = photonLocationLabel(feature).name;
-  try {
-    const timeZone = await resolveLocationTimeZone(lat, lng);
-    S.loc = { auto: false, lat, lng, name, timeZone };
-    S.fresh = false;
-    invalidate(); save(); renderAll(true); syncAndroidAlarms();
-    toast(t('locOk') + ': ' + name);
-    if (!$('#sheet').hidden) renderSettings();
-  } catch (error) {
-    toast(t('locFail') + ' — ' + String(error && error.message || ''));
-  }
+  const zone = await resolveLocationTimeZoneSafe(lat, lng);
+  S.loc = { auto: false, lat, lng, name, timeZone: zone.timeZone, timeZoneFallback: zone.fallback };
+  S.fresh = false;
+  invalidate(); save(); renderAll(true); syncAndroidAlarms();
+  toast(zone.fallback ? 'Location saved. Using device time zone ' + zone.timeZone + '; verify it if this is another country.' : t('locOk') + ': ' + name);
+  if (!$('#sheet').hidden) renderSettings();
 }
 async function applyCustomLocation() {
   const lat = parseFloat($('#locLat') && $('#locLat').value);
@@ -2526,13 +2532,12 @@ async function applyCustomLocation() {
   let typed = ($('#locName') && $('#locName').value.trim()) || '';
   const coordinatesChanged = Math.abs(lat - S.loc.lat) > 0.001 || Math.abs(lng - S.loc.lng) > 0.001;
   if (coordinatesChanged && typed === S.loc.name) typed = '';
-  let timeZone;
-  try { timeZone = await resolveLocationTimeZone(lat, lng); }
-  catch (_) { toast(t('locFail') + ' — time zone could not be verified.'); return; }
+  const zone = await resolveLocationTimeZoneSafe(lat, lng);
+  const timeZone = zone.timeZone;
   if (!typed) {
     try { typed = await reverseGeocodeLocation(lat, lng); } catch (_) { /* address labels are optional */ }
   }
-  S.loc = { auto: false, lat, lng, name: typed || nearestCity(lat, lng), timeZone };
+  S.loc = { auto: false, lat, lng, name: typed || nearestCity(lat, lng), timeZone, timeZoneFallback: zone.fallback };
   S.fresh = false;
   invalidate(); save(); renderAll(true);
   syncAndroidAlarms();
@@ -2549,16 +2554,15 @@ function refreshLocation(manual) {
     const done = async (lat, lng) => {
       const moved = C.distKm(lat, lng, S.loc.lat, S.loc.lng);
       if (manual || moved > 25 || S.fresh || !S.loc.timeZone) {
-        let timeZone;
-        try { timeZone = await resolveLocationTimeZone(lat, lng); }
-        catch (_) { if (manual) toast(t('locFail') + ' — time zone could not be verified.'); resolve(false); return; }
+        const zone = await resolveLocationTimeZoneSafe(lat, lng);
+        const timeZone = zone.timeZone;
         let name = nearestCity(lat, lng);
         if (manual) {
           try { name = await reverseGeocodeLocation(lat, lng) || name; } catch (_) { /* precise coordinates still work without a readable address */ }
         }
-        S.loc = { auto: true, lat, lng, name, timeZone }; S.fresh = false;
+        S.loc = { auto: true, lat, lng, name, timeZone, timeZoneFallback: zone.fallback }; S.fresh = false;
         invalidate(); save(); renderAll(true);
-        if (manual) toast(t('locOk') + ': ' + S.loc.name);
+        if (manual) toast(zone.fallback ? 'Location saved. Using device time zone ' + timeZone + '; verify it if this is another country.' : t('locOk') + ': ' + S.loc.name);
       }
       resolve(true);
     };
@@ -2886,6 +2890,7 @@ document.addEventListener('click', ev => {
     case 'locUpdate': refreshLocation(true).then(() => { if (!$('#sheet').hidden) renderSettings(); }); break;
     case 'locApply': applyCustomLocation(); break;
     case 'locSearch': searchGlobalLocation(); break;
+    case 'retryLocationTimezone': retryLocationTimezone(); break;
     case 'savePlace': {
       const place = b.dataset.place === 'workplace' ? 'workplace' : 'home';
       S.savedLocations[place] = clone(S.loc); S.fresh = false; save();
