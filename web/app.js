@@ -1769,7 +1769,7 @@ function renderSettings() {
   });
 }
 
-async function selectedAdhanChoice(prayer) {
+function selectedAdhanChoice(prayer) {
   const map = S.adhanByPrayer || {};
   if (map[prayer]) return String(map[prayer]);
   if (prayer === 'fajr') return 'bundled:' + (S.adhanFajr || '2');
@@ -1833,7 +1833,7 @@ async function saveNativePremiumAdhan(id, file) {
   if (!result || result.ok !== true) throw new Error('Could not save the recording inside Android.');
   return true;
 }
-function saveNativeCustomAdhan(file){
+async function saveNativeCustomAdhan(file){
   const pl=capPlugin('AsmaAlarms');
   if(!pl||typeof pl.saveCustomAdhan!=='function')return false;
   const base64=await new Promise((resolve,reject)=>{
