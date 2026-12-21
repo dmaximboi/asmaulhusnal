@@ -1800,8 +1800,8 @@ async function downloadPremiumAdhan(id) {
   try {
     const metaResponse = await fetch(premiumAdhanApi()+'?id='+encodeURIComponent(id), { cache: 'no-store' });
     const meta = await metaResponse.json().catch(() => ({}));
-    if (!metaResponse.ok || !meta.url) throw new Error(meta.error || 'Could not prepare this recording.');
-    const audioResponse = await fetch(meta.url);
+    if (!metaResponse.ok || !meta.id) throw new Error(meta.error || 'Could not prepare this recording.');
+    const audioResponse = await fetch(premiumAdhanApi()+'?id='+encodeURIComponent(id)+'&download=1', { cache: 'no-store' });
     if (!audioResponse.ok) throw new Error('The audio download failed.');
     const blob = await audioResponse.blob();
     if (!blob.size || blob.size > 20 * 1024 * 1024) throw new Error('The recording is empty or too large.');
