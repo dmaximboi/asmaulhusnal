@@ -1,5 +1,5 @@
 /* Service worker: versioned offline shell + notification display */
-const CACHE = 'asma-v108';
+const CACHE = 'asma-v109';
 const CORE_ASSETS = [
   'index.html', 'land.css', 'land.js', 'boot.js', 'docs.html', 'docs.js',
   'app.html', 'style.css', 'app.js', 'dial.js', 'core.js', 'content.js',
@@ -9,7 +9,7 @@ const CORE_ASSETS = [
 ];
 
 const OPTIONAL_ASSETS = [
-  'civic.html', 'civic.css', 'civic.js',
+  'civic.html', 'civic-settings.html', 'civic.css', 'civic.js',
   'civic-review-portal-7m4q9x.html', 'civic-review-portal.css', 'civic-review-portal.js',
   'sw.js', 'version.json',
   'vendor/neon-js.js',
