@@ -1757,6 +1757,18 @@ async function saveNativeCustomAdhan(file){
   if(!result||result.ok!==true)throw new Error('Native Adhan storage failed');
   return true;
 }
+window.AsmaInstallDownloadedAdhan = async function(blob, name){
+  if(!(blob instanceof Blob))throw new Error('The downloaded Adhan file is not valid.');
+  const file=blob instanceof File?blob:new File([blob],String(name||'premium-adhan.m4a'),{type:blob.type||'audio/mp4'});
+  if(file.size<1||file.size>20*1024*1024)throw new Error('Adhan recordings must be smaller than 20 MB.');
+  await idbSet('adhan',file);
+  const native=capPlugin('AsmaAlarms');
+  if(native&&typeof native.saveCustomAdhan==='function')await saveNativeCustomAdhan(file);
+  S.sound='file';save();adhanUrl=null;syncAndroidAlarms();
+  if(!$('#sheet').hidden)renderSettings();
+  toast('Downloaded Adhan added to My Adhan and selected for prayer alerts.');
+  return {ok:true,name:file.name,size:file.size};
+};
 function capPlugin(name) {
   try {
     const cap = window.Capacitor;
