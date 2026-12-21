@@ -92,15 +92,11 @@ async function handler(event){
     });
     const body=await response.json().catch(()=>({}));
     if(!response.ok){
-      const providerError=typeof body.error==='string'?body.error:
-        (body.error&&typeof body.error.message==='string'?body.error.message:
-        (typeof body.message==='string'?body.message:''));
       const providerCode=typeof body.code==='string'?body.code:
         (body.error&&typeof body.error.code==='string'?body.error.code:'');
       console.error('[Civic billing] Bachs checkout rejected',JSON.stringify({
         status:response.status,
-        code:providerCode.slice(0,80),
-        message:providerError.slice(0,180)
+        code:providerCode.slice(0,80)
       }));
       let message='Bachs rejected the checkout request (HTTP '+response.status+'). Check the monthly product and billing setup.';
       if(response.status===401||response.status===403)message='Bachs rejected the server API key or its checkout permissions. Check that the key matches the selected Bachs environment.';
