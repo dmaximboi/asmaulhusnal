@@ -91,7 +91,7 @@ Trusted origins must include `https://asmaulhusnal.vercel.app` and `https://loca
 
 Do not add `http://localhost` or `https://localhost` as a Google Cloud OAuth redirect URI. Google’s redirect URI is Neon’s callback (`.../neondb/auth/callback/google`). After Google, Neon returns to the Vercel return page, and that page opens the app. `https://localhost` belongs on Neon Auth trusted origins so the APK can start sign-in and exchange the verifier.
 
-Civic maps load OpenStreetMap tiles through `/api/map-tile` (Vercel) with a proper User-Agent. Direct OSM and Carto image URLs 403 or show an API-key tile in the APK.
+Civic is deliberately map-free. Users choose a location by searching for a city, neighbourhood, street or landmark, or by explicitly using GPS. The selected nearby-search location is saved locally. Do not reintroduce Leaflet, map canvases, map tiles or the `/api/map-tile` proxy.
 
 ### After a real session
 
@@ -103,11 +103,9 @@ SQL lives in `db/migrations/` (001 Civic directory through 008 app bug reports).
 
 Public reads use public views, not base tables. Writes go through security-definer RPCs. RLS uses `auth.user_id()`. Anonymous can search approved listings. Authenticated owners edit only their rows. Moderators use queue and review RPCs.
 
-The Civic map, config, photo upload, work RPCs, health, and in-app reports are Vercel serverless routes in `api/` (`/api/map-tile`, `/api/civic-config`, and the rest).
+Civic config, photo upload, work RPCs, health, and in-app reports are Vercel serverless routes in `api/` (`/api/civic-config` and the rest). Location search uses Photon directly from the client; there is no map-tile route.
 
-Those functions are why a hosting plan fills up. Civic config, photos, reports, and health run a few times per session. Map tiles do not. Leaflet asks for one PNG per visible square. A single pan or zoom can request dozens of tiles. Each uncached tile is one function run plus outbound bandwidth to OpenStreetMap. That is the quota, not the clock itself. The clock, Adhan, and APK update check do not use these functions (updates read GitHub `version.json`).
-
-Tile responses send `Cache-Control` with `s-maxage` so the CDN can reuse the same PNG instead of running the function again.
+Civic API calls are limited to configuration, authenticated uploads/work actions, health and in-app reports. The location picker returns a list of selectable search results and never requests map tiles. The clock, Adhan and APK update check do not use these functions (updates read GitHub `version.json`).
 
 Set server-only variables on the Vercel project:
 
