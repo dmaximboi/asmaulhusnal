@@ -534,3 +534,7 @@ input, textarea, select {
 .premium-adhan-row strong{font-size:13px}
 .premium-adhan-row small{font-size:10px;color:var(--mut)}
 .premium-adhan-row button{flex:none}
+
+.premium-adhan-email{display:grid;gap:7px;margin:10px 0;color:var(--text);font-size:12px;font-weight:650}
+.premium-adhan-email input{width:100%;min-height:42px;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--text);font:inherit}
+.premium-adhan-row .btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
