@@ -56,7 +56,7 @@ const DEF = {
   lang: 'en', arClock: true, arAll: false, h24: false, widgetClockScale: 100, method: 'MWL', asr: 1,
   adj: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
   imsakMin: 10, hijriAdj: 0, hijriCalendar: 'ummalqura', hijriMonthAdj: {}, hijriMaghrib: true, weekStart: 1,
-  loc: { auto: true, lat: 5.36, lng: -4.0083, name: 'Abidjan' },
+  loc: { auto: true, lat: 5.36, lng: -4.0083, name: 'Abidjan' }, savedLocations: { home: null, workplace: null },
   notif: false, sound: 'bundled', adhanFajr: '2', adhanDhuhr: '3', adhanMaghrib: '1', wake: false, panel: 'minute',
   routine: null, fasting: {}, salahLog: {}, ramadan: {}, ramadanPop: '', taskSetup: 'today', tab: 'clock', calMode: 'hijri', lastCheck: null, checkedAt: null, fresh: true,
   islandTheme: 'black', islandShift: 0
@@ -69,6 +69,8 @@ function load() {
   const o = Object.assign(clone(DEF), s);
   o.adj = Object.assign(clone(DEF.adj), s.adj || {});
   o.loc = Object.assign(clone(DEF.loc), s.loc || {});
+  o.savedLocations = Object.assign({ home: null, workplace: null }, s.savedLocations || {});
+  if (!o.savedLocations || typeof o.savedLocations !== 'object') o.savedLocations = { home: null, workplace: null };
   if (!o.hijriMonthAdj || typeof o.hijriMonthAdj !== 'object' || Array.isArray(o.hijriMonthAdj)) o.hijriMonthAdj = {};
   o.widgetClockScale = Math.max(65, Math.min(100, Number.isFinite(Number(o.widgetClockScale)) ? Math.round(Number(o.widgetClockScale) / 5) * 5 : 100));
   if (!Array.isArray(o.routine)) o.routine = clone(D.ROUTINE);
@@ -1628,6 +1630,10 @@ function renderSettings() {
     '<div id="locSearchResults" class="loc-search-results" aria-live="polite"></div>' +
     '<p class="note">' + esc(t('locSearchPrivacy')) + '</p>' +
     '<p class="note">Select a search result to save it as your prayer location. You can also use your device location above.</p></div>';
+  const savedHome = S.savedLocations.home, savedWork = S.savedLocations.workplace;
+  s += '<div class="set saved-places"><div class="st">Saved places</div>' +
+    '<div class="r"><span>Home<small>' + esc(savedHome && savedHome.name || 'Not saved yet') + '</small></span><span class="btns"><button class="btn sm" type="button" data-act="savePlace" data-place="home">Save current</button><button class="btn sm" type="button" data-act="usePlace" data-place="home" ' + (savedHome ? '' : 'disabled') + '>Use</button></span></div>' +
+    '<div class="r"><span>Workplace<small>' + esc(savedWork && savedWork.name || 'Not saved yet') + '</small></span><span class="btns"><button class="btn sm" type="button" data-act="savePlace" data-place="workplace">Save current</button><button class="btn sm" type="button" data-act="usePlace" data-place="workplace" ' + (savedWork ? '' : 'disabled') + '>Use</button></span></div></div>';
 
   s += '<div class="set"><div class="st">' + esc(t('timesTitle')) + '</div>' +
     '<div class="r"><span>' + esc(t('setMethod')) + '</span>' + select('method', S.method, [['MWL', 'Muslim World League'], ['UOIF', 'UOIF (France)'], ['EGYPT', 'Egyptian Authority'], ['KARACHI', 'Karachi'], ['ISNA', 'ISNA'], ['UMM', 'Umm al-Qura']]) + '</div>' +
@@ -2845,6 +2851,22 @@ document.addEventListener('click', ev => {
     case 'locUpdate': refreshLocation(true).then(() => { if (!$('#sheet').hidden) renderSettings(); }); break;
     case 'locApply': applyCustomLocation(); break;
     case 'locSearch': searchGlobalLocation(); break;
+    case 'savePlace': {
+      const place = b.dataset.place === 'workplace' ? 'workplace' : 'home';
+      S.savedLocations[place] = clone(S.loc); save();
+      toast('Current location saved as ' + (place === 'home' ? 'Home' : 'Workplace') + '.');
+      if (!$('#sheet').hidden) renderSettings();
+      break;
+    }
+    case 'usePlace': {
+      const place = b.dataset.place === 'workplace' ? 'workplace' : 'home';
+      const saved = S.savedLocations && S.savedLocations[place];
+      if (!saved) { toast('Save this place first.'); break; }
+      S.loc = clone(saved); S.fresh = false; invalidate(); save(); renderAll(true); syncAndroidAlarms();
+      toast('Using saved ' + (place === 'home' ? 'Home' : 'Workplace') + ': ' + S.loc.name);
+      if (!$('#sheet').hidden) renderSettings();
+      break;
+    }
     case 'locSelectResult': selectGlobalLocation(b.dataset.index); break;
     case 'hijriMonthAdjust': {
       const h = C.hijri(new Date(), S.hijriAdj, S.hijriCalendar === 'arith' ? 'arith' : 'ummalqura'), key = h.y + '-' + pad(h.m);
