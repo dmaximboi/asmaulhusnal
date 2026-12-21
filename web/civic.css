@@ -182,3 +182,35 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
   .civic-page .civic-result{gap:9px;padding:11px}
   .civic-page .civic-actions{gap:6px}
 }
+
+/* Consistent Lucide-style controls, official brand logos and compact listing menus. */
+.civic-reload,.civic-settings-button{width:42px;height:42px;flex:none;display:grid;place-items:center;border:1px solid var(--civic-line);border-radius:50%;background:#2a241c;color:#e8d5a0;padding:0;cursor:pointer}
+.civic-reload svg,.civic-settings-button svg{width:22px;height:22px}
+.civic-settings-button:hover,.civic-reload:hover{border-color:#d4b15a;background:#342b20}
+.civic-page .civic-chips svg{width:42px;height:42px;padding:10px;stroke-width:1.8}
+.civic-nearby-location[hidden]{display:none!important}
+.civic-page .civic-nearby-location{margin-top:12px}
+.civic-page .civic-brand-icon{width:23px;height:23px;display:block;object-fit:contain}
+.civic-page .civic-social-icon{width:42px;height:42px;min-width:42px;min-height:42px;padding:0;display:inline-grid;place-items:center;border-radius:12px}
+.civic-page .civic-brand-whatsapp{background:rgba(37,211,102,.12)!important;border-color:rgba(37,211,102,.4)!important}
+.civic-page .civic-result-topline{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.civic-page .civic-result-person{min-width:0}
+.civic-card-menu{position:relative;flex:none;margin:-6px -6px 0 0}
+.civic-card-menu-trigger{width:34px;height:34px;display:flex;align-items:center;justify-content:center;gap:3px;border:0;border-radius:50%;background:transparent;color:#c9c0b3;cursor:pointer}
+.civic-card-menu-trigger:hover,.civic-card-menu-trigger[aria-expanded=true]{background:rgba(212,177,90,.12);color:#e8c879}
+.civic-card-menu-trigger span{width:3px;height:3px;border-radius:50%;background:currentColor}
+.civic-card-menu-panel{position:absolute;z-index:8;right:0;top:35px;min-width:174px;padding:6px;border:1px solid rgba(212,177,90,.28);border-radius:12px;background:#211d18;box-shadow:0 12px 28px rgba(0,0,0,.4)}
+.civic-card-menu-panel[hidden]{display:none}
+.civic-card-menu-panel button{display:block;width:100%;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:#eee6d9;text-align:left;font:600 12px var(--sans);cursor:pointer}
+.civic-card-menu-panel button:hover{background:rgba(212,177,90,.1)}
+.civic-card-menu-panel .civic-card-report{color:#f08d82;letter-spacing:.06em}
+.civic-page .civic-trust{width:16px;height:16px;border-radius:50%;font-size:10px;line-height:16px;margin-left:4px;box-shadow:none}
+.civic-page .civic-trust--blue{background:#1d9bf0;border-color:#1d9bf0;color:#fff}
+.civic-page .civic-trust--gold{background:#d4b15a;border-color:#f4d98b;color:#211706}
+.civic-empty-nearby{padding:10px 0}
+.civic-settings-page .civic-intro,.civic-settings-page .civic-chips,.civic-settings-page .civic-section-heading,.civic-settings-page .civic-footer{display:none!important}
+.civic-settings-page .civic-wrap>.pagehead,.civic-settings-page .civic-wrap>.civic-hero,.civic-settings-page .civic-feed-tabs,.civic-settings-page .civic-feed,.civic-settings-page .civic-register,.civic-settings-page .civic-admin{display:none!important}
+.civic-settings-page .civic-wrap>.civic-auth,.civic-settings-page .civic-wrap>.civic-notification-settings{display:block!important}
+.civic-settings-page .civic-wrap{padding-top:14px}
+.civic-settings-page .civic-notification-settings{margin-top:14px}
+@media(max-width:700px){.civic-site-nav{gap:8px}.civic-reload,.civic-settings-button,.civic-account,.civic-signout{width:40px;height:40px}}
