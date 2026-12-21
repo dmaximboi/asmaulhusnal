@@ -40,6 +40,7 @@ class FastNoticeService : Service(), TextToSpeech.OnInitListener {
         lang = intent?.getStringExtra(ExactAlarmScheduler.EXTRA_LANG) ?: "en"
         val stay = intent?.getBooleanExtra(ExactAlarmScheduler.EXTRA_STAY, true) ?: true
         val noticeId = intent?.getStringExtra(ExactAlarmScheduler.EXTRA_ID) ?: "notice"
+        if (noticeId.startsWith("fast-morn-") || noticeId.startsWith("fast-eve-")) speakText = ""
         lastShadeId = shadeId(noticeId)
         val notif = buildNotif(title, body, share, stay, noticeId)
         stayNotif = notif
@@ -58,8 +59,13 @@ class FastNoticeService : Service(), TextToSpeech.OnInitListener {
                 /* notice is already posted */
             }
         }
-        tts = TextToSpeech(this, this)
         handler.removeCallbacks(stopLater)
+        if (speakText.isBlank()) {
+            // Fasting reminders are intentionally text-only; do not initialise TTS.
+            handler.postDelayed(stopLater, 4_000L)
+            return START_NOT_STICKY
+        }
+        tts = TextToSpeech(this, this)
         handler.postDelayed(stopLater, 45_000L)
         return START_NOT_STICKY
     }
@@ -119,6 +125,10 @@ class FastNoticeService : Service(), TextToSpeech.OnInitListener {
         val fastTap = PendingIntent.getActivity(this, 14, fast, flags)
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notify)
+            .setColor(android.graphics.Color.rgb(212, 177, 90))
+            .setSubText("ASMA CLOCK")
+            .setOnlyAlertOnce(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -127,8 +137,8 @@ class FastNoticeService : Service(), TextToSpeech.OnInitListener {
             .setOngoing(stay)
             .setAutoCancel(!stay)
             .setContentIntent(tap)
-            .addAction(0, getString(R.string.share_fast), shareTap)
             .addAction(0, getString(R.string.mark_fast), fastTap)
+            .addAction(0, getString(R.string.share_fast), shareTap)
             .build()
     }
 

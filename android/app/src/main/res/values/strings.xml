@@ -11,10 +11,10 @@
     <string name="adhan_notif_body">Time for prayer</string>
     <string name="stop_adhan">Stop adhan</string>
     <string name="mark_salah">Prayed</string>
-    <string name="mark_fast">I fasted</string>
+    <string name="mark_fast">I will be fasting</string>
     <string name="fast_channel_name">Fasting reminders</string>
     <string name="fast_channel_desc">Sunnah and Ramadan fasting notices that stay in the shade until you dismiss them</string>
-    <string name="share_fast">Share this fasting reminder</string>
+    <string name="share_fast">Share reminder</string>
     <string name="widget_name">Asma Clock</string>
     <string name="widget_desc">Live analog clock, digital time, date, and a daily dua</string>
     <string name="widget_daily_label">Daily prayer</string>

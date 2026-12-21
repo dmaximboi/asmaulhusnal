@@ -134,8 +134,8 @@ class AsmaAlarmsPlugin : Plugin(), SensorEventListener {
         val cn = ComponentName(context, ClockWidgetProvider::class.java)
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && mgr.isRequestPinAppWidgetSupported) {
-                mgr.requestPinAppWidget(cn, null, null)
-                call.resolve(JSObject().put("ok", true))
+                val requested = mgr.requestPinAppWidget(cn, null, null)
+                call.resolve(JSObject().put("ok", requested))
                 return
             }
         } catch (_: Exception) { }

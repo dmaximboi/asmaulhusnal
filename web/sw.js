@@ -1,5 +1,5 @@
 /* Service worker: versioned offline shell + notification display */
-const CACHE = 'asma-v106';
+const CACHE = 'asma-v108';
 const CORE_ASSETS = [
   'index.html', 'land.css', 'land.js', 'boot.js', 'docs.html', 'docs.js',
   'app.html', 'style.css', 'app.js', 'dial.js', 'core.js', 'content.js',
@@ -12,10 +12,7 @@ const OPTIONAL_ASSETS = [
   'civic.html', 'civic.css', 'civic.js',
   'civic-review-portal-7m4q9x.html', 'civic-review-portal.css', 'civic-review-portal.js',
   'sw.js', 'version.json',
-  'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', 'vendor/neon-js.js',
-  'vendor/leaflet/images/marker-icon.png',
-  'vendor/leaflet/images/marker-icon-2x.png',
-  'vendor/leaflet/images/marker-shadow.png',
+  'vendor/neon-js.js',
   'content/dict.json', 'content/medicine.json', 'content/medicine-photos.json', 'content/games.json',
   'img/med/ajwa.jpg', 'img/med/aloe.jpg', 'img/med/banana.jpg', 'img/med/black-seed.jpg',
   'img/med/camel-milk.jpg', 'img/med/camphor.png', 'img/med/coriander.jpg', 'img/med/cucumber.jpg',

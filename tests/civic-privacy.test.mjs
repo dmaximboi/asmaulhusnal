@@ -9,6 +9,8 @@ const civicSource = readFileSync(new URL('../web/civic.js', import.meta.url), 'u
 const portal = readFileSync(new URL('../web/civic-review-portal.js', import.meta.url), 'utf8');
 const cors = readFileSync(new URL('../api/_cors.js', import.meta.url), 'utf8');
 const upload = readFileSync(new URL('../api/civic-image-upload.js', import.meta.url), 'utf8');
+const civicHtml = readFileSync(new URL('../web/civic.html', import.meta.url), 'utf8');
+const androidLinks = readFileSync(new URL('../android/app/src/main/java/online/digital26/asmaclock/AsmaWebViewClient.java', import.meta.url), 'utf8');
 
 assert.ok(migration.includes('round(loc.latitude::numeric, 2)'), 'Search must round latitude before distance work');
 assert.ok(migration.includes('round(loc.longitude::numeric, 2)'), 'Search must round longitude before distance work');
@@ -73,6 +75,12 @@ assert.ok(civicSource.includes("data-civic=\"report\"") && civicSource.includes(
 assert.ok(civicSource.includes('service.search_terms') && civicSource.includes('loc.data.private_address'));
 assert.ok(portal.includes('contact_phone') && portal.includes('search_terms') && portal.includes('civic-queue-photo'));
 assert.ok(cors.includes('vercelHostAllowed') && cors.includes('https://localhost') && cors.includes('asmaulhusnal.vercel.app'));
+assert.ok(cors.includes("url.protocol === 'capacitor:'") && cors.includes("host === 'localhost'"), 'Android Capacitor requests must pass API CORS preflight');
+assert.ok(!civicSource.includes('map-tile') && !civicSource.includes('leaflet.map') && !civicSource.includes('renderResultsMap'), 'Civic must not load map tiles or render map canvases');
+assert.ok(!civicHtml.includes('data-jump="map"') && !civicHtml.includes('civic-map-fab'), 'Civic page must not show map navigation or a map floating button');
+assert.ok(civicSource.includes('nearby-location-search') && civicSource.includes('nearby-location-select'), 'Civic nearby results must support searched location selection');
+assert.ok(androidLinks.includes('wa.me') && androidLinks.includes('instagram.com') && androidLinks.includes('Intent.ACTION_DIAL'), 'Android must open WhatsApp, social links and telephone actions externally');
+assert.ok(civicSource.includes('iconSvg') && civicSource.includes('externalTarget=androidShell()') && !civicSource.includes('☎') && !civicSource.includes('◉'), 'Civic contact and social actions must use SVG icons and native Android link handling');
 assert.ok(upload.includes("stored.includes('/civic-profiles/')"));
 
 console.log('Civic privacy, reports and release-APK checks passed. Exact pin', exactLat, exactLon, 'is not recoverable; public pin is', publicLat, publicLon);

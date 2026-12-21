@@ -71,3 +71,25 @@ test('POST returns 503 when DATABASE_URL is missing', async () => {
     restoreDatabaseUrl(previous);
   }
 });
+
+test('POST supports the exact Capacitor Android WebView origin', async () => {
+  const previous = process.env.DATABASE_URL;
+  process.env.DATABASE_URL = 'postgresql://example.invalid/db';
+  try {
+    const sqlFactory = () => async () => [{ id: '22222222-2222-2222-2222-222222222222' }];
+    const result = await handleAppReport({
+      httpMethod: 'POST',
+      headers: { origin: 'capacitor://localhost' },
+      body: JSON.stringify({ kind: 'bug', details: 'Android WebView report submission test.', platform: 'android' })
+    }, { sqlFactory });
+    assert.equal(result.statusCode, 200);
+    assert.equal(result.headers['Access-Control-Allow-Origin'], 'capacitor://localhost');
+  } finally { restoreDatabaseUrl(previous); }
+});
+
+test('OPTIONS preflight accepts the Capacitor Android WebView origin', async () => {
+  const result = await handleAppReport({ httpMethod: 'OPTIONS', headers: { origin: 'capacitor://localhost' } });
+  assert.equal(result.statusCode, 204);
+  assert.equal(result.headers['Access-Control-Allow-Origin'], 'capacitor://localhost');
+  assert.match(result.headers['Access-Control-Allow-Methods'], /POST/);
+});

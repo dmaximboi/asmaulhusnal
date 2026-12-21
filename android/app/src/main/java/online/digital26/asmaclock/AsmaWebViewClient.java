@@ -34,19 +34,35 @@ public class AsmaWebViewClient extends BridgeWebViewClient {
     }
 
     static boolean canOpenExternally(Uri uri) {
-        if (uri == null || !"https".equalsIgnoreCase(uri.getScheme())) return false;
+        if (uri == null) return false;
+        String scheme = uri.getScheme();
+        if ("tel".equalsIgnoreCase(scheme)) {
+            String number = uri.getSchemeSpecificPart();
+            return number != null && number.matches("[+0-9*#().,; -]{3,40}");
+        }
+        if (!"https".equalsIgnoreCase(scheme)) return false;
         String host = uri.getHost();
         if (host == null) return false;
-        String name = host.toLowerCase();
-        return "github.com".equals(name)
-            || name.endsWith(".githubusercontent.com")
-            || "asmaulhusnal.vercel.app".equals(name);
+        String name = host.toLowerCase(java.util.Locale.ROOT);
+        String[] allowed = {
+            "github.com", "githubusercontent.com", "asmaulhusnal.vercel.app",
+            "wa.me", "whatsapp.com", "instagram.com", "facebook.com",
+            "tiktok.com", "youtube.com", "youtu.be", "linkedin.com",
+            "x.com", "twitter.com"
+        };
+        for (String domain : allowed) {
+            if (name.equals(domain) || name.endsWith("." + domain)) return true;
+        }
+        return false;
     }
 
     static boolean openExternally(Context context, Uri uri) {
         if (context == null || !canOpenExternally(uri)) return false;
         try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+            Intent intent = new Intent(
+                "tel".equalsIgnoreCase(uri.getScheme()) ? Intent.ACTION_DIAL : Intent.ACTION_VIEW,
+                uri
+            );
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             context.startActivity(intent);
             return true;

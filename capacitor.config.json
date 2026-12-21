@@ -8,5 +8,10 @@
   "server": {
     "hostname": "localhost",
     "androidScheme": "https"
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
   }
 }

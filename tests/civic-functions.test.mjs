@@ -194,6 +194,7 @@ try {
   assert.equal(cors.originAllowed('https://asmaulhusnal.vercel.app'), true);
   assert.equal(cors.originAllowed('https://asmaulhusnal-git-main-team.vercel.app'), true);
   assert.equal(cors.originAllowed('https://localhost'), true);
+  assert.equal(cors.originAllowed('capacitor://localhost'), true, 'Android Capacitor WebView origin must be allowed for bug reports');
   assert.equal(cors.originAllowed('http://127.0.0.1:8765'), true);
   assert.equal(cors.originAllowed('https://evil.vercel.app'), false);
   const civicEnv = require('../api/_civic-env.js');
@@ -202,10 +203,10 @@ try {
   const http = require('../api/_http.cjs');
   const bridged = http.toEvent({
     method: 'GET',
-    url: '/api/map-tile?z=2&x=1&y=1',
+    url: '/api/app-report?source=android',
     headers: { host: 'asmaulhusnal.vercel.app', 'x-real-ip': '203.0.113.9' }
   });
-  assert.equal(bridged.queryStringParameters.z, '2');
+  assert.equal(bridged.queryStringParameters.source, 'android');
   assert.equal(bridged.headers['x-asma-client-ip'], '203.0.113.9');
 
   let limited = 0;
@@ -215,42 +216,6 @@ try {
     if (response.statusCode === 429) limited++;
   }
   assert.ok(limited > 0, 'Repeated authenticated uploads must be rate-limited');
-
-  const mapTile = require('../api/map-tile.js');
-  let osmUrl = '';
-  let osmUa = '';
-  let osmReferer = '';
-  globalThis.fetch = async (url, options) => {
-    osmUrl = String(url);
-    osmUa = options && options.headers && options.headers['User-Agent'];
-    osmReferer = options && options.headers && options.headers.Referer;
-    return {
-      ok: true,
-      headers: { get: name => name.toLowerCase() === 'cache-control' ? 'public, max-age=604800' : null },
-      arrayBuffer: async () => Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]).buffer
-    };
-  };
-  const tile = await mapTile.handler({
-    httpMethod: 'GET',
-    path: '/api/map-tile',
-    queryStringParameters: { z: '2', x: '1', y: '1', client: 'web' },
-    headers: { origin: 'https://localhost', referer: 'https://asmaulhusnal.vercel.app/civic' }
-  });
-  assert.equal(tile.statusCode, 200);
-  assert.equal(tile.isBase64Encoded, true);
-  assert.equal(osmUrl, 'https://tile.openstreetmap.org/2/1/1.png');
-  assert.ok(/AsmaClock/.test(osmUa), 'OSM tiles must send a real User-Agent');
-  assert.equal(osmReferer, 'https://asmaulhusnal.vercel.app/civic');
-  const nativeTile = await mapTile.handler({ httpMethod: 'GET', path: '/api/map-tile', queryStringParameters: { z: '2', x: '1', y: '1', client: 'native' }, headers: {} });
-  assert.equal(nativeTile.statusCode, 200);
-  assert.equal(osmReferer, undefined, 'Native app tile requests must not send a Referer to OSM');
-  assert.equal(tile.headers['Cache-Control'], 'public, max-age=604800', 'The proxy must preserve the upstream cache policy');
-  const badTile = await mapTile.handler({
-    httpMethod: 'GET',
-    queryStringParameters: { z: '99', x: '1', y: '1' },
-    headers: {}
-  });
-  assert.equal(badTile.statusCode, 400);
 
   console.log('Civic config readiness and Neon JWT upload verification tests passed.');
 } finally {
