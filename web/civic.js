@@ -701,19 +701,19 @@
     return result;
   }
   async function reverseGeocode(lat, lon) {
-    const lang='en';
-    const key='reverse:'+Number(lat).toFixed(4)+','+Number(lon).toFixed(4)+':'+lang;
-    const url=API+'/location-search?lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon)+'&lang='+lang;
-    const fallback='https://photon.komoot.io/reverse?lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon)+'&lang='+lang;
+    const language=lang();
+    const key='reverse:'+Number(lat).toFixed(4)+','+Number(lon).toFixed(4)+':'+language;
+    const url=API+'/location-search?lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon)+'&lang='+language;
+    const fallback='https://photon.komoot.io/reverse?lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon)+'&lang='+language;
     return photonRequest(url,key,false,fallback);
   }
   async function forwardGeocode(query) {
     const q=String(query||'').trim();
-    if(q.length<4) return [];
-    const lang='en';
-    const key='search:'+q.toLowerCase()+':'+lang;
-    const url=API+'/location-search?q='+encodeURIComponent(q)+'&lang='+lang;
-    const fallback='https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=5&lang='+lang;
+    if(q.length<2) return [];
+    const language=lang();
+    const key='search:'+q.toLowerCase()+':'+language;
+    const url=API+'/location-search?q='+encodeURIComponent(q)+'&lang='+language;
+    const fallback='https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=5&lang='+language;
     return photonRequest(url,key,true,fallback);
   }
   function applyPhotonFeature(data) {
@@ -777,7 +777,7 @@
       };
       const query=[values[changedField],values.private_address,values.neighbourhood,values.city].filter((value,index,array)=>value&&array.indexOf(value)===index).join(', ');
       const results=$('#civic-location-results');
-      if(query.length<3){geocodeResults=[];if(results)results.innerHTML='';return;}
+      if(query.length<2){geocodeResults=[];if(results)results.innerHTML='';return;}
       if(results)results.innerHTML='<p class="note">'+esc(t('lookingUp'))+'</p>';
       try {
         const hits=await forwardGeocode(query);
@@ -1055,7 +1055,7 @@
     const input=$('#civic-nearby-location'),out=$('#civic-nearby-location-results');
     const query=String(input&&input.value||'').trim();
     const sequence=++nearbyGeoSequence;
-    if(query.length<3){nearbyGeocodeResults=[];if(out)out.innerHTML=query?'<p class="note">Enter at least three characters.</p>':'';return;}
+    if(query.length<2){nearbyGeocodeResults=[];if(out)out.innerHTML=query?'<p class="note">Enter at least two characters.</p>':'';return;}
     if(out)out.innerHTML='<p class="note">Searching matching places…</p>';
     try{
       const hits=await forwardGeocode(query);
