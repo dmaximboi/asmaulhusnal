@@ -676,9 +676,10 @@
     const subtitle=unique([streetLine,area,city,props.state,props.country]).filter(v=>v!==title).join(' · ');
     return {lat,lon,title,subtitle,display_name:display,address:{city,suburb:area,neighbourhood:area,county:props.county||'',road:props.street||'',house_number:props.housenumber||''}};
   }
-  async function photonRequest(url, cacheKey, multiple) {
+  async function photonRequest(url, cacheKey, multiple, fallbackUrl) {
     if (geocodeCache.has(cacheKey)) return geocodeCache.get(cacheKey);
-    const response=await fetch(url,{headers:{Accept:'application/json'}});
+    let response=null;
+    try{response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)throw new Error('proxy');}catch(_){if(!fallbackUrl)throw new Error('geo');response=await fetch(fallbackUrl,{headers:{Accept:'application/json'}});}
     if (!response.ok) throw new Error('geo');
     const body=await response.json();
     const features=body&&Array.isArray(body.features)?body.features:[];
@@ -692,7 +693,8 @@
     const lang='en';
     const key='reverse:'+Number(lat).toFixed(4)+','+Number(lon).toFixed(4)+':'+lang;
     const url=API+'/location-search?lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon)+'&lang='+lang;
-    return photonRequest(url,key,false);
+    const fallback='https://photon.komoot.io/reverse?lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon)+'&lang='+lang;
+    return photonRequest(url,key,false,fallback);
   }
   async function forwardGeocode(query) {
     const q=String(query||'').trim();
@@ -700,7 +702,8 @@
     const lang='en';
     const key='search:'+q.toLowerCase()+':'+lang;
     const url=API+'/location-search?q='+encodeURIComponent(q)+'&lang='+lang;
-    return photonRequest(url,key,true);
+    const fallback='https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=5&lang='+lang;
+    return photonRequest(url,key,true,fallback);
   }
   function applyPhotonFeature(data) {
     const form=$('#civic-form'); if (!form || !data) return;
