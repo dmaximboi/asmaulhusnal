@@ -118,6 +118,10 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f db/migrations/017_civic_admin_directory_moderation.sql
       - name: Exercise Civic admin user and job moderation
         run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_admin_directory_smoke.sql
+      - name: Apply Civic owner edit window and device diagnostics
+        run: psql -v ON_ERROR_STOP=1 -f db/migrations/018_civic_edit_window_and_app_device_reports.sql
+      - name: Exercise Civic owner edit window
+        run: psql -v ON_ERROR_STOP=1 -f db/tests/civic_edit_window_smoke.sql
       - name: Apply shared health endpoint rate limit
         run: psql -v ON_ERROR_STOP=1 -f db/migrations/007_health_rate_limit.sql
       - name: Exercise shared health endpoint rate limit
