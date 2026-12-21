@@ -240,7 +240,7 @@ create function public.directory_search_services(
   service_area text, avatar_url text, social_url text, social_platform text,
   social_handle text, contact_phone text, whatsapp_phone text, is_verified boolean,
   distance_band text, map_latitude double precision, map_longitude double precision,
-  gender text
+  gender text, distance_km numeric
 )
 language plpgsql stable security definer set search_path=public,pg_temp as $function$
 begin
@@ -285,7 +285,7 @@ begin
     case when c.distance_km is null then null when c.distance_km<2 then '0–2 km'
       when c.distance_km<5 then '2–5 km' when c.distance_km<10 then '5–10 km'
       when c.distance_km<25 then '10–25 km' else '25+ km' end,
-    c.pin_lat,c.pin_lon,c.gender
+    c.pin_lat,c.pin_lon,c.gender,round(c.distance_km::numeric,1)
   from (
     select cand.*,
       case when viewer_lat is null or viewer_lon is null or cand.pin_lat is null then null
