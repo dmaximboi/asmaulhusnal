@@ -854,8 +854,7 @@
           (service.service_category?'<div class="note">'+esc(service.service_category)+'</div>':'')+
           (service.service_description?'<p>'+esc(service.service_description)+'</p>':'')+'</section>';
       }).join('');
-      const saved=localStorage.getItem('civic.saved.profiles.v1')||'[]';
-      let savedIds=[];try{savedIds=JSON.parse(saved);if(!Array.isArray(savedIds))savedIds=[];}catch(_){}
+      let savedIds=[];try{savedIds=JSON.parse(localStorage.getItem('civic.saved.profiles.v1')||'[]');if(!Array.isArray(savedIds))savedIds=[];}catch(_){}
       const isSaved=savedIds.map(String).includes(String(item.profile_id));
       const gender={female:'Female',male:'Male',prefer_not_to_say:'Prefer not to say'}[item.gender]||'';
       return '<article class="civic-result civic-profile-card">'+(avatar?'<img class="civic-avatar" src="'+esc(avatar)+'" alt="">':'<div class="civic-avatar civic-avatar-empty">C</div>')+
@@ -1630,6 +1629,7 @@
         const id=String(button.dataset.profile||'');let list=[];try{list=JSON.parse(localStorage.getItem('civic.saved.profiles.v1')||'[]');if(!Array.isArray(list))list=[];}catch(_){}
         list=list.map(String);const exists=list.includes(id);list=exists?list.filter(value=>value!==id):list.concat(id);
         try{localStorage.setItem('civic.saved.profiles.v1',JSON.stringify(list));status(exists?'Saved listing removed.':'Listing saved.');}catch(_){status('Could not save this listing on this device.',true);}
+        const menu=button.closest('.civic-card-menu'),panel=menu&&menu.querySelector('.civic-card-menu-panel');if(panel)panel.hidden=true;
         search();
       }
       if(action==='report'||action==='rate'){
