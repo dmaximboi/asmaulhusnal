@@ -2938,7 +2938,7 @@ let swipeX = 0, swipeY = 0, swipeOn = false;
 function swipeBlocked(el) {
   if (!$('#sheet').hidden) return true;
   if ($('#duaSide') && $('#duaSide').classList.contains('on')) return true;
-  return !!(el && el.closest && el.closest('input, textarea, select, .nav, .sheet, .dua-side, .dua-mask, .acc-track, .acc-head, .acc-nav, .dict-letters, .dict-index, #v-games, .game-ring, .game-grid, .game-bank, .civic-map, .leaflet-container'));
+  return !!(el && el.closest && el.closest('input, textarea, select, .nav, .sheet, .dua-side, .dua-mask, .acc-track, .acc-head, .acc-nav, .dict-letters, .dict-index, #v-games, .game-ring, .game-grid, .game-bank'));
 }
 document.addEventListener('touchstart', ev => {
   if (ev.touches.length !== 1) { swipeOn = false; return; }
