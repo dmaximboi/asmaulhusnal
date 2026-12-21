@@ -111,11 +111,11 @@ export async function handleAppReport(request = {}, { sqlFactory = defaultSql } 
     return json(request, 200, { ok: true, id });
   } catch (error) {
     const message = String(error && error.message ? error.message : '');
-    if (message.includes('quota')) {
-      return json(request, 429, { ok: false, error: 'Service unavailable' });
+    if (message.toLowerCase().includes('quota')) {
+      return json(request, 429, { ok: false, error: 'The report limit has been reached. Please wait a little and try again.', code: 'REPORT_RATE_LIMIT' });
     }
     try { console.error('[app-report]', message.slice(0, 180)); } catch (_) {}
-    return json(request, 503, { ok: false, error: 'Service unavailable' });
+    return json(request, 503, { ok: false, error: 'The report could not be saved right now. Please check your connection and try again.', code: 'REPORT_SAVE_FAILED' });
   }
 }
 
