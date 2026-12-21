@@ -397,7 +397,7 @@
       '<h4>Choose your listing location</h4><p class="note">Search for your city, neighbourhood, street or landmark, then select the correct result. You can also use your current GPS location. No map is needed.</p><div class="civic-location-summary" id="civic-selected-location">No location selected yet.</div>' +
       '<button class="btn pri block" type="submit">'+esc(t('save'))+'</button></form></section>' +
       '<section class="card civic-billing" id="civic-billing-card" hidden><h3>'+esc(t('billingTitle'))+'</h3><p class="note" id="civic-billing-status" role="status"></p><div class="civic-actions"><button type="button" class="btn pri" id="civic-billing-subscribe" data-civic="subscribe" hidden>'+esc(t('billingSubscribe'))+'</button><button type="button" class="btn" id="civic-billing-manage" data-civic="billing-portal" hidden>'+esc(t('billingManage'))+'</button></div></section>' +
-      '<section class="card civic-admin" id="civic-admin" hidden><h3>'+esc(t('adminTitle'))+'</h3><div class="civic-admin-tabs"><button type="button" class="on" data-civic="admin-tab" data-tab="queue">Submissions</button><button type="button" data-civic="admin-tab" data-tab="reports">Reports</button><button type="button" data-civic="admin-tab" data-tab="analytics">Analytics</button><button type="button" data-civic="admin-tab" data-tab="directory">Users &amp; jobs</button></div><div id="civic-admin-pane-queue"><div id="civic-admin-queue"><p class="note">'+esc(t('adminLoading'))+'</p></div></div><div id="civic-admin-pane-reports" hidden><div id="civic-admin-reports"><p class="note">'+esc(t('adminLoading'))+'</p></div></div><div id="civic-admin-pane-analytics" hidden><div id="civic-admin-analytics-summary" class="admin-analytics-grid"><p class="note">Loading analytics…</p></div><h4>Listing performance</h4><div id="civic-admin-listing-analytics"><p class="note">Loading…</p></div><h4>Member activity</h4><div id="civic-admin-clients"><p class="note">Loading…</p></div><h4>Work performance</h4><div id="civic-admin-work-analytics"><p class="note">Loading…</p></div></div><div id="civic-admin-pane-directory" hidden><h4>All user accounts</h4><div id="civic-admin-directory-users"><p class="note">Loading…</p></div><h4>All posted jobs</h4><div id="civic-admin-directory-jobs"><p class="note">Loading…</p></div><h4>Reports on jobs</h4><div id="civic-admin-work-reports"><p class="note">Loading…</p></div></div></div></section>' +
+      '<section class="card civic-admin" id="civic-admin" hidden><h3>'+esc(t('adminTitle'))+'</h3><div class="civic-admin-tabs"><button type="button" class="on" data-civic="admin-tab" data-tab="queue">Submissions</button><button type="button" data-civic="admin-tab" data-tab="reports">Reports</button><button type="button" data-civic="admin-tab" data-tab="analytics">Analytics</button><button type="button" data-civic="admin-tab" data-tab="directory">Users &amp; jobs</button></div><div id="civic-admin-pane-queue"><div id="civic-admin-queue"><p class="note">'+esc(t('adminLoading'))+'</p></div></div><div id="civic-admin-pane-reports" hidden><h4>Listing reports</h4><div id="civic-admin-reports"><p class="note">'+esc(t('adminLoading'))+'</p></div><h4>App bug reports</h4><div id="civic-admin-app-reports"><p class="note">Loading device reports…</p></div></div><div id="civic-admin-pane-analytics" hidden><div id="civic-admin-analytics-summary" class="admin-analytics-grid"><p class="note">Loading analytics…</p></div><h4>Listing performance</h4><div id="civic-admin-listing-analytics"><p class="note">Loading…</p></div><h4>Member activity</h4><div id="civic-admin-clients"><p class="note">Loading…</p></div><h4>Work performance</h4><div id="civic-admin-work-analytics"><p class="note">Loading…</p></div></div><div id="civic-admin-pane-directory" hidden><h4>All user accounts</h4><div id="civic-admin-directory-users"><p class="note">Loading…</p></div><h4>All posted jobs</h4><div id="civic-admin-directory-jobs"><p class="note">Loading…</p></div><h4>Reports on jobs</h4><div id="civic-admin-work-reports"><p class="note">Loading…</p></div></div></div></section>' +
       '</div>';
   }
   function currencyOptions() {
@@ -1125,20 +1125,15 @@
       const {data,error}=await client.rpc('is_directory_admin');
       if (error) throw error;
       const isAdmin=data===true || (Array.isArray(data) && data[0]===true);
-      const useBrowserPortal=(location.protocol==='http:'||location.protocol==='https:')&&!androidShell();
-      if (isAdmin && useBrowserPortal && document.body.classList.contains('civic-page') && (location.pathname === '/civic' || location.pathname === '/civic/' || location.pathname === '/civic.html' || location.pathname.endsWith('/civic.html'))) {
-        location.replace('civic-review-portal-7m4q9x.html');
-        return;
-      }
       panel.hidden=!isAdmin;
-      if (isAdmin) { await loadModerationQueue(); await loadModerationReports(); await loadAdminAnalytics(); await loadAdminDirectory(); }
+      if (isAdmin) { await loadModerationQueue(); await loadModerationReports(); await loadAdminAppReports(); await loadAdminAnalytics(); await loadAdminDirectory(); }
     } catch (_) { panel.hidden=true; }
   }
   function showInlineAdminTab(name){
     const panes={queue:'civic-admin-pane-queue',reports:'civic-admin-pane-reports',analytics:'civic-admin-pane-analytics',directory:'civic-admin-pane-directory'};
     Object.keys(panes).forEach(key=>{const pane=$('#'+panes[key]);if(pane)pane.hidden=key!==name;});
     document.querySelectorAll('#civic-admin [data-civic="admin-tab"]').forEach(button=>button.classList.toggle('on',button.dataset.tab===name));
-    if(name==='analytics')loadAdminAnalytics();if(name==='directory')loadAdminDirectory();
+    if(name==='analytics')loadAdminAnalytics();if(name==='directory')loadAdminDirectory();if(name==='reports')loadAdminAppReports();
   }
   async function loadAdminDirectory(){
     if(!client||!user)return;
@@ -1149,6 +1144,29 @@
     if(users){if(data.users.error)users.textContent='Users unavailable: '+errorText(data.users);else{const rows=data.users.data||[];users.innerHTML=rows.length?'<div class="admin-table-wrap"><table class="admin-analytics-table"><thead><tr><th>User</th><th>Email</th><th>Profile</th><th>Civic access</th><th>Jobs</th><th>Actions</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.display_name||'Member')+'</td><td>'+esc(x.email||'Unavailable')+'</td><td>'+esc(x.profile_status||'No profile')+'</td><td>'+esc(x.civic_status||'active')+'</td><td>'+esc(x.work_posts||0)+'</td><td>'+(x.civic_status?'<button class="btn sm" data-civic="admin-user" data-user="'+esc(x.user_id)+'" data-decision="restore">Restore</button>':'<button class="btn sm" data-civic="admin-user" data-user="'+esc(x.user_id)+'" data-decision="suspend">Suspend</button> <button class="btn sm" data-civic="admin-user" data-user="'+esc(x.user_id)+'" data-decision="remove">Remove</button>')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="note">No accounts found.</p>';}}
     if(jobs){if(data.jobs.error)jobs.textContent='Jobs unavailable: '+errorText(data.jobs);else{const rows=data.jobs.data||[];jobs.innerHTML=rows.length?rows.map(x=>'<article class="civic-admin-item"><strong>'+esc(x.title)+'</strong><p class="note">'+esc(x.owner_email||x.owner_user_id)+' · '+esc(x.city)+' · '+esc(x.moderation_status)+' · '+esc(x.open_reports||0)+' open reports</p><p>'+esc(x.description||'')+'</p><div class="civic-actions"><button class="btn" data-civic="admin-job" data-work="'+esc(x.work_id)+'" data-decision="cancel">Cancel job</button><button class="btn" data-civic="admin-job" data-work="'+esc(x.work_id)+'" data-decision="delete">Delete job</button></div></article>').join(''):'<p class="note">No job posts found.</p>';}}
     if(reports){if(data.reports.error)reports.textContent='Job reports unavailable: '+errorText(data.reports);else{const rows=data.reports.data||[];reports.innerHTML=rows.length?rows.map(x=>'<article class="civic-admin-item"><strong>'+esc(x.title)+'</strong><p>'+esc(x.reason)+' · '+esc(x.details||'')+'</p><p class="note">'+esc(x.owner_email||x.owner_user_id)+'</p><div class="civic-actions"><button class="btn pri" data-civic="admin-work-report" data-report="'+esc(x.report_id)+'" data-decision="actioned">Action · Suspend job</button><button class="btn" data-civic="admin-work-report" data-report="'+esc(x.report_id)+'" data-decision="dismissed">Dismiss</button></div></article>').join(''):'<p class="note">No open job reports.</p>';}}
+  }
+  async function loadAdminAppReports(){
+    const out=$('#civic-admin-app-reports');if(!out||!client||!user)return;
+    try{
+      const {data,error}=await client.rpc('asma_moderation_app_reports');
+      if(error)throw error;
+      const rows=Array.isArray(data)?data:[];
+      out.innerHTML=rows.length?rows.map(item=>{
+        const d=item.device_info&&typeof item.device_info==='object'?item.device_info:{};
+        const device=[d.manufacturer,d.model,d.os,d.osVersion].filter(Boolean).join(' ');
+        const browser=d.browser||d.userAgent||'Not supplied';
+        const screen=d.screenWidth&&d.screenHeight?d.screenWidth+' × '+d.screenHeight:'Not supplied';
+        return '<article class="civic-admin-item"><strong>'+esc(item.app_name||'Asma Clock')+' · '+esc(item.platform||'unknown')+'</strong><p>'+esc(item.details||'')+'</p><p class="note">Build '+esc(item.app_build||'unknown')+' · '+esc(new Date(item.created_at).toLocaleString())+'</p><details class="civic-device-details"><summary>Device diagnostics</summary><dl><dt>Device</dt><dd>'+esc(device||'Not supplied')+'</dd><dt>Browser / WebView</dt><dd>'+esc(browser)+'</dd><dt>Screen</dt><dd>'+esc(screen)+'</dd><dt>Locale / time zone</dt><dd>'+esc([d.locale,d.timeZone].filter(Boolean).join(' · ')||'Not supplied')+'</dd><dt>User agent</dt><dd>'+esc(d.userAgent||'Not supplied')+'</dd></dl></details><div class="civic-actions"><button class="btn pri" data-civic="app-report-review" data-report="'+esc(item.report_id)+'" data-decision="reviewed">Mark reviewed</button><button class="btn" data-civic="app-report-review" data-report="'+esc(item.report_id)+'" data-decision="dismissed">Dismiss</button></div></article>';
+      }).join(''):'<p class="note">No pending app bug reports.</p>';
+    }catch(error){hideFault(error);out.innerHTML='<p class="note">App reports unavailable: '+esc(error.message||'Request failed')+'</p>';}
+  }
+  async function reviewAppReport(button){
+    button.disabled=true;
+    try{
+      const {error}=await client.rpc('asma_review_app_report',{target_report_id:button.dataset.report,decision:button.dataset.decision});
+      if(error)throw error;
+      status('App report updated.');await loadAdminAppReports();
+    }catch(error){button.disabled=false;hideFault(error);status('Could not update the app report.',true);}
   }
   async function moderateCivicUser(button){
     const remove=button.dataset.decision==='remove';
@@ -1595,7 +1613,7 @@
       if(action==='push-save') savePushPreferences();
       if(action==='push-disable') disablePushNotifications();
       if(action==='report-review') reviewReport(button.dataset.report,button.dataset.decision);
-      if(action==='admin-tab') showInlineAdminTab(button.dataset.tab||'queue');
+      if(action==='admin-tab') showInlineAdminTab(button.dataset.tab||'queue');\n      if(action==='app-report-review')reviewAppReport(button);
       if(action==='admin-user')moderateCivicUser(button);
       if(action==='admin-job')moderateCivicJob(button);
       if(action==='admin-work-report')moderateCivicWorkReport(button);
