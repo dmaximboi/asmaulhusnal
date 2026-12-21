@@ -12,7 +12,7 @@ test('every declared offline asset exists in the web bundle', () => {
     const assets = [...match[1].matchAll(/'([^']+)'/g)].map(item => item[1]);
     assert.ok(assets.length > 0, name + ' must not be empty');
     for (const asset of assets) {
-      if (/^https?:\\/\\//i.test(asset)) continue;
+      if (asset.startsWith('http://') || asset.startsWith('https://')) continue;
       assert.ok(existsSync(new URL('../web/' + asset, import.meta.url)), 'Missing offline asset: ' + asset);
     }
   }
