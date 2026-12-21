@@ -4,9 +4,10 @@
 alter table public.directory_work_posts
   add column if not exists updated_at timestamptz not null default now();
 
-create index if not exists directory_work_posts_one_active_per_owner
+drop index if exists public.directory_work_posts_one_active_per_owner;
+create index directory_work_posts_one_active_per_owner
   on public.directory_work_posts(owner_user_id)
-  where moderation_status = 'approved';
+  where moderation_status in ('pending','approved');
 
 create or replace function public.civic_create_work_post(
   target_user_id text,
@@ -23,7 +24,7 @@ begin
   perform pg_advisory_xact_lock(hashtextextended(target_user_id, 19));
   if exists (
     select 1 from public.directory_work_posts
-    where owner_user_id=target_user_id and moderation_status='approved'
+    where owner_user_id=target_user_id and moderation_status in ('pending','approved')
   ) then
     raise exception 'ACTIVE_WORK_POST_EXISTS: one active work post is allowed per account' using errcode='P0001';
   end if;
