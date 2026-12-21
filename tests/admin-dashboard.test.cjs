@@ -46,7 +46,7 @@ assert.ok(workApi.includes('CIVIC_ACCOUNT_MODERATED'), 'moderated users must be 
 assert.ok(js.includes('data-decision="restore"') && js.includes('Restore Civic access'), 'admin portal must be able to restore Civic access');
 
 assert.ok(appJs.includes('AsmaInstallDownloadedAdhan') && appJs.includes('saveNativeCustomAdhan'), 'premium downloads must be able to install into the existing Android My Adhan slot');
-assert.ok(fs.readFileSync('web/sw.js','utf8').includes("const CACHE = 'asma-v113'"), 'offline cache version must match current web assets');
+assert.ok(fs.readFileSync('web/sw.js','utf8').includes("const CACHE = 'asma-v114'"), 'offline cache version must match current web assets');
 
 
 assert.ok(home.includes('href="/civic"'));
