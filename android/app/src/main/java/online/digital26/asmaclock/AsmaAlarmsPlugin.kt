@@ -117,6 +117,17 @@ class AsmaAlarmsPlugin : Plugin(), SensorEventListener {
     }
 
     @PluginMethod
+    fun getDeviceInfo(call: PluginCall) {
+        val result = JSObject()
+        result.put("manufacturer", Build.MANUFACTURER.orEmpty().take(80))
+        result.put("model", Build.MODEL.orEmpty().take(120))
+        result.put("os", "Android")
+        result.put("osVersion", Build.VERSION.RELEASE.orEmpty().take(80))
+        result.put("androidApi", Build.VERSION.SDK_INT)
+        call.resolve(result)
+    }
+
+    @PluginMethod
     fun saveCustomAdhan(call: PluginCall) {
         val encoded = call.getString("base64") ?: run { call.reject("Missing audio data"); return }
         if (encoded.length > 28 * 1024 * 1024) { call.reject("Audio file is too large"); return }
