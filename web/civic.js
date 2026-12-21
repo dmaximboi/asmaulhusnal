@@ -691,7 +691,7 @@
   async function reverseGeocode(lat, lon) {
     const lang='en';
     const key='reverse:'+Number(lat).toFixed(4)+','+Number(lon).toFixed(4)+':'+lang;
-    const url='https://photon.komoot.io/reverse?lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon)+'&lang='+lang;
+    const url=API+'/location-search?lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon)+'&lang='+lang;
     return photonRequest(url,key,false);
   }
   async function forwardGeocode(query) {
@@ -699,7 +699,7 @@
     if(q.length<4) return [];
     const lang='en';
     const key='search:'+q.toLowerCase()+':'+lang;
-    const url='https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=5&lang='+lang;
+    const url=API+'/location-search?q='+encodeURIComponent(q)+'&lang='+lang;
     return photonRequest(url,key,true);
   }
   function applyPhotonFeature(data) {
