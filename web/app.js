@@ -1791,11 +1791,26 @@ async function loadPremiumAdhanLibrary() {
     out.innerHTML = body.recordings.map(item => {
       const downloaded = !!(S.premiumAdhanDownloaded && S.premiumAdhanDownloaded[item.id]);
       const size = (Number(item.size || 0) / (1024 * 1024)).toFixed(1);
-      return '<div class="premium-adhan-row"><span><strong>'+esc(item.label)+'</strong><small>'+size+' MB · '+(downloaded?'Saved in this app':'Free 40-second preview · subscription required to download')+'</small></span><span class="btns"><button class="btn sm" type="button" data-act="premiumAdhanPreview" data-adhan-id="'+Number(item.id)+'">Preview 40s</button><button class="btn sm" type="button" data-act="premiumAdhanDownload" data-adhan-id="'+Number(item.id)+'" '+(downloaded?'disabled':'')+'>'+ (downloaded?'Downloaded':'Download') +'</button></span><span class="btns"><select data-premium-prayer="'+Number(item.id)+'"><option value="fajr">Fajr</option><option value="dhuhr">Dhuhr</option><option value="asr">Asr</option><option value="maghrib">Maghrib</option><option value="isha">Isha</option></select><button class="btn sm" type="button" data-act="usePremiumForPrayer" data-adhan-id="'+Number(item.id)+'" '+(downloaded?'':'disabled')+'>Use for prayer alerts</button></span></div>';
+      return '<div class="premium-adhan-row"><span><strong>'+esc(item.label)+'</strong><small>'+size+' MB · '+(downloaded?'Saved in this app':'Free 40-second preview · subscription required to download')+'</small></span><span class="btns"><button class="btn sm" type="button" data-act="premiumAdhanPreview" data-adhan-id="'+Number(item.id)+'">Preview 40s</button><button class="btn sm" type="button" data-act="premiumAdhanDownload" data-adhan-id="'+Number(item.id)+'" '+(downloaded?'disabled':'')+'>'+ (downloaded?'Downloaded':'Download') +'</button></span><span class="btns"><select data-premium-prayer="'+Number(item.id)+'"><option value="fajr">Fajr</option><option value="dhuhr">Dhuhr</option><option value="asr">Asr</option><option value="maghrib">Maghrib</option><option value="isha">Isha</option></select><button class="btn sm" type="button" data-act="usePremiumForPrayer" data-adhan-id="'+Number(item.id)+'" '+(downloaded?'':'disabled')+'>Use for prayer alerts</button>'+(downloaded?'<button class="btn sm danger" type="button" data-act="premiumAdhanRemove" data-adhan-id="'+Number(item.id)+'">Remove from app</button>':'')+'</span></div>';
     }).join('');
   } catch (error) {
     out.innerHTML = '<p class="note">Premium recordings could not be loaded. Check your connection and try again.</p>';
   }
+}
+async function removePremiumAdhan(id) {
+  if(!confirm('Remove Adhan '+id+' from this app? Any prayer using it will return to the default Adhan.'))return;
+  try{
+    await idbDelete('premium-adhan-'+Number(id));
+    const native=capPlugin('AsmaAlarms');
+    const isNative=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
+    if(isNative){
+      if(!native||typeof native.deletePremiumAdhan!=='function')throw new Error('Update the APK before removing native Adhan files.');
+      await native.deletePremiumAdhan({id:Number(id)});
+    }
+    Object.keys(S.adhanByPrayer||{}).forEach(prayer=>{if(S.adhanByPrayer[prayer]==='premium:'+Number(id))S.adhanByPrayer[prayer]='bundled:1';});
+    if(S.premiumAdhanDownloaded)delete S.premiumAdhanDownloaded[id];
+    save();syncAndroidAlarms();renderSettings();toast('Adhan '+id+' removed from this app.');
+  }catch(error){toast(String(error&&error.message||'Could not remove this recording.'));}
 }
 function usePremiumAdhanForPrayer(id, prayer) {
   if(!(S.premiumAdhanDownloaded&&S.premiumAdhanDownloaded[id])){toast('Download this Adhan first.');return;}
@@ -2329,7 +2344,7 @@ function idb() {
   return new Promise((res, rej) => { const r = indexedDB.open('asma', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 }
 function idbSet(k, v) { return idb().then(db => new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); })); }
-function idbGet(k) { return idb().then(db => new Promise((res, rej) => { const r = db.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); }
+function idbGet(k) { return idb().then(db => new Promise((res, rej) => { const r = db.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); }\nfunction idbDelete(k) { return idb().then(db => new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete(k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); })); }
 
 /* ---------- alerts ---------- */
 const firedKeys = new Set();
@@ -3088,6 +3103,7 @@ document.addEventListener('click', ev => {
     case 'adhanPreview': previewSelectedAdhan(b.dataset.prayer || 'fajr'); break;
     case 'premiumAdhanDownload': downloadPremiumAdhan(Number(b.dataset.adhanId)); break;
     case 'premiumAdhanPreview': previewPremiumAdhan(Number(b.dataset.adhanId)); break;
+    case 'premiumAdhanRemove': removePremiumAdhan(Number(b.dataset.adhanId)); break;
     case 'usePremiumForPrayer': { const select=b.parentElement&&b.parentElement.querySelector('[data-premium-prayer]'); usePremiumAdhanForPrayer(Number(b.dataset.adhanId),select&&select.value); break; }
     case 'soundTest': {
       unlockAudio();
