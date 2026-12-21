@@ -27,7 +27,7 @@ async function verifyUser(event, env) {
   try{const publicKey=createPublicKey({key,format:'jwk'});if(publicKey.asymmetricKeyType!=='ed25519')return null;return verify(null,Buffer.from(parts[0]+'.'+parts[1]),publicKey,Buffer.from(parts[2],'base64url'))?payload:null;}catch(_){return null;}
 }
 function apiBase(){
-  const configured=(process.env.BACHS_API_URL||'').replace(/\\/+$/,'');
+  const configured=(process.env.BACHS_API_URL||'').replace(/\/+$/,'');
   if(configured==='https://sandbox-api.bachs.io'||configured==='https://api.bachs.io')return configured;
   return '';
 }
