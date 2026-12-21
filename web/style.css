@@ -384,7 +384,7 @@ html[dir=rtl] select{background-position:18px 50%,12px 50%}
 .field>span{font-size:13px;color:var(--mut)}
 .field input,.field select{width:100%}
 
-#toast{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 10px);bottom:auto;display:flex;flex-direction:column;align-items:center;gap:9px;z-index:1000;pointer-events:none;padding:0 12px}
+#toast{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 68px);bottom:auto;display:flex;flex-direction:column;align-items:center;gap:9px;z-index:1000;pointer-events:none;padding:0 12px}
 #upd{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:40;max-width:536px;margin:0 auto;background:var(--acc);color:#141414;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #upd p{margin:0 0 10px;font-size:14px;font-weight:600;line-height:1.35}
 #upd .btns{margin:0}
@@ -414,7 +414,7 @@ html[dir=rtl] select{background-position:18px 50%,12px 50%}
 .game-found span.ok{border-style:solid;border-color:var(--acc)}
 .game-clue{margin-top:8px;color:var(--mut);line-height:1.5}
 .game-win{margin-top:16px}
-.toast{pointer-events:auto;width:min(100%,440px);box-sizing:border-box;background:rgba(25,27,31,.97);color:#f4f1e9;border:1px solid rgba(212,177,90,.34);border-left:3px solid #d4b15a;border-radius:14px;padding:13px 15px;font-size:13px;line-height:1.45;box-shadow:0 12px 34px rgba(0,0,0,.36);backdrop-filter:blur(16px);animation:fade .22s ease;display:flex;gap:12px;align-items:center}
+.toast{pointer-events:auto;width:min(100%,440px);box-sizing:border-box;background:rgba(25,27,31,.97);color:#f4f1e9;border:1px solid rgba(212,177,90,.34);border-left:3px solid #d4b15a;border-radius:14px;padding:13px 15px;font-size:13px;line-height:1.45;box-shadow:0 12px 34px rgba(0,0,0,.36);backdrop-filter:blur(16px);animation:toastDrop .24s cubic-bezier(.2,.8,.2,1);display:flex;gap:12px;align-items:center}
 .toast.big{background:rgba(25,27,31,.98);color:#f4f1e9;font-size:14px;font-weight:500;flex-wrap:wrap;align-items:flex-start;white-space:normal;line-height:1.5;max-width:min(440px,calc(100vw - 24px))}
 .toast button{background:#d4b15a;color:#17130f;border:0;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:700;white-space:nowrap}
 
@@ -516,3 +516,5 @@ input, textarea, select {
 #sheet .adhan-choice .btns{display:flex;align-items:center;gap:7px;min-width:0}
 #sheet .adhan-choice select{min-width:0;max-width:150px;flex:1;background:#24231f;color:#f5f1e9;border:1px solid #69645a;border-radius:10px;padding:9px}
 #sheet .adhan-choice button{min-height:38px;padding:8px 11px;white-space:nowrap}
+
+@keyframes toastDrop{from{opacity:0;transform:translateY(-9px)}to{opacity:1;transform:translateY(0)}}
