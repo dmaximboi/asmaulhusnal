@@ -1711,7 +1711,7 @@ function renderSettings() {
       return '<div class="r adhan-choice"><span>' + esc(t(prayer)) + '</span><span class="btns"><select data-adhan-prayer="'+prayer+'">' + choices.map(([value,label])=>'<option value="'+value+'"'+(selected===value?' selected':'')+'>'+esc(label)+'</option>').join('') + '</select><button class="btn sm" type="button" data-act="adhanPreview" data-prayer="'+prayer+'">Preview</button></span></div>';
     }).join('') + '</div>' +
     '<p class="note">Choose a different recording for each prayer. Premium recordings are stored inside the app for offline playback.</p>' +
-    '<div class="set premium-adhan-library"><div class="st">Premium Adhan library</div><div id="premiumAdhanLibrary"><p class="note">Loading recordings…</p></div></div>' +
+    '<div class="set premium-adhan-library"><div class="st">Premium Adhan library</div><label class="premium-adhan-email">Verified Civic subscription email<input id="premiumAdhanAccessEmail" type="email" autocomplete="email" placeholder="your@email.com"></label><p class="note">Sign in to Civic with the same verified email. Downloads require an active subscription, valid free trial or payment grace period of up to 3 days. An incorrect or ineligible email is rejected.</p><div id="premiumAdhanLibrary"><p class="note">Loading recordings…</p></div></div>' +
     '<div class="r"><span>' + esc(t('soundFile')) + '</span><span class="btns" style="margin:0"><label class="btn sm" style="cursor:pointer">' + esc(t('soundChoose')) + '<input type="file" accept="audio/*" id="adhanFile" hidden></label><button class="btn sm" data-act="soundTest">' + esc(t('soundTest')) + '</button></span></div></div>' +
     '<div class="set"><div class="st">' + esc(t('islandLook')) + '</div>' +
     '<p class="note">' + esc(t('islandThemeHint')) + '</p>' +
@@ -1785,39 +1785,70 @@ async function loadPremiumAdhanLibrary() {
     const response = await fetch(premiumAdhanApi(), { headers: { Accept: 'application/json' }, cache: 'no-store' });
     const body = await response.json().catch(() => ({}));
     if (!response.ok || !Array.isArray(body.recordings)) throw new Error(body.error || 'Library unavailable');
+    const emailField=$('#premiumAdhanAccessEmail');
+    const signedEmail=window.AsmaCivicAuth&&typeof window.AsmaCivicAuth.getEmail==='function'?window.AsmaCivicAuth.getEmail():'';
+    if(emailField&&signedEmail&&!emailField.value)emailField.value=signedEmail;
     out.innerHTML = body.recordings.map(item => {
       const downloaded = !!(S.premiumAdhanDownloaded && S.premiumAdhanDownloaded[item.id]);
       const size = (Number(item.size || 0) / (1024 * 1024)).toFixed(1);
-      return '<div class="premium-adhan-row"><span><strong>'+esc(item.label)+'</strong><small>'+size+' MB · '+(downloaded?'Saved in this app':'Private Neon storage')+'</small></span><button class="btn sm" type="button" data-act="premiumAdhanDownload" data-adhan-id="'+Number(item.id)+'" '+(downloaded?'disabled':'')+'>'+ (downloaded?'Downloaded':'Download to app') +'</button></div>';
+      return '<div class="premium-adhan-row"><span><strong>'+esc(item.label)+'</strong><small>'+size+' MB · '+(downloaded?'Saved in this app':'Free 40-second preview · subscription required to download')+'</small></span><span class="btns"><button class="btn sm" type="button" data-act="premiumAdhanPreview" data-adhan-id="'+Number(item.id)+'">Preview 40s</button><button class="btn sm" type="button" data-act="premiumAdhanDownload" data-adhan-id="'+Number(item.id)+'" '+(downloaded?'disabled':'')+'>'+ (downloaded?'Downloaded':'Download') +'</button></span></div>';
     }).join('');
   } catch (error) {
     out.innerHTML = '<p class="note">Premium recordings could not be loaded. Check your connection and try again.</p>';
   }
 }
+async function previewPremiumAdhan(id) {
+  try {
+    const response=await fetch(premiumAdhanApi()+'?id='+encodeURIComponent(id)+'&preview=1',{cache:'no-store'});
+    if(!response.ok)throw new Error('This preview is temporarily unavailable.');
+    const blob=await response.blob();
+    if(!blob.size)throw new Error('No preview audio was returned.');
+    if(adhanUrl)URL.revokeObjectURL(adhanUrl);
+    adhanUrl=URL.createObjectURL(blob);
+    await playUrl(adhanUrl);
+    if(premiumPreviewTimer)clearTimeout(premiumPreviewTimer);
+    premiumPreviewTimer=setTimeout(()=>{stopSound();toast('40-second preview ended. Subscribe to download the full recording.');},40000);
+    const bar=toast('Free 40-second preview', {action:t('stop'),onAction:stopSound,ms:41000});
+    if(aud)aud.onended=()=>{if(premiumPreviewTimer)clearTimeout(premiumPreviewTimer);premiumPreviewTimer=null;if(bar&&bar.parentNode)bar.remove();};
+  } catch(error) { toast(String(error&&error.message||'Could not play preview.')); }
+}
 async function downloadPremiumAdhan(id) {
   const button = document.querySelector('[data-act="premiumAdhanDownload"][data-adhan-id="'+Number(id)+'"]');
-  if (button) { button.disabled = true; button.textContent = 'Downloading…'; }
+  if (button) { button.disabled = true; button.textContent = 'Checking…'; }
   try {
-    const metaResponse = await fetch(premiumAdhanApi()+'?id='+encodeURIComponent(id), { cache: 'no-store' });
-    const meta = await metaResponse.json().catch(() => ({}));
-    if (!metaResponse.ok || !meta.id) throw new Error(meta.error || 'Could not prepare this recording.');
-    const audioResponse = await fetch(premiumAdhanApi()+'?id='+encodeURIComponent(id)+'&download=1', { cache: 'no-store' });
-    if (!audioResponse.ok) throw new Error('The audio download failed.');
-    const blob = await audioResponse.blob();
-    if (!blob.size || blob.size > 20 * 1024 * 1024) throw new Error('The recording is empty or too large.');
-    const extension = meta.type === 'audio/ogg' ? 'ogg' : 'mp3';
-    const file = new File([blob], 'adhan-'+Number(id)+'.'+extension, { type: meta.type || blob.type || 'audio/mpeg' });
-    await idbSet('premium-adhan-'+Number(id), file);
-    const native = capPlugin('AsmaAlarms');
-    if (native && typeof native.savePremiumAdhan === 'function') await saveNativePremiumAdhan(Number(id), file);
-    S.premiumAdhanDownloaded = S.premiumAdhanDownloaded || {};
-    S.premiumAdhanDownloaded[id] = true;
+    const auth=window.AsmaCivicAuth;
+    const bearer=auth&&typeof auth.getBearer==='function'?await auth.getBearer():'';
+    const emailField=$('#premiumAdhanAccessEmail');
+    const email=String(emailField&&emailField.value||'').trim();
+    if(!bearer||!email)throw new Error('Sign in to Civic and enter your verified subscription email.');
+    const metaResponse=await fetch(premiumAdhanApi()+'?id='+encodeURIComponent(id),{cache:'no-store'});
+    const meta=await metaResponse.json().catch(()=>({}));
+    if(!metaResponse.ok||!meta.id)throw new Error(meta.error||'Could not prepare this recording.');
+    if(button)button.textContent='Downloading…';
+    const audioResponse=await fetch(premiumAdhanApi(),{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+bearer},
+      body:JSON.stringify({id:Number(id),email})
+    });
+    if(!audioResponse.ok){
+      const errorBody=await audioResponse.json().catch(()=>({}));
+      throw new Error(errorBody.error||'email rejected');
+    }
+    const blob=await audioResponse.blob();
+    if(!blob.size||blob.size>20*1024*1024)throw new Error('The recording is empty or too large.');
+    const extension=meta.type==='audio/ogg'?'ogg':'mp3';
+    const file=new File([blob],'adhan-'+Number(id)+'.'+extension,{type:meta.type||blob.type||'audio/mpeg'});
+    await idbSet('premium-adhan-'+Number(id),file);
+    const native=capPlugin('AsmaAlarms');
+    if(native&&typeof native.savePremiumAdhan==='function')await saveNativePremiumAdhan(Number(id),file);
+    S.premiumAdhanDownloaded=S.premiumAdhanDownloaded||{};
+    S.premiumAdhanDownloaded[id]=true;
     save();
     toast('Adhan '+id+' saved inside this app. You can now assign it to any prayer.');
     renderSettings();
-  } catch (error) {
-    if (button) { button.disabled = false; button.textContent = 'Try again'; }
-    toast(String(error && error.message || 'Could not download this recording.'));
+  } catch(error) {
+    if(button){button.disabled=false;button.textContent='Download';}
+    toast(String(error&&error.message||'Could not download this recording.'));
   }
 }
 async function saveNativePremiumAdhan(id, file) {
@@ -2170,6 +2201,7 @@ function pushIslandLook() {
 }
 /* ---------- audio ---------- */
 let actx = null, aud = null, adhanUrl = null;
+ let premiumPreviewTimer = null;
 function audioCtx() {
   if (!actx) { const A = window.AudioContext || window.webkitAudioContext; if (A) actx = new A(); }
   if (actx && actx.state === 'suspended') actx.resume();
@@ -2255,6 +2287,7 @@ async function playSound(kind, it) {
   try { const choice=selectedAdhanChoice(it&&it.key||'fajr'); if(choice.startsWith('premium:')){const id=choice.split(':')[1],file=await idbGet('premium-adhan-'+id);if(file){if(adhanUrl)URL.revokeObjectURL(adhanUrl);adhanUrl=URL.createObjectURL(file);await playUrl(adhanUrl);return;} } await playUrl(bundledSrc(it)); } catch (e) { wantPlay = false; chime(); }
 }
 function stopSound(stopNative) {
+  if(premiumPreviewTimer){clearTimeout(premiumPreviewTimer);premiumPreviewTimer=null;}
   wantPlay = false; clearInterval(keepT); keepT = 0;
   if (aud) { aud.onpause = null; aud.loop = false; aud.pause(); aud.currentTime = 0; }
   if (stopNative !== false) {
@@ -3040,6 +3073,7 @@ document.addEventListener('click', ev => {
     }
     case 'adhanPreview': previewSelectedAdhan(b.dataset.prayer || 'fajr'); break;
     case 'premiumAdhanDownload': downloadPremiumAdhan(Number(b.dataset.adhanId)); break;
+    case 'premiumAdhanPreview': previewPremiumAdhan(Number(b.dataset.adhanId)); break;
     case 'soundTest': {
       unlockAudio();
       if (S.sound === 'off') { toast(t('soundOff')); break; }
