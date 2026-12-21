@@ -182,3 +182,66 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
   .civic-page .civic-result{gap:9px;padding:11px}
   .civic-page .civic-actions{gap:6px}
 }
+
+
+/* Civic settings, accessible controls and polished form fields. */
+.civic-settings-button{
+  width:42px;height:42px;flex:none;display:grid;place-items:center;padding:0;
+  border:1px solid var(--civic-line);border-radius:50%;background:#2a241c;color:#e8c879;
+  cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.civic-settings-button svg{width:20px;height:20px}
+.civic-settings-button:hover{background:#3a3022;border-color:rgba(212,177,90,.65);transform:rotate(18deg)}
+.civic-settings-button:focus-visible{outline:2px solid #e8c879;outline-offset:3px}
+.civic-settings-button[hidden]{display:none!important}
+.civic-page .civic-notification-settings[hidden]{display:none!important}
+.civic-page .civic-notification-settings{
+  border-color:rgba(212,177,90,.25);
+  background:linear-gradient(145deg,rgba(212,177,90,.075),rgba(255,255,255,.018));
+  box-shadow:0 14px 36px rgba(0,0,0,.2);
+}
+.civic-page .civic-register label{gap:8px}
+.civic-page .civic-register input:not([type=checkbox]):not([type=file]),
+.civic-page .civic-register select,
+.civic-page .civic-register textarea,
+.civic-page #civic-work-form input,
+.civic-page #civic-work-form textarea{
+  width:100%;min-height:48px;box-sizing:border-box;padding:12px 14px;
+  border:1px solid rgba(212,177,90,.24);border-radius:12px;
+  background:#171511;color:#f3eee6;font:500 14px/1.45 var(--sans);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.025);
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.civic-page .civic-register textarea,
+.civic-page #civic-work-form textarea{min-height:124px;resize:vertical}
+.civic-page .civic-register input::placeholder,
+.civic-page .civic-register textarea::placeholder,
+.civic-page #civic-work-form input::placeholder,
+.civic-page #civic-work-form textarea::placeholder{color:#8f887e;opacity:1}
+.civic-page .civic-register input:focus,
+.civic-page .civic-register select:focus,
+.civic-page .civic-register textarea:focus,
+.civic-page #civic-work-form input:focus,
+.civic-page #civic-work-form textarea:focus{
+  outline:none;border-color:#d4b15a;
+  box-shadow:0 0 0 3px rgba(212,177,90,.13);
+  background:#1b1915;
+}
+.civic-page .civic-check{display:flex;align-items:center;gap:11px;min-height:38px;cursor:pointer}
+.civic-page .civic-check input[type=checkbox]{
+  appearance:none;-webkit-appearance:none;position:relative;display:inline-grid;place-items:center;
+  width:21px;height:21px;min-width:21px;min-height:21px;margin:0;padding:0;
+  border:1.5px solid rgba(212,177,90,.55);border-radius:7px;
+  background:#171511;cursor:pointer;transition:background .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.civic-page .civic-check input[type=checkbox]:checked{
+  border-color:#d4b15a;background:#d4b15a;box-shadow:0 0 0 3px rgba(212,177,90,.11);
+}
+.civic-page .civic-check input[type=checkbox]:checked::after{
+  content:"";width:9px;height:5px;border-left:2px solid #211a0e;border-bottom:2px solid #211a0e;
+  transform:translateY(-1px) rotate(-45deg);
+}
+.civic-page .civic-check input[type=checkbox]:focus-visible{outline:2px solid #e8c879;outline-offset:3px}
+.civic-page .civic-check input[type=checkbox]:disabled{opacity:.45;cursor:not-allowed}
+.civic-page .civic-location-result{transition:border-color .16s ease,background .16s ease,transform .16s ease}
+.civic-page .civic-location-result:hover{border-color:rgba(212,177,90,.6);background:#211d17;transform:translateY(-1px)}
