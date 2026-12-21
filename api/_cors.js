@@ -11,6 +11,9 @@ function originAllowed(origin) {
     const url = new URL(origin);
     const host = url.hostname.toLowerCase();
     if (url.origin === SITE_ORIGIN) return true;
+    // Capacitor Android WebViews send this exact opaque app origin.
+    // Allow it explicitly so native bug reports and Civic requests can pass preflight.
+    if (url.protocol === 'capacitor:' && host === 'localhost') return true;
     if (url.protocol === 'https:' && vercelHostAllowed(host)) return true;
     if (url.origin === 'https://localhost') return true;
     if (LOCAL_HOSTS.has(host) && (url.protocol === 'http:' || url.protocol === 'https:')) {
