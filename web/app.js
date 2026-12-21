@@ -1734,10 +1734,29 @@ function renderSettings() {
   const f = $('#adhanFile');
   if (f) f.addEventListener('change', async () => {
     const file = f.files && f.files[0]; if (!file) return;
-    try { await idbSet('adhan', file); S.sound = 'file'; save(); adhanUrl = null; toast(t('soundSaved')); renderSettings(); } catch (e) { toast('Could not save the file'); }
+    if (!/^audio\\//i.test(file.type) || file.size > 20 * 1024 * 1024) { toast('Choose an audio file smaller than 20 MB.'); f.value=''; return; }
+    try {
+      await idbSet('adhan', file);
+      const native=capPlugin('AsmaAlarms');
+      if(native&&typeof native.saveCustomAdhan==='function') await saveNativeCustomAdhan(file);
+      S.sound = 'file'; save(); adhanUrl = null; toast(t('soundSaved')); renderSettings(); syncAndroidAlarms();
+    } catch (e) { try{console.error('[Adhan file]',e);}catch(_){} toast('Could not save the Adhan file on this device.'); }
   });
 }
 
+async function saveNativeCustomAdhan(file){
+  const pl=capPlugin('AsmaAlarms');
+  if(!pl||typeof pl.saveCustomAdhan!=='function')return false;
+  const base64=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>{const value=String(reader.result||'');const comma=value.indexOf(',');if(comma<0)reject(new Error('Invalid audio data'));else resolve(value.slice(comma+1));};
+    reader.onerror=()=>reject(reader.error||new Error('Could not read audio file'));
+    reader.readAsDataURL(file);
+  });
+  const result=await pl.saveCustomAdhan({base64,name:String(file.name||'adhan.m4a').slice(0,120),mimeType:file.type||'audio/mp4'});
+  if(!result||result.ok!==true)throw new Error('Native Adhan storage failed');
+  return true;
+}
 function capPlugin(name) {
   try {
     const cap = window.Capacitor;
