@@ -863,30 +863,58 @@ function reportPlatform() {
   if (window.asmaDesktop) return 'windows';
   return 'web';
 }
-function submitAppReport(details) {
-  return fetch(reportApi(), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({
-      kind: 'bug',
-      details: details,
-      appBuild: APP_BUILD,
-      appName: APP_NAME,
-      platform: reportPlatform()
-    })
-  }).then(function (res) {
-    return res.json().then(function (body) {
-      if (!res.ok || !body || !body.ok) {
-        const err = new Error((body && body.error) || 'report failed');
-        err.status = res.status;
+function capacitorHttpPlugin() {
+  try {
+    const cap = window.Capacitor;
+    if (!cap || typeof cap.isNativePlatform !== 'function' || !cap.isNativePlatform()) return null;
+    if (cap.Plugins && cap.Plugins.CapacitorHttp) return cap.Plugins.CapacitorHttp;
+    if (typeof cap.registerPlugin === 'function') return cap.registerPlugin('CapacitorHttp');
+  } catch (_) {}
+  return null;
+}
+async function submitAppReport(details) {
+  const payload = {
+    kind: 'bug',
+    details: details,
+    appBuild: APP_BUILD,
+    appName: APP_NAME,
+    platform: reportPlatform()
+  };
+  try {
+    const nativeHttp = reportPlatform() === 'android' ? capacitorHttpPlugin() : null;
+    if (nativeHttp && typeof nativeHttp.post === 'function') {
+      const response = await nativeHttp.post({
+        url: reportApi(),
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        data: payload,
+        connectTimeout: 15000,
+        readTimeout: 15000
+      });
+      const body = typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
+      const status = Number(response.status || 0);
+      if (status < 200 || status >= 300 || !body || !body.ok) {
+        const err = new Error((body && body.error) || 'Report service rejected the submission');
+        err.status = status;
         throw err;
       }
       return body;
-    }).catch(function (err) {
-      try { console.error('[Bug report]', { status: err && err.status, message: err && err.message }); } catch (_) {}
-      throw err;
+    }
+    const res = await fetch(reportApi(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload)
     });
-  });
+    const body = await res.json();
+    if (!res.ok || !body || !body.ok) {
+      const err = new Error((body && body.error) || 'report failed');
+      err.status = res.status;
+      throw err;
+    }
+    return body;
+  } catch (err) {
+    try { console.error('[Bug report]', { status: err && err.status, message: err && err.message }); } catch (_) {}
+    throw err;
+  }
 }
 function stopQiblaCompass() {
   const pl = capPlugin('AsmaAlarms');
