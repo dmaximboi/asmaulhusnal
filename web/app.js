@@ -2098,15 +2098,9 @@ async function playUrl(src) {
 }
 async function previewSelectedAdhan(prayer) {
   unlockAudio();
-  if (S.sound === 'off') { toast(t('soundOff')); return; }
-  if (S.sound === 'chime') { chime(); return; }
-  let source = '';
+  const source = bundledSrc({ key: prayer });
+  if (!source) { toast('This bundled Adhan recording is not available.'); return; }
   try {
-    if (S.sound === 'file') {
-      if (!adhanUrl) { const blob = await idbGet('adhan'); if (blob) adhanUrl = URL.createObjectURL(blob); }
-      source = adhanUrl || '';
-    } else source = bundledSrc({ key: prayer });
-    if (!source) { toast('Choose an audio file before previewing.'); return; }
     await playUrl(source);
     const bar = toast('Previewing ' + prayer + ' Adhan', { action: t('stop'), onAction: stopSound, ms: 12000 });
     if (aud) aud.onended = () => { if (bar && bar.parentNode) bar.remove(); };
