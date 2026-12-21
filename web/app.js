@@ -1704,13 +1704,14 @@ function renderSettings() {
   s += '<div class="set"><div class="st">' + esc(t('setNotif')) + '</div>' +
     '<div class="r"><span>' + esc(notifOn ? t('notifOn') : t('notifEnable')) + (!nativeAlarms && perm === 'denied' ? '<small>' + esc(t('notifBlocked')) + '</small>' : '') + '</span>' + toggle('notif', notifOn, notifDis) + '</div>' +
     '<div class="r"><span>' + esc(t('setSound')) + '</span>' + select('sound', S.sound, [['bundled', t('soundBundled')], ['chime', t('soundChime')], ['file', t('soundFile')], ['off', t('soundOff')]]) + '</div>' +
-    (S.sound === 'bundled' ? (function () {
-      const opts = [['1', t('soundAdhan1')], ['2', t('soundAdhan2')], ['3', t('soundAdhan3')]];
-      return '<div class="r adhan-choice"><span>' + esc(t('setAdhanFajr')) + '</span><span class="btns">' + select('adhanFajr', S.adhanFajr || '2', opts) + '<button class="btn sm" type="button" data-act="adhanPreview" data-prayer="fajr">Preview</button></span></div>' +
-        '<div class="r adhan-choice"><span>' + esc(t('setAdhanDhuhr')) + '</span><span class="btns">' + select('adhanDhuhr', S.adhanDhuhr || '3', opts) + '<button class="btn sm" type="button" data-act="adhanPreview" data-prayer="dhuhr">Preview</button></span></div>' +
-        '<div class="r adhan-choice"><span>' + esc(t('setAdhanMaghrib')) + '</span><span class="btns">' + select('adhanMaghrib', S.adhanMaghrib || '1', opts) + '<button class="btn sm" type="button" data-act="adhanPreview" data-prayer="maghrib">Preview</button></span></div>' +
-        '<p class="note">' + esc(t('soundCredits')) + '</p><p class="note">This build includes three bundled Adhan recordings. The separate premium recording library is not available in this APK yet.</p>';
-    })() : '') +
+    '<div class="adhan-prayer-grid">' + ['fajr','dhuhr','asr','maghrib','isha'].map(prayer => {
+      const selected = selectedAdhanChoice(prayer);
+      const choices = [['bundled:1','Built-in Adhan 1'],['bundled:2','Built-in Adhan 2'],['bundled:3','Built-in Adhan 3']];
+      Object.keys(S.premiumAdhanDownloaded||{}).filter(id=>S.premiumAdhanDownloaded[id]).sort((a,b)=>Number(a)-Number(b)).forEach(id=>choices.push(['premium:'+id,'Adhan '+id]));
+      return '<div class="r adhan-choice"><span>' + esc(t(prayer)) + '</span><span class="btns"><select data-adhan-prayer="'+prayer+'">' + choices.map(([value,label])=>'<option value="'+value+'"'+(selected===value?' selected':'')+'>'+esc(label)+'</option>').join('') + '</select><button class="btn sm" type="button" data-act="adhanPreview" data-prayer="'+prayer+'">Preview</button></span></div>';
+    }).join('') + '</div>' +
+    '<p class="note">Choose a different recording for each prayer. Premium recordings are stored inside the app for offline playback.</p>' +
+    '<div class="set premium-adhan-library"><div class="st">Premium Adhan library</div><div id="premiumAdhanLibrary"><p class="note">Loading recordings…</p></div></div>' +
     '<div class="r"><span>' + esc(t('soundFile')) + '</span><span class="btns" style="margin:0"><label class="btn sm" style="cursor:pointer">' + esc(t('soundChoose')) + '<input type="file" accept="audio/*" id="adhanFile" hidden></label><button class="btn sm" data-act="soundTest">' + esc(t('soundTest')) + '</button></span></div></div>' +
     '<div class="set"><div class="st">' + esc(t('islandLook')) + '</div>' +
     '<p class="note">' + esc(t('islandThemeHint')) + '</p>' +
@@ -1753,6 +1754,7 @@ function renderSettings() {
     '<p class="note"><a href="https://www.duaandazkar.com" target="_blank" rel="noopener noreferrer">duaandazkar.com</a> · <a href="https://play.google.com/store/apps/details?id=com.ls.arabic" target="_blank" rel="noopener noreferrer">Google Play</a> · <a href="https://apps.apple.com/ng/app/dua-azkar/id454430015" target="_blank" rel="noopener noreferrer">App Store</a></p></div>';
   s += '<div class="btns"><button type="button" class="btn danger" data-act="resetAll">' + esc(t('reset')) + '</button></div>';
   openSheet(s, prev);
+  loadPremiumAdhanLibrary();
   refreshAndroidStatus();
   const f = $('#adhanFile');
   if (f) f.addEventListener('change', async () => {
@@ -1767,7 +1769,71 @@ function renderSettings() {
   });
 }
 
-async function saveNativeCustomAdhan(file){
+async function selectedAdhanChoice(prayer) {
+  const map = S.adhanByPrayer || {};
+  if (map[prayer]) return String(map[prayer]);
+  if (prayer === 'fajr') return 'bundled:' + (S.adhanFajr || '2');
+  if (prayer === 'dhuhr' || prayer === 'asr') return 'bundled:' + (S.adhanDhuhr || '3');
+  return 'bundled:' + (S.adhanMaghrib || '1');
+}
+function premiumAdhanApi() {
+  return (location.hostname || '').endsWith('.vercel.app') ? '/api/premium-adhan' : 'https://asmaulhusnal.vercel.app/api/premium-adhan';
+}
+async function loadPremiumAdhanLibrary() {
+  const out = $('#premiumAdhanLibrary'); if (!out) return;
+  try {
+    const response = await fetch(premiumAdhanApi(), { headers: { Accept: 'application/json' }, cache: 'no-store' });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok || !Array.isArray(body.recordings)) throw new Error(body.error || 'Library unavailable');
+    out.innerHTML = body.recordings.map(item => {
+      const downloaded = !!(S.premiumAdhanDownloaded && S.premiumAdhanDownloaded[item.id]);
+      const size = (Number(item.size || 0) / (1024 * 1024)).toFixed(1);
+      return '<div class="premium-adhan-row"><span><strong>'+esc(item.label)+'</strong><small>'+size+' MB · '+(downloaded?'Saved in this app':'Private Neon storage')+'</small></span><button class="btn sm" type="button" data-act="premiumAdhanDownload" data-adhan-id="'+Number(item.id)+'" '+(downloaded?'disabled':'')+'>'+ (downloaded?'Downloaded':'Download to app') +'</button></div>';
+    }).join('');
+  } catch (error) {
+    out.innerHTML = '<p class="note">Premium recordings could not be loaded. Check your connection and try again.</p>';
+  }
+}
+async function downloadPremiumAdhan(id) {
+  const button = document.querySelector('[data-act="premiumAdhanDownload"][data-adhan-id="'+Number(id)+'"]');
+  if (button) { button.disabled = true; button.textContent = 'Downloading…'; }
+  try {
+    const metaResponse = await fetch(premiumAdhanApi()+'?id='+encodeURIComponent(id), { cache: 'no-store' });
+    const meta = await metaResponse.json().catch(() => ({}));
+    if (!metaResponse.ok || !meta.url) throw new Error(meta.error || 'Could not prepare this recording.');
+    const audioResponse = await fetch(meta.url);
+    if (!audioResponse.ok) throw new Error('The audio download failed.');
+    const blob = await audioResponse.blob();
+    if (!blob.size || blob.size > 20 * 1024 * 1024) throw new Error('The recording is empty or too large.');
+    const extension = meta.type === 'audio/ogg' ? 'ogg' : 'mp3';
+    const file = new File([blob], 'adhan-'+Number(id)+'.'+extension, { type: meta.type || blob.type || 'audio/mpeg' });
+    await idbSet('premium-adhan-'+Number(id), file);
+    const native = capPlugin('AsmaAlarms');
+    if (native && typeof native.savePremiumAdhan === 'function') await saveNativePremiumAdhan(Number(id), file);
+    S.premiumAdhanDownloaded = S.premiumAdhanDownloaded || {};
+    S.premiumAdhanDownloaded[id] = true;
+    save();
+    toast('Adhan '+id+' saved inside this app. You can now assign it to any prayer.');
+    renderSettings();
+  } catch (error) {
+    if (button) { button.disabled = false; button.textContent = 'Try again'; }
+    toast(String(error && error.message || 'Could not download this recording.'));
+  }
+}
+async function saveNativePremiumAdhan(id, file) {
+  const plugin = capPlugin('AsmaAlarms');
+  if (!plugin || typeof plugin.savePremiumAdhan !== 'function') return false;
+  const base64 = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => { const value=String(reader.result||''),comma=value.indexOf(','); if(comma<0)reject(new Error('Invalid audio data')); else resolve(value.slice(comma+1)); };
+    reader.onerror = () => reject(reader.error || new Error('Could not read audio'));
+    reader.readAsDataURL(file);
+  });
+  const result = await plugin.savePremiumAdhan({ id, base64, mimeType: file.type || 'audio/mpeg' });
+  if (!result || result.ok !== true) throw new Error('Could not save the recording inside Android.');
+  return true;
+}
+function saveNativeCustomAdhan(file){
   const pl=capPlugin('AsmaAlarms');
   if(!pl||typeof pl.saveCustomAdhan!=='function')return false;
   const base64=await new Promise((resolve,reject)=>{
