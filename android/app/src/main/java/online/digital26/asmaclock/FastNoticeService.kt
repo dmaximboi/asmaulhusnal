@@ -40,6 +40,7 @@ class FastNoticeService : Service(), TextToSpeech.OnInitListener {
         lang = intent?.getStringExtra(ExactAlarmScheduler.EXTRA_LANG) ?: "en"
         val stay = intent?.getBooleanExtra(ExactAlarmScheduler.EXTRA_STAY, true) ?: true
         val noticeId = intent?.getStringExtra(ExactAlarmScheduler.EXTRA_ID) ?: "notice"
+        if (noticeId.startsWith("fast-morn-") || noticeId.startsWith("fast-eve-")) speakText = ""
         lastShadeId = shadeId(noticeId)
         val notif = buildNotif(title, body, share, stay, noticeId)
         stayNotif = notif
