@@ -131,6 +131,9 @@ async function handler(event) {
     try { input = JSON.parse(event.body || '{}'); }
     catch (_) { return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid request.' }) }; }
 
+    const moderation = await sql`select status from public.civic_user_moderation where user_id=${String(user.sub)} limit 1`;
+    if (moderation.length) return { statusCode: 403, headers, body: JSON.stringify({ error: 'This account is not currently permitted to post in Civic.', code: 'CIVIC_ACCOUNT_MODERATED' }) };
+
     const ageAttestation = await sql`select user_id from public.civic_age_attestations where user_id=${String(user.sub)} limit 1`;
     if (!ageAttestation.length) return { statusCode: 403, headers, body: JSON.stringify({ error: 'Confirm that you are at least 16 years old before using Civic work features.', code: 'CIVIC_AGE_CONFIRMATION_REQUIRED' }) };
 
