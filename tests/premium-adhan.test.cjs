@@ -17,6 +17,7 @@ assert.ok(api.includes('email rejected') && api.includes('PREVIEW_BYTES') && api
 assert.ok(app.includes('AsmaCivicAuth') && app.includes('preview=1') && app.includes('Preview 40s'), 'the app must use Civic authentication for downloads and offer free previews');
 assert.ok(plugin.includes('fun saveCustomAdhan(call: PluginCall)'), 'the existing My Adhan native storage must remain');
 assert.ok(plugin.includes('fun savePremiumAdhan(call: PluginCall)') && plugin.includes('premium-adhan-$id.audio'), 'Android must store eight premium recordings in app-private storage');
+assert.ok(plugin.includes('fun deletePremiumAdhan(call: PluginCall)') && app.includes('function idbDelete(k)'), 'users must be able to remove downloaded recordings from private app storage');
 assert.ok(plugin.includes('fun setPrayerAdhan(call: PluginCall)'), 'Android must persist a recording choice per prayer');
 assert.ok(player.includes('premium-adhan-$it.audio') && player.includes('adhan_prayer_$key'), 'native playback must choose the private premium file assigned to that prayer');
 assert.ok(player.includes('resources.openRawResourceFd(rawFor(rawKey))'), 'bundled Adhan fallback must remain intact');
