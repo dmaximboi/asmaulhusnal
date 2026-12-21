@@ -731,7 +731,8 @@
     const addrEl=form.elements.namedItem('private_address');
     if (cityEl && city) cityEl.value=String(city).slice(0,100);
     if (areaEl && area) areaEl.value=String(area).slice(0,100);
-    if (addrEl && data.display_name) addrEl.value=String(data.display_name).slice(0,240);\n    const summary=$('#civic-selected-location');if(summary)summary.textContent=[areaEl&&areaEl.value,cityEl&&cityEl.value].filter(Boolean).join(', ')||String(data.display_name||'Location selected').slice(0,160);
+    if (addrEl && data.display_name) addrEl.value=String(data.display_name).slice(0,240);
+    const summary=$('#civic-selected-location');if(summary)summary.textContent=[areaEl&&areaEl.value,cityEl&&cityEl.value].filter(Boolean).join(', ')||String(data.display_name||'Location selected').slice(0,160);
   }
   async function panTo(lat, lon) { searchLat=Number(lat); searchLon=Number(lon); return true; }
   async function setLocation(lat, lon, reverse) {
