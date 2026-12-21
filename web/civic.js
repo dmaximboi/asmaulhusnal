@@ -397,7 +397,7 @@
       '<h4>Choose your listing location</h4><p class="note">Search for your city, neighbourhood, street or landmark, then select the correct result. You can also use your current GPS location. No map is needed.</p><div class="civic-location-summary" id="civic-selected-location">No location selected yet.</div>' +
       '<button class="btn pri block" type="submit">'+esc(t('save'))+'</button></form></section>' +
       '<section class="card civic-billing" id="civic-billing-card" hidden><h3>'+esc(t('billingTitle'))+'</h3><p class="note" id="civic-billing-status" role="status"></p><div class="civic-actions"><button type="button" class="btn pri" id="civic-billing-subscribe" data-civic="subscribe" hidden>'+esc(t('billingSubscribe'))+'</button><button type="button" class="btn" id="civic-billing-manage" data-civic="billing-portal" hidden>'+esc(t('billingManage'))+'</button></div></section>' +
-      '<section class="card civic-admin" id="civic-admin" hidden><h3>'+esc(t('adminTitle'))+'</h3><div class="civic-admin-tabs"><button type="button" class="on" data-civic="admin-tab" data-tab="queue">Submissions</button><button type="button" data-civic="admin-tab" data-tab="reports">Reports</button><button type="button" data-civic="admin-tab" data-tab="analytics">Analytics</button></div><div id="civic-admin-pane-queue"><div id="civic-admin-queue"><p class="note">'+esc(t('adminLoading'))+'</p></div></div><div id="civic-admin-pane-reports" hidden><div id="civic-admin-reports"><p class="note">'+esc(t('adminLoading'))+'</p></div></div><div id="civic-admin-pane-analytics" hidden><div id="civic-admin-analytics-summary" class="admin-analytics-grid"><p class="note">Loading analytics…</p></div><h4>Listing performance</h4><div id="civic-admin-listing-analytics"><p class="note">Loading…</p></div><h4>Member activity</h4><div id="civic-admin-clients"><p class="note">Loading…</p></div><h4>Work performance</h4><div id="civic-admin-work-analytics"><p class="note">Loading…</p></div></div></section>' +
+      '<section class="card civic-admin" id="civic-admin" hidden><h3>'+esc(t('adminTitle'))+'</h3><div class="civic-admin-tabs"><button type="button" class="on" data-civic="admin-tab" data-tab="queue">Submissions</button><button type="button" data-civic="admin-tab" data-tab="reports">Reports</button><button type="button" data-civic="admin-tab" data-tab="analytics">Analytics</button><button type="button" data-civic="admin-tab" data-tab="directory">Users &amp; jobs</button></div><div id="civic-admin-pane-queue"><div id="civic-admin-queue"><p class="note">'+esc(t('adminLoading'))+'</p></div></div><div id="civic-admin-pane-reports" hidden><div id="civic-admin-reports"><p class="note">'+esc(t('adminLoading'))+'</p></div></div><div id="civic-admin-pane-analytics" hidden><div id="civic-admin-analytics-summary" class="admin-analytics-grid"><p class="note">Loading analytics…</p></div><h4>Listing performance</h4><div id="civic-admin-listing-analytics"><p class="note">Loading…</p></div><h4>Member activity</h4><div id="civic-admin-clients"><p class="note">Loading…</p></div><h4>Work performance</h4><div id="civic-admin-work-analytics"><p class="note">Loading…</p></div><div id="civic-admin-pane-directory" hidden><h4>All user accounts</h4><div id="civic-admin-directory-users"><p class="note">Loading…</p></div><h4>All posted jobs</h4><div id="civic-admin-directory-jobs"><p class="note">Loading…</p></div><h4>Reports on jobs</h4><div id="civic-admin-work-reports"><p class="note">Loading…</p></div></div></div></section>' +
       '</div>';
   }
   function currencyOptions() {
@@ -1091,14 +1091,43 @@
         return;
       }
       panel.hidden=!isAdmin;
-      if (isAdmin) { await loadModerationQueue(); await loadModerationReports(); await loadAdminAnalytics(); }
+      if (isAdmin) { await loadModerationQueue(); await loadModerationReports(); await loadAdminAnalytics(); await loadAdminDirectory(); }
     } catch (_) { panel.hidden=true; }
   }
   function showInlineAdminTab(name){
-    const panes={queue:'civic-admin-pane-queue',reports:'civic-admin-pane-reports',analytics:'civic-admin-pane-analytics'};
+    const panes={queue:'civic-admin-pane-queue',reports:'civic-admin-pane-reports',analytics:'civic-admin-pane-analytics',directory:'civic-admin-pane-directory'};
     Object.keys(panes).forEach(key=>{const pane=$('#'+panes[key]);if(pane)pane.hidden=key!==name;});
     document.querySelectorAll('#civic-admin [data-civic="admin-tab"]').forEach(button=>button.classList.toggle('on',button.dataset.tab===name));
-    if(name==='analytics')loadAdminAnalytics();
+    if(name==='analytics')loadAdminAnalytics();if(name==='directory')loadAdminDirectory();
+  }
+  async function loadAdminDirectory(){
+    if(!client||!user)return;
+    const users=$('#civic-admin-directory-users'),jobs=$('#civic-admin-directory-jobs'),reports=$('#civic-admin-work-reports');
+    const tasks=[['users',client.rpc('civic_admin_directory_users')],['jobs',client.rpc('civic_admin_directory_work_posts')],['reports',client.rpc('civic_admin_work_reports')]];
+    const results=await Promise.all(tasks.map(async([key,p])=>{try{return[key,await p];}catch(error){return[key,{error}];}}));
+    const data=Object.fromEntries(results),errorText=x=>String(x&&x.error&&(x.error.message||x.error.details)||'Request failed');
+    if(users){if(data.users.error)users.textContent='Users unavailable: '+errorText(data.users);else{const rows=data.users.data||[];users.innerHTML=rows.length?'<div class="admin-table-wrap"><table class="admin-analytics-table"><thead><tr><th>User</th><th>Email</th><th>Profile</th><th>Jobs</th><th>Actions</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.display_name||'Member')+'</td><td>'+esc(x.email||'Unavailable')+'</td><td>'+esc(x.profile_status||'No profile')+'</td><td>'+esc(x.work_posts||0)+'</td><td><button class="btn sm" data-civic="admin-user" data-user="'+esc(x.user_id)+'" data-decision="suspend">Suspend</button> <button class="btn sm" data-civic="admin-user" data-user="'+esc(x.user_id)+'" data-decision="remove">Remove</button></td></tr>').join('')+'</tbody></table></div>':'<p class="note">No accounts found.</p>';}}
+    if(jobs){if(data.jobs.error)jobs.textContent='Jobs unavailable: '+errorText(data.jobs);else{const rows=data.jobs.data||[];jobs.innerHTML=rows.length?rows.map(x=>'<article class="civic-admin-item"><strong>'+esc(x.title)+'</strong><p class="note">'+esc(x.owner_email||x.owner_user_id)+' · '+esc(x.city)+' · '+esc(x.moderation_status)+' · '+esc(x.open_reports||0)+' open reports</p><p>'+esc(x.description||'')+'</p><div class="civic-actions"><button class="btn" data-civic="admin-job" data-work="'+esc(x.work_id)+'" data-decision="cancel">Cancel job</button><button class="btn" data-civic="admin-job" data-work="'+esc(x.work_id)+'" data-decision="delete">Delete job</button></div></article>').join(''):'<p class="note">No job posts found.</p>';}}
+    if(reports){if(data.reports.error)reports.textContent='Job reports unavailable: '+errorText(data.reports);else{const rows=data.reports.data||[];reports.innerHTML=rows.length?rows.map(x=>'<article class="civic-admin-item"><strong>'+esc(x.title)+'</strong><p>'+esc(x.reason)+' · '+esc(x.details||'')+'</p><p class="note">'+esc(x.owner_email||x.owner_user_id)+'</p><div class="civic-actions"><button class="btn pri" data-civic="admin-work-report" data-report="'+esc(x.report_id)+'" data-decision="actioned">Action · Suspend job</button><button class="btn" data-civic="admin-work-report" data-report="'+esc(x.report_id)+'" data-decision="dismissed">Dismiss</button></div></article>').join(''):'<p class="note">No open job reports.</p>';}}
+  }
+  async function moderateCivicUser(button){
+    const remove=button.dataset.decision==='remove';
+    if(!window.confirm(remove?'Remove this user’s Civic profile, services and job posts? Their sign-in account remains.':'Suspend this user’s Civic profile and job posts?'))return;
+    button.disabled=true;
+    try{const result=await client.rpc('civic_admin_moderate_user',{target_user_id:button.dataset.user,action:button.dataset.decision});if(result.error)throw result.error;status(remove?'User removed from Civic.':'User suspended.');await loadAdminDirectory();await loadAdminAnalytics();}
+    catch(error){button.disabled=false;hideFault(error);status('Could not moderate this user.',true);}
+  }
+  async function moderateCivicJob(button){
+    const remove=button.dataset.decision==='delete';
+    if(!window.confirm(remove?'Permanently delete this job post and its applications?':'Cancel this job post and hide it from public results?'))return;
+    button.disabled=true;
+    try{const result=await client.rpc('civic_admin_moderate_work_post',{target_work_id:button.dataset.work,action:button.dataset.decision});if(result.error)throw result.error;status(remove?'Job deleted.':'Job cancelled.');await loadAdminDirectory();await loadAdminAnalytics();}
+    catch(error){button.disabled=false;hideFault(error);status('Could not moderate this job.',true);}
+  }
+  async function moderateCivicWorkReport(button){
+    button.disabled=true;
+    try{const result=await client.rpc('civic_admin_review_work_report',{target_report_id:button.dataset.report,decision:button.dataset.decision});if(result.error)throw result.error;status('Job report updated.');await loadAdminDirectory();}
+    catch(error){button.disabled=false;hideFault(error);status('Could not update this report.',true);}
   }
   async function loadAdminAnalytics(){
     if(!client||!user)return;
@@ -1524,6 +1553,9 @@
       if(action==='push-disable') disablePushNotifications();
       if(action==='report-review') reviewReport(button.dataset.report,button.dataset.decision);
       if(action==='admin-tab') showInlineAdminTab(button.dataset.tab||'queue');
+      if(action==='admin-user')moderateCivicUser(button);
+      if(action==='admin-job')moderateCivicJob(button);
+      if(action==='admin-work-report')moderateCivicWorkReport(button);
     });
     el.addEventListener('submit',event=>{
       if(event.target && event.target.id==='civic-form'){event.preventDefault();saveProfile(event.target);}
