@@ -6,8 +6,8 @@ const player=fs.readFileSync('android/app/src/main/java/online/digital26/asmaclo
 const api=fs.readFileSync('api/premium-adhan.js','utf8');
 assert.ok(app.includes("idbSet('adhan', file)") && app.includes('saveNativeCustomAdhan(file)'), 'the existing My Adhan picker must persist to browser and Android storage');
 assert.ok(app.includes('window.AsmaInstallDownloadedAdhan'), 'the existing custom Adhan hand-off must remain available');
-assert.ok(app.includes("idbSet('premium-adhan-'+Number(id), file)"), 'premium recordings must be saved in the app IndexedDB store');
-assert.ok(app.includes('saveNativePremiumAdhan(Number(id), file)'), 'Android premium downloads must be copied into app-private storage');
+assert.ok(app.includes("idbSet('premium-adhan-'+Number(id),file)"), 'premium recordings must be saved in the app IndexedDB store');
+assert.ok(app.includes('saveNativePremiumAdhan(Number(id),file)'), 'Android premium downloads must be copied into app-private storage');
 assert.ok(app.includes('S.adhanByPrayer[prayer]=String(el.value'), 'users must be able to assign different recordings to each prayer');
 assert.ok(app.includes('selectedAdhanChoice(prayer)'), 'prayer selection must be persisted and synchronised');
 assert.ok(app.includes('data-act="premiumAdhanDownload"'), 'the settings page must expose download-to-app controls');
