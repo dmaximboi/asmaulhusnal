@@ -96,7 +96,7 @@ async function hasDownloadEntitlement(req, id, email) {
   if (!user || !user.sub || !email || typeof email !== 'string') return { ok: false };
   const sql = neon(env.databaseUrl);
   const rows = await sql`
-    select u.email, u."emailVerified" as email_verified, s.status,
+    select u.email, u."emailVerified" as email_verified, u.banned, s.status,
       s.current_period_end, s.past_due_since,
       exists(select 1 from public.directory_profiles p where p.user_id=u.id and p.moderation_status <> 'suspended') as civic_registered
     from neon_auth."user" u
@@ -104,7 +104,7 @@ async function hasDownloadEntitlement(req, id, email) {
     where u.id=${String(user.sub)} limit 1
   `;
   const row = rows && rows[0];
-  if (!row || row.email_verified !== true || !row.civic_registered ||
+  if (!row || row.email_verified !== true || row.banned === true || !row.civic_registered ||
       String(row.email || '').trim().toLowerCase() !== email.trim().toLowerCase()) return { ok: false };
   const status = String(row.status || '').toLowerCase();
   const end = row.current_period_end ? new Date(row.current_period_end).getTime() : 0;
