@@ -57,7 +57,7 @@ const DEF = {
   adj: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
   imsakMin: 10, hijriAdj: 0, hijriCalendar: 'ummalqura', hijriMonthAdj: {}, hijriMaghrib: true, weekStart: 1,
   loc: { auto: true, lat: 5.36, lng: -4.0083, name: 'Abidjan', timeZoneFallback: false }, savedLocations: { home: null, workplace: null },
-  notif: false, sound: 'bundled', adhanFajr: '2', adhanDhuhr: '3', adhanMaghrib: '1', wake: false, panel: 'minute',
+  notif: false, sound: 'bundled', adhanFajr: '2', adhanDhuhr: '3', adhanMaghrib: '1', adhanByPrayer: { fajr: 'bundled:2', dhuhr: 'bundled:3', asr: 'bundled:3', maghrib: 'bundled:1', isha: 'bundled:1' }, premiumAdhanDownloaded: {}, wake: false, panel: 'minute',
   routine: null, fasting: {}, salahLog: {}, ramadan: {}, ramadanPop: '', taskSetup: 'today', tab: 'clock', calMode: 'hijri', lastCheck: null, checkedAt: null, fresh: true,
   islandTheme: 'black', islandShift: 0
 };
@@ -70,6 +70,9 @@ function load() {
   o.adj = Object.assign(clone(DEF.adj), s.adj || {});
   o.loc = Object.assign(clone(DEF.loc), s.loc || {});
   o.savedLocations = Object.assign({ home: null, workplace: null }, s.savedLocations || {});
+  o.adhanByPrayer = Object.assign(clone(DEF.adhanByPrayer), s.adhanByPrayer || {});
+  o.premiumAdhanDownloaded = s.premiumAdhanDownloaded && typeof s.premiumAdhanDownloaded === 'object' && !Array.isArray(s.premiumAdhanDownloaded) ? s.premiumAdhanDownloaded : {};
+  if (!s.adhanByPrayer) o.adhanByPrayer = { fajr: 'bundled:' + (s.adhanFajr || '2'), dhuhr: 'bundled:' + (s.adhanDhuhr || '3'), asr: 'bundled:' + (s.adhanDhuhr || '3'), maghrib: 'bundled:' + (s.adhanMaghrib || '1'), isha: 'bundled:' + (s.adhanMaghrib || '1') };
   if (!o.savedLocations || typeof o.savedLocations !== 'object') o.savedLocations = { home: null, workplace: null };
   if (!o.hijriMonthAdj || typeof o.hijriMonthAdj !== 'object' || Array.isArray(o.hijriMonthAdj)) o.hijriMonthAdj = {};
   o.widgetClockScale = Math.max(65, Math.min(100, Number.isFinite(Number(o.widgetClockScale)) ? Math.round(Number(o.widgetClockScale) / 5) * 5 : 100));
