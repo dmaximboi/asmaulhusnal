@@ -28,6 +28,8 @@ assert.ok(js.includes("client.rpc('civic_admin_directory_users')") && js.include
 assert.ok(js.includes("client.rpc('civic_admin_work_reports')") && js.includes("client.rpc('civic_admin_review_work_report'"), 'admin portal must moderate reported job posts');
 assert.ok(js.includes("client.rpc('civic_admin_moderate_user'") && js.includes("client.rpc('civic_admin_moderate_work_post'"), 'admin portal must support user and job moderation');
 assert.ok(civic.includes('data-tab="analytics"') && civic.includes('function loadAdminAnalytics'), 'Android Civic must expose its own analytics tab');
+assert.ok(civic.includes("useBrowserPortal=(location.protocol==='http:'||location.protocol==='https:')&&!androidShell()"), 'Android and desktop file shells must stay in the inline admin dashboard rather than the browser-only portal');
+
 assert.ok(civic.includes('data-civic="report-work"') && civic.includes('REPORT LISTING'), 'every offered-work card must support reporting');
 assert.ok(civic.includes('civic-trust--blue') && civic.includes('Verified member'), 'Civic member badge must use the blue verification mark');
 assert.ok(fs.readFileSync('db/migrations/017_civic_admin_directory_moderation.sql','utf8').includes('civic_admin_moderate_user'), 'admin moderation RPC migration must be present');
