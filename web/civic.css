@@ -223,19 +223,19 @@ html[dir=rtl] .civic-feed-track{flex-direction:row-reverse}
 .civic-page .civic-work-card .civic-card-menu{flex:0 0 36px;margin:0 0 0 auto;order:0}
 .civic-page .civic-work-card .civic-card-menu-trigger{margin:0 0 0 auto}
 .civic-page .civic-work-card .civic-work-identity strong{display:block;min-width:0;overflow-wrap:anywhere}
-.civic-page .civic-card-menu{order:-1;margin:-5px 7px 0 -5px}
+.civic-page .civic-card-menu{order:0;margin:0 0 0 auto}
 .civic-page .civic-card-menu-trigger svg{width:19px;height:19px;display:block}
 .civic-page .civic-card-menu-trigger span{display:none}
-.civic-page .civic-card-menu-panel{left:0;right:auto}
+.civic-page .civic-card-menu-panel{left:auto;right:0}
 .civic-page .civic-outside-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px;color:var(--civic-muted);font-size:11px}
 
 /* Twitter-style verified rosette rather than a plain circular tick. */
 .civic-page svg.civic-trust{display:inline-block;width:17px;height:17px;vertical-align:-3px;margin-left:4px;border:0;border-radius:0;background:transparent;box-shadow:none;flex:none}
 .civic-page svg.civic-trust--blue{color:#1d9bf0}
 .civic-page svg.civic-trust--gold{color:#d4b15a}
-.civic-page .civic-card-menu{order:-1;margin:-5px 7px 0 -5px}
+.civic-page .civic-card-menu{order:0;margin:0 0 0 auto}
 .civic-page .civic-card-menu-trigger svg{width:19px;height:19px;display:block}
-.civic-page .civic-card-menu-panel{left:0;right:auto}
+.civic-page .civic-card-menu-panel{left:auto;right:0}
 
 .civic-admin-tabs{display:flex;gap:18px;overflow:auto;border-bottom:1px solid var(--civic-line);margin:12px 0 18px}
 .civic-admin-tabs button{flex:none;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--civic-muted);padding:12px 3px;font:600 12px var(--sans)}
