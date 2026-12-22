@@ -10,7 +10,7 @@ function safeNeonUrl(value) {
     const url = new URL(String(value).trim());
     if (url.protocol !== 'https:') return '';
     if (!url.hostname.endsWith('.neon.tech') && !url.hostname.endsWith('.neon.build')) return '';
-    return url.toString().replace(/\\/$/, '');
+    return url.toString().replace(/\/$/, '');
   } catch (_) {
     return '';
   }
@@ -18,11 +18,11 @@ function safeNeonUrl(value) {
 
 // Neon expects the raw PostgreSQL URI, not the shell command copied by some
 // dashboard clients (for example: psql 'postgresql://...'). Accept both forms
-// so a harmless copy/paste prefix cannot take every Civic database endpoint down.
+// so a copy/paste prefix cannot take every Civic database endpoint down.
 function safeDatabaseUrl(value) {
   if (!value) return '';
   let raw = String(value).trim();
-  const wrapped = /^psql\\s+(['"])([\\s\\S]*)\\1\\s*;?$/.exec(raw);
+  const wrapped = /^psql\s+(['"])([\s\S]*)\1\s*;?$/.exec(raw);
   if (wrapped) raw = wrapped[2].trim();
   try {
     const url = new URL(raw);
