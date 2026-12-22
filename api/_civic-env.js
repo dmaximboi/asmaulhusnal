@@ -7,10 +7,28 @@ function isPreviewHost(host) {
 function safeNeonUrl(value) {
   if (!value) return '';
   try {
-    const url = new URL(value);
+    const url = new URL(String(value).trim());
     if (url.protocol !== 'https:') return '';
     if (!url.hostname.endsWith('.neon.tech') && !url.hostname.endsWith('.neon.build')) return '';
-    return url.toString().replace(/\/$/, '');
+    return url.toString().replace(/\\/$/, '');
+  } catch (_) {
+    return '';
+  }
+}
+
+// Neon expects the raw PostgreSQL URI, not the shell command copied by some
+// dashboard clients (for example: psql 'postgresql://...'). Accept both forms
+// so a harmless copy/paste prefix cannot take every Civic database endpoint down.
+function safeDatabaseUrl(value) {
+  if (!value) return '';
+  let raw = String(value).trim();
+  const wrapped = /^psql\\s+(['"])([\\s\\S]*)\\1\\s*;?$/.exec(raw);
+  if (wrapped) raw = wrapped[2].trim();
+  try {
+    const url = new URL(raw);
+    if (!['postgres:', 'postgresql:'].includes(url.protocol)) return '';
+    if (!url.hostname) return '';
+    return raw;
   } catch (_) {
     return '';
   }
@@ -27,8 +45,8 @@ function getCivicEnvironment(event) {
     authUrl: safeNeonUrl(process.env[prefix + 'AUTH_BASE_URL']),
     dataApiUrl: safeNeonUrl(process.env[prefix + 'DATA_API_URL']),
     jwksUrl: safeNeonUrl(process.env[prefix + 'AUTH_JWKS_URL']),
-    databaseUrl: process.env[databaseKey] || ''
+    databaseUrl: safeDatabaseUrl(process.env[databaseKey])
   };
 }
 
-module.exports = { getCivicEnvironment, isPreviewHost, safeNeonUrl };
+module.exports = { getCivicEnvironment, isPreviewHost, safeNeonUrl, safeDatabaseUrl };
