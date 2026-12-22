@@ -996,13 +996,21 @@
     if (!posts || !posts.length) { out.innerHTML='<p class="note">'+esc(t('workEmpty'))+'</p>'; return; }
     trackWorkPostViews(posts);
     const currentUserId=user&&(user.id||user.sub)||'';
-    const distanceFor=item=>{
-      if(searchLat==null||searchLon==null||item.map_latitude==null||item.map_longitude==null)return '';
+    const distanceKm=item=>{
+      if(searchLat==null||searchLon==null||item.map_latitude==null||item.map_longitude==null)return null;
       const rad=n=>n*Math.PI/180, dLat=rad(Number(item.map_latitude)-Number(searchLat)),dLon=rad(Number(item.map_longitude)-Number(searchLon));
       const a=Math.sin(dLat/2)**2+Math.cos(rad(Number(searchLat)))*Math.cos(rad(Number(item.map_latitude)))*Math.sin(dLon/2)**2;
-      return (6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))).toFixed(1)+' km';
+      return 6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
     };
-    out.innerHTML=posts.map(item=>{
+    const distanceFor=item=>{const km=distanceKm(item);return km==null?'':km.toFixed(1)+' km';};
+    // Keep every approved public job visible, but put the closest listings first
+    // whenever the visitor has selected a nearby-search location.
+    const ordered=[...posts].sort((a,b)=>{
+      const da=distanceKm(a),db=distanceKm(b);
+      if(da!=null||db!=null)return (da??Infinity)-(db??Infinity);
+      return (Date.parse(b.created_at||'')||0)-(Date.parse(a.created_at||'')||0);
+    });
+    out.innerHTML=ordered.map(item=>{
       const id=String(item.id||''), owner=String(item.owner_user_id||''), own=!!currentUserId&&currentUserId===owner;
       const where=[item.neighbourhood,item.city].filter(Boolean).join(' · ');
       const genderLabel={female:'Female',male:'Male',prefer_not_to_say:'Prefer not to say'}[item.gender]||'';
